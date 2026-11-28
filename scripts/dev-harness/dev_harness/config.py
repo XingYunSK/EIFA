@@ -58,7 +58,12 @@ CORE_PROVIDER_ENV = (
     "GEMINI_API_KEY",
     "ANTHROPIC_API_KEY",
 )
-SECRETS_FILE_ALLOWED_KEYS = frozenset({"PROVIDER_MODE", *CORE_PROVIDER_ENV})
+BINDING_ENV_KEYS = ("LLM_BINDING_HOST", "LLM_BINDING_API_KEY", "LLM_BINDING_MODEL", "STT_BINDING_MODEL")
+QWEN_ENV_KEYS = (
+    "OMI_STT_PROVIDER", "QWEN_ASR_API_KEY", "DASHSCOPE_API_KEY", "QWEN_ASR_ORIGIN",
+    "QWEN_ASR_CHAT_URL", "QWEN_ASR_SUBMIT_URL", "QWEN_ASR_TASKS_URL", "QWEN_ASR_REALTIME_URL",
+)
+SECRETS_FILE_ALLOWED_KEYS = frozenset({"PROVIDER_MODE", *CORE_PROVIDER_ENV, *BINDING_ENV_KEYS, *QWEN_ENV_KEYS})
 
 
 @dataclass(frozen=True)
@@ -235,7 +240,7 @@ def secrets_file_path(cfg: HarnessConfig) -> Path:
 
 
 def _credential_env_names(cfg: HarnessConfig) -> tuple[str, ...]:
-    names: list[str] = []
+    names: list[str] = list(BINDING_ENV_KEYS + QWEN_ENV_KEYS)
     for spec in providers.default_provider_specs(cfg.repo_root):
         if spec.credential_env:
             names.append(spec.credential_env)
@@ -358,7 +363,8 @@ def _harness_service_extra(cfg: HarnessConfig) -> dict[str, str]:
     # Offline harness uses direct/stub LLM paths. OMI_ENV_STAGE=offline is not a
     # gateway-local stage, so FEATURE_MODE=gateway would make gateway_client reject
     # startup while still advertising gateway routing.
-    gateway_feature_mode = "off" if cfg.provider_mode == "offline" else "gateway"
+    binding_enabled = bool(parse_secrets_file(cfg).secrets.get("LLM_BINDING_HOST"))
+    gateway_feature_mode = "off" if cfg.provider_mode == "offline" or binding_enabled else "gateway"
     return {
         "OMI_HARNESS_INSTANCE": cfg.instance,
         "OMI_HARNESS_STATE_ROOT": str(cfg.layout.state_root),
@@ -403,6 +409,12 @@ def child_env_for(cfg: HarnessConfig) -> dict[str, str]:
     }
     if cfg.provider_mode != "offline":
         extra.update(provider_secrets_from_file(cfg))
+        if extra.get("LLM_BINDING_HOST"):
+            extra["OPENAI_API_KEY"] = extra["LLM_BINDING_API_KEY"]
+            extra["OPENAI_BASE_URL"] = extra["LLM_BINDING_HOST"]
+            # Batch transcription is configured separately; no live STT provider
+            # is advertised without credentials for its streaming protocol.
+            extra["STT_SERVICE_MODELS"] = ""
     env = safety.build_child_env(provider_mode=cfg.provider_mode, extra=extra)
     if cfg.provider_mode == "offline":
         env.update(safety.offline_provider_placeholders())
@@ -427,6 +439,10 @@ def desktop_backend_child_env_for(cfg: HarnessConfig) -> dict[str, str]:
     }
     if cfg.provider_mode != "offline":
         extra.update(provider_secrets_from_file(cfg))
+        if extra.get("LLM_BINDING_HOST"):
+            extra["OPENAI_API_KEY"] = extra["LLM_BINDING_API_KEY"]
+            extra["OPENAI_BASE_URL"] = extra["LLM_BINDING_HOST"]
+            extra["STT_SERVICE_MODELS"] = ""
     env = safety.build_child_env(provider_mode=cfg.provider_mode, extra=extra)
     if cfg.provider_mode == "offline":
         env.update(safety.offline_provider_placeholders())

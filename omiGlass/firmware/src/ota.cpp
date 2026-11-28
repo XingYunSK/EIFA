@@ -37,9 +37,9 @@ static bool download_and_install_firmware();
 // Callback for OTA Control characteristic
 class OTAControlCallback : public BLECharacteristicCallbacks {
     void onWrite(BLECharacteristic *pCharacteristic) override {
-        std::string value = pCharacteristic->getValue();
-        if (value.length() > 0) {
-            ota_handle_command((uint8_t *)value.data(), value.length());
+        const size_t length = pCharacteristic->getLength();
+        if (length > 0) {
+            ota_handle_command(pCharacteristic->getData(), length);
         }
     }
 
@@ -121,6 +121,13 @@ void ota_handle_command(uint8_t *data, size_t length) {
         }
 
         case OTA_CMD_START_OTA: {
+#ifdef BOARD_WAVESHARE_S3_CAM
+            // Published OmiGlass images target the XIAO pinout and would
+            // break this board; flash over USB instead.
+            Serial.println("OTA: Disabled on Waveshare build");
+            ota_notify_status(OTA_STATUS_ERROR);
+            return;
+#endif
             if (!wifiCredentialsSet) {
                 Serial.println("OTA: WiFi credentials not set");
                 ota_notify_status(OTA_STATUS_ERROR);

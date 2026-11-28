@@ -6,6 +6,7 @@
 #include <BLEScan.h>
 #include <BLEUtils.h>
 
+#include "board_ws.h"
 #include "config.h" // Use config.h for all configurations
 #include "esp_camera.h"
 #include "esp_sleep.h"
@@ -122,6 +123,21 @@ void IRAM_ATTR buttonISR()
     buttonPressed = true;
 }
 
+// The XIAO user LED is active low; the Waveshare LED is on the IO expander
+// and active high. Callers keep XIAO semantics: HIGH = off, LOW = on.
+static void writeStatusLed(int level)
+{
+#ifdef BOARD_WAVESHARE_S3_CAM
+    static int lastLevel = -1;
+    if (level != lastLevel) {
+        board_led(level == LOW);
+        lastLevel = level;
+    }
+#else
+    digitalWrite(STATUS_LED_PIN, level);
+#endif
+}
+
 // -------------------------------------------------------------------------
 // LED Functions
 // -------------------------------------------------------------------------
@@ -139,9 +155,9 @@ void updateLED()
         // 5 quick blinks over 1.5 seconds total (inverted logic: HIGH=OFF, LOW=ON)
         if (now - bootStartTime < 1500) {
             int blinkPhase = ((now - bootStartTime) / 150) % 2;
-            digitalWrite(STATUS_LED_PIN, !blinkPhase);
+            writeStatusLed(!blinkPhase);
         } else {
-            digitalWrite(STATUS_LED_PIN, HIGH); // OFF
+            writeStatusLed(HIGH); // OFF
             ledMode = LED_NORMAL_OPERATION;
             bootStartTime = 0;
         }
@@ -154,9 +170,9 @@ void updateLED()
         // 2 quick blinks over 800ms total (inverted logic: HIGH=OFF, LOW=ON)
         if (now - powerOffStartTime < 800) {
             int blinkPhase = ((now - powerOffStartTime) / 200) % 2;
-            digitalWrite(STATUS_LED_PIN, !blinkPhase);
+            writeStatusLed(!blinkPhase);
         } else {
-            digitalWrite(STATUS_LED_PIN, HIGH); // OFF
+            writeStatusLed(HIGH); // OFF
             delay(100);
             shutdownDevice();
         }
@@ -166,11 +182,11 @@ void updateLED()
     default:
         if (connected) {
             // Connected - LED solid ON
-            digitalWrite(STATUS_LED_PIN, LOW);
+            writeStatusLed(LOW);
         } else {
             // Disconnected - LED slow blink (1 sec on, 1 sec off)
             int blinkPhase = (now / 1000) % 2;
-            digitalWrite(STATUS_LED_PIN, blinkPhase ? HIGH : LOW);
+            writeStatusLed(blinkPhase ? HIGH : LOW);
         }
         break;
     }
@@ -179,9 +195,9 @@ void updateLED()
 void blinkLED(int count, int delayMs)
 {
     for (int i = 0; i < count; i++) {
-        digitalWrite(STATUS_LED_PIN, HIGH);
+        writeStatusLed(HIGH);
         delay(delayMs);
-        digitalWrite(STATUS_LED_PIN, LOW);
+        writeStatusLed(LOW);
         delay(delayMs);
     }
 }
@@ -309,10 +325,15 @@ void shutdownDevice()
     }
 
     // Turn off LED (inverted logic)
-    digitalWrite(STATUS_LED_PIN, HIGH);
+    writeStatusLed(HIGH);
+
+#ifdef BOARD_WAVESHARE_S3_CAM
+    esp_camera_deinit();
+    board_camera_power(false);
+#endif
 
     // Enter deep sleep
-    esp_sleep_enable_ext0_wakeup(GPIO_NUM_1, 0); // Wake on button press
+    esp_sleep_enable_ext0_wakeup(POWER_BUTTON_WAKE_GPIO, 0); // Wake on button press
     Serial.println("Entering deep sleep...");
     delay(100);
     esp_deep_sleep_start();
@@ -491,9 +512,9 @@ class OTAControlCallback : public BLECharacteristicCallbacks
 {
     void onWrite(BLECharacteristic *pChar) override
     {
-        std::string value = pChar->getValue();
-        if (value.length() > 0) {
-            ota_handle_command((uint8_t *) value.data(), value.length());
+        const size_t length = pChar->getLength();
+        if (length > 0) {
+            ota_handle_command(pChar->getData(), length);
         }
     }
 
@@ -509,6 +530,11 @@ class OTAControlCallback : public BLECharacteristicCallbacks
 // -------------------------------------------------------------------------
 void readBatteryLevel()
 {
+#ifdef BATTERY_FIXED_PERCENT
+    batteryVoltage = BATTERY_MAX_VOLTAGE;
+    batteryPercentage = BATTERY_FIXED_PERCENT;
+    return;
+#endif
     // Take multiple ADC readings for stability
     int adcSum = 0;
     for (int i = 0; i < 10; i++) {
@@ -774,6 +800,11 @@ void configure_camera()
     config.pin_pwdn = PWDN_GPIO_NUM;
     config.pin_reset = RESET_GPIO_NUM;
     config.xclk_freq_hz = CAMERA_XCLK_FREQ;
+#ifdef BOARD_WAVESHARE_S3_CAM
+    // SCCB reuses the I2C driver installed by board_init().
+    config.sccb_i2c_port = BOARD_I2C_PORT;
+    board_camera_power(true);
+#endif
 
     // Use config.h camera settings optimized for battery life
     config.frame_size = CAMERA_FRAME_SIZE;
@@ -805,10 +836,17 @@ void setup_app()
 
     // Initialize GPIO
     pinMode(POWER_BUTTON_PIN, INPUT_PULLUP);
+#ifdef BOARD_WAVESHARE_S3_CAM
+    // I2C and IO expander first: camera power and the LED depend on it.
+    if (!board_init()) {
+        Serial.println("Board init failed; camera, mic and LED may not work");
+    }
+#else
     pinMode(STATUS_LED_PIN, OUTPUT);
+#endif
 
     // LED uses inverted logic: HIGH = OFF, LOW = ON
-    digitalWrite(STATUS_LED_PIN, HIGH);
+    writeStatusLed(HIGH);
 
     // Setup button interrupt
     attachInterrupt(digitalPinToInterrupt(POWER_BUTTON_PIN), buttonISR, CHANGE);
@@ -841,8 +879,10 @@ void setup_app()
 
     // Initial battery reading
     // Battery voltage divider
+#ifndef BATTERY_FIXED_PERCENT
     analogReadResolution(12);                           // optional: set 12-bit resolution
     analogSetPinAttenuation(BATTERY_ADC_PIN, ADC_11db); // set attenuation for full 3.3V range
+#endif
 
     readBatteryLevel();
     deviceState = DEVICE_ACTIVE;

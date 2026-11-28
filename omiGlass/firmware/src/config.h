@@ -4,16 +4,26 @@
 // =============================================================================
 // BOARD CONFIGURATION - Must be defined before camera includes
 // =============================================================================
+#ifndef BOARD_WAVESHARE_S3_CAM
 #define CAMERA_MODEL_XIAO_ESP32S3 // Define camera model for Seeed Xiao ESP32S3
-#define BOARD_HAS_PSRAM           // Enable PSRAM support
-#define CONFIG_ARDUHAL_ESP_LOG    // Enable Arduino HAL logging
+#endif
+#ifndef BOARD_HAS_PSRAM
+#define BOARD_HAS_PSRAM // Enable PSRAM support
+#endif
+#define CONFIG_ARDUHAL_ESP_LOG // Enable Arduino HAL logging
 
 // =============================================================================
 // DEVICE CONFIGURATION
 // =============================================================================
+#ifdef BOARD_WAVESHARE_S3_CAM
+// The app treats names containing "glass" as OmiGlass (enables photo support).
+#define BLE_DEVICE_NAME "OMI Glass WS"
+#define HARDWARE_REVISION "Waveshare-ESP32-S3-CAM-OV5640"
+#else
 #define BLE_DEVICE_NAME "OMI Glass"
-#define FIRMWARE_VERSION_STRING "2.3.2"
 #define HARDWARE_REVISION "ESP32-S3-v1.0"
+#endif
+#define FIRMWARE_VERSION_STRING "2.3.2"
 #define MANUFACTURER_NAME "Based Hardware"
 
 // =============================================================================
@@ -46,7 +56,11 @@
 // =============================================================================
 #define CAMERA_FRAME_SIZE FRAMESIZE_VGA // 640x480 - optimal balance
 #define CAMERA_JPEG_QUALITY 25          // Slightly higher quality for better compression efficiency
-#define CAMERA_XCLK_FREQ 6000000        // 6MHz - reduced from 8MHz for power savings
+#ifdef BOARD_WAVESHARE_S3_CAM
+#define CAMERA_XCLK_FREQ 20000000 // OV5640 on this board is validated at 20MHz
+#else
+#define CAMERA_XCLK_FREQ 6000000 // 6MHz - reduced from 8MHz for power savings
+#endif
 #define CAMERA_FB_IN_PSRAM CAMERA_FB_IN_PSRAM
 #define CAMERA_GRAB_LATEST CAMERA_GRAB_LATEST
 
@@ -69,8 +83,13 @@ typedef enum {
     ORIENTATION_270_DEGREES = 3  // Rotated left
 } image_orientation_t;
 
+#ifdef BOARD_WAVESHARE_S3_CAM
+// Adjust after checking how the board is mounted.
+#define FIXED_IMAGE_ORIENTATION ORIENTATION_0_DEGREES
+#else
 // The device is mounted upside down, so we need to rotate 180 degrees.
 #define FIXED_IMAGE_ORIENTATION ORIENTATION_180_DEGREES
+#endif
 
 // =============================================================================
 // BLE CONFIGURATION - Power optimized for extended battery life
@@ -122,13 +141,25 @@ typedef enum {
 // =============================================================================
 // MICROPHONE CONFIGURATION - I2S PDM (XIAO ESP32S3 Sense built-in mic)
 // =============================================================================
+#ifdef BOARD_WAVESHARE_S3_CAM
+// ES7210 ADC on I2S (standard mode, ESP32 is master). Pins match the
+// Waveshare ESP32-S3-CAM schematic.
+#define MIC_I2S_MCLK_PIN 10
+#define MIC_I2S_BCLK_PIN 11
+#define MIC_I2S_WS_PIN 12
+#define MIC_I2S_DIN_PIN 13
+#define ES7210_I2C_ADDR 0x40 // 7-bit address (AD1=AD0=0)
+#define ES7210_MIC_GAIN_DB 30
+#define MIC_GAIN 1 // Analog PGA already applies gain
+#else
 // XIAO ESP32S3 Sense has built-in PDM microphone
 #define MIC_CLK_PIN 42  // PDM Clock pin (GPIO42)
 #define MIC_DATA_PIN 41 // PDM Data pin (GPIO41)
+#define MIC_GAIN 2      // Microphone gain multiplier
+#endif
 
 #define MIC_SAMPLE_RATE 16000          // 16kHz sample rate
 #define MIC_BUFFER_SAMPLES 1600        // 100ms buffer (16000 * 0.1)
-#define MIC_GAIN 2                     // Microphone gain multiplier
 #define AUDIO_RING_BUFFER_SAMPLES 8000 // 500ms of audio data
 
 // =============================================================================
@@ -214,6 +245,42 @@ typedef enum {
 // Power Button and LED Control
 #define POWER_BUTTON_PIN 1 // Custom button (GPIO1/A0) - power on/off
 #define STATUS_LED_PIN 21  // User LED (GPIO21) - status indicator
+#define POWER_BUTTON_WAKE_GPIO GPIO_NUM_1
+#endif
+
+#ifdef BOARD_WAVESHARE_S3_CAM
+// Camera pins from the Waveshare ESP32-S3-CAM-OVxxxx schematic. PWDN is on
+// the IO expander (EXIO3); SCCB shares the board I2C bus below.
+#define PWDN_GPIO_NUM -1
+#define RESET_GPIO_NUM -1
+#define XCLK_GPIO_NUM 38
+#define SIOD_GPIO_NUM -1
+#define SIOC_GPIO_NUM -1
+#define Y9_GPIO_NUM 21
+#define Y8_GPIO_NUM 39
+#define Y7_GPIO_NUM 40
+#define Y6_GPIO_NUM 42
+#define Y5_GPIO_NUM 46
+#define Y4_GPIO_NUM 48
+#define Y3_GPIO_NUM 47
+#define Y2_GPIO_NUM 45
+#define VSYNC_GPIO_NUM 17
+#define HREF_GPIO_NUM 18
+#define PCLK_GPIO_NUM 41
+
+// Shared I2C bus: ES7210, CH32V003 IO expander, camera SCCB.
+#define BOARD_I2C_PORT 1
+#define BOARD_I2C_SDA 8
+#define BOARD_I2C_SCL 7
+
+// BOOT key doubles as the power button. Holding it while plugging USB in
+// still enters download mode.
+#define POWER_BUTTON_PIN 0
+#define POWER_BUTTON_WAKE_GPIO GPIO_NUM_0
+// Status LED is on the IO expander (EXIO6), not a GPIO.
+
+// No battery sense wired on this board; report a fixed level.
+#define BATTERY_FIXED_PERCENT 100
 #endif
 
 // =============================================================================

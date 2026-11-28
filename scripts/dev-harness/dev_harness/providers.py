@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import os
+import runpy
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType
@@ -29,6 +30,8 @@ DEFAULT_NON_IDEMPOTENT_RETRIES = 0
 
 _STATEFUL_CAPABILITY_MARKERS = ("vector", "index", "webhook", "callback", "queue")
 _PROVIDER_SECRET_NAMES = (
+    "QWEN_ASR_API_KEY",
+    "DASHSCOPE_API_KEY",
     "OPENAI_API_KEY",
     "DEEPGRAM_API_KEY",
     "ANTHROPIC_API_KEY",
@@ -333,6 +336,55 @@ def provider_preflight(
     mode = provider_mode_from_env(source)
     provider_specs = specs or default_provider_specs(repo_root)
     missing: list[str] = []
+    speech = None
+    use_qwen = False
+    if mode != "offline":
+        speech = runpy.run_path(str(repo_root / "backend" / "config" / "transcription_models.py"))
+        use_qwen = speech["qwen_enabled"](source)
+    binding_host = source.get("LLM_BINDING_HOST", "").strip().rstrip("/")
+    if mode != "offline" and binding_host:
+        parsed = urlparse(binding_host)
+        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+            raise ProviderPolicyError("LLM_BINDING_HOST must be an HTTPS API base URL without credentials")
+        required_binding_models = ("LLM_BINDING_MODEL",) if use_qwen else ("LLM_BINDING_MODEL", "STT_BINDING_MODEL")
+        for name in required_binding_models:
+            if not source.get(name, "").strip():
+                missing.append(f"{name} (required by local binding)")
+        provider_specs = (
+            ProviderSpec(
+                name="local-binding",
+                credential_env="LLM_BINDING_API_KEY",
+                billing_owner="developer-local",
+                quota="developer-configured gateway",
+                data_use="developer-authorized local inputs",
+                retention="gateway policy",
+                region="gateway configured region",
+                allowed_endpoints=(f"{binding_host}/chat/completions",) if use_qwen else (
+                    f"{binding_host}/chat/completions", f"{binding_host}/audio/transcriptions"
+                ),
+                allowed_capabilities=("llm.chat",) if use_qwen else ("llm.chat", "stt.prerecorded"),
+                budget=ProviderBudget(max_requests_per_session=60, max_requests_per_day=300,
+                                      timeout_seconds=120.0, max_upload_bytes=50_000_000, max_audio_seconds=3600),
+            ),
+        )
+    if speech is not None:
+        if use_qwen:
+            config = speech["qwen_config"](require_key=False, env=source)
+            provider_specs = (*provider_specs, ProviderSpec(
+                name="qwen-asr",
+                credential_env="QWEN_ASR_API_KEY" if source.get("QWEN_ASR_API_KEY") else "DASHSCOPE_API_KEY",
+                billing_owner="developer-local",
+                quota="developer-configured Qwen account",
+                data_use="developer-authorized audio",
+                retention="Qwen service policy; temporary audio storage has bounded cleanup",
+                region="configured Qwen endpoint region",
+                allowed_endpoints=(config.chat_url, config.submit_url, config.tasks_url, config.realtime_url),
+                allowed_capabilities=("stt.prerecorded", "stt.streaming"),
+                budget=ProviderBudget(max_requests_per_session=60, max_requests_per_day=300,
+                                      timeout_seconds=config.file_timeout, max_upload_bytes=200_000_000,
+                                      max_audio_seconds=7200),
+                permits_async_jobs=True,
+            ))
     warnings: list[str] = []
     fingerprints: dict[str, str] = {}
 
@@ -356,7 +408,10 @@ def provider_preflight(
         if not spec.pricing_bounded:
             missing.append(f"{spec.name}: pricing/usage is not bounded; local harness fails closed")
             continue
-        if spec.permits_stateful_resources or spec.permits_async_jobs or spec.permits_external_files:
+        # Bounded transcription tasks are now an explicitly supported provider
+        # operation. Other durable resource creation retains the existing guard.
+        async_transcription = set(spec.allowed_capabilities) <= {"stt.prerecorded", "stt.streaming"}
+        if spec.permits_stateful_resources or spec.permits_external_files or (spec.permits_async_jobs and not async_transcription):
             missing.append(f"{spec.name}: matrix permits durable external side effects; local harness requires false")
         if spec.credential_env:
             secret = source.get(spec.credential_env, "").strip()
