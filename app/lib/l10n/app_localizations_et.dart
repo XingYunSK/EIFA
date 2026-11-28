@@ -12,7 +12,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get sessionExpiredSignInAgain => 'Seanss aegus — logige uuesti sisse.';
 
   @override
-  String get appTitle => 'Omi';
+  String get appTitle => 'Hollamuse';
 
   @override
   String get conversationTab => 'Vestlus';
@@ -300,7 +300,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get maxFilesLimit => 'Korraga saate üles laadida ainult 4 faili';
 
   @override
-  String get chatWithOmi => 'Vestlus Omi-ga';
+  String get chatWithOmi => 'Vestlus Hollamuse-ga';
 
   @override
   String get apps => 'Rakendused';
@@ -328,7 +328,7 @@ class AppLocalizationsEt extends AppLocalizations {
       'Rakenduste laadimine ebaõnnestus :(\n\nPalun kontrollige oma internetiühendust ja proovige uuesti.';
 
   @override
-  String get aboutOmi => 'Omi kohta';
+  String get aboutOmi => 'Hollamuse kohta';
 
   @override
   String get privacyPolicy => 'Privaatsuspoliitikaga';
@@ -1824,7 +1824,7 @@ class AppLocalizationsEt extends AppLocalizations {
   String get termsOfUse => 'Kasutustingimustega';
 
   @override
-  String get omiYourAiCompanion => 'Omi – teie AI kaaslane';
+  String get omiYourAiCompanion => 'Hollamuse – teie AI kaaslane';
 
   @override
   String get captureEveryMoment => 'Omi salvestab su vestlused ja kirjutab sinu eest\nkokkuvõtte ja ülesanded.';

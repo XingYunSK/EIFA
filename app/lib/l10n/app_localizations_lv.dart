@@ -12,7 +12,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get sessionExpiredSignInAgain => 'Sesija ir beigusies — pierakstieties vēlreiz.';
 
   @override
-  String get appTitle => 'Omi';
+  String get appTitle => 'Hollamuse';
 
   @override
   String get conversationTab => 'Saruna';
@@ -170,7 +170,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get couldNotAccessFile => 'Nevarēja piekļūt atlasītajam failam';
 
   @override
-  String get askOmi => 'Jautāt Omi';
+  String get askOmi => 'Jautāt Hollamuse';
 
   @override
   String get done => 'Pabeigts';
@@ -301,7 +301,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get maxFilesLimit => 'Vienlaikus var augšupielādēt tikai 4 failus';
 
   @override
-  String get chatWithOmi => 'Tērzēt ar Omi';
+  String get chatWithOmi => 'Tērzēt ar Hollamuse';
 
   @override
   String get apps => 'Lietotnes';
@@ -329,7 +329,7 @@ class AppLocalizationsLv extends AppLocalizations {
       'Nevar ielādēt lietotnes :(\n\nLūdzu, pārbaudiet interneta savienojumu un mēģiniet vēlreiz.';
 
   @override
-  String get aboutOmi => 'Par Omi';
+  String get aboutOmi => 'Par Hollamuse';
 
   @override
   String get privacyPolicy => 'Privātuma politika';
@@ -1831,7 +1831,7 @@ class AppLocalizationsLv extends AppLocalizations {
   String get termsOfUse => 'Lietošanas noteikumi';
 
   @override
-  String get omiYourAiCompanion => 'Omi – jūsu AI pavadonis';
+  String get omiYourAiCompanion => 'Hollamuse – jūsu AI pavadonis';
 
   @override
   String get captureEveryMoment => 'Omi ieraksta jūsu sarunas un jums sagatavo\nkopsavilkumu un uzdevumus.';

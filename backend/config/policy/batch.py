@@ -20,8 +20,8 @@ COHORT_SALTS = {
 }
 LEGACY_CORRELATED_COHORTS = frozenset({'first-summary', 'transcription-final-pass'})
 STT_ROUTES = frozenset({'parakeet', 'provider'})
-PROVIDER_REASONS = frozenset({'none', 'byok', 'unsupported_language'})
-PROVIDER_SERVICES = frozenset({'none', 'byok', 'soniox', 'deepgram', 'modulate'})
+PROVIDER_REASONS = frozenset({'none', 'byok', 'unsupported_language', 'configured'})
+PROVIDER_SERVICES = frozenset({'none', 'byok', 'soniox', 'deepgram', 'modulate', 'qwen'})
 _ROUTE_DEFAULTS = {'stt_route': 'parakeet', 'provider_reason': 'none', 'provider_service': 'none'}
 _UNSET = object()
 

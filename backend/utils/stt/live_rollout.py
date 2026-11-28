@@ -4,6 +4,7 @@
 from typing import TypedDict
 
 from config.policy.listen import window_allocation as window_allocation
+from config.transcription_models import qwen_enabled
 
 from config.stt_provider_policy import STTServingSurface, normalized_stt_language, parakeet_supports_language
 
@@ -21,7 +22,8 @@ def managed_chain_enabled(host: object) -> bool:
     from utils.byok import get_byok_keys
 
     return (
-        not getattr(host, 'is_multi_channel', False)
+        not qwen_enabled()
+        and not getattr(host, 'is_multi_channel', False)
         and not getattr(host, 'use_custom_stt', False)
         and not get_byok_keys()
     )

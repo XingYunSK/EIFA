@@ -133,6 +133,7 @@ RATE_POLICIES: dict[str, tuple[int, int]] = {
     "import:upload": (30, 3600),
     # STT proxy — parakeet GPU batch transcription behind the Omi auth guard
     "stt:transcribe": (60, 3600),
+    "stt:local-binding": (900, 3600),
     # Speaker tag prompts: each clip merges stored audio chunks; each answer may
     # queue voice-sample extraction. A daily set holds at most a handful.
     "review:read": (120, 3600),

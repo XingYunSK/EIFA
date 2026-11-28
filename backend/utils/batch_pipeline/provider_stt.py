@@ -70,14 +70,14 @@ ABANDON_SECONDS = 900.0
 FUNDING_RETRY_SECONDS = 60.0
 
 SttRouteName = Literal['parakeet', 'provider']
-ProviderReason = Literal['none', 'byok', 'unsupported_language']
-ProviderService = Literal['none', 'byok', 'soniox', 'deepgram', 'modulate']
+ProviderReason = Literal['none', 'byok', 'unsupported_language', 'configured']
+ProviderService = Literal['none', 'byok', 'soniox', 'deepgram', 'modulate', 'qwen']
 _ROUTES = frozenset({'parakeet', 'provider'})
-_PROVIDER_REASONS = frozenset({'none', 'byok', 'unsupported_language'})
-_SERVICES = frozenset({'none', 'byok', 'soniox', 'deepgram', 'modulate'})
+_PROVIDER_REASONS = frozenset({'none', 'byok', 'unsupported_language', 'configured'})
+_SERVICES = frozenset({'none', 'byok', 'soniox', 'deepgram', 'modulate', 'qwen'})
 # Services this stage can actually call. Soniox and Deepgram are not serving
 # pre-recorded providers (utils.stt.pre_recorded.get_prerecorded_provider).
-_CALLABLE_SERVICES = frozenset({'modulate'})
+_CALLABLE_SERVICES = frozenset({'modulate', 'qwen'})
 
 
 @dataclass(frozen=True)
@@ -112,6 +112,10 @@ def resolve_route(language: str | None, *, byok: bool = False) -> SttRoute:
     re-hold the unit (contract (c): admission decides once).
     """
     normalized = normalized_stt_language(language) or 'multi'
+    from config.transcription_models import qwen_enabled
+
+    if qwen_enabled():
+        return SttRoute('provider', 'byok' if byok else 'configured', 'qwen', normalized[:16])
     if normalized in PARAKEET_SUPPORTED_LANGUAGES_BY_MODEL[PARAKEET_MODEL]:
         return SttRoute('parakeet', 'byok' if byok else 'none', 'none', normalized)
     return SttRoute('provider', 'byok' if byok else 'unsupported_language', 'modulate', normalized[:16])
@@ -299,19 +303,20 @@ def transcribe(item: WorkItem, language: str | None, inspected: tuple, *, servic
     from diarizer.batch_pipeline import validate_words
 
     # Deferred: the provider module's encryption import needs runtime secrets.
-    from utils.stt.pre_recorded import modulate_prerecorded_from_bytes
+    from utils.stt.pre_recorded import modulate_prerecorded_from_bytes, QwenPrerecordedProvider
 
     pcm, duration, spans = inspected
-    if service != 'modulate':
+    if service not in _CALLABLE_SERVICES:
         raise RecoveryFailure('provider', 'provider_failed')
     output = io.BytesIO()
     with wave.open(output, 'wb') as clean:
         clean.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
         clean.writeframes(pcm)
+    transcribe = QwenPrerecordedProvider().transcribe_bytes if service == 'qwen' else modulate_prerecorded_from_bytes
     response = at_stage(
         'provider',
         'provider_failed',
-        lambda: modulate_prerecorded_from_bytes(output.getvalue(), language=language, return_language=True, attempts=2),
+        lambda: transcribe(output.getvalue(), language=language, return_language=True, attempts=2),
     )
 
     def validate_response():

@@ -198,7 +198,7 @@ abstract class AppLocalizations {
   /// The app title displayed in various places
   ///
   /// In en, this message translates to:
-  /// **'Omi'**
+  /// **'Hollamuse'**
   String get appTitle;
 
   /// Tab label for conversation summary
@@ -432,7 +432,7 @@ abstract class AppLocalizations {
   /// Hint text for creating a person
   ///
   /// In en, this message translates to:
-  /// **'Create a new person and train Omi to recognize their speech too!'**
+  /// **'Create a new person and train Hollamuse to recognize their speech too!'**
   String get createPersonHint;
 
   /// Speech profile setting
@@ -504,7 +504,7 @@ abstract class AppLocalizations {
   /// Shortcut to ask Omi a question
   ///
   /// In en, this message translates to:
-  /// **'Ask Omi'**
+  /// **'Ask Hollamuse'**
   String get askOmi;
 
   /// Status when download is done
@@ -696,7 +696,7 @@ abstract class AppLocalizations {
   /// Loading text when clearing chat
   ///
   /// In en, this message translates to:
-  /// **'Deleting your messages from Omi\'s memory…'**
+  /// **'Deleting your messages from Hollamuse\'s memory…'**
   String get deletingMessages;
 
   /// Snackbar message for copied text
@@ -756,7 +756,7 @@ abstract class AppLocalizations {
   /// Chat share subject
   ///
   /// In en, this message translates to:
-  /// **'Chat with Omi'**
+  /// **'Chat with Hollamuse'**
   String get chatWithOmi;
 
   /// Navigation label for apps page
@@ -810,7 +810,7 @@ abstract class AppLocalizations {
   /// About page title
   ///
   /// In en, this message translates to:
-  /// **'About Omi'**
+  /// **'About Hollamuse'**
   String get aboutOmi;
 
   /// Link text for Privacy Policy
@@ -1008,7 +1008,7 @@ abstract class AppLocalizations {
   /// Toggle in device settings that controls whether the mobile app responds to Omi button actions
   ///
   /// In en, this message translates to:
-  /// **'Omi Button Actions'**
+  /// **'Hollamuse Button Actions'**
   String get omiButtonActions;
 
   /// Device settings menu item
@@ -1044,7 +1044,7 @@ abstract class AppLocalizations {
   /// Mac app download link
   ///
   /// In en, this message translates to:
-  /// **'Get Omi for Mac'**
+  /// **'Get Hollamuse for Mac'**
   String get getOmiForMac;
 
   /// Referral program menu item
@@ -1206,7 +1206,7 @@ abstract class AppLocalizations {
   /// Message shown when device is disconnected
   ///
   /// In en, this message translates to:
-  /// **'Your Omi has been disconnected 😔'**
+  /// **'Your Hollamuse has been disconnected 😔'**
   String get deviceDisconnectedMessage;
 
   /// Message shown after device is unpaired
@@ -1236,7 +1236,7 @@ abstract class AppLocalizations {
   /// Message encouraging user to connect device
   ///
   /// In en, this message translates to:
-  /// **'Connect your Omi device to access\ndevice settings and customization'**
+  /// **'Connect your Hollamuse device to access\ndevice settings and customization'**
   String get connectDeviceMessage;
 
   /// Device information section header
@@ -1266,7 +1266,7 @@ abstract class AppLocalizations {
   /// Dialog message when the connected device has no SD-card offline sync
   ///
   /// In en, this message translates to:
-  /// **'Offline Sync needs a connected Omi device with SD-card storage. Your current device doesn\'t support it.'**
+  /// **'Offline Sync needs a connected Hollamuse device with SD-card storage. Your current device doesn\'t support it.'**
   String get v2UndetectedMessage;
 
   /// End conversation action
@@ -1434,7 +1434,7 @@ abstract class AppLocalizations {
   /// Conversation timeout configuration subtitle
   ///
   /// In en, this message translates to:
-  /// **'How long Omi waits in silence before ending a conversation'**
+  /// **'How long Hollamuse waits in silence before ending a conversation'**
   String get conversationTimeoutConfig;
 
   /// Import data feature name
@@ -1482,7 +1482,7 @@ abstract class AppLocalizations {
   /// Usage page title
   ///
   /// In en, this message translates to:
-  /// **'Your Omi Insights'**
+  /// **'Your Hollamuse Insights'**
   String get yourOmiInsights;
 
   /// Label for today date
@@ -1518,7 +1518,7 @@ abstract class AppLocalizations {
   /// Empty state description
   ///
   /// In en, this message translates to:
-  /// **'Start a conversation with Omi\nto see your usage insights here.'**
+  /// **'Start a conversation with Hollamuse\nto see your usage insights here.'**
   String get startConversationToSeeInsights;
 
   /// Listening stat title
@@ -1530,7 +1530,7 @@ abstract class AppLocalizations {
   /// Listening stat subtitle
   ///
   /// In en, this message translates to:
-  /// **'Total time Omi has actively listened.'**
+  /// **'Total time Hollamuse has actively listened.'**
   String get listeningSubtitle;
 
   /// Understanding stat title
@@ -1608,31 +1608,31 @@ abstract class AppLocalizations {
   /// Share stats base message
   ///
   /// In en, this message translates to:
-  /// **'Sharing my Omi stats! (omi.me - your always-on AI assistant)'**
+  /// **'My Hollamuse recording stats · hollamuse.com'**
   String get shareStatsMessage;
 
   /// Share stats period: Today
   ///
   /// In en, this message translates to:
-  /// **'Today, Omi has:'**
+  /// **'Today, Hollamuse has:'**
   String get sharePeriodToday;
 
   /// Share stats period: Month
   ///
   /// In en, this message translates to:
-  /// **'This month, Omi has:'**
+  /// **'This month, Hollamuse has:'**
   String get sharePeriodMonth;
 
   /// Share stats period: Year
   ///
   /// In en, this message translates to:
-  /// **'This year, Omi has:'**
+  /// **'This year, Hollamuse has:'**
   String get sharePeriodYear;
 
   /// Share stats period: All Time
   ///
   /// In en, this message translates to:
-  /// **'So far, Omi has:'**
+  /// **'So far, Hollamuse has:'**
   String get sharePeriodAllTime;
 
   /// Share stats: listened
@@ -1680,7 +1680,7 @@ abstract class AppLocalizations {
   /// No description provided for @omiDebugLog.
   ///
   /// In en, this message translates to:
-  /// **'Omi debug log'**
+  /// **'Hollamuse debug log'**
   String get omiDebugLog;
 
   /// No description provided for @logShared.
@@ -1728,7 +1728,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportedConversations.
   ///
   /// In en, this message translates to:
-  /// **'Exported Conversations from Omi'**
+  /// **'Exported Conversations from Hollamuse'**
   String get exportedConversations;
 
   /// No description provided for @exportShared.
@@ -2040,7 +2040,7 @@ abstract class AppLocalizations {
   /// No description provided for @vocabularyHint.
   ///
   /// In en, this message translates to:
-  /// **'Omi, Callie, OpenAI'**
+  /// **'Hollamuse, Callie, OpenAI'**
   String get vocabularyHint;
 
   /// Title for device connection page
@@ -2280,7 +2280,7 @@ abstract class AppLocalizations {
   /// No description provided for @howShouldOmiCallYou.
   ///
   /// In en, this message translates to:
-  /// **'How should Omi call you?'**
+  /// **'How should Hollamuse call you?'**
   String get howShouldOmiCallYou;
 
   /// Hint text for name input field
@@ -2520,7 +2520,7 @@ abstract class AppLocalizations {
   /// No description provided for @languageForTranscription.
   ///
   /// In en, this message translates to:
-  /// **'Omi uses this language for transcription, summaries, and memories.'**
+  /// **'Hollamuse uses this language for transcription, summaries, and memories.'**
   String get languageForTranscription;
 
   /// No description provided for @singleLanguageModeInfo.
@@ -2814,7 +2814,7 @@ abstract class AppLocalizations {
   /// No description provided for @payYourSttProvider.
   ///
   /// In en, this message translates to:
-  /// **'Free in Omi. You pay your transcription provider directly.'**
+  /// **'Free in Hollamuse. You pay your transcription provider directly.'**
   String get payYourSttProvider;
 
   /// No description provided for @freeMinutesMonth.
@@ -3048,13 +3048,13 @@ abstract class AppLocalizations {
   /// Warning about device codec compatibility
   ///
   /// In en, this message translates to:
-  /// **'{device} records in a format this provider can\'t read ({reason}), so Omi\'s transcription will be used instead.'**
+  /// **'{device} records in a format this provider can\'t read ({reason}), so Hollamuse\'s transcription will be used instead.'**
   String deviceUsesCodec(String device, String reason);
 
   /// No description provided for @omiTranscription.
   ///
   /// In en, this message translates to:
-  /// **'Omi Transcription'**
+  /// **'Hollamuse Transcription'**
   String get omiTranscription;
 
   /// No description provided for @instantSpeakerLabels.
@@ -3312,7 +3312,7 @@ abstract class AppLocalizations {
   /// Explanation text for why Bluetooth is required
   ///
   /// In en, this message translates to:
-  /// **'Omi needs Bluetooth to connect to your wearable. Please enable Bluetooth and try again.'**
+  /// **'Hollamuse needs Bluetooth to connect to your wearable. Please enable Bluetooth and try again.'**
   String get bluetoothNeeded;
 
   /// Link text to contact support
@@ -3342,7 +3342,7 @@ abstract class AppLocalizations {
   /// Description for background activity permission
   ///
   /// In en, this message translates to:
-  /// **'So Omi keeps capturing when the screen is off or you switch apps.'**
+  /// **'So Hollamuse keeps capturing when the screen is off or you switch apps.'**
   String get backgroundActivityDesc;
 
   /// Title for location access permission
@@ -3354,7 +3354,7 @@ abstract class AppLocalizations {
   /// Description for location access permission
   ///
   /// In en, this message translates to:
-  /// **'So Omi can note where your conversations happened.'**
+  /// **'So Hollamuse can note where your conversations happened.'**
   String get locationAccessDesc;
 
   /// AppBar title for notifications settings page
@@ -3366,7 +3366,7 @@ abstract class AppLocalizations {
   /// Description for notifications permission
   ///
   /// In en, this message translates to:
-  /// **'So Omi can send you conversation summaries, task reminders and replies from your apps.'**
+  /// **'So Hollamuse can send you conversation summaries, task reminders and replies from your apps.'**
   String get notificationsDesc;
 
   /// Title for dialog when location services are off
@@ -3396,7 +3396,7 @@ abstract class AppLocalizations {
   /// Title for the app review prompt
   ///
   /// In en, this message translates to:
-  /// **'Loving Omi?'**
+  /// **'Loving Hollamuse?'**
   String get lovingOmi;
 
   /// Button text to defer action
@@ -3510,7 +3510,7 @@ abstract class AppLocalizations {
   /// Button text to connect specific device models
   ///
   /// In en, this message translates to:
-  /// **'Connect Omi / OmiGlass'**
+  /// **'Connect Hollamuse / OmiGlass'**
   String get connectOmiOmiGlass;
 
   /// Button text to proceed without connecting a hardware device
@@ -3546,7 +3546,7 @@ abstract class AppLocalizations {
   /// Tagline or slogan on the welcome/auth screen
   ///
   /// In en, this message translates to:
-  /// **'Speak. Transcribe. Summarize.'**
+  /// **'Capture conversations. Keep your inspiration.'**
   String get speakTranscribeSummarize;
 
   /// Button text for Apple Sign In
@@ -3576,13 +3576,13 @@ abstract class AppLocalizations {
   /// App title or branding on onboarding screen
   ///
   /// In en, this message translates to:
-  /// **'Omi – Your AI Companion'**
+  /// **'Hollamuse — Voice notes and inspiration'**
   String get omiYourAiCompanion;
 
   /// App value proposition or description
   ///
   /// In en, this message translates to:
-  /// **'Omi records your conversations and writes\nthe summary and to-dos for you.'**
+  /// **'Record your voice, read the transcript, and organize summaries and to-dos.'**
   String get captureEveryMoment;
 
   /// Title for Apple Watch setup page
@@ -3666,7 +3666,7 @@ abstract class AppLocalizations {
   /// Explanation of why language selection matters
   ///
   /// In en, this message translates to:
-  /// **'Omi uses this language for transcription, summaries, and memories.'**
+  /// **'Hollamuse uses this language for transcription, summaries, and memories.'**
   String get languageBenefits;
 
   /// Question asking for primary language
@@ -3912,7 +3912,7 @@ abstract class AppLocalizations {
   /// Dialog title for clearing memory
   ///
   /// In en, this message translates to:
-  /// **'Clear Omi\'s Memory'**
+  /// **'Clear Hollamuse\'s Memory'**
   String get clearMemoryTitle;
 
   /// Dialog content for clearing memory
@@ -3930,7 +3930,7 @@ abstract class AppLocalizations {
   /// Snackbar success message
   ///
   /// In en, this message translates to:
-  /// **'Omi\'s memory about you has been cleared'**
+  /// **'Hollamuse\'s memory about you has been cleared'**
   String get memoryClearedSuccess;
 
   /// Info message when there are no memories to delete
@@ -4236,7 +4236,7 @@ abstract class AppLocalizations {
   /// Message explaining how translation works and where to change language settings
   ///
   /// In en, this message translates to:
-  /// **'Omi translates conversations into your primary language. Update it anytime in Settings → Profiles.'**
+  /// **'Hollamuse translates conversations into your primary language. Update it anytime in Settings → Profiles.'**
   String get translationNoticeMessage;
 
   /// Error message shown when network request fails
@@ -4584,7 +4584,7 @@ abstract class AppLocalizations {
   /// Label for default Omi STT provider
   ///
   /// In en, this message translates to:
-  /// **'Omi'**
+  /// **'Hollamuse'**
   String get omiSttProvider;
 
   /// Message shown when a value is copied
@@ -4608,7 +4608,7 @@ abstract class AppLocalizations {
   /// Description for conversation timeout setting
   ///
   /// In en, this message translates to:
-  /// **'How long Omi waits in silence before ending a conversation'**
+  /// **'How long Hollamuse waits in silence before ending a conversation'**
   String get setWhenConversationsAutoEnd;
 
   /// Description for import data feature
@@ -4830,7 +4830,7 @@ abstract class AppLocalizations {
   /// Step 2: Syncing audio files
   ///
   /// In en, this message translates to:
-  /// **'Omi then syncs the audio files with the server'**
+  /// **'Hollamuse then syncs the audio files with the server'**
   String get omiSyncsAudioFiles;
 
   /// Step 3: Server processing
@@ -4848,7 +4848,7 @@ abstract class AppLocalizations {
   /// Button to complete onboarding and start using the app
   ///
   /// In en, this message translates to:
-  /// **'Start Using Omi'**
+  /// **'Start Using Hollamuse'**
   String get startUsingOmi;
 
   /// Back button text
@@ -5004,7 +5004,7 @@ abstract class AppLocalizations {
   /// Message shown when there are no tasks due today
   ///
   /// In en, this message translates to:
-  /// **'No tasks for today.\nAsk Omi for more tasks or create manually.'**
+  /// **'No tasks for today.\nAsk Hollamuse for more tasks or create manually.'**
   String get noTasksForToday;
 
   /// Header for daily score widget
@@ -5292,7 +5292,7 @@ abstract class AppLocalizations {
   /// Subtitle describing the purpose of the create app page
   ///
   /// In en, this message translates to:
-  /// **'Build and submit your custom Omi app'**
+  /// **'Build and submit your custom Hollamuse app'**
   String get buildSubmitCustomOmiApp;
 
   /// Loading message shown while app is being submitted
@@ -6120,7 +6120,7 @@ abstract class AppLocalizations {
   /// Widget title for device promotion
   ///
   /// In en, this message translates to:
-  /// **'Get Omi Device'**
+  /// **'Get a recording device'**
   String get getOmiDevice;
 
   /// Loading overlay message when reloading memories
@@ -6228,7 +6228,7 @@ abstract class AppLocalizations {
   /// Description for deleting all memories
   ///
   /// In en, this message translates to:
-  /// **'Permanently remove all memories from Omi'**
+  /// **'Permanently remove all memories from Hollamuse'**
   String get permanentlyRemoveAllMemories;
 
   /// Success message after making all memories private
@@ -6246,7 +6246,7 @@ abstract class AppLocalizations {
   /// Confirmation dialog title for clearing all memories
   ///
   /// In en, this message translates to:
-  /// **'Clear Omi\'s Memory'**
+  /// **'Clear Hollamuse\'s Memory'**
   String get clearOmisMemory;
 
   /// Confirmation message for clearing all memories
@@ -6258,13 +6258,13 @@ abstract class AppLocalizations {
   /// Success message after clearing all memories
   ///
   /// In en, this message translates to:
-  /// **'Omi\'s memory about you has been cleared'**
+  /// **'Hollamuse\'s memory about you has been cleared'**
   String get omisMemoryCleared;
 
   /// Welcome message on auth screen
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Omi'**
+  /// **'Welcome to Hollamuse'**
   String get welcomeToOmi;
 
   /// Button to sign in with Apple
@@ -6384,7 +6384,7 @@ abstract class AppLocalizations {
   /// No description provided for @tellUsHowYouWouldLikeToBeAddressed.
   ///
   /// In en, this message translates to:
-  /// **'Tell us how you\'d like to be addressed. This helps personalize your Omi experience.'**
+  /// **'Tell us how you\'d like to be addressed. This helps personalize your Hollamuse experience.'**
   String get tellUsHowYouWouldLikeToBeAddressed;
 
   /// No description provided for @charactersCount.
@@ -6408,7 +6408,7 @@ abstract class AppLocalizations {
   /// No description provided for @microphoneAccessDescription.
   ///
   /// In en, this message translates to:
-  /// **'Omi needs microphone access to record your conversations and provide transcriptions.'**
+  /// **'Hollamuse needs microphone access to record your conversations and provide transcriptions.'**
   String get microphoneAccessDescription;
 
   /// No description provided for @screenRecording.
@@ -6426,7 +6426,7 @@ abstract class AppLocalizations {
   /// No description provided for @screenRecordingDescription.
   ///
   /// In en, this message translates to:
-  /// **'Omi needs screen recording permission to capture system audio from your browser-based meetings.'**
+  /// **'Hollamuse needs screen recording permission to capture system audio from your browser-based meetings.'**
   String get screenRecordingDescription;
 
   /// No description provided for @accessibility.
@@ -6444,7 +6444,7 @@ abstract class AppLocalizations {
   /// No description provided for @accessibilityDescription.
   ///
   /// In en, this message translates to:
-  /// **'Omi needs accessibility permission to detect when you join Zoom, Meet, or Teams meetings in your browser.'**
+  /// **'Hollamuse needs accessibility permission to detect when you join Zoom, Meet, or Teams meetings in your browser.'**
   String get accessibilityDescription;
 
   /// No description provided for @pleaseWait.
@@ -6510,13 +6510,13 @@ abstract class AppLocalizations {
   /// No description provided for @teachOmiYourVoice.
   ///
   /// In en, this message translates to:
-  /// **'Teach Omi your voice'**
+  /// **'Teach Hollamuse your voice'**
   String get teachOmiYourVoice;
 
   /// No description provided for @tellOmiWhoSaidIt.
   ///
   /// In en, this message translates to:
-  /// **'Tell Omi who said it 🗣️'**
+  /// **'Tell Hollamuse who said it 🗣️'**
   String get tellOmiWhoSaidIt;
 
   /// No description provided for @payment.
@@ -6540,7 +6540,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpImproveOmiBySharing.
   ///
   /// In en, this message translates to:
-  /// **'Help improve Omi by sharing anonymized analytics data'**
+  /// **'Help improve Hollamuse by sharing anonymized analytics data'**
   String get helpImproveOmiBySharing;
 
   /// Delete account button
@@ -6588,7 +6588,7 @@ abstract class AppLocalizations {
   /// No description provided for @mcpDescription.
   ///
   /// In en, this message translates to:
-  /// **'To connect Omi with other applications to read, search, and manage your memories and conversations. Create a key to get started.'**
+  /// **'To connect Hollamuse with other applications to read, search, and manage your memories and conversations. Create a key to get started.'**
   String get mcpDescription;
 
   /// No description provided for @apiKeys.
@@ -6654,7 +6654,7 @@ abstract class AppLocalizations {
   /// No description provided for @tryLatestExperimentalFeatures.
   ///
   /// In en, this message translates to:
-  /// **'Try the latest experimental features from Omi Team.'**
+  /// **'Try the latest experimental features from Hollamuse Team.'**
   String get tryLatestExperimentalFeatures;
 
   /// No description provided for @transcriptionServiceDiagnosticStatus.
@@ -6786,7 +6786,7 @@ abstract class AppLocalizations {
   /// No description provided for @letOmiChooseAutomatically.
   ///
   /// In en, this message translates to:
-  /// **'Let Omi choose the best app automatically'**
+  /// **'Let Hollamuse choose the best app automatically'**
   String get letOmiChooseAutomatically;
 
   /// No description provided for @deleteConversationConfirmation.
@@ -7020,7 +7020,7 @@ abstract class AppLocalizations {
   /// Credit line for translations
   ///
   /// In en, this message translates to:
-  /// **'translated by Omi'**
+  /// **'translated by Hollamuse'**
   String get translatedByOmi;
 
   /// Back button text
@@ -7134,7 +7134,7 @@ abstract class AppLocalizations {
   /// Custom vocabulary description
   ///
   /// In en, this message translates to:
-  /// **'Add words that Omi should recognize during transcription.'**
+  /// **'Add words that Hollamuse should recognize during transcription.'**
   String get addWordsDescription;
 
   /// Text field hint for vocabulary input
@@ -7272,7 +7272,7 @@ abstract class AppLocalizations {
   /// No description provided for @connectOmiWithAI.
   ///
   /// In en, this message translates to:
-  /// **'Connect Omi with AI assistants'**
+  /// **'Connect Hollamuse with AI assistants'**
   String get connectOmiWithAI;
 
   /// No description provided for @noAPIKeys.
@@ -7770,19 +7770,19 @@ abstract class AppLocalizations {
   /// Dialog title for API keys info
   ///
   /// In en, this message translates to:
-  /// **'Omi API Keys'**
+  /// **'Hollamuse API Keys'**
   String get omiApiKeys;
 
   /// Description of what API keys are used for
   ///
   /// In en, this message translates to:
-  /// **'API Keys are used for authentication when your app communicates with the Omi server. They allow your application to create memories and access other Omi services securely.'**
+  /// **'API Keys are used for authentication when your app communicates with the Hollamuse server. They allow your application to create memories and access other Hollamuse services securely.'**
   String get apiKeysDescription;
 
   /// Tooltip for API keys info button
   ///
   /// In en, this message translates to:
-  /// **'About Omi API Keys'**
+  /// **'About Hollamuse API Keys'**
   String get aboutOmiApiKeys;
 
   /// Label shown above newly created API key
@@ -8388,7 +8388,7 @@ abstract class AppLocalizations {
   /// Feature: ask Omi anything
   ///
   /// In en, this message translates to:
-  /// **'Ask Omi anything about your life'**
+  /// **'Ask Hollamuse anything about your life'**
   String get askOmiAnything;
 
   /// Feature: unlock infinite memory
@@ -8664,7 +8664,7 @@ abstract class AppLocalizations {
   /// Fallback text for share stats when period is unknown
   ///
   /// In en, this message translates to:
-  /// **'Omi has:'**
+  /// **'Hollamuse has:'**
   String get omiHas;
 
   /// Message shown when all premium minutes are used
@@ -9342,7 +9342,7 @@ abstract class AppLocalizations {
   /// The Omi app/assistant name shown in chat app selection
   ///
   /// In en, this message translates to:
-  /// **'Omi'**
+  /// **'Hollamuse'**
   String get omiAppName;
 
   /// Text shown to expand collapsed content, with down arrow
@@ -9594,7 +9594,7 @@ abstract class AppLocalizations {
   /// Description for custom vocabulary section
   ///
   /// In en, this message translates to:
-  /// **'Add words that Omi should recognize during transcription.'**
+  /// **'Add words that Hollamuse should recognize during transcription.'**
   String get addVocabularyDescription;
 
   /// Placeholder hint for vocabulary input field
@@ -9900,7 +9900,7 @@ abstract class AppLocalizations {
   /// Subtitle on the intro card
   ///
   /// In en, this message translates to:
-  /// **'Omi Life Recap'**
+  /// **'Hollamuse Life Recap'**
   String get wrappedOmiLifeRecap;
 
   /// Instruction text on intro card
@@ -9912,7 +9912,7 @@ abstract class AppLocalizations {
   /// Text shared when sharing wrapped images
   ///
   /// In en, this message translates to:
-  /// **'My 2025, remembered by Omi ✨ omi.me/wrapped'**
+  /// **'My 2025, remembered by Hollamuse'**
   String get wrappedShareText;
 
   /// Error message when sharing fails
@@ -9954,7 +9954,7 @@ abstract class AppLocalizations {
   /// Subtitle text for shareable image
   ///
   /// In en, this message translates to:
-  /// **'remembered by Omi'**
+  /// **'remembered by Hollamuse'**
   String get wrappedRememberedByOmi;
 
   /// Label for the most fun day in memorable days
@@ -10380,7 +10380,7 @@ abstract class AppLocalizations {
   /// Description for notification frequency control
   ///
   /// In en, this message translates to:
-  /// **'Control how often Omi sends you proactive notifications.'**
+  /// **'Control how often Hollamuse sends you proactive notifications.'**
   String get controlNotificationFrequency;
 
   /// Label for your score button
@@ -10428,7 +10428,7 @@ abstract class AppLocalizations {
   /// Description text for notification frequency section
   ///
   /// In en, this message translates to:
-  /// **'Control how often Omi sends you proactive notifications and reminders.'**
+  /// **'Control how often Hollamuse sends you proactive notifications and reminders.'**
   String get notificationFrequencyDescription;
 
   /// Label for slider minimum value
@@ -10788,7 +10788,7 @@ abstract class AppLocalizations {
   /// Empty state description for recordings
   ///
   /// In en, this message translates to:
-  /// **'Audio from your Omi device will appear here'**
+  /// **'Audio from your Hollamuse device will appear here'**
   String get audioFromOmiWillAppearHere;
 
   /// Menu item to delete processed files
@@ -11268,7 +11268,7 @@ abstract class AppLocalizations {
   /// Description of Omi transcription features
   ///
   /// In en, this message translates to:
-  /// **'Omi\'s live transcription is built for real-time conversations and labels who said what.'**
+  /// **'Hollamuse\'s live transcription is built for real-time conversations and labels who said what.'**
   String get omiTranscriptionOptimized;
 
   /// Reset button label
@@ -11436,7 +11436,7 @@ abstract class AppLocalizations {
   /// Intro text for setup questions page
   ///
   /// In en, this message translates to:
-  /// **'Help us improve Omi by answering a few questions.  🫶 💜'**
+  /// **'Help us improve Hollamuse by answering a few questions.  🫶 💜'**
   String get setupQuestionsIntro;
 
   /// Question about profession
@@ -11448,7 +11448,7 @@ abstract class AppLocalizations {
   /// Question about Omi usage location
   ///
   /// In en, this message translates to:
-  /// **'2. Where do you plan to use your Omi?'**
+  /// **'2. Where do you plan to use your Hollamuse?'**
   String get setupQuestionUsage;
 
   /// Question about age range
@@ -12390,25 +12390,25 @@ abstract class AppLocalizations {
   /// No description provided for @batteryFullyChargedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Omi is fully charged'**
+  /// **'Hollamuse is fully charged'**
   String get batteryFullyChargedTitle;
 
   /// No description provided for @batteryFullyChargedBody.
   ///
   /// In en, this message translates to:
-  /// **'Your Omi device is fully charged. Feel free to unplug!'**
+  /// **'Your Hollamuse device is fully charged. Feel free to unplug!'**
   String get batteryFullyChargedBody;
 
   /// Title for device disconnected notification
   ///
   /// In en, this message translates to:
-  /// **'Your Omi Device Disconnected'**
+  /// **'Your Hollamuse Device Disconnected'**
   String get deviceDisconnectedNotificationTitle;
 
   /// Body text for device disconnected notification
   ///
   /// In en, this message translates to:
-  /// **'Please reconnect to continue using your Omi.'**
+  /// **'Please reconnect to continue using your Hollamuse.'**
   String get deviceDisconnectedNotificationBody;
 
   /// Title for firmware update available dialog
@@ -12486,7 +12486,7 @@ abstract class AppLocalizations {
   /// Notification title for omi app messages
   ///
   /// In en, this message translates to:
-  /// **'Omi says'**
+  /// **'Hollamuse says'**
   String get omiSays;
 
   /// Migration start message when analyzing data
@@ -12936,7 +12936,7 @@ abstract class AppLocalizations {
   /// Button text to connect Omi device
   ///
   /// In en, this message translates to:
-  /// **'Connect Omi Device'**
+  /// **'Connect Hollamuse Device'**
   String get connectOmiDevice;
 
   /// Dialog description when switching from unlimited plan
@@ -12990,7 +12990,7 @@ abstract class AppLocalizations {
   /// Tab title for Omi transcription source option
   ///
   /// In en, this message translates to:
-  /// **'Omi'**
+  /// **'Hollamuse'**
   String get transcriptionSourceOmi;
 
   /// Placeholder text for the price input field showing a sample price format
@@ -13026,7 +13026,7 @@ abstract class AppLocalizations {
   /// Title for action item reminder notifications
   ///
   /// In en, this message translates to:
-  /// **'Omi Reminder'**
+  /// **'Hollamuse Reminder'**
   String get actionItemReminderTitle;
 
   /// Notification title when a device disconnects
@@ -13074,7 +13074,7 @@ abstract class AppLocalizations {
   /// Onboarding step description for sign in
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Omi'**
+  /// **'Welcome to Hollamuse'**
   String get onboardingWelcomeToOmi;
 
   /// Onboarding step description for name entry
@@ -14640,7 +14640,7 @@ abstract class AppLocalizations {
   /// Description for onboarding memory graph preview step
   ///
   /// In en, this message translates to:
-  /// **'This map updates as Omi learns from your conversations.'**
+  /// **'This map updates as Hollamuse learns from your conversations.'**
   String get onboardingWhatIKnowAboutYouDescription;
 
   /// Title for the API environment switcher in developer settings
@@ -14736,7 +14736,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneCallsWithOmi.
   ///
   /// In en, this message translates to:
-  /// **'Phone Calls with Omi'**
+  /// **'Phone Calls with Hollamuse'**
   String get phoneCallsWithOmi;
 
   /// No description provided for @phoneCallsSubtitle.
@@ -15126,7 +15126,7 @@ abstract class AppLocalizations {
   /// Subtitle explaining phone calls feature on upsell sheet
   ///
   /// In en, this message translates to:
-  /// **'Make calls through Omi and get real-time transcription, automatic summaries, and more. Available exclusively for Unlimited plan subscribers.'**
+  /// **'Make calls through Hollamuse and get real-time transcription, automatic summaries, and more. Available exclusively for Unlimited plan subscribers.'**
   String get phoneCallsUpsellSubtitle;
 
   /// Phone calls upsell feature 1
@@ -15348,7 +15348,7 @@ abstract class AppLocalizations {
   /// No description provided for @fairUseAboutBody.
   ///
   /// In en, this message translates to:
-  /// **'Omi is designed for personal conversations, meetings, and live interactions. Usage is measured by time spent speaking, not time connected. If your usage is far above normal personal use, you\'ll get a warning first. Continued heavy use can slow down or limit transcription.'**
+  /// **'Hollamuse is designed for personal conversations, meetings, and live interactions. Usage is measured by time spent speaking, not time connected. If your usage is far above normal personal use, you\'ll get a warning first. Continued heavy use can slow down or limit transcription.'**
   String get fairUseAboutBody;
 
   /// Snackbar message when case reference is copied to clipboard
@@ -15408,7 +15408,7 @@ abstract class AppLocalizations {
   /// No description provided for @improveConnectionContent.
   ///
   /// In en, this message translates to:
-  /// **'We\'ve improved how Omi stays connected to your device. To activate this, please go to the Device Info page, tap \"Disconnect Device\", and then pair your device again.'**
+  /// **'We\'ve improved how Hollamuse stays connected to your device. To activate this, please go to the Device Info page, tap \"Disconnect Device\", and then pair your device again.'**
   String get improveConnectionContent;
 
   /// No description provided for @improveConnectionAction.
@@ -15426,7 +15426,7 @@ abstract class AppLocalizations {
   /// Label for device storage tier in sync pipeline
   ///
   /// In en, this message translates to:
-  /// **'Omi\'s Storage'**
+  /// **'Hollamuse\'s Storage'**
   String get omisStorage;
 
   /// Label for phone storage tier in sync pipeline
@@ -15498,7 +15498,7 @@ abstract class AppLocalizations {
   /// Description of phone storage in sync info sheet
   ///
   /// In en, this message translates to:
-  /// **'When Omi reconnects, recordings are automatically transferred to your phone as a temporary holding area before uploading.'**
+  /// **'When Hollamuse reconnects, recordings are automatically transferred to your phone as a temporary holding area before uploading.'**
   String get phoneStorageDesc;
 
   /// Description of cloud storage in sync info sheet
@@ -15552,13 +15552,13 @@ abstract class AppLocalizations {
   /// Description text shown at the bottom of the permissions page
   ///
   /// In en, this message translates to:
-  /// **'Omi uses these to connect to your device, record audio, keep working in the background, send reminders, and note where conversations happened.'**
+  /// **'Hollamuse uses these to connect to your device, record audio, keep working in the background, send reminders, and note where conversations happened.'**
   String get permissionsPageDescription;
 
   /// Description for the permissions interstitial screen
   ///
   /// In en, this message translates to:
-  /// **'Omi needs a few permissions to work properly. Please grant them to continue.'**
+  /// **'Hollamuse needs a few permissions to work properly. Please grant them to continue.'**
   String get permissionsRequiredDescription;
 
   /// Title for the permissions interstitial screen
@@ -15750,7 +15750,7 @@ abstract class AppLocalizations {
   /// Feedback title when cancel reason is not using enough
   ///
   /// In en, this message translates to:
-  /// **'What would make you use Omi more?'**
+  /// **'What would make you use Hollamuse more?'**
   String get feedbackTitleNotUsing;
 
   /// Feedback subtitle for too expensive
@@ -15786,7 +15786,7 @@ abstract class AppLocalizations {
   /// Feedback subtitle for not using enough
   ///
   /// In en, this message translates to:
-  /// **'We want to make Omi more useful for you.'**
+  /// **'We want to make Hollamuse more useful for you.'**
   String get feedbackSubtitleNotUsing;
 
   /// No description provided for @deviceDiagnostics.
@@ -16182,7 +16182,7 @@ abstract class AppLocalizations {
   /// No description provided for @appleHealthManageNote.
   ///
   /// In en, this message translates to:
-  /// **'Omi accesses Apple Health through Apple\'s HealthKit framework. You can revoke access anytime in iOS Settings.'**
+  /// **'Hollamuse accesses Apple Health through Apple\'s HealthKit framework. You can revoke access anytime in iOS Settings.'**
   String get appleHealthManageNote;
 
   /// No description provided for @appleHealthConnectCta.
@@ -16212,7 +16212,7 @@ abstract class AppLocalizations {
   /// No description provided for @appleHealthFeatureChatDesc.
   ///
   /// In en, this message translates to:
-  /// **'Ask Omi about your steps, sleep, heart rate, and workouts.'**
+  /// **'Ask Hollamuse about your steps, sleep, heart rate, and workouts.'**
   String get appleHealthFeatureChatDesc;
 
   /// No description provided for @appleHealthFeatureReadOnlyTitle.
@@ -16224,7 +16224,7 @@ abstract class AppLocalizations {
   /// No description provided for @appleHealthFeatureReadOnlyDesc.
   ///
   /// In en, this message translates to:
-  /// **'Omi never writes to Apple Health or modifies your data.'**
+  /// **'Hollamuse never writes to Apple Health or modifies your data.'**
   String get appleHealthFeatureReadOnlyDesc;
 
   /// No description provided for @appleHealthFeatureSecureTitle.
@@ -16236,7 +16236,7 @@ abstract class AppLocalizations {
   /// No description provided for @appleHealthFeatureSecureDesc.
   ///
   /// In en, this message translates to:
-  /// **'Your Apple Health data syncs privately to your Omi account.'**
+  /// **'Your Apple Health data syncs privately to your Hollamuse account.'**
   String get appleHealthFeatureSecureDesc;
 
   /// No description provided for @appleHealthDeniedTitle.
@@ -16248,7 +16248,7 @@ abstract class AppLocalizations {
   /// No description provided for @appleHealthDeniedBody.
   ///
   /// In en, this message translates to:
-  /// **'Omi doesn\'t have permission to read your Apple Health data. Enable it in iOS Settings → Privacy & Security → Health → Omi.'**
+  /// **'Hollamuse doesn\'t have permission to read your Apple Health data. Enable it in iOS Settings → Privacy & Security → Health → Hollamuse.'**
   String get appleHealthDeniedBody;
 
   /// Title on delete-account flow reason step
@@ -16260,7 +16260,7 @@ abstract class AppLocalizations {
   /// Subtitle on delete-account flow reason step
   ///
   /// In en, this message translates to:
-  /// **'Your feedback helps us improve Omi for everyone.'**
+  /// **'Your feedback helps us improve Hollamuse for everyone.'**
   String get deleteFlowReasonSubtitle;
 
   /// Delete reason option
@@ -16308,7 +16308,7 @@ abstract class AppLocalizations {
   /// Interstitial offered when the delete reason is taking a break or technical issues
   ///
   /// In en, this message translates to:
-  /// **'Pause Omi Instead?'**
+  /// **'Pause Hollamuse Instead?'**
   String get deletePauseInsteadTitle;
 
   /// Subtitle of the pause-instead interstitial
@@ -16338,7 +16338,7 @@ abstract class AppLocalizations {
   /// Primary action of the pause-instead interstitial
   ///
   /// In en, this message translates to:
-  /// **'Pause Omi'**
+  /// **'Pause Hollamuse'**
   String get pauseOmiButton;
 
   /// Secondary action of the pause-instead interstitial; continues the delete flow
@@ -16356,7 +16356,7 @@ abstract class AppLocalizations {
   /// Subtitle on delete-account flow feedback step
   ///
   /// In en, this message translates to:
-  /// **'What would have made Omi work for you?'**
+  /// **'What would have made Hollamuse work for you?'**
   String get deleteFlowFeedbackSubtitle;
 
   /// TextField hint on delete feedback step
@@ -16596,19 +16596,19 @@ abstract class AppLocalizations {
   /// No description provided for @chatQuotaSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'AI chat messages used with Omi this month.'**
+  /// **'AI chat messages used with Hollamuse this month.'**
   String get chatQuotaSubtitle;
 
   /// AI reply message shown when user exceeds chat quota
   ///
   /// In en, this message translates to:
-  /// **'You\'ve hit your monthly limit. Upgrade to keep chatting with Omi without restrictions.'**
+  /// **'You\'ve hit your monthly limit. Upgrade to keep chatting with Hollamuse without restrictions.'**
   String get chatQuotaExceededReply;
 
   /// Voice response audio feature title
   ///
   /// In en, this message translates to:
-  /// **'Speak Omi responses aloud'**
+  /// **'Speak Hollamuse responses aloud'**
   String get voiceResponseAudio;
 
   /// Voice response mode setting row title
@@ -16674,7 +16674,7 @@ abstract class AppLocalizations {
   /// iOS home screen quick action: opens chat page
   ///
   /// In en, this message translates to:
-  /// **'Ask Omi Anything'**
+  /// **'Ask Hollamuse Anything'**
   String get quickActionAskOmi;
 
   /// Label for the Record button on the home page app bar
@@ -16884,7 +16884,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncStatusUploaded.
   ///
   /// In en, this message translates to:
-  /// **'Uploaded · processing on Omi'**
+  /// **'Uploaded · processing on Hollamuse'**
   String get syncStatusUploaded;
 
   /// No description provided for @deleteWhileProcessingTitle.
@@ -16896,7 +16896,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteWhileProcessingMessage.
   ///
   /// In en, this message translates to:
-  /// **'This recording is uploaded but Omi is still creating the conversation. If you delete it now and processing fails, it can\'t be recovered. Delete anyway?'**
+  /// **'This recording is uploaded but Hollamuse is still creating the conversation. If you delete it now and processing fails, it can\'t be recovered. Delete anyway?'**
   String get deleteWhileProcessingMessage;
 
   /// No description provided for @syncCardAllBackedUp.
@@ -16914,7 +16914,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncCardProcessing.
   ///
   /// In en, this message translates to:
-  /// **'Processing on Omi…'**
+  /// **'Processing on Hollamuse…'**
   String get syncCardProcessing;
 
   /// No description provided for @syncCardWaitingInternet.
@@ -16932,7 +16932,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncFlowIntro.
   ///
   /// In en, this message translates to:
-  /// **'Recordings are transferred from your device to this phone and stored locally, then uploaded to Omi\'s server where they\'re transcribed and turned into conversations.'**
+  /// **'Recordings are transferred from your device to this phone and stored locally, then uploaded to Hollamuse\'s server where they\'re transcribed and turned into conversations.'**
   String get syncFlowIntro;
 
   /// No description provided for @syncStepUpload.
@@ -16944,7 +16944,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncStepUploadDesc.
   ///
   /// In en, this message translates to:
-  /// **'Your recording is sent to Omi\'s server'**
+  /// **'Your recording is sent to Hollamuse\'s server'**
   String get syncStepUploadDesc;
 
   /// No description provided for @syncStepProcess.
@@ -16956,7 +16956,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncStepProcessDesc.
   ///
   /// In en, this message translates to:
-  /// **'Omi turns the audio into a conversation'**
+  /// **'Hollamuse turns the audio into a conversation'**
   String get syncStepProcessDesc;
 
   /// No description provided for @syncStepBackedUp.
@@ -16986,7 +16986,7 @@ abstract class AppLocalizations {
   /// Top status card: phase title when uploading audio batches to Omi (sub-line shows X of Y)
   ///
   /// In en, this message translates to:
-  /// **'Uploading to Omi'**
+  /// **'Uploading to Hollamuse'**
   String get syncCardUploadingTitle;
 
   /// Top status card: phase title when downloading recordings from the Omi device over BLE/Wi-Fi
@@ -17052,7 +17052,7 @@ abstract class AppLocalizations {
   /// Status card line when the backend stale-guard has flagged queued jobs (i.e. workers are saturated, not the user being rate-limited). Distinct from the 429 fair-use case.
   ///
   /// In en, this message translates to:
-  /// **'Omi servers are busy — your recordings will sync once capacity returns'**
+  /// **'Hollamuse servers are busy — your recordings will sync once capacity returns'**
   String get syncCardBackendBusy;
 
   /// Shown when the device firmware revision cannot be read over BLE, so an OTA update offer would be unreliable.
@@ -17088,13 +17088,13 @@ abstract class AppLocalizations {
   /// Subtitle explaining the background mode toggle
   ///
   /// In en, this message translates to:
-  /// **'Keep your Omi recording even when the app is fully closed.'**
+  /// **'Keep your Hollamuse recording even when the app is fully closed.'**
   String get backgroundModeDescription;
 
   /// Warning shown in Background Mode sheet when no device with a native BLE audio route is connected
   ///
   /// In en, this message translates to:
-  /// **'Background Mode is not available because no compatible device is connected. Connect an Omi, OpenGlass, or Friend Pendant device to use this feature.'**
+  /// **'Background Mode is not available because no compatible device is connected. Connect an Hollamuse, OpenGlass, or Friend Pendant device to use this feature.'**
   String get backgroundModeUnavailable;
 
   /// No description provided for @regenerateRecap.
@@ -17130,13 +17130,13 @@ abstract class AppLocalizations {
   /// Title of the dialog shown when a third-party (custom) STT user manually syncs offline recordings
   ///
   /// In en, this message translates to:
-  /// **'Sync uses Omi transcription'**
+  /// **'Sync uses Hollamuse transcription'**
   String get syncCustomSttWarningTitle;
 
   /// Body warning that syncing transcribes on Omi servers and counts toward the plan limit
   ///
   /// In en, this message translates to:
-  /// **'You use your own transcription provider. Syncing these recordings transcribes them on Omi\'s servers instead, and they count toward your plan\'s transcription limit.'**
+  /// **'You use your own transcription provider. Syncing these recordings transcribes them on Hollamuse\'s servers instead, and they count toward your plan\'s transcription limit.'**
   String get syncCustomSttWarningMessage;
 
   /// Title for the 'transcribe later' capture-mode toggle in device settings
@@ -17154,7 +17154,7 @@ abstract class AppLocalizations {
   /// Caveat note shown in the Transcribe Later sheet
   ///
   /// In en, this message translates to:
-  /// **'Works with the phone microphone and Omi or Limitless wearables. Audio stays on your phone until you choose to upload it.'**
+  /// **'Works with the phone microphone and Hollamuse or Limitless wearables. Audio stays on your phone until you choose to upload it.'**
   String get transcribeLaterNote;
 
   /// Warning shown when storage is too low to keep recording in Transcribe Later mode
@@ -17244,13 +17244,13 @@ abstract class AppLocalizations {
   /// Row label that opens the interactive Omi device tutorial (Settings and the connected-device page)
   ///
   /// In en, this message translates to:
-  /// **'How to Use Your Omi'**
+  /// **'How to Use Your Hollamuse'**
   String get deviceTutorial;
 
   /// Tutorial step 1 title — prompts the user to speak into the Omi device for the live-transcription demo
   ///
   /// In en, this message translates to:
-  /// **'Speak Into Your Omi'**
+  /// **'Speak Into Your Hollamuse'**
   String get deviceOnboardingTranscriptionTitle;
 
   /// Tutorial step 1 subtitle — explains that spoken words appear in real time
@@ -17274,7 +17274,7 @@ abstract class AppLocalizations {
   /// Tutorial step 2 title — prompts the user to ask Omi a voice question with a single button press
   ///
   /// In en, this message translates to:
-  /// **'Ask Omi a Question'**
+  /// **'Ask Hollamuse a Question'**
   String get deviceOnboardingAskQuestionTitle;
 
   /// Tutorial step 2 subtitle — instructions for the single-press ask-a-question flow
@@ -17400,7 +17400,7 @@ abstract class AppLocalizations {
   /// Tutorial step 4 prompt encouraging the user to double-tap the device
   ///
   /// In en, this message translates to:
-  /// **'Try it now! Double tap your Omi'**
+  /// **'Try it now! Double tap your Hollamuse'**
   String get deviceOnboardingTryDoubleTap;
 
   /// Onboarding tutorial primary button label to advance to the next step
@@ -17418,7 +17418,7 @@ abstract class AppLocalizations {
   /// Onboarding intro screen title shown before the device tutorial steps
   ///
   /// In en, this message translates to:
-  /// **'Get to Know Your Omi'**
+  /// **'Get to Know Your Hollamuse'**
   String get deviceOnboardingIntroTitle;
 
   /// Onboarding intro screen subtitle explaining the tutorial
@@ -17502,7 +17502,7 @@ abstract class AppLocalizations {
   /// No description provided for @raybanMetaSetupDescription.
   ///
   /// In en, this message translates to:
-  /// **'Use your Ray-Ban Meta glasses as your Omi capture device for conversations and visual context. Omi will open the Meta AI app to link your glasses.'**
+  /// **'Use your Ray-Ban Meta glasses as your Hollamuse capture device for conversations and visual context. Hollamuse will open the Meta AI app to link your glasses.'**
   String get raybanMetaSetupDescription;
 
   /// No description provided for @raybanMetaOpenMetaAI.
@@ -17532,7 +17532,7 @@ abstract class AppLocalizations {
   /// No description provided for @raybanMetaCameraExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Omi uses your glasses camera to add photos to your conversations. You can skip this and use audio only.'**
+  /// **'Hollamuse uses your glasses camera to add photos to your conversations. You can skip this and use audio only.'**
   String get raybanMetaCameraExplanation;
 
   /// No description provided for @raybanMetaSkipForNow.
@@ -17550,7 +17550,7 @@ abstract class AppLocalizations {
   /// No description provided for @raybanMetaAudioOnlyExplanation.
   ///
   /// In en, this message translates to:
-  /// **'This version of Omi can use your glasses microphone over Bluetooth. Photo capture needs the Meta developer build of Omi.'**
+  /// **'This version of Hollamuse can use your glasses microphone over Bluetooth. Photo capture needs the Meta developer build of Hollamuse.'**
   String get raybanMetaAudioOnlyExplanation;
 
   /// No description provided for @raybanMetaMusicPauseNote.
@@ -17952,7 +17952,7 @@ abstract class AppLocalizations {
   /// Explains how to choose the glasses microphone and the Bluetooth HFP music tradeoff
   ///
   /// In en, this message translates to:
-  /// **'Select the Bluetooth microphone for your glasses. Music pauses while Omi uses it.'**
+  /// **'Select the Bluetooth microphone for your glasses. Music pauses while Hollamuse uses it.'**
   String get rayBanMetaMicPickerDescription;
 
   /// Empty state when iOS reports no Bluetooth HFP microphone inputs
@@ -17976,7 +17976,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncStatusTooOld.
   ///
   /// In en, this message translates to:
-  /// **'Too old to sync — Omi can\'t accept it'**
+  /// **'Too old to sync — Hollamuse can\'t accept it'**
   String get syncStatusTooOld;
 
   /// Plans sheet subtitle prompting a free user to pick a paid plan
@@ -18024,7 +18024,7 @@ abstract class AppLocalizations {
   /// Intro line above the list of free-tier limitations
   ///
   /// In en, this message translates to:
-  /// **'Omi is free, but freemium has limits that affect your experience:'**
+  /// **'Hollamuse is free, but freemium has limits that affect your experience:'**
   String get freemiumLimitsIntro;
 
   /// Free-tier limitation: transcription is delayed rather than live
@@ -18066,7 +18066,7 @@ abstract class AppLocalizations {
   /// Body for account cutover force-upgrade blocking screen
   ///
   /// In en, this message translates to:
-  /// **'Install the latest Omi app to continue after account migration.'**
+  /// **'Install the latest Hollamuse app to continue after account migration.'**
   String get accountCutoverUpdateRequiredMessage;
 
   /// Title for account cutover migration-maintenance blocking screen
@@ -18108,13 +18108,13 @@ abstract class AppLocalizations {
   /// Toggle label controlling whether Custom STT raw audio is also sent to Omi
   ///
   /// In en, this message translates to:
-  /// **'Send raw audio to Omi'**
+  /// **'Send raw audio to Hollamuse'**
   String get sendRawAudioToOmi;
 
   /// Explains that disabling raw audio forwarding preserves transcript-based cloud features
   ///
   /// In en, this message translates to:
-  /// **'Turn off to prevent raw audio from being sent to Omi. Transcripts and data needed by cloud features may still be sent to Omi.'**
+  /// **'Turn off to prevent raw audio from being sent to Hollamuse. Transcripts and data needed by cloud features may still be sent to Hollamuse.'**
   String get sendRawAudioToOmiDescription;
 
   /// Action that makes a nearby connected Omi pendant vibrate so the user can locate it
@@ -18144,7 +18144,7 @@ abstract class AppLocalizations {
   /// Explains that an app was disabled for a reason other than webhook failures
   ///
   /// In en, this message translates to:
-  /// **'It was disabled by Omi.'**
+  /// **'It was disabled by Hollamuse.'**
   String get appDisabledGeneric;
 
   /// Hint telling the app owner to repair their endpoint before re-enabling the app
@@ -18354,7 +18354,7 @@ abstract class AppLocalizations {
   /// First-run onboarding instruction: why Omi needs a short voice sample and the approximate duration.
   ///
   /// In en, this message translates to:
-  /// **'So Omi knows which voice is yours — talk for about 5 seconds about anything.'**
+  /// **'So Hollamuse knows which voice is yours — talk for about 5 seconds about anything.'**
   String get speechProfileEnrollmentPrompt;
 
   /// Screen-reader label for the Home tab in the bottom navigation bar.
@@ -18402,7 +18402,7 @@ abstract class AppLocalizations {
   /// Guided voice introduction copy. English source fallback pending translation review.
   ///
   /// In en, this message translates to:
-  /// **'{part, select, title{Let Omi get to know you} intro{Finish four short sentences out loud. This helps Omi recognize your voice and remember what matters to you. Share only what you want.} hint{Say the whole sentence and finish it in your own words.} name{My name is ___, and I spend most of my time ___.} work{Right now, I am working on ___.} enjoy{Outside of that, I really enjoy ___.} food{My favorite food is ___.} remember{Something I would like help remembering is ___.} day{A good day for me includes ___.} another{Try Another Prompt} start{Start Speaking} skipPrompt{Skip Question} captured{Voice sample captured} silence{Take your time. Speak toward your phone microphone.} audio{Audio detected} review{Here is what I heard} reviewHint{Uncheck anything you don\'t want saved.} saveVoice{Save Voice Profile} savingVoice{Saving your voice profile…} savedVoice{Voice profile saved} voiceLater{Set Up My Voice Later} keep{Save Selected Answers} without{Continue Without Saving Answers} savedMemories{Your memories are saved} short{We need a little more audio. Add one more sentence; your earlier answers are safe.} addSample{Add Another Sentence} uploadError{Your voice profile could not be saved. Retry with the same recording, or set it up later.} memoryError{Some answers could not be saved. Saved items are safe; retry to save the rest.} transcriptionError{We could not transcribe that answer. Try again, keep speaking, or skip this question.} noMemories{You can tell Omi more about yourself whenever you like.} voiceOnlyHint{You can skip any personal prompt and talk about something else.} goalPrompt{Right now my number one goal is to ___.} savedGoal{Your goal is saved} goalError{Your goal could not be saved. Retry to save the same goal without duplicating it. Any memories already saved are safe.} goalLong{Shorten your goal to 500 characters or fewer, then try again.} voiceUnavailable{Voice setup is temporarily unavailable. Saved answers are safe. Retry, or continue and set up your voice later.} saveFinish{Save and Finish} retryRemaining{Retry Remaining} saveHint{Saves your voice profile and checked answers.} savedAll{Your introduction is saved.} continueSaved{Continue With What Is Saved} reviewAnswers{Review Answers} originalGoal{Use Original Wording} savingAnswers{Saving your answers…} other{}}'**
+  /// **'{part, select, title{Let Hollamuse get to know you} intro{Finish four short sentences out loud. This helps Hollamuse recognize your voice and remember what matters to you. Share only what you want.} hint{Say the whole sentence and finish it in your own words.} name{My name is ___, and I spend most of my time ___.} work{Right now, I am working on ___.} enjoy{Outside of that, I really enjoy ___.} food{My favorite food is ___.} remember{Something I would like help remembering is ___.} day{A good day for me includes ___.} another{Try Another Prompt} start{Start Speaking} skipPrompt{Skip Question} captured{Voice sample captured} silence{Take your time. Speak toward your phone microphone.} audio{Audio detected} review{Here is what I heard} reviewHint{Uncheck anything you don\'t want saved.} saveVoice{Save Voice Profile} savingVoice{Saving your voice profile…} savedVoice{Voice profile saved} voiceLater{Set Up My Voice Later} keep{Save Selected Answers} without{Continue Without Saving Answers} savedMemories{Your memories are saved} short{We need a little more audio. Add one more sentence; your earlier answers are safe.} addSample{Add Another Sentence} uploadError{Your voice profile could not be saved. Retry with the same recording, or set it up later.} memoryError{Some answers could not be saved. Saved items are safe; retry to save the rest.} transcriptionError{We could not transcribe that answer. Try again, keep speaking, or skip this question.} noMemories{You can tell Hollamuse more about yourself whenever you like.} voiceOnlyHint{You can skip any personal prompt and talk about something else.} goalPrompt{Right now my number one goal is to ___.} savedGoal{Your goal is saved} goalError{Your goal could not be saved. Retry to save the same goal without duplicating it. Any memories already saved are safe.} goalLong{Shorten your goal to 500 characters or fewer, then try again.} voiceUnavailable{Voice setup is temporarily unavailable. Saved answers are safe. Retry, or continue and set up your voice later.} saveFinish{Save and Finish} retryRemaining{Retry Remaining} saveHint{Saves your voice profile and checked answers.} savedAll{Your introduction is saved.} continueSaved{Continue With What Is Saved} reviewAnswers{Review Answers} originalGoal{Use Original Wording} savingAnswers{Saving your answers…} other{}}'**
   String voiceIntroduction(String part);
 
   /// Stored voice readiness only; no guarantee of a queued learning job.
@@ -18900,7 +18900,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneNoVerifiedNumbersMessage.
   ///
   /// In en, this message translates to:
-  /// **'Verify your number to make calls through Omi.'**
+  /// **'Verify your number to make calls through Hollamuse.'**
   String get phoneNoVerifiedNumbersMessage;
 
   /// No description provided for @phoneDeleteNumberFailed.
@@ -18918,7 +18918,7 @@ abstract class AppLocalizations {
   /// Consequence of forgetting a paired device
   ///
   /// In en, this message translates to:
-  /// **'Omi will stop connecting to this device.'**
+  /// **'Hollamuse will stop connecting to this device.'**
   String get forgetDeviceConfirmMessage;
 
   /// Toast after the device was forgotten
@@ -18948,7 +18948,7 @@ abstract class AppLocalizations {
   /// Title and subject of the shared device diagnostics file
   ///
   /// In en, this message translates to:
-  /// **'Omi Device Diagnostics'**
+  /// **'Hollamuse Device Diagnostics'**
   String get diagnosticsExportTitle;
 
   /// Badge on a device diagnostics event where the device failed to connect
@@ -19212,7 +19212,7 @@ abstract class AppLocalizations {
   /// Completion screen at the end of first-run onboarding
   ///
   /// In en, this message translates to:
-  /// **'Keep Omi running for a couple of days. Your conversations, memories, and to-dos will start filling in.'**
+  /// **'Keep Hollamuse running for a couple of days. Your conversations, memories, and to-dos will start filling in.'**
   String get onboardingCompleteMessage;
 
   /// Shown when no device was found after scanning for a while
@@ -19410,19 +19410,19 @@ abstract class AppLocalizations {
   /// Title of the screen shown when the app fails to launch
   ///
   /// In en, this message translates to:
-  /// **'Omi couldn’t start'**
+  /// **'Hollamuse couldn’t start'**
   String get startupFailedTitle;
 
   /// Launch failure screen, runtime failure
   ///
   /// In en, this message translates to:
-  /// **'Something went wrong while Omi was starting. Check your connection, then try again.'**
+  /// **'Something went wrong while Hollamuse was starting. Check your connection, then try again.'**
   String get startupFailedMessage;
 
   /// Launch failure screen, rejected build configuration
   ///
   /// In en, this message translates to:
-  /// **'This build of Omi has a configuration problem. It is not a problem with your device. Contact support and include the details below.'**
+  /// **'This build of Hollamuse has a configuration problem. It is not a problem with your device. Contact support and include the details below.'**
   String get startupFailedConfigMessage;
 
   /// Dialog title when leaving the voice-sample recording mid-recording
@@ -19536,7 +19536,7 @@ abstract class AppLocalizations {
   /// Shown in place of a chat reply that failed, next to Try Again
   ///
   /// In en, this message translates to:
-  /// **'Omi couldn\'t reply. Check your connection and try again.'**
+  /// **'Hollamuse couldn\'t reply. Check your connection and try again.'**
   String get chatReplyFailed;
 
   /// Screen-reader label and tooltip of the control in the chat apps drawer that disables an app
@@ -19932,7 +19932,7 @@ abstract class AppLocalizations {
   /// Card title asking the user to label speakers from recent conversations
   ///
   /// In en, this message translates to:
-  /// **'Help Omi recognize voices'**
+  /// **'Help Hollamuse recognize voices'**
   String get speakerTagPromptTitle;
 
   /// Question shown under a short audio clip of a speaker
@@ -20004,13 +20004,13 @@ abstract class AppLocalizations {
   /// Explanation under the remember-voices switch
   ///
   /// In en, this message translates to:
-  /// **'Omi keeps a short voice sample so it can recognize them next time. You can change this anytime in Settings.'**
+  /// **'Hollamuse keeps a short voice sample so it can recognize them next time. You can change this anytime in Settings.'**
   String get speakerTagPromptSaveVoicesBody;
 
   /// Shown after answering all speaker questions
   ///
   /// In en, this message translates to:
-  /// **'Thanks! Omi will get better at recognizing voices.'**
+  /// **'Thanks! Hollamuse will get better at recognizing voices.'**
   String get speakerTagPromptThanks;
 
   /// Placeholder text in a name input field
@@ -20040,13 +20040,13 @@ abstract class AppLocalizations {
   /// Settings switch explanation for periodic speaker tagging prompts
   ///
   /// In en, this message translates to:
-  /// **'Once in a while, Omi asks who was speaking in your recent conversations'**
+  /// **'Once in a while, Hollamuse asks who was speaking in your recent conversations'**
   String get voiceSettingsAskToTagSubtitle;
 
   /// Settings switch explanation for remembering voices of people the user names
   ///
   /// In en, this message translates to:
-  /// **'When you name someone, Omi keeps a short voice sample so it can recognize them next time'**
+  /// **'When you name someone, Hollamuse keeps a short voice sample so it can recognize them next time'**
   String get voiceSettingsSaveOthersSubtitle;
 
   /// Hint for an intentionally empty field (e.g. OAuth client secret)
@@ -20136,7 +20136,7 @@ abstract class AppLocalizations {
   /// Explanation line under the 'Your pendant is listening' sheet title.
   ///
   /// In en, this message translates to:
-  /// **'Omi records from one source at a time.'**
+  /// **'Hollamuse records from one source at a time.'**
   String get oneSourceAtATime;
 
   /// Option in the 'Your pendant is listening' sheet that switches recording to the phone microphone.
@@ -20184,7 +20184,7 @@ abstract class AppLocalizations {
   /// Capture banner title: the pendant's audio stopped reaching the app; the Reconnect button sits below
   ///
   /// In en, this message translates to:
-  /// **'Omi isn\'t sending audio'**
+  /// **'Hollamuse isn\'t sending audio'**
   String get captureRecoveryBannerTitle;
 
   /// No description provided for @phoneRecordingBlockedByPendantBatch.
@@ -20220,7 +20220,7 @@ abstract class AppLocalizations {
   /// Details sheet body for a BLE-health capture recovery episode: what stalled, that audio is safe, and what retry does.
   ///
   /// In en, this message translates to:
-  /// **'The Bluetooth link to your Omi stalled, so audio isn\'t reaching the app. Omi keeps recording on the device and will sync once the link recovers. Retrying reconnects the link; if it keeps failing, check your device in Settings > Device.'**
+  /// **'The Bluetooth link to your Hollamuse stalled, so audio isn\'t reaching the app. Hollamuse keeps recording on the device and will sync once the link recovers. Retrying reconnects the link; if it keeps failing, check your device in Settings > Device.'**
   String get captureWedgeBleExplanation;
 
   /// Capture status while a pendant link is being verified: no Listening claim and no timer until the subscription is confirmed (CaptureIngressHealth).
@@ -20238,13 +20238,13 @@ abstract class AppLocalizations {
   /// Capture recovery banner title for an ingress_recovery_failed episode: automatic recovery is exhausted, so the reader must manually reconnect the device. Not a retry affordance and not an in-progress claim.
   ///
   /// In en, this message translates to:
-  /// **'Audio isn\'t reaching the app — reconnect your Omi'**
+  /// **'Audio isn\'t reaching the app — reconnect your Hollamuse'**
   String get captureIngressNeedsReconnect;
 
   /// Details sheet body for an ingress_recovery_failed capture episode: automatic recovery is exhausted; the manual fix is disconnect/reconnect. Sync-later wording is scoped to audio actually saved on the device.
   ///
   /// In en, this message translates to:
-  /// **'The app stopped receiving audio from your Omi and could not restore the connection automatically. Disconnect and reconnect the device — from device settings, or by powering it off and on. Any audio saved on the device will sync later.'**
+  /// **'The app stopped receiving audio from your Hollamuse and could not restore the connection automatically. Disconnect and reconnect the device — from device settings, or by powering it off and on. Any audio saved on the device will sync later.'**
   String get captureIngressNeedsReconnectExplanation;
 
   /// Home live capture card, line 2 after the timer while the transcription connection is being restored: recording has not stopped.
@@ -20262,13 +20262,13 @@ abstract class AppLocalizations {
   /// Details sheet opened from the Home live capture card when a call or another app took the microphone. Explains the pause and that it resumes by itself.
   ///
   /// In en, this message translates to:
-  /// **'A call or another app took the microphone, so Omi can\'t hear right now. Omi resumes on its own when the microphone is free. Everything recorded before this is safe.'**
+  /// **'A call or another app took the microphone, so Hollamuse can\'t hear right now. Hollamuse resumes on its own when the microphone is free. Everything recorded before this is safe.'**
   String get captureMicInterruptedDetail;
 
   /// Details sheet opened from the Home live capture card when the user's custom speech-to-text endpoint cannot be reached; audio is buffered on the phone.
   ///
   /// In en, this message translates to:
-  /// **'Your custom speech-to-text service can\'t be reached. Omi keeps your audio on this phone and sends it when the service is back. Nothing is lost.'**
+  /// **'Your custom speech-to-text service can\'t be reached. Hollamuse keeps your audio on this phone and sends it when the service is back. Nothing is lost.'**
   String get captureCustomSttUnreachableDetail;
 
   /// Home live capture card, line 1: the phone microphone recording is starting and audio is not flowing yet.
@@ -20298,7 +20298,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceOnboardingVoiceReplyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Hear Omi\'s Answers'**
+  /// **'Hear Hollamuse\'s Answers'**
   String get deviceOnboardingVoiceReplyTitle;
 
   /// No description provided for @deviceOnboardingVoiceReplySample.
@@ -20334,7 +20334,7 @@ abstract class AppLocalizations {
   /// Teaching subtitle for the voice reply onboarding step
   ///
   /// In en, this message translates to:
-  /// **'When you ask with the button, Omi can read its answer out loud.'**
+  /// **'When you ask with the button, Hollamuse can read its answer out loud.'**
   String get deviceOnboardingVoiceReplySubtitle;
 
   /// Title of the idle voice answer preview card
@@ -20388,19 +20388,19 @@ abstract class AppLocalizations {
   /// Output consequence when voice responses are off
   ///
   /// In en, this message translates to:
-  /// **'Omi will stay silent. Answers still appear in the app.'**
+  /// **'Hollamuse will stay silent. Answers still appear in the app.'**
   String get deviceOnboardingVoiceReplyStatusOff;
 
   /// Output consequence for Headphones only mode with connected headphones
   ///
   /// In en, this message translates to:
-  /// **'{device} connected. Omi will speak here.'**
+  /// **'{device} connected. Hollamuse will speak here.'**
   String deviceOnboardingVoiceReplyStatusHeadphonesConnected(String device);
 
   /// Output consequence for Headphones only mode without connected headphones
   ///
   /// In en, this message translates to:
-  /// **'No headphones connected. Omi stays silent until you connect some.'**
+  /// **'No headphones connected. Hollamuse stays silent until you connect some.'**
   String get deviceOnboardingVoiceReplyStatusHeadphonesDisconnected;
 
   /// Output consequence for Always mode with connected headphones
@@ -20562,7 +20562,7 @@ abstract class AppLocalizations {
   /// No description provided for @siriIndexSetting.
   ///
   /// In en, this message translates to:
-  /// **'Use Omi with Siri & Apple Intelligence'**
+  /// **'Use Hollamuse with Siri & Apple Intelligence'**
   String get siriIndexSetting;
 
   /// No description provided for @siriIndexSettingDescription.
@@ -20850,7 +20850,7 @@ abstract class AppLocalizations {
   /// Ask suggestion
   ///
   /// In en, this message translates to:
-  /// **'What did Omi notice?'**
+  /// **'What did Hollamuse notice?'**
   String get askSuggestNotice;
 
   /// Ask: the history page title and button
@@ -20874,7 +20874,7 @@ abstract class AppLocalizations {
   /// Ask: Past chats when there are none
   ///
   /// In en, this message translates to:
-  /// **'Your chats with Omi show up here.'**
+  /// **'Your chats with Hollamuse show up here.'**
   String get noPastChats;
 
   /// Ask: confirm before deleting a past chat
@@ -20898,7 +20898,7 @@ abstract class AppLocalizations {
   /// Apps: group of chat apps
   ///
   /// In en, this message translates to:
-  /// **'Ask Omi with'**
+  /// **'Ask Hollamuse with'**
   String get appsAskWith;
 
   /// Chat greeting: number of non-discarded conversations created today.
@@ -21066,19 +21066,19 @@ abstract class AppLocalizations {
   /// Sheet summary for a Confirmed person.
   ///
   /// In en, this message translates to:
-  /// **'Omi recognizes {name}\'s voice, and you\'ve confirmed it.'**
+  /// **'Hollamuse recognizes {name}\'s voice, and you\'ve confirmed it.'**
   String confidenceSummaryConfirmed(String name);
 
   /// Sheet summary for a Likely person.
   ///
   /// In en, this message translates to:
-  /// **'Omi usually recognizes {name}\'s voice, but you\'ve only confirmed it a few times.'**
+  /// **'Hollamuse usually recognizes {name}\'s voice, but you\'ve only confirmed it a few times.'**
   String confidenceSummaryLikely(String name);
 
   /// Sheet summary for an Unverified person: the user never labeled or confirmed them.
   ///
   /// In en, this message translates to:
-  /// **'You haven\'t labeled or confirmed {name} yet, so Omi isn\'t sure it knows their voice.'**
+  /// **'You haven\'t labeled or confirmed {name} yet, so Hollamuse isn\'t sure it knows their voice.'**
   String confidenceSummaryUnverified(String name);
 
   /// Section header in the confidence sheet listing what Omi's confidence is based on (Title Case).
@@ -21192,7 +21192,7 @@ abstract class AppLocalizations {
   /// What the user can do to reach Confirmed when a voice sample is missing. 'Remember voices' refers to the setting 'Remember voices of people you name'.
   ///
   /// In en, this message translates to:
-  /// **'Omi also needs a voice sample of {name}. Label them with Remember voices on.'**
+  /// **'Hollamuse also needs a voice sample of {name}. Label them with Remember voices on.'**
   String confidenceNextVoice(String name);
 
   /// Shown in the confidence sheet for a Confirmed person instead of next steps.
@@ -21258,7 +21258,7 @@ abstract class AppLocalizations {
   /// Dialog message when deleting a pinned person.
   ///
   /// In en, this message translates to:
-  /// **'{name} is pinned. Their voice samples are removed, Omi stops recognizing them, and past transcripts show them as an unnamed speaker. This can\'t be undone.'**
+  /// **'{name} is pinned. Their voice samples are removed, Hollamuse stops recognizing them, and past transcripts show them as an unnamed speaker. This can\'t be undone.'**
   String deletePinnedPersonMessage(String name);
 
   /// Destructive dialog button that names the person being deleted (Title Case).
@@ -21282,7 +21282,7 @@ abstract class AppLocalizations {
   /// Banner title and menu subtitle: how many people have Unverified confidence.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 person Omi is unsure about} other{{count} people Omi is unsure about}}'**
+  /// **'{count, plural, =1{1 person Hollamuse is unsure about} other{{count} people Hollamuse is unsure about}}'**
   String cleanUpUnsureCount(int count);
 
   /// Banner body on the People list offering to clean up unsure people.
@@ -21306,7 +21306,7 @@ abstract class AppLocalizations {
   /// Explanation at the top of the clean-up review.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Omi is unsure about this person. Untick them to keep them.} other{Omi is unsure about these {count} people. Most are names misheard from transcripts. Untick anyone you want to keep.}}'**
+  /// **'{count, plural, =1{Hollamuse is unsure about this person. Untick them to keep them.} other{Hollamuse is unsure about these {count} people. Most are names misheard from transcripts. Untick anyone you want to keep.}}'**
   String cleanUpLead(int count);
 
   /// Footnote under the clean-up review list.
@@ -21336,7 +21336,7 @@ abstract class AppLocalizations {
   /// Empty state message when no one is unsure.
   ///
   /// In en, this message translates to:
-  /// **'Omi isn\'t unsure about anyone right now.'**
+  /// **'Hollamuse isn\'t unsure about anyone right now.'**
   String get cleanUpNothingMessage;
 
   /// Footnote in select mode under the Pinned group.
@@ -21378,7 +21378,7 @@ abstract class AppLocalizations {
   /// Toast after restoring an ignored voice.
   ///
   /// In en, this message translates to:
-  /// **'Omi may ask about this voice again'**
+  /// **'Hollamuse may ask about this voice again'**
   String get voiceRestoredToast;
 
   /// Answer chip on the voice suggestion card that opens a picker to choose who it is (Title Case, one-character ellipsis).
@@ -21444,7 +21444,7 @@ abstract class AppLocalizations {
   /// Hint at the bottom of the 'Who is this?' card.
   ///
   /// In en, this message translates to:
-  /// **'Your answer helps Omi recognize this voice next time.'**
+  /// **'Your answer helps Hollamuse recognize this voice next time.'**
   String get speakerTagPromptHintIdentify;
 
   /// Hint at the bottom of the 'Is this you?' card.
@@ -21468,7 +21468,7 @@ abstract class AppLocalizations {
   /// Answered state after Not a Person.
   ///
   /// In en, this message translates to:
-  /// **'Omi won\'t ask about this voice again'**
+  /// **'Hollamuse won\'t ask about this voice again'**
   String get speakerTagPromptIgnoredNote;
 
   /// Undo toast after answering the voice card with a person.
@@ -21552,7 +21552,7 @@ abstract class AppLocalizations {
   /// Guidance for enabling Ask Omi in the iOS Shortcuts app; askPhrase/questionPhrase are literal English Siri phrases
   ///
   /// In en, this message translates to:
-  /// **'Turn on Omi in Shortcuts → Siri. Say “{askPhrase}” or “{questionPhrase},” then speak your question.'**
+  /// **'Turn on Hollamuse in Shortcuts → Siri. Say “{askPhrase}” or “{questionPhrase},” then speak your question.'**
   String siriShortcutsSetupHint(String askPhrase, String questionPhrase);
 
   /// Optional iOS 27 search phrase guidance appended to the Shortcuts setup hint; searchPhrase is a literal English Siri phrase
@@ -21570,7 +21570,7 @@ abstract class AppLocalizations {
   /// Message of the pop-up that offers a newer version of the app
   ///
   /// In en, this message translates to:
-  /// **'A new version of Omi is ready, with fixes and improvements.'**
+  /// **'A new version of Hollamuse is ready, with fixes and improvements.'**
   String get updateAvailableMessage;
 
   /// Title of the pop-up when this app version is no longer supported and must be updated
@@ -21582,13 +21582,13 @@ abstract class AppLocalizations {
   /// Message of the pop-up when this app version is no longer supported and must be updated
   ///
   /// In en, this message translates to:
-  /// **'This version of Omi is no longer supported. Update to keep recording and syncing.'**
+  /// **'This version of Hollamuse is no longer supported. Update to keep recording and syncing.'**
   String get updateRequiredMessage;
 
   /// Data export progress sheet - status text while the account export downloads
   ///
   /// In en, this message translates to:
-  /// **'Exporting your data… Keep Omi open; large accounts can take several minutes.'**
+  /// **'Exporting your data… Keep Hollamuse open; large accounts can take several minutes.'**
   String get exportingAllData;
 
   /// How many people spoke, after the length in the transcript's heading: Transcript · 14 min · 2 speakers
@@ -21630,7 +21630,7 @@ abstract class AppLocalizations {
   /// One sentence under speakerLabelVoiceStatus; name is the tagged person
   ///
   /// In en, this message translates to:
-  /// **'{state, select, learned{Omi will recognize {name} next time.} pending{This takes a few seconds.} disabled{Turn on saving voices in Settings so Omi can recognize {name}.} other{Omi needs more clear speech from {name} and will keep trying.}}'**
+  /// **'{state, select, learned{Hollamuse will recognize {name} next time.} pending{This takes a few seconds.} disabled{Turn on saving voices in Settings so Hollamuse can recognize {name}.} other{Hollamuse needs more clear speech from {name} and will keep trying.}}'**
   String speakerLabelVoiceDetail(String state, String name);
 
   /// The tagged person's voice was found, unnamed, in this many earlier conversations
@@ -21642,7 +21642,7 @@ abstract class AppLocalizations {
   /// Short speaker-label texts: likely badge, sounds-like question, reject button, earlier-voice card title and body, confirmed check label, and the Review button (other)
   ///
   /// In en, this message translates to:
-  /// **'{part, select, likely{Likely} soundsLike{Sounds like {name}} notPerson{Not {name}} alsoTitle{Is this also {name}?} alsoBody{Omi found the same voice in earlier conversations.} confirmed{You confirmed this label} other{Review}}'**
+  /// **'{part, select, likely{Likely} soundsLike{Sounds like {name}} notPerson{Not {name}} alsoTitle{Is this also {name}?} alsoBody{Hollamuse found the same voice in earlier conversations.} confirmed{You confirmed this label} other{Review}}'**
   String speakerLabelText(String part, String name);
 
   /// How long an unnamed voice spoke in an earlier conversation; duration is already formatted (14m)
@@ -21654,13 +21654,13 @@ abstract class AppLocalizations {
   /// Title of the find-device screen after a scan ended with nothing found (Title Case).
   ///
   /// In en, this message translates to:
-  /// **'No Omi Found'**
+  /// **'No recording device found'**
   String get findDeviceNoneTitle;
 
   /// One-line hint under 'No Omi Found' on the find-device screen.
   ///
   /// In en, this message translates to:
-  /// **'Turn it on and hold it near your phone.'**
+  /// **'Check that your device is charged and nearby, then scan again.'**
   String get findDeviceNoneMessage;
 
   /// Disclosure on the start-up failure screen that reveals the raw technical error for support.
@@ -21822,7 +21822,7 @@ abstract class AppLocalizations {
   /// Sample text synthesized when previewing an assistant voice
   ///
   /// In en, this message translates to:
-  /// **'Hi, I\'m Omi. This is my voice.'**
+  /// **'Hi, I\'m Hollamuse. This is my voice.'**
   String get voicePreviewSample;
 
   /// No description provided for @peopleStatsIncomplete.
@@ -21912,7 +21912,7 @@ abstract class AppLocalizations {
   /// Body of the About Speaker Labels sheet
   ///
   /// In en, this message translates to:
-  /// **'Omi could not tell the other voices apart across the recordings. Tap a speaker label to name who is speaking.'**
+  /// **'Hollamuse could not tell the other voices apart across the recordings. Tap a speaker label to name who is speaking.'**
   String get unresolvedSpeakersMessage;
 
   /// Title of the name-speaker sheet when the speaker has no resolvable number
@@ -21972,13 +21972,13 @@ abstract class AppLocalizations {
   /// Onboarding setup page title
   ///
   /// In en, this message translates to:
-  /// **'Setting up your Omi'**
+  /// **'Setting up your Hollamuse'**
   String get onboardingSetupTitle;
 
   /// Onboarding setup page subtitle
   ///
   /// In en, this message translates to:
-  /// **'Give Omi a moment to personalize'**
+  /// **'Give Hollamuse a moment to personalize'**
   String get onboardingSetupSubtitle;
 
   /// Onboarding setup checklist step
@@ -22014,7 +22014,7 @@ abstract class AppLocalizations {
   /// Store rating pre-prompt title shown on the onboarding setup page
   ///
   /// In en, this message translates to:
-  /// **'Are you enjoying Omi?'**
+  /// **'Are you enjoying Hollamuse?'**
   String get onboardingRatingPromptTitle;
 
   /// Store rating pre-prompt: open the store review sheet
@@ -22272,7 +22272,7 @@ abstract class AppLocalizations {
   /// Empty state body
   ///
   /// In en, this message translates to:
-  /// **'Omi will ask here only when it needs you.'**
+  /// **'Hollamuse will ask here only when it needs you.'**
   String get reviewCaughtUpBody;
 
   /// Link and page title: changes the app made on its own (Title Case)
@@ -22302,13 +22302,13 @@ abstract class AppLocalizations {
   /// Intro line on Recent Changes
   ///
   /// In en, this message translates to:
-  /// **'What Omi changed on its own in the last 30 days. Undo anything that looks wrong.'**
+  /// **'What Hollamuse changed on its own in the last 30 days. Undo anything that looks wrong.'**
   String get reviewChangesIntro;
 
   /// Shown under a change the user undid
   ///
   /// In en, this message translates to:
-  /// **'Undone. Omi won’t redo this on its own.'**
+  /// **'Undone. Hollamuse won’t redo this on its own.'**
   String get reviewChangeUndone;
 
   /// Error toast
@@ -22332,7 +22332,7 @@ abstract class AppLocalizations {
   /// Empty state body
   ///
   /// In en, this message translates to:
-  /// **'When Omi tidies your notes, the changes appear here.'**
+  /// **'When Hollamuse tidies your notes, the changes appear here.'**
   String get reviewNoChangesBody;
 
   /// Recent changes section: spelling fixes to names and terms
@@ -22410,7 +22410,7 @@ abstract class AppLocalizations {
   /// Footnote under a summary the app maintains
   ///
   /// In en, this message translates to:
-  /// **'Kept current by Omi'**
+  /// **'Kept current by Hollamuse'**
   String get entityKeptCurrent;
 
   /// Button that opens a correction form
@@ -22428,13 +22428,13 @@ abstract class AppLocalizations {
   /// Text field hint
   ///
   /// In en, this message translates to:
-  /// **'Tell Omi what to fix'**
+  /// **'Tell Hollamuse what to fix'**
   String get entityCorrectionHint;
 
   /// Confirmation toast
   ///
   /// In en, this message translates to:
-  /// **'Thanks. Omi will fix it.'**
+  /// **'Thanks. Hollamuse will fix it.'**
   String get entityCorrectionSaved;
 
   /// Error toast
@@ -22494,7 +22494,7 @@ abstract class AppLocalizations {
   /// Section label: facts with their sources
   ///
   /// In en, this message translates to:
-  /// **'What Omi knows'**
+  /// **'What Hollamuse knows'**
   String get entityWhatOmiKnows;
 
   /// Section label
@@ -22656,7 +22656,7 @@ abstract class AppLocalizations {
   /// Section label for anonymous diagnostics sent to developers. 'Omi' is a product name.
   ///
   /// In en, this message translates to:
-  /// **'Reported to the Omi team'**
+  /// **'Reported to the Hollamuse team'**
   String get dreamReportFeedback;
 
   /// Label for an edit whose target no longer exists.
@@ -23472,7 +23472,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstCaptureOmi.
   ///
   /// In en, this message translates to:
-  /// **'I Have an Omi'**
+  /// **'Recording device'**
   String get firstCaptureOmi;
 
   /// No description provided for @firstCapturePhone.
@@ -23490,25 +23490,25 @@ abstract class AppLocalizations {
   /// Onboarding device step title
   ///
   /// In en, this message translates to:
-  /// **'Connect your Omi'**
+  /// **'Connect your recording device'**
   String get firstCaptureConnectTitle;
 
   /// Onboarding device step description
   ///
   /// In en, this message translates to:
-  /// **'Pair your Omi and it captures your conversations hands-free, all day.'**
+  /// **'Turn on Bluetooth and keep your recording device close to your phone.'**
   String get firstCaptureConnectDescription;
 
   /// Onboarding device step primary button
   ///
   /// In en, this message translates to:
-  /// **'Connect my Omi'**
+  /// **'Connect device'**
   String get firstCaptureConnect;
 
   /// Onboarding device step secondary button, opens the store
   ///
   /// In en, this message translates to:
-  /// **'I don\'t have an Omi yet'**
+  /// **'Get a recording device'**
   String get firstCaptureNoDevice;
 
   /// No description provided for @firstCaptureSkip.
@@ -23520,7 +23520,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstCapturePrompt.
   ///
   /// In en, this message translates to:
-  /// **'Tell Omi what you\'re working on today, or what\'s on your mind. Talk for about 30 seconds.'**
+  /// **'Tell Hollamuse what you\'re working on today, or what\'s on your mind. Talk for about 30 seconds.'**
   String get firstCapturePrompt;
 
   /// No description provided for @firstCaptureKeepGoing.
@@ -23604,31 +23604,31 @@ abstract class AppLocalizations {
   /// No description provided for @pairingBluetoothPermission.
   ///
   /// In en, this message translates to:
-  /// **'Allow Bluetooth access for Omi in Settings, then try again.'**
+  /// **'Allow Bluetooth access for Hollamuse in Settings, then try again.'**
   String get pairingBluetoothPermission;
 
   /// No description provided for @pairingNearbyPermission.
   ///
   /// In en, this message translates to:
-  /// **'Allow Nearby devices access for Omi in Settings, then try again.'**
+  /// **'Allow Nearby devices access for Hollamuse in Settings, then try again.'**
   String get pairingNearbyPermission;
 
   /// No description provided for @pairingLocationPermission.
   ///
   /// In en, this message translates to:
-  /// **'Allow location access for Omi in Settings so this phone can find your device, then try again.'**
+  /// **'Allow location access for Hollamuse in Settings so this phone can find your device, then try again.'**
   String get pairingLocationPermission;
 
   /// No description provided for @pairingNotFoundOrDropped.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t reach your Omi. Make sure it\'s charged, close to your phone, and its light is blinking, then try again.'**
+  /// **'Couldn\'t reach your Hollamuse. Make sure it\'s charged, close to your phone, and its light is blinking, then try again.'**
   String get pairingNotFoundOrDropped;
 
   /// No description provided for @pairingBondRecovery.
   ///
   /// In en, this message translates to:
-  /// **'Forget Omi in your phone’s Bluetooth settings, then try pairing again.'**
+  /// **'Forget Hollamuse in your phone’s Bluetooth settings, then try pairing again.'**
   String get pairingBondRecovery;
 
   /// No description provided for @pairingHowTo.
@@ -23682,7 +23682,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstCaptureShortWarning.
   ///
   /// In en, this message translates to:
-  /// **'A few more sentences help Omi understand you. About 30 seconds is ideal.'**
+  /// **'A few more sentences help Hollamuse understand you. About 30 seconds is ideal.'**
   String get firstCaptureShortWarning;
 
   /// No description provided for @firstCaptureCancelTitle.
@@ -23694,13 +23694,13 @@ abstract class AppLocalizations {
   /// No description provided for @firstCaptureCancelWarning.
   ///
   /// In en, this message translates to:
-  /// **'Going back stops this recording. Keep talking to give Omi a few more sentences.'**
+  /// **'Going back stops this recording. Keep talking to give Hollamuse a few more sentences.'**
   String get firstCaptureCancelWarning;
 
   /// No description provided for @firstCaptureSiriTip.
   ///
   /// In en, this message translates to:
-  /// **'Tip: Enable Omi in Shortcuts → Siri.'**
+  /// **'Tip: Enable Hollamuse in Shortcuts → Siri.'**
   String get firstCaptureSiriTip;
 
   /// Headline of the Outline paywall variant (mobile paywall A/B test)
@@ -23934,7 +23934,7 @@ abstract class AppLocalizations {
   /// Offline Sync status card subtitle: audio moved from the Omi device to the phone so far, as compact lengths.
   ///
   /// In en, this message translates to:
-  /// **'Downloading from your Omi · {done} of {total}'**
+  /// **'Downloading from your Hollamuse · {done} of {total}'**
   String syncStepDownloadingAmount(String done, String total);
 
   /// Offline Sync status card subtitle: audio uploaded from the phone to Omi so far, as compact lengths.
@@ -23964,7 +23964,7 @@ abstract class AppLocalizations {
   /// Tiny label under the first of three Offline Sync progress segments: moving audio from the Omi device to the phone.
   ///
   /// In en, this message translates to:
-  /// **'Omi → phone'**
+  /// **'Hollamuse → phone'**
   String get syncStepLabelDownload;
 
   /// Tiny label under the second of three Offline Sync progress segments: uploading to Omi.
@@ -23994,7 +23994,7 @@ abstract class AppLocalizations {
   /// Sync details row label for the Omi device; the value is Connected or Disconnected.
   ///
   /// In en, this message translates to:
-  /// **'Your Omi'**
+  /// **'Your Hollamuse'**
   String get syncDetailsYourOmi;
 
   /// Sync details row label for the Bluetooth transfer speed, e.g. 50 KB/s.
@@ -24006,7 +24006,7 @@ abstract class AppLocalizations {
   /// Sync details row label: audio still stored on the Omi device.
   ///
   /// In en, this message translates to:
-  /// **'Waiting on your Omi'**
+  /// **'Waiting on your Hollamuse'**
   String get syncDetailsWaitingOnOmi;
 
   /// Sync details row label: audio on the phone that has not been uploaded yet.
@@ -24018,7 +24018,7 @@ abstract class AppLocalizations {
   /// Sync details row label: audio uploaded and still being transcribed by Omi.
   ///
   /// In en, this message translates to:
-  /// **'Transcribing on Omi'**
+  /// **'Transcribing on Hollamuse'**
   String get syncDetailsTranscribing;
 
   /// Sync details section header for raw technical counts meant for customer support.
@@ -24108,13 +24108,13 @@ abstract class AppLocalizations {
   /// Activation: line under the dictation title
   ///
   /// In en, this message translates to:
-  /// **'Say it your way. Omi handles the rest.'**
+  /// **'Say it your way. Hollamuse handles the rest.'**
   String get onboardingActDictateBody;
 
   /// Onboarding dictation subtitle when the words come from the connected Omi
   ///
   /// In en, this message translates to:
-  /// **'Just talk. Your Omi is listening.'**
+  /// **'Just talk. Your Hollamuse is listening.'**
   String get onboardingActDictateBodyOmi;
 
   /// Activation: faded example in the dictation card (casual tone; keep 'Remind me' so Omi keeps it; Sam and Lisbon are example names)
@@ -24132,13 +24132,13 @@ abstract class AppLocalizations {
   /// Activation: dictation step title
   ///
   /// In en, this message translates to:
-  /// **'Tell Omi about your day'**
+  /// **'Tell Hollamuse about your day'**
   String get onboardingActDictateTitle;
 
   /// Activation: animated line before the demo slides
   ///
   /// In en, this message translates to:
-  /// **'Let\'s try Omi.'**
+  /// **'Let\'s try Hollamuse.'**
   String get onboardingActIntro;
 
   /// Time label on the first note Omi wrote in onboarding
@@ -24156,25 +24156,25 @@ abstract class AppLocalizations {
   /// Activation: why the microphone is needed
   ///
   /// In en, this message translates to:
-  /// **'So Omi can hear you when you talk to it.'**
+  /// **'So Hollamuse can hear you when you talk to it.'**
   String get onboardingActMicBody;
 
   /// Onboarding microphone ask when the connected Omi is not streaming
   ///
   /// In en, this message translates to:
-  /// **'Your Omi isn\'t sending audio yet. Use your phone for now.'**
+  /// **'Your Hollamuse isn\'t sending audio yet. Use your phone for now.'**
   String get onboardingActMicFallbackBody;
 
   /// Activation: microphone pre-permission title (phone users)
   ///
   /// In en, this message translates to:
-  /// **'Omi needs your microphone'**
+  /// **'Hollamuse needs your microphone'**
   String get onboardingActMicTitle;
 
   /// Onboarding dictation hint after a while with no words from the Omi
   ///
   /// In en, this message translates to:
-  /// **'Can\'t hear your Omi. Make sure it\'s on and close by.'**
+  /// **'Can\'t hear your Hollamuse. Make sure it\'s on and close by.'**
   String get onboardingActNoAudioOmi;
 
   /// Onboarding dictation hint after a while with no words from the phone microphone
@@ -24198,13 +24198,13 @@ abstract class AppLocalizations {
   /// Activation: rating ask on the congratulations screen
   ///
   /// In en, this message translates to:
-  /// **'Enjoying Omi so far?'**
+  /// **'Enjoying Hollamuse so far?'**
   String get onboardingActRateTitle;
 
   /// Line above the summary title at the end of the onboarding dictation
   ///
   /// In en, this message translates to:
-  /// **'Omi remembers so you don\'t have to'**
+  /// **'Hollamuse remembers so you don\'t have to'**
   String get onboardingActRemembers;
 
   /// Confirmation under the to-dos Omi found in onboarding
@@ -24216,7 +24216,7 @@ abstract class AppLocalizations {
   /// Activation: small label above the generated tasks
   ///
   /// In en, this message translates to:
-  /// **'Omi caught your to-dos'**
+  /// **'Hollamuse caught your to-dos'**
   String get onboardingActTasksLabel;
 
   /// Activation: shown while Omi processes the dictation
@@ -24234,19 +24234,19 @@ abstract class AppLocalizations {
   /// Onboarding connect step title; Omi is the brand name of the wearable
   ///
   /// In en, this message translates to:
-  /// **'Connect Omi'**
+  /// **'Connect your recording device'**
   String get onboardingConnectOmi;
 
   /// Connect Omi onboarding step, under the title once an Omi is found nearby
   ///
   /// In en, this message translates to:
-  /// **'Tap your Omi to connect.'**
+  /// **'Tap your Hollamuse to connect.'**
   String get onboardingConnectTapToConnect;
 
   /// Onboarding connect step: small prompt for people without their Omi device
   ///
   /// In en, this message translates to:
-  /// **'Don\'t have your Omi yet?'**
+  /// **'No recording device yet?'**
   String get onboardingNoOmiYet;
 
   /// Onboarding connect step: choice for people who have not ordered an Omi device
@@ -24372,7 +24372,7 @@ abstract class AppLocalizations {
   /// Headline at the top of the Connect an Agent screen
   ///
   /// In en, this message translates to:
-  /// **'Use your Omi memory in ChatGPT and your AI agents'**
+  /// **'Use your Hollamuse memory in ChatGPT and your AI agents'**
   String get connectAgentHeadline;
 
   /// Intro under the Connect an Agent headline
@@ -24396,7 +24396,7 @@ abstract class AppLocalizations {
   /// Explains how agents with their own computer are connected
   ///
   /// In en, this message translates to:
-  /// **'Copy one prompt. Omi makes a key just for that agent and sends it securely.'**
+  /// **'Copy one prompt. Hollamuse makes a key just for that agent and sends it securely.'**
   String get connectAgentComputerAgentsSubtitle;
 
   /// Row for any other AI agent not listed by name
@@ -24552,13 +24552,13 @@ abstract class AppLocalizations {
   /// Subtitle of the sheet that connects an AI agent; name is the agent's product name
   ///
   /// In en, this message translates to:
-  /// **'Paste one prompt. {name} sets up Omi on its own computer.'**
+  /// **'Paste one prompt. {name} sets up Hollamuse on its own computer.'**
   String connectAgentPromptSubtitle(String name);
 
   /// Subtitle of the sheet that connects an unnamed AI agent
   ///
   /// In en, this message translates to:
-  /// **'Paste one prompt. Your agent sets up Omi on its own computer.'**
+  /// **'Paste one prompt. Your agent sets up Hollamuse on its own computer.'**
   String get connectAgentGenericPromptSubtitle;
 
   /// Notice that an Omi key was created for an agent; name is the key's name
@@ -24606,7 +24606,7 @@ abstract class AppLocalizations {
   /// Explains an agent's active key and how to remove it
   ///
   /// In en, this message translates to:
-  /// **'{name} holds an Omi key. Revoke it to cut off access. You can connect again anytime.'**
+  /// **'{name} holds an Hollamuse key. Revoke it to cut off access. You can connect again anytime.'**
   String connectAgentActiveBody(String name);
 
   /// Confirm dialog title before deleting an agent's Omi key
@@ -24618,7 +24618,7 @@ abstract class AppLocalizations {
   /// Confirm dialog message before deleting an agent's Omi key
   ///
   /// In en, this message translates to:
-  /// **'{name} loses access to your Omi memory right away.'**
+  /// **'{name} loses access to your Hollamuse memory right away.'**
   String revokeAgentKeyMessage(String name);
 
   /// Menu item and sheet title for asking ChatGPT about a conversation
@@ -24630,7 +24630,7 @@ abstract class AppLocalizations {
   /// Explains the ask-about-this-conversation sheet
   ///
   /// In en, this message translates to:
-  /// **'Opens ChatGPT with your question ready. It looks the conversation up through Omi, so you don\'t paste the transcript.'**
+  /// **'Opens ChatGPT with your question ready. It looks the conversation up through Hollamuse, so you don\'t paste the transcript.'**
   String get askAboutConversationSubtitle;
 
   /// Label of the question field in the ask sheet
@@ -24708,13 +24708,13 @@ abstract class AppLocalizations {
   /// Body of the card shown on a conversation that has no summary yet. Omi is the product name; keep it untranslated.
   ///
   /// In en, this message translates to:
-  /// **'Omi can turn this conversation into an overview, key points and action items.'**
+  /// **'Hollamuse can turn this conversation into an overview, key points and action items.'**
   String get summaryEmptyStateBody;
 
   /// Button that summarizes the conversation with Omi's built-in summary. Omi is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Summarize with Omi'**
+  /// **'Summarize with Hollamuse'**
   String get summaryWithOmi;
 
   /// Button that summarizes the conversation with the named summary template.
@@ -24786,7 +24786,7 @@ abstract class AppLocalizations {
   /// Inline message when the user's summary templates could not be loaded; the built-in Omi summary still works.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t load your templates. Omi still works.'**
+  /// **'Couldn\'t load your templates. Hollamuse still works.'**
   String get summaryTemplatesLoadFailed;
 
   /// Inline message when the user has no summary templates.
@@ -24816,7 +24816,7 @@ abstract class AppLocalizations {
   /// Button that falls back to Omi's built-in summary after a template failed. Omi is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Summarize with Omi Instead'**
+  /// **'Summarize with Hollamuse Instead'**
   String get summaryWithOmiInstead;
 
   /// Heading when the conversation is already being processed and a new summary cannot start.
@@ -24828,7 +24828,7 @@ abstract class AppLocalizations {
   /// Body when the conversation is already being processed. Omi is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Omi is already working on this conversation. The summary will appear here when it finishes.'**
+  /// **'Hollamuse is already working on this conversation. The summary will appear here when it finishes.'**
   String get summaryBusyBody;
 
   /// Button that re-reads the conversation to see if processing finished.
@@ -24882,7 +24882,7 @@ abstract class AppLocalizations {
   /// Body of the live-hours-used sheet
   ///
   /// In en, this message translates to:
-  /// **'Omi is still recording. Choose how the rest of this month gets transcribed.'**
+  /// **'Hollamuse is still recording. Choose how the rest of this month gets transcribed.'**
   String get onDeviceAtCapBody;
 
   /// Sentence saying when monthly usage resets; date is a formatted date like 'Nov 1'
@@ -24930,7 +24930,7 @@ abstract class AppLocalizations {
   /// Explains the one-time speech model download and that on-phone transcription does not count toward usage
   ///
   /// In en, this message translates to:
-  /// **'Omi downloads a speech model once. After that, your recordings are turned into text right here, without counting toward your usage.'**
+  /// **'Hollamuse downloads a speech model once. After that, your recordings are turned into text right here, without counting toward your usage.'**
   String get onDeviceSetupBody;
 
   /// Label for the downloadable on-device speech recognition model
@@ -25026,7 +25026,7 @@ abstract class AppLocalizations {
   /// Heading of the schedule screen
   ///
   /// In en, this message translates to:
-  /// **'When should Omi transcribe?'**
+  /// **'When should Hollamuse transcribe?'**
   String get onDeviceScheduleHeadline;
 
   /// Short note that the transcription schedule can be changed anytime
@@ -25080,7 +25080,7 @@ abstract class AppLocalizations {
   /// Explains the as-you-talk option
   ///
   /// In en, this message translates to:
-  /// **'Transcribes regularly while Omi is open.'**
+  /// **'Transcribes regularly while Hollamuse is open.'**
   String get onDeviceScheduleLiveBody;
 
   /// Battery cost per hour of recorded conversation
@@ -25104,7 +25104,7 @@ abstract class AppLocalizations {
   /// Banner text for the every-few-hours schedule
   ///
   /// In en, this message translates to:
-  /// **'Omi catches up every few hours. Recording continues as normal.'**
+  /// **'Hollamuse catches up every few hours. Recording continues as normal.'**
   String get onDeviceQueueHoursBody;
 
   /// Banner text when the phone battery is too low
@@ -25182,7 +25182,7 @@ abstract class AppLocalizations {
   /// Why a conversation was transcribed on the phone after the usage limit was reached
   ///
   /// In en, this message translates to:
-  /// **'You reached this month\'s limit, so Omi transcribed this on your phone.'**
+  /// **'You reached this month\'s limit, so Hollamuse transcribed this on your phone.'**
   String get onDeviceWhyLiveHoursUsed;
 
   /// Why a conversation was transcribed on the phone to save usage
@@ -25212,13 +25212,13 @@ abstract class AppLocalizations {
   /// Why a summary used the cloud on an iPhone that cannot summarize on device; it does not count toward usage
   ///
   /// In en, this message translates to:
-  /// **'This iPhone can\'t summarize on its own (that needs an iPhone 15 Pro or later). The transcript was made on your phone, and only its text was sent to Omi to summarize. It doesn\'t count toward your usage.'**
+  /// **'This iPhone can\'t summarize on its own (that needs an iPhone 15 Pro or later). The transcript was made on your phone, and only its text was sent to Hollamuse to summarize. It doesn\'t count toward your usage.'**
   String get onDeviceWhyCloudIphone;
 
   /// Why a summary used the cloud on a phone that cannot summarize on device; it does not count toward usage
   ///
   /// In en, this message translates to:
-  /// **'This phone can\'t summarize on its own. The transcript was made on your phone, and only its text was sent to Omi to summarize. It doesn\'t count toward your usage.'**
+  /// **'This phone can\'t summarize on its own. The transcript was made on your phone, and only its text was sent to Hollamuse to summarize. It doesn\'t count toward your usage.'**
   String get onDeviceWhyCloudPhone;
 
   /// Button: transcribe and summarize this conversation again in Omi's cloud
@@ -25332,7 +25332,7 @@ abstract class AppLocalizations {
   /// Explains recordings are waiting because the usage limit was reached
   ///
   /// In en, this message translates to:
-  /// **'You\'ve reached this month\'s limit. Omi is still recording and saving audio on your phone. Download the speech model and it will catch up.'**
+  /// **'You\'ve reached this month\'s limit. Hollamuse is still recording and saving audio on your phone. Download the speech model and it will catch up.'**
   String get onDeviceFinishSetupBody;
 
   /// Download size, e.g. '600 MB download'
@@ -25410,7 +25410,7 @@ abstract class AppLocalizations {
   /// Body of the live-recording banner after the monthly limit.
   ///
   /// In en, this message translates to:
-  /// **'You\'ve reached this month\'s limit. Omi keeps recording.'**
+  /// **'You\'ve reached this month\'s limit. Hollamuse keeps recording.'**
   String get heldAudioLiveBody;
 
   /// Placeholder line in the live transcript. minutes is a whole number of minutes recorded since the limit.
@@ -25518,7 +25518,7 @@ abstract class AppLocalizations {
   /// Activity > Needs attention row subtitle when the Omi pendant's audio link stalled; the pendant keeps recording to its own storage
   ///
   /// In en, this message translates to:
-  /// **'Still recording on your Omi'**
+  /// **'Still recording on your Hollamuse'**
   String get activityAttentionLinkStalledSubtitle;
 
   /// Marks the moment of a live episode that is happening now, and starts a live row subtitle (Now · 24m).
@@ -25614,7 +25614,7 @@ abstract class AppLocalizations {
   /// Above the Wrap Up Now button: the episode also ends by itself when the user moves on.
   ///
   /// In en, this message translates to:
-  /// **'Omi wraps this up when you move on'**
+  /// **'Hollamuse wraps this up when you move on'**
   String get episodeWrapsUpHint;
 
   /// Inline in a live transcript: Omi heard a possible task. It is not in Tasks yet; Undo removes it.
@@ -25638,7 +25638,7 @@ abstract class AppLocalizations {
   /// Subtitle of a conversation row that offline sync is still filling in: how much audio from the Omi device is being added.
   ///
   /// In en, this message translates to:
-  /// **'adding {duration} from your Omi'**
+  /// **'adding {duration} from your Hollamuse'**
   String episodeAddingFromOmi(String duration);
 
   /// Title of a live episode before Omi has named its topic.
@@ -25710,7 +25710,7 @@ abstract class AppLocalizations {
   /// Device walkthrough, Ask Omi step: PressButtonTitle
   ///
   /// In en, this message translates to:
-  /// **'Press the button on your Omi'**
+  /// **'Press the button on your Hollamuse'**
   String get deviceOnboardingPressButtonTitle;
 
   /// Device walkthrough, Ask Omi step: PressButtonSubtitle
@@ -25728,7 +25728,7 @@ abstract class AppLocalizations {
   /// Device walkthrough, Ask Omi step: AskNowSubtitle
   ///
   /// In en, this message translates to:
-  /// **'Say it out loud. Omi is listening.'**
+  /// **'Say it out loud. Hollamuse is listening.'**
   String get deviceOnboardingAskNowSubtitle;
 
   /// Device walkthrough, Ask Omi step: PressAgainHint
@@ -25764,7 +25764,7 @@ abstract class AppLocalizations {
   /// Pocket onboarding arm: pairingPowerOnTitle
   ///
   /// In en, this message translates to:
-  /// **'Power on your Omi'**
+  /// **'Power on your Hollamuse'**
   String get pairingPowerOnTitle;
 
   /// Pocket onboarding arm: pairingPowerOnSubtitle
@@ -25776,7 +25776,7 @@ abstract class AppLocalizations {
   /// Pocket onboarding arm: walkthroughBackgroundRecordingNote
   ///
   /// In en, this message translates to:
-  /// **'That\'s it. Omi will keep recording your conversations in the background.'**
+  /// **'That\'s it. Hollamuse will keep recording your conversations in the background.'**
   String get walkthroughBackgroundRecordingNote;
 
   /// Pocket onboarding arm: noThanks
@@ -26052,7 +26052,7 @@ abstract class AppLocalizations {
   /// Brief confirmation after capture pause succeeds
   ///
   /// In en, this message translates to:
-  /// **'Omi is paused. Resume recording anytime.'**
+  /// **'Hollamuse is paused. Resume recording anytime.'**
   String get deletePauseConfirmation;
 
   /// Server-held recordings survive the server-reported grace window. Two consecutive plurals: count controls recordings/pronoun; days controls day/days. Preserve the space between clauses and every selector/placeholder position. A one-day backend policy must say 1 day, not 1 days.
@@ -26154,25 +26154,25 @@ abstract class AppLocalizations {
   /// Device Settings toggle subtitle under Sync Health Alerts
   ///
   /// In en, this message translates to:
-  /// **'Alert if Omi hasn\'t synced recordings for over a day'**
+  /// **'Alert if Hollamuse hasn\'t synced recordings for over a day'**
   String get syncHealthAlertsDescription;
 
   /// Local notification title when the sync stall alert fires
   ///
   /// In en, this message translates to:
-  /// **'Omi Not Syncing'**
+  /// **'Hollamuse Not Syncing'**
   String get syncStallAlertTitle;
 
   /// Local notification body when the sync stall alert fires
   ///
   /// In en, this message translates to:
-  /// **'No recordings have synced from your Omi in over {hours} hours. Open Omi to check your device connection.'**
+  /// **'No recordings have synced from your Hollamuse in over {hours} hours. Open Hollamuse to check your device connection.'**
   String syncStallAlertBody(int hours);
 
   /// Needs attention row title: no sync activity at all for the stall threshold
   ///
   /// In en, this message translates to:
-  /// **'Omi isn\'t syncing'**
+  /// **'Hollamuse isn\'t syncing'**
   String get activityAttentionSyncStalledTitle;
 
   /// Needs attention row subtitle: how long the pipeline has been silent

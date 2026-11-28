@@ -25,13 +25,9 @@ class LocaleProvider extends ChangeNotifier {
     if (localeCode != null) {
       _locale = Locale(localeCode);
     } else {
-      final deviceLocale = WidgetsBinding.instance.platformDispatcher.locale;
-      // Check if the device locale is supported
-      if (AppLocalizations.supportedLocales.any((locale) => locale.languageCode == deviceLocale.languageCode)) {
-        _locale = Locale(deviceLocale.languageCode);
-      } else {
-        _locale = const Locale('en');
-      }
+      // Hollamuse starts in Simplified Chinese. Existing language choices above
+      // remain intact, and every supported language stays available in Settings.
+      _locale = const Locale('zh');
       // Save the default choice so it persists as an explicit selection
       await prefs.setString(_localeKey, _locale!.languageCode);
     }

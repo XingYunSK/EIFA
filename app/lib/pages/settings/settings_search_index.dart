@@ -1,5 +1,6 @@
 import 'package:omi/pages/phone_calls/phone_calls_feature.dart';
 import 'package:omi/l10n/app_localizations.dart';
+import 'package:omi/branding/app_brand.dart';
 
 /// Where a Settings row (or a search result for it) takes the reader.
 ///
@@ -46,6 +47,7 @@ enum SettingsDestination {
   connectAgent,
   feedback,
   helpCenter,
+  website,
   whatsNew,
   referral,
   signOut,
@@ -113,6 +115,7 @@ bool _whenDeviceConnected(SettingsSearchScope s) => s.deviceConnected;
 bool _whenDeviceConnectedOrRemembered(SettingsSearchScope s) => s.deviceConnected || s.rememberedDevice;
 bool _whenSupportLinks(SettingsSearchScope s) => s.supportLinks;
 bool _whenAndroid(SettingsSearchScope s) => s.android;
+bool _whenHelpLinks(SettingsSearchScope s) => AppBrand.helpUrl.isNotEmpty;
 
 /// Every searchable Settings row, in the order Settings shows them: the sheet's rows, each group
 /// page's rows followed by the group's own title (so a search for "Transcription" lists the
@@ -130,7 +133,6 @@ final List<SettingsSearchEntry> settingsSearchEntries = [
   // Plan, referrals (on the sheet)
   SettingsSearchEntry('planAndUsage', (l) => l.planAndUsage, SettingsDestination.planAndUsage, _drawer),
   SettingsSearchEntry('upgrade', (l) => l.upgrade, SettingsDestination.upgrade, _drawer),
-  SettingsSearchEntry('referralProgram', (l) => l.referralProgram, SettingsDestination.referral, _drawer),
 
   // Device group
   SettingsSearchEntry(
@@ -220,9 +222,9 @@ final List<SettingsSearchEntry> settingsSearchEntries = [
     (l) => l.helpCenter,
     SettingsDestination.helpCenter,
     _groups,
-    visible: _whenSupportLinks,
+    visible: _whenHelpLinks,
   ),
-  SettingsSearchEntry('whatsNew', (l) => l.whatsNew, SettingsDestination.whatsNew, _groups),
+  SettingsSearchEntry('visitWebsite', (l) => l.visitWebsite, SettingsDestination.website, _groups),
   SettingsSearchEntry('helpAndAbout', (l) => l.helpAndAbout, SettingsDestination.helpGroup, _drawer),
 
   // Feedback (on the sheet, where Intercom is supported)

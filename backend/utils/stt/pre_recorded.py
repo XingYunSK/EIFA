@@ -16,6 +16,10 @@ import httpx
 import numpy as np
 from deepgram import DeepgramClient
 from pydub import AudioSegment  # pydub is untyped
+from openai import APIConnectionError, APIStatusError, APITimeoutError, OpenAI
+
+from config.local_binding import get_local_binding
+from config.transcription_models import qwen_enabled
 
 from config.prerecorded_stt import (
     PrerecordedSTTConfigurationError as _PrerecordedSTTConfigurationError,
@@ -162,6 +166,18 @@ def get_prerecorded_service(language: Optional[str] = 'en') -> Tuple[str, Option
     the serving fallback. A language no capability map claims falls through to Velma
     rather than failing selection.
     """
+    if qwen_enabled():
+        from utils.stt.qwen import configuration
+
+        return PrerecordedSTTService.QWEN, normalized_stt_language(language), configuration().file_model
+    binding = get_local_binding()
+    if binding is not None:
+        service = PrerecordedSTTService.LOCAL_BINDING
+        require_provider_environment(service)
+        if not provider_is_enabled(service, STTServingSurface.PRERECORDED):
+            raise TranscriptionFailure(TranscriptionOutcome.CONFIG_ERROR, provider=service, retryable=False)
+        return service, normalized_stt_language(language), binding.transcription_model
+
     from config.prerecorded_language import requires_multilingual
 
     base_lang = normalized_stt_language(language.strip() if isinstance(language, str) else None)
@@ -1225,6 +1241,139 @@ class ParakeetPrerecordedProvider(PrerecordedSTTProvider):
         )
 
 
+class QwenPrerecordedProvider(PrerecordedSTTProvider):
+    def transcribe_url(self, audio_url, **kwargs):
+        from utils.stt.qwen import file_transcript
+
+        return file_transcript(audio_url, deadline=_verification_deadline.get(), **kwargs)
+
+    def transcribe_bytes(self, audio_bytes, **kwargs):
+        from utils.stt.qwen import byte_transcript
+
+        return byte_transcript(audio_bytes, deadline=_verification_deadline.get(), **kwargs)
+
+
+class LocalBindingPrerecordedProvider(PrerecordedSTTProvider):
+    """Batch transcription with one recording span and no inferred diarization."""
+
+    def transcribe_url(
+        self,
+        audio_url,
+        speakers_count=None,
+        attempts=0,
+        return_language=False,
+        diarize=True,
+        language=None,
+        keywords=None,
+    ):
+        try:
+            with httpx.Client(timeout=120.0, follow_redirects=True) as client:
+                response = client.get(audio_url)
+                response.raise_for_status()
+        except httpx.TimeoutException as exc:
+            raise TranscriptionFailure(
+                TranscriptionOutcome.TIMEOUT,
+                provider=PrerecordedSTTService.LOCAL_BINDING,
+            ) from exc
+        except httpx.HTTPError as exc:
+            raise TranscriptionFailure(
+                TranscriptionOutcome.UPSTREAM_ERROR,
+                provider=PrerecordedSTTService.LOCAL_BINDING,
+            ) from exc
+        return self.transcribe_bytes(
+            response.content,
+            language=language,
+            return_language=return_language,
+            diarize=diarize,
+            keywords=keywords,
+        )
+
+    def transcribe_bytes(
+        self,
+        audio_bytes,
+        sample_rate=16000,
+        diarize=True,
+        attempts=0,
+        encoding=None,
+        channels=1,
+        language=None,
+        return_language=False,
+        keywords=None,
+    ):
+        binding = get_local_binding()
+        provider = PrerecordedSTTService.LOCAL_BINDING
+        if binding is None:
+            raise TranscriptionFailure(TranscriptionOutcome.CONFIG_ERROR, provider=provider, retryable=False)
+        try:
+            if encoding in ('pcm16', 'linear16', 'pcm_s16le'):
+                audio = AudioSegment.from_raw(
+                    BytesIO(audio_bytes),
+                    sample_width=2,
+                    frame_rate=sample_rate,
+                    channels=channels,
+                )
+            else:
+                audio = AudioSegment.from_file(BytesIO(audio_bytes))
+            duration = len(audio) / 1000.0
+            wav = BytesIO()
+            audio.export(wav, format='wav')
+        except Exception as exc:
+            raise TranscriptionFailure(TranscriptionOutcome.INVALID_INPUT, provider=provider, retryable=False) from exc
+        if duration <= 0 or wav.getbuffer().nbytes > 25 * 1024 * 1024:
+            raise TranscriptionFailure(TranscriptionOutcome.INVALID_INPUT, provider=provider, retryable=False)
+        request = {
+            'file': ('recording.wav', wav.getvalue(), 'audio/wav'),
+            'response_format': 'json',
+        }
+        normalized_language = normalized_stt_language(language)
+        if normalized_language and normalized_language not in ('multi', 'und', 'unknown'):
+            request['language'] = normalized_language
+        if keywords:
+            request['prompt'] = ', '.join(keywords)
+        last_failure = None
+        with OpenAI(api_key=binding.api_key, base_url=binding.host, timeout=120.0, max_retries=0) as client:
+            for model_index, model in enumerate(binding.transcription_models):
+                try:
+                    result = client.audio.transcriptions.create(**request, model=model)
+                except APITimeoutError:
+                    last_failure = TranscriptionFailure(TranscriptionOutcome.TIMEOUT, provider=provider)
+                except (APIConnectionError, APIStatusError):
+                    last_failure = TranscriptionFailure(TranscriptionOutcome.UPSTREAM_ERROR, provider=provider)
+                else:
+                    text = getattr(result, 'text', None)
+                    if isinstance(text, str) and text.strip():
+                        if model_index:
+                            record_fallback(
+                                component='stt_selection',
+                                from_mode='none',
+                                to_mode='none',
+                                reason='other',
+                                outcome='recovered',
+                            )
+                        words = [{'timestamp': [0.0, duration], 'speaker': None, 'text': text.strip()}]
+                        return (words, normalized_language or 'und') if return_language else words
+                    last_failure = TranscriptionFailure(TranscriptionOutcome.EMPTY_UNEXPECTED, provider=provider)
+
+                if model_index + 1 < len(binding.transcription_models):
+                    logger.warning(
+                        'local binding transcription fallback model_index=%s failure=%s',
+                        model_index,
+                        last_failure.outcome.value,
+                    )
+
+        if last_failure is not None:
+            if len(binding.transcription_models) > 1:
+                record_fallback(
+                    component='stt_selection',
+                    from_mode='none',
+                    to_mode='none',
+                    reason='other',
+                    outcome='exhausted',
+                )
+            raise last_failure
+        raise TranscriptionFailure(TranscriptionOutcome.CONFIG_ERROR, provider=provider, retryable=False)
+
+
 def get_prerecorded_provider(
     language: Optional[str] = 'en', *, selected_service: Optional[Tuple[str, Optional[str], str]] = None
 ) -> PrerecordedSTTProvider:
@@ -1237,6 +1386,10 @@ def get_prerecorded_provider(
     if prerecorded_stub_enabled():
         return PrerecordedStubProvider()
     service, _provider_language, model = selected_service or get_prerecorded_service(language)
+    if service == PrerecordedSTTService.QWEN:
+        return QwenPrerecordedProvider()
+    if service == PrerecordedSTTService.LOCAL_BINDING and get_local_binding() is not None:
+        return LocalBindingPrerecordedProvider()
     if service == PrerecordedSTTService.MODULATE:
         return ModulatePrerecordedProvider()
     if service == PrerecordedSTTService.PARAKEET:
@@ -1262,7 +1415,7 @@ def prerecorded(
     selected_service: Optional[Tuple[str, Optional[str], str]] = None,
 ) -> Union[List[Dict[str, Any]], Tuple[List[Dict[str, Any]], str]]:
     """Route pre-recorded URL transcription through STT_PRERECORDED_MODEL."""
-    if selected_service is None and language_guard_enabled() and language_class(language) == 'unknown':
+    if not qwen_enabled() and selected_service is None and language_guard_enabled() and language_class(language) == 'unknown':
         from utils.stt.batch_language import resolve_url
 
         selected_service = resolve_url(language, audio_url, selector=get_prerecorded_service)
@@ -1295,6 +1448,11 @@ def prerecorded_from_bytes(
     keywords: Optional[Sequence[str]] = None,
 ) -> Union[List[Dict[str, Any]], Tuple[List[Dict[str, Any]], str]]:
     """Route pre-recorded bytes transcription through STT_PRERECORDED_MODEL."""
+    if qwen_enabled():
+        return QwenPrerecordedProvider().transcribe_bytes(
+            audio_bytes, sample_rate=sample_rate, diarize=diarize, encoding=encoding,
+            channels=channels, language=language, return_language=return_language, keywords=keywords,
+        )
     from utils.stt.batch_language import resolve_language, select_decision
 
     decision = resolve_language(language, audio_bytes, sample_rate=sample_rate, channels=channels, encoding=encoding)

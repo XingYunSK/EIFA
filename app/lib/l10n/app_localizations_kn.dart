@@ -1830,7 +1830,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get termsOfUse => 'ಬಳಕೆ ನಿಯಮಗಳು';
 
   @override
-  String get omiYourAiCompanion => 'Omi – ನಿಮ್ಮ AI ಸಹಾಯಕ';
+  String get omiYourAiCompanion => 'Hollamuse – ನಿಮ್ಮ AI ಸಹಾಯಕ';
 
   @override
   String get captureEveryMoment =>

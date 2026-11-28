@@ -1,7 +1,7 @@
 {
     "@@locale": "fi",
     "sessionExpiredSignInAgain": "Istunto on vanhentunut — kirjaudu uudelleen.",
-    "appTitle": "Omi",
+    "appTitle": "Hollamuse",
     "conversationTab": "Keskustelu",
     "transcriptTab": "Litterointi",
     "actionItemsTab": "Tehtävät",
@@ -564,7 +564,7 @@
     "signInWithGoogle": "Kirjaudu Googlella",
     "byContinuingAgree": "Jatkamalla hyväksyt ",
     "termsOfUse": "Käyttöehdot",
-    "omiYourAiCompanion": "Omi – tekoälykumppanisi",
+    "omiYourAiCompanion": "Hollamuse – tekoälykumppanisi",
     "captureEveryMoment": "Omi nauhoittaa keskustelusi ja kirjoittaa\nsinulle yhteenvedon ja tehtävät.",
     "appleWatchSetup": "Apple Watch -asennus",
     "permissionRequestedExclaim": "Käyttöoikeus pyydetty!",

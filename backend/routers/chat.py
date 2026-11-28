@@ -1141,7 +1141,12 @@ async def transcribe_voice_message_stream(
             return False
         hop = PendingLiveFailover.from_socket(dg_socket, dead_provider or 'unknown', service.value)
         try:
-            if service == STTService.parakeet:
+            if service == STTService.qwen:
+                from utils.stt.qwen_realtime import process_audio_qwen
+
+                socket = await process_audio_qwen(stream_transcript, sample_rate, next_language, channels)
+                actual_service = STTService.qwen
+            elif service == STTService.parakeet:
                 # A provider is never offered its own failure as a fallback, so
                 # the Modulate leg is omitted once it has died for this session.
                 socket, actual_service = await connect_stt_socket_with_fallback(
@@ -1288,7 +1293,11 @@ async def transcribe_voice_message_stream(
         except Exception:
             pass  # Fail-open
 
-        if stt_service == STTService.parakeet:
+        if stt_service == STTService.qwen:
+            from utils.stt.qwen_realtime import process_audio_qwen
+
+            dg_socket = await process_audio_qwen(stream_transcript, sample_rate, stt_language, channels)
+        elif stt_service == STTService.parakeet:
             dg_socket, stt_service = await connect_stt_socket_with_fallback(
                 primary_service=STTService.parakeet,
                 connect_primary=lambda: process_audio_parakeet(

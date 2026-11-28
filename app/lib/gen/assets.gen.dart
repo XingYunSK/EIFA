@@ -115,6 +115,10 @@ class $AssetsImagesGen {
   AssetGenImage get herologo =>
       const AssetGenImage('assets/images/herologo.png');
 
+  /// File path: assets/images/hollamuse-logo.png
+  AssetGenImage get hollamuseLogo =>
+      const AssetGenImage('assets/images/hollamuse-logo.png');
+
   /// File path: assets/images/ic_chart.svg
   String get icChart => 'assets/images/ic_chart.svg';
 
@@ -318,6 +322,7 @@ class $AssetsImagesGen {
         googleLogo,
         gradientCard,
         herologo,
+        hollamuseLogo,
         icChart,
         icCloneChat,
         icClonePlus,

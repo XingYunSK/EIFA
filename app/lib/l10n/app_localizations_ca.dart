@@ -12,7 +12,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get sessionExpiredSignInAgain => 'La sessió ha caducat — torna a iniciar la sessió.';
 
   @override
-  String get appTitle => 'Omi';
+  String get appTitle => 'Hollamuse';
 
   @override
   String get conversationTab => 'Conversa';
@@ -170,7 +170,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get couldNotAccessFile => 'No s\'ha pogut accedir al fitxer seleccionat';
 
   @override
-  String get askOmi => 'Pregunta a Omi';
+  String get askOmi => 'Pregunta a Hollamuse';
 
   @override
   String get done => 'Fet';
@@ -301,7 +301,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get maxFilesLimit => 'Només podeu pujar 4 fitxers alhora';
 
   @override
-  String get chatWithOmi => 'Xatejar amb Omi';
+  String get chatWithOmi => 'Xatejar amb Hollamuse';
 
   @override
   String get apps => 'Aplicacions';
@@ -329,7 +329,7 @@ class AppLocalizationsCa extends AppLocalizations {
       'No s\'han pogut obtenir les aplicacions :(\n\nComproveu la vostra connexió a internet i torneu-ho a provar.';
 
   @override
-  String get aboutOmi => 'Sobre Omi';
+  String get aboutOmi => 'Sobre Hollamuse';
 
   @override
   String get privacyPolicy => 'Política de privadesa';
@@ -1838,7 +1838,7 @@ class AppLocalizationsCa extends AppLocalizations {
   String get termsOfUse => 'Condicions d\'ús';
 
   @override
-  String get omiYourAiCompanion => 'Omi – El vostre company d\'IA';
+  String get omiYourAiCompanion => 'Hollamuse – El vostre company d\'IA';
 
   @override
   String get captureEveryMoment => 'Omi grava les teves converses i escriu\nel resum i les tasques per a tu.';

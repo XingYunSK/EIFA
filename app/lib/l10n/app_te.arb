@@ -2,7 +2,7 @@
     "@@locale": "te",
     "sessionExpiredSignInAgain": "సెషన్ గడువు ముగిసింది — మళ్లీ సైన్ ఇన్ చేయండి.",
     "@@last_modified": "2024-12-26",
-    "appTitle": "Omi",
+    "appTitle": "Hollamuse",
     "@appTitle": {
         "description": "The app title displayed in various places"
     },
@@ -212,7 +212,7 @@
     "@couldNotAccessFile": {
         "description": "Error when file access fails"
     },
-    "askOmi": "Omiని అడగండి",
+    "askOmi": "Hollamuseని అడగండి",
     "@askOmi": {
         "description": "Shortcut to ask Omi a question"
     },
@@ -390,7 +390,7 @@
     "@maxFilesLimit": {
         "description": "Max files upload warning"
     },
-    "chatWithOmi": "Omiతో చ్యాట్ చేయండి",
+    "chatWithOmi": "Hollamuseతో చ్యాట్ చేయండి",
     "@chatWithOmi": {
         "description": "Chat share subject"
     },
@@ -426,7 +426,7 @@
     "@unableToFetchApps": {
         "description": "Error when apps fail to load"
     },
-    "aboutOmi": "Omiని గురించి",
+    "aboutOmi": "Hollamuseని గురించి",
     "@aboutOmi": {
         "description": "About page title"
     },
@@ -1765,7 +1765,7 @@
     "@termsOfUse": {
         "description": "Link text for Terms of Use"
     },
-    "omiYourAiCompanion": "Omi – మీ AI సహచరి",
+    "omiYourAiCompanion": "Hollamuse – మీ AI సహచరి",
     "@omiYourAiCompanion": {
         "description": "App title or branding on onboarding screen"
     },

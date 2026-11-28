@@ -12,7 +12,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get sessionExpiredSignInAgain => 'Istunto on vanhentunut — kirjaudu uudelleen.';
 
   @override
-  String get appTitle => 'Omi';
+  String get appTitle => 'Hollamuse';
 
   @override
   String get conversationTab => 'Keskustelu';
@@ -1826,7 +1826,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get termsOfUse => 'Käyttöehdot';
 
   @override
-  String get omiYourAiCompanion => 'Omi – tekoälykumppanisi';
+  String get omiYourAiCompanion => 'Hollamuse – tekoälykumppanisi';
 
   @override
   String get captureEveryMoment => 'Omi nauhoittaa keskustelusi ja kirjoittaa\nsinulle yhteenvedon ja tehtävät.';

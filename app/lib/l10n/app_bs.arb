@@ -2,7 +2,7 @@
     "@@locale": "bs",
     "sessionExpiredSignInAgain": "Sesija je istekla — prijavite se ponovo.",
     "@@last_modified": "2024-12-26",
-    "appTitle": "Omi",
+    "appTitle": "Hollamuse",
     "@appTitle": {
         "description": "The app title displayed in various places"
     },
@@ -1765,7 +1765,7 @@
     "@termsOfUse": {
         "description": "Link text for Terms of Use"
     },
-    "omiYourAiCompanion": "Omi – Vaš AI pratilac",
+    "omiYourAiCompanion": "Hollamuse – Vaš AI pratilac",
     "@omiYourAiCompanion": {
         "description": "App title or branding on onboarding screen"
     },

@@ -15,6 +15,7 @@ import 'package:omi/models/stt_provider.dart';
 import 'package:omi/services/sockets/listen_client_state.dart';
 import 'package:omi/services/sockets/on_device_apple_provider.dart';
 import 'package:omi/services/sockets/on_device_whisper_provider.dart';
+import 'package:omi/services/sockets/local_binding_stt.dart';
 import 'package:omi/services/sockets/pure_socket.dart';
 import 'package:omi/services/sockets/transcription_service.dart';
 import 'package:omi/services/audio_sources/audio_source.dart';
@@ -572,7 +573,7 @@ class TranscriptSocketServiceFactory {
       source: source,
       geolocation: geolocation,
       sttConfigId: sttConfigId,
-      sttProvider: config.provider.name,
+      sttProvider: config.identity == localBindingSttIdentity ? 'local_binding' : config.provider.name,
       forwardRawAudioToSecondary: config.sendRawAudioToOmi,
       clientConversationId: clientConversationId,
     );
@@ -627,6 +628,18 @@ class TranscriptSocketServiceFactory {
   /// Create polling HTTP socket for batch STT
   static IPureSocket _createPollingSocket(int sampleRate, BleAudioCodec codec, CustomSttConfig config) {
     final transcoder = AudioTranscoderFactory.createToWav(sourceCodec: codec, sampleRate: sampleRate);
+
+    if (config.identity == localBindingSttIdentity) {
+      return PurePollingSocket(
+        config: AudioPollingConfig(
+          bufferDuration: const Duration(seconds: 5),
+          minBufferSizeBytes: sampleRate * 2,
+          serviceId: 'local_binding',
+          transcoder: transcoder,
+        ),
+        sttProvider: LocalBindingSttProvider(config),
+      );
+    }
 
     final requestConfig = config.requestConfig;
     final url = requestConfig['url'] ?? config.effectiveUrl;

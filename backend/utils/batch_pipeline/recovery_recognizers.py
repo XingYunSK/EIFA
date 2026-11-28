@@ -4,6 +4,7 @@ import io
 import wave
 
 from config.batch_pipeline import empty_asr_disposition_enabled
+from config.transcription_models import qwen_enabled
 from config.policy import RecoveryPolicy
 from config.prerecorded_stt import missing_provider_environment
 from config.stt_provider_policy import provider_is_enabled, STTServingSurface
@@ -41,6 +42,8 @@ def recognizer_attempt(operation):
 
 
 def independent_ready():
+    if qwen_enabled():
+        return False
     return provider_is_enabled('soniox', STTServingSurface.HELD_RECOVERY) and not missing_provider_environment('soniox')
 
 
@@ -60,7 +63,9 @@ def transcribe(item, binding, audio, *, multilingual=None, force_recognition=Fal
     # attempts=2 disables all existing client retry branches. An uncertain call
     # must remain held, never be silently reissued by the recovery dispatcher.
     use_multilingual = RecoveryPolicy().speech_empty_multilingual if multilingual is None else multilingual
-    if use_multilingual:
+    if qwen_enabled():
+        dispatch = lambda: prerecorded_from_bytes(output, language=binding.language, return_language=True, attempts=2)
+    elif use_multilingual:
         # Unknown intake language currently selects Parakeet again. Its European
         # language model cannot recover unsupported-language speech by repadding.
         # Use an independent multilingual provider within the SAME paid intent;
@@ -166,7 +171,7 @@ def words_payload(duration, spans, words, language, *, worker_speech=None):
         'speech_spans': spans,
         'words': words,
         'diarization': {'turns': []},
-        'words_provider': 'legacy_sync',
+        'words_provider': 'qwen' if qwen_enabled() else 'legacy_sync',
         'language': language,
         'recovery_version': 1,
         **(evidence or {}),

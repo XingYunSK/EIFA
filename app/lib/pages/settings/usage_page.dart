@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:omi/branding/app_brand.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -123,7 +124,7 @@ class _UsagePageState extends State<UsagePage> with TickerProviderStateMixin, Wi
     // Prepare the watermark text
     final textPainter = TextPainter(
       text: TextSpan(
-        text: 'omi.me',
+        text: AppBrand.websiteHost,
         style: TextStyle(
           color: OmiColors.textPrimary.withValues(alpha: 0.8),
           fontSize: 14 * 3.0, // Scale font size with pixelRatio
@@ -151,7 +152,7 @@ class _UsagePageState extends State<UsagePage> with TickerProviderStateMixin, Wi
       logoImage,
       Rect.fromLTWH(0, 0, logoImage.width.toDouble(), logoImage.height.toDouble()),
       logoRect,
-      Paint(),
+      Paint()..colorFilter = ColorFilter.mode(OmiColors.textPrimary, BlendMode.srcIn),
     );
 
     // Draw text

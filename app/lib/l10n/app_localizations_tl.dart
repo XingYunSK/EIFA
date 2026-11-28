@@ -12,7 +12,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get sessionExpiredSignInAgain => 'Nag-expire ang session — mag-sign in ulit.';
 
   @override
-  String get appTitle => 'Omi';
+  String get appTitle => 'Hollamuse';
 
   @override
   String get conversationTab => 'Pag-uusap';
@@ -170,7 +170,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get couldNotAccessFile => 'Hindi ma-access ang napiling file';
 
   @override
-  String get askOmi => 'Tanungin ang Omi';
+  String get askOmi => 'Tanungin ang Hollamuse';
 
   @override
   String get done => 'Tapos na';
@@ -301,7 +301,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get maxFilesLimit => 'Maaari lang kang mag-upload ng 4 files nang sabay-sabay';
 
   @override
-  String get chatWithOmi => 'Makipag-chat sa Omi';
+  String get chatWithOmi => 'Makipag-chat sa Hollamuse';
 
   @override
   String get apps => 'Mga App';
@@ -329,7 +329,7 @@ class AppLocalizationsTl extends AppLocalizations {
       'Hindi makuha ang mga app :(\n\nMangyaring suriin ang iyong koneksyon sa internet at subukan ulit.';
 
   @override
-  String get aboutOmi => 'Tungkol sa Omi';
+  String get aboutOmi => 'Tungkol sa Hollamuse';
 
   @override
   String get privacyPolicy => 'Patakaran sa Privacy';
@@ -1838,7 +1838,7 @@ class AppLocalizationsTl extends AppLocalizations {
   String get termsOfUse => 'Terms of Use';
 
   @override
-  String get omiYourAiCompanion => 'Omi – Ang Iyong AI Companion';
+  String get omiYourAiCompanion => 'Hollamuse – Ang Iyong AI Companion';
 
   @override
   String get captureEveryMoment =>

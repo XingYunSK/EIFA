@@ -1,0 +1,17 @@
+/* Hollamuse system permission explanations (Simplified Chinese). */
+"NSBluetoothAlwaysUsageDescription" = "Hollamuse 使用蓝牙连接录音设备，将设备录音传到手机，并读取设备电量等状态。";
+"NSBluetoothPeripheralUsageDescription" = "Hollamuse 使用蓝牙连接录音设备，将设备录音传到手机，并读取设备电量等状态。";
+"NSMicrophoneUsageDescription" = "Hollamuse 使用麦克风录制对话、采集声音样本和接收语音输入，以便转录和整理内容。";
+"NSSpeechRecognitionUsageDescription" = "Hollamuse 使用语音识别在设备上将语音转为文字。";
+"NSCalendarsUsageDescription" = "Hollamuse 需要访问日历，以便查看和编辑你选择的日程。";
+"NSCalendarsFullAccessUsageDescription" = "Hollamuse 需要访问日历，以便查看和编辑你选择的日程。";
+"NSContactsUsageDescription" = "Hollamuse 需要访问通讯录，以便选择日程参与者和通过短信分享对话总结。";
+"NSLocationWhenInUseUsageDescription" = "Hollamuse 使用位置信息标记对话发生的地点。";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Hollamuse 使用位置信息标记对话发生的地点。";
+"NSLocationUsageDescription" = "Hollamuse 使用位置信息标记对话发生的地点。";
+"NSRemindersUsageDescription" = "Hollamuse 需要访问提醒事项，以便导出对话中整理出的待办。";
+"NSRemindersFullAccessUsageDescription" = "Hollamuse 需要访问提醒事项，以便导出对话中整理出的待办。";
+"NSHealthShareUsageDescription" = "Hollamuse 读取 Apple 健康中的步数、步行和跑步距离、活动能量、心率、睡眠与体能训练数据，以便在聊天中回答相关问题。Hollamuse 不向 Apple 健康写入数据。";
+"NSHealthUpdateUsageDescription" = "Hollamuse 不向 Apple 健康写入任何数据。由于应用关联了 HealthKit，iOS 要求提供此说明。";
+"NSPhotoLibraryUsageDescription" = "Hollamuse 需要访问你选择的照片，以便上传图片和反馈问题。";
+"NSCameraUsageDescription" = "Hollamuse 需要使用相机拍摄图片，以便反馈问题。";

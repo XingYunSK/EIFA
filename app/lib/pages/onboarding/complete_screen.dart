@@ -5,6 +5,7 @@ import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/pages/capture/connect.dart';
 import 'package:omi/pages/shop/omi_shop.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/providers/onboarding_provider.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/analytics/registry/events.g.dart';
@@ -141,14 +142,16 @@ class _OnboardingCompleteScreenState extends State<OnboardingCompleteScreen> {
               icon: Icons.bluetooth,
               expand: true,
               onPressed: _routing ? null : _omi),
-          const SizedBox(height: OmiSpacing.md),
-          OmiButton(
-              variant: OmiButtonVariant.secondary,
-              labelStyle: labelStyle,
-              key: const Key('first_capture_shop'),
-              label: context.l10n.firstCaptureNoDevice,
-              expand: true,
-              onPressed: _routing ? null : _shop),
+          if (AppBrand.shopUrl.isNotEmpty) ...[
+            const SizedBox(height: OmiSpacing.md),
+            OmiButton(
+                variant: OmiButtonVariant.secondary,
+                labelStyle: labelStyle,
+                key: const Key('first_capture_shop'),
+                label: context.l10n.firstCaptureNoDevice,
+                expand: true,
+                onPressed: _routing ? null : _shop),
+          ],
           const SizedBox(height: OmiSpacing.lg),
           OmiButton(
               variant: OmiButtonVariant.tertiary,

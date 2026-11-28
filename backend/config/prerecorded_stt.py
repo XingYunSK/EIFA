@@ -11,9 +11,11 @@ import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
+from config.transcription_models import qwen_enabled
 
 from config.stt_provider_policy import (
     DEEPGRAM_SELF_HOSTED_PROVIDER,
+    LOCAL_BINDING_PROVIDER,
     MODULATE_PROVIDER,
     PARAKEET_PROVIDER,
     STTServingSurface,
@@ -45,6 +47,8 @@ class TranscriptionOutcome(str, Enum):
 
 
 class PrerecordedSTTService:
+    QWEN = 'qwen'
+    LOCAL_BINDING = LOCAL_BINDING_PROVIDER
     DEEPGRAM = 'deepgram'
     MODULATE = 'modulate'
     PARAKEET = 'parakeet'
@@ -75,6 +79,9 @@ class ProviderEnvironmentContract:
 
 
 PROVIDER_ENVIRONMENT_CONTRACTS: Mapping[str, ProviderEnvironmentContract] = {
+    PrerecordedSTTService.LOCAL_BINDING: ProviderEnvironmentContract(
+        required_env=('LLM_BINDING_HOST', 'LLM_BINDING_API_KEY', 'LLM_BINDING_MODEL', 'STT_BINDING_MODEL'),
+    ),
     # Held recovery only; never activated by general prerecorded model routing.
     PrerecordedSTTService.SONIOX: ProviderEnvironmentContract(required_env=('SONIOX_API_KEY',)),
     PrerecordedSTTService.DEEPGRAM: ProviderEnvironmentContract(
@@ -110,6 +117,8 @@ def get_prerecorded_models(env: Mapping[str, str] | None = None) -> tuple[str, .
 
 def provider_for_model_token(model: str) -> str | None:
     provider = policy_provider_for_model_token(model)
+    if provider == 'qwen':
+        return PrerecordedSTTService.QWEN
     if provider == MODULATE_PROVIDER:
         return PrerecordedSTTService.MODULATE
     if provider == PARAKEET_PROVIDER:
@@ -145,11 +154,15 @@ def providers_for_model_config(raw: str) -> tuple[str, ...]:
 
 
 def required_env_for_provider(provider: str) -> tuple[str, ...]:
+    if provider == PrerecordedSTTService.QWEN:
+        return ('DASHSCOPE_API_KEY',) if os.getenv('DASHSCOPE_API_KEY') and not os.getenv('QWEN_ASR_API_KEY') else ('QWEN_ASR_API_KEY',)
     contract = PROVIDER_ENVIRONMENT_CONTRACTS.get(provider)
     return contract.required_env if contract is not None else ()
 
 
 def required_env_for_held_recovery() -> tuple[str, ...]:
+    if qwen_enabled():
+        return required_env_for_provider(PrerecordedSTTService.QWEN)
     if provider_is_enabled(PrerecordedSTTService.SONIOX, STTServingSurface.HELD_RECOVERY):
         return required_env_for_provider(PrerecordedSTTService.SONIOX)
     return ()
@@ -177,6 +190,8 @@ def required_env_for_model_config(raw: str | None, *, source_is_opaque: bool = F
 
 def missing_provider_environment(provider: str, env: Mapping[str, str] | None = None) -> tuple[str, ...]:
     source = os.environ if env is None else env
+    if provider == PrerecordedSTTService.QWEN:
+        return () if (source.get('QWEN_ASR_API_KEY') or source.get('DASHSCOPE_API_KEY') or '').strip() else ('QWEN_ASR_API_KEY',)
     return tuple(name for name in required_env_for_provider(provider) if not (source.get(name) or '').strip())
 
 

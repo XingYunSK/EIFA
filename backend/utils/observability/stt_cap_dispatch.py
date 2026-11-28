@@ -38,7 +38,7 @@ def record_reconciliation(outcome: str, hold_id: str, piece: str) -> None:
 
 def record_audio(path, outcome, provider, seconds, exhausted=False):
     provider = getattr(provider, 'value', provider)
-    provider = provider if provider in {'deepgram', 'modulate', 'soniox', 'parakeet'} else 'unknown'
+    provider = provider if provider in {'deepgram', 'modulate', 'soniox', 'parakeet', 'qwen'} else 'unknown'
     if seconds > 0:
         AUDIO_SECONDS.labels(path, outcome, provider, 'exhausted' if exhausted else 'other').inc(seconds)
 

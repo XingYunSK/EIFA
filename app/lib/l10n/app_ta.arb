@@ -2,7 +2,7 @@
     "@@locale": "ta",
     "sessionExpiredSignInAgain": "அமர்வு காலாவதியானது — மீண்டும் உள்நுழையவும்.",
     "@@last_modified": "2024-12-26",
-    "appTitle": "Omi",
+    "appTitle": "Hollamuse",
     "@appTitle": {
         "description": "The app title displayed in various places"
     },
@@ -212,7 +212,7 @@
     "@couldNotAccessFile": {
         "description": "Error when file access fails"
     },
-    "askOmi": "Omi-க்குக் கேளுங்கள்",
+    "askOmi": "Hollamuse-க்குக் கேளுங்கள்",
     "@askOmi": {
         "description": "Shortcut to ask Omi a question"
     },
@@ -390,7 +390,7 @@
     "@maxFilesLimit": {
         "description": "Max files upload warning"
     },
-    "chatWithOmi": "Omi உடன் சாட்",
+    "chatWithOmi": "Hollamuse உடன் சாட்",
     "@chatWithOmi": {
         "description": "Chat share subject"
     },
@@ -426,7 +426,7 @@
     "@unableToFetchApps": {
         "description": "Error when apps fail to load"
     },
-    "aboutOmi": "Omi பற்றி",
+    "aboutOmi": "Hollamuse பற்றி",
     "@aboutOmi": {
         "description": "About page title"
     },
@@ -1765,7 +1765,7 @@
     "@termsOfUse": {
         "description": "Link text for Terms of Use"
     },
-    "omiYourAiCompanion": "Omi – உங்கள் AI சாங்கี",
+    "omiYourAiCompanion": "Hollamuse – உங்கள் AI சாங்கี",
     "@omiYourAiCompanion": {
         "description": "App title or branding on onboarding screen"
     },

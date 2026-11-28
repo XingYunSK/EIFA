@@ -14,6 +14,7 @@ from time import monotonic
 from typing import Any, Callable, Literal, Mapping
 
 from config.sync_telemetry import SyncFailureReason
+from config.transcription_models import transcription_models
 from models.conversation_enums import ConversationSource
 from utils.journey_metrics_contract import bounded_app_build
 from utils.conversations.size_limit import PROJECTED_SIZE_BUCKETS
@@ -52,7 +53,7 @@ _ROUTES = {'voice_chat_sse', 'voice_rest_multipart', 'voice_rest_pcm', 'sync'}
 _PLATFORMS = {'android', 'desktop', 'ios', 'linux', 'macos', 'mobile', 'web', 'windows'}
 _REVISION_PATTERN = re.compile(r'[^a-zA-Z0-9_.-]')
 _SYNC_LANES = {'backfill', 'fresh'}
-_SYNC_MODELS = {'nova-3', 'parakeet', 'velma-2'}
+_SYNC_MODELS = {'nova-3', 'parakeet', 'velma-2'} | set(transcription_models())
 _SYNC_INTERNAL_FAILURE_REASONS = frozenset(reason.value for reason in SyncFailureReason) - {
     SyncFailureReason.NONE.value
 }

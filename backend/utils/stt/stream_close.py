@@ -31,7 +31,7 @@ MODULATE_BUDGET_MARKERS = (
     'insufficient credits',
 )
 
-STT_STREAM_CLOSE_PROVIDERS = frozenset({'soniox', 'modulate', 'deepgram', 'parakeet'})
+STT_STREAM_CLOSE_PROVIDERS = frozenset({'soniox', 'modulate', 'deepgram', 'parakeet', 'qwen'})
 STT_STREAM_CLOSE_REASONS = frozenset(
     {
         *ACCOUNT_REJECTION_REASONS,

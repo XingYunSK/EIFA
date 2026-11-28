@@ -12,7 +12,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get sessionExpiredSignInAgain => 'Sesija je istekla — prijavite se ponovo.';
 
   @override
-  String get appTitle => 'Omi';
+  String get appTitle => 'Hollamuse';
 
   @override
   String get conversationTab => 'Razgovor';
@@ -1825,7 +1825,7 @@ class AppLocalizationsBs extends AppLocalizations {
   String get termsOfUse => 'Uslovima korišćenja';
 
   @override
-  String get omiYourAiCompanion => 'Omi – Vaš AI pratilac';
+  String get omiYourAiCompanion => 'Hollamuse – Vaš AI pratilac';
 
   @override
   String get captureEveryMoment => 'Omi snima vaše razgovore i za vas\npiše sažetak i obaveze.';

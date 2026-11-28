@@ -12,7 +12,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sessionExpiredSignInAgain => 'Сеанс истёк — войдите снова.';
 
   @override
-  String get appTitle => 'Omi';
+  String get appTitle => 'Hollamuse';
 
   @override
   String get conversationTab => 'Разговор';
@@ -170,7 +170,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get couldNotAccessFile => 'Не удалось получить доступ к выбранному файлу';
 
   @override
-  String get askOmi => 'Спросить Omi';
+  String get askOmi => 'Спросить Hollamuse';
 
   @override
   String get done => 'Готово';
@@ -301,7 +301,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get maxFilesLimit => 'Вы можете загрузить только 4 файла одновременно';
 
   @override
-  String get chatWithOmi => 'Чат с Omi';
+  String get chatWithOmi => 'Чат с Hollamuse';
 
   @override
   String get apps => 'Приложения';
@@ -329,7 +329,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось загрузить приложения :(\n\nПожалуйста, проверьте подключение к интернету и попробуйте снова.';
 
   @override
-  String get aboutOmi => 'О Omi';
+  String get aboutOmi => 'О Hollamuse';
 
   @override
   String get privacyPolicy => 'Политикой конфиденциальности';
@@ -1831,7 +1831,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get termsOfUse => 'Условиями использования';
 
   @override
-  String get omiYourAiCompanion => 'Omi – ваш AI-компаньон';
+  String get omiYourAiCompanion => 'Hollamuse – ваш AI-компаньон';
 
   @override
   String get captureEveryMoment => 'Omi записывает ваши разговоры и\nсам составляет резюме и список дел.';

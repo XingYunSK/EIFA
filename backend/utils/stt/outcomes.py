@@ -9,6 +9,8 @@ import httpx
 from config.prerecorded_stt import PrerecordedSTTConfigurationError, PrerecordedSTTService, TranscriptionOutcome
 
 _KNOWN_PROVIDERS = {
+    PrerecordedSTTService.QWEN,
+    PrerecordedSTTService.LOCAL_BINDING,
     PrerecordedSTTService.DEEPGRAM,
     PrerecordedSTTService.MODULATE,
     PrerecordedSTTService.PARAKEET,

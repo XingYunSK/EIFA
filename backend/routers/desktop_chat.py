@@ -12,6 +12,7 @@ from typing import Any, Literal, cast
 from uuid import uuid4
 
 import httpx
+from config.local_binding import get_local_binding
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.routing import APIRoute
@@ -1520,9 +1521,19 @@ def _gateway_request_headers(
     lane_id: str = CHAT_AGENT_AUTO_LANE_ID,
     platform: str | None = None,
 ) -> dict[str, str]:
+    binding = get_local_binding()
+    if binding is not None:
+        return {'Authorization': f'Bearer {binding.api_key}', 'X-Request-Id': request_id}
     headers = llm_gateway_headers(feature=_gateway_feature_for_lane(lane_id), platform=platform)
     headers['X-Omi-Request-ID'] = request_id
     return headers
+
+
+def _chat_completions_endpoint() -> str:
+    binding = get_local_binding()
+    if binding is not None:
+        return f'{binding.host}/chat/completions'
+    return f'{get_llm_gateway_base_url()}/v1/chat/completions'
 
 
 def _record_gateway_result(
@@ -1573,7 +1584,7 @@ async def _stream_gateway(
         async with get_llm_gateway_semaphore():
             async with get_llm_gateway_client().stream(
                 'POST',
-                f'{get_llm_gateway_base_url()}/v1/chat/completions',
+                _chat_completions_endpoint(),
                 headers=_gateway_request_headers(request_id, lane_id, platform),
                 json=gateway_payload,
             ) as response:
@@ -1801,11 +1812,14 @@ async def _chat_completions_unobserved(
         return JSONResponse(stub_chat_completions_json(body), headers=stub_headers)
     payload: dict[str, object] = {}
     try:
-        gateway_mode = should_route_chat_agent_through_gateway() and _uses_managed_chat_agent(body)
+        binding = get_local_binding()
+        gateway_mode = binding is not None or (
+            should_route_chat_agent_through_gateway() and _uses_managed_chat_agent(body)
+        )
         # A BYOK Anthropic key cannot serve the managed Luna thinking lane, so
         # thinking escalations stay on the gateway instead of falling back to
         # direct Anthropic (which would 400 on the Luna alias).
-        if gateway_mode and not _is_thinking_escalation(body) and get_byok_key('anthropic'):
+        if binding is None and gateway_mode and not _is_thinking_escalation(body) and get_byok_key('anthropic'):
             record_fallback(
                 component='llm_gateway',
                 from_mode='managed_gateway',
@@ -1814,7 +1828,12 @@ async def _chat_completions_unobserved(
                 outcome='recovered',
             )
             gateway_mode = False
-        if gateway_mode:
+        if binding is not None:
+            if _web_search_requested(body):
+                raise HTTPException(status_code=503, detail='Local binding does not configure managed web search')
+            public_model = binding.model
+            gateway_payload = _gateway_body(body, public_model)
+        elif gateway_mode:
             public_model = _managed_lane_id(body)
             # Structured single-shot callers must not inherit the web-search
             # lane even if a leftover client still sets omi_web_search.
@@ -1891,7 +1910,7 @@ async def _chat_completions_unobserved(
                 raise HTTPException(status_code=503, detail='Upstream provider unavailable')
             async with get_llm_gateway_semaphore():
                 response = await get_llm_gateway_client().post(
-                    f'{get_llm_gateway_base_url()}/v1/chat/completions',
+                    _chat_completions_endpoint(),
                     headers=_gateway_request_headers(request_id, public_model, x_app_platform),
                     json=gateway_payload,
                 )

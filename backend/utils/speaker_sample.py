@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional, Tuple, cast
 from config.stt_provider_policy import normalized_stt_language
 from utils.executors import sync_executor, run_blocking
 from utils.other.storage import delete_speech_profile_blob, download_speech_profile_bytes
-from utils.stt.pre_recorded import prerecorded_from_bytes as deepgram_prerecorded_from_bytes
+from utils.stt.pre_recorded import prerecorded_from_bytes
 from utils.stt.pre_recorded import verification_stt_deadline
 from utils.text_utils import compute_text_containment
 
@@ -58,7 +58,7 @@ async def verify_and_transcribe_sample(
     try:
         raw_words = await run_blocking(
             sync_executor,
-            cast(Any, deepgram_prerecorded_from_bytes),
+            cast(Any, prerecorded_from_bytes),
             audio_bytes,
             sample_rate,
             True,
@@ -80,7 +80,7 @@ def verify_and_transcribe_sample_in_worker(
     """Verify list clips inside the isolated worker without borrowing a shared STT thread."""
     try:
         with verification_stt_deadline(deadline):
-            raw_words = deepgram_prerecorded_from_bytes(audio_bytes, sample_rate, True, language=language)
+            raw_words = prerecorded_from_bytes(audio_bytes, sample_rate, True, language=language)
     except RuntimeError as e:
         return None, False, f"transcription_failed: {e}"
     return _validate_transcription(raw_words, expected_text, language)
@@ -90,7 +90,7 @@ def _validate_transcription(
     raw_words: Any, expected_text: Optional[str], language: Optional[str]
 ) -> Tuple[Optional[str], bool, str]:
 
-    # deepgram_prerecorded_from_bytes returns List[dict] or (when return_language=True) Tuple[List[dict], str].
+    # prerecorded_from_bytes returns List[dict] or (when return_language=True) Tuple[List[dict], str].
     # return_language defaults to False, so the runtime value is always the list; narrow for the type system.
     if isinstance(raw_words, tuple):
         raw_words = cast(Any, raw_words[0])

@@ -31,6 +31,13 @@ LLM gateway resilience: `OMI_LLM_GATEWAY_CONNECT_TIMEOUT_SECONDS` (default `3`),
 
 ## Directory Structure
 
+Local chat gateway: set `LLM_BINDING_HOST`, `LLM_BINDING_API_KEY` and
+`LLM_BINDING_MODEL` in `.env.local-dev`. Managed cloud transcription models and
+endpoints live in `config/transcription_models.py`; Qwen uses its own
+`QWEN_ASR_API_KEY` (or `DASHSCOPE_API_KEY`). Local mobile chunks discover the
+selection via `/v1/stt/local-binding`. Setup, storage requirements and scope:
+[managed transcription](docs/managed-transcription.md).
+
 ```
 backend/
   main.py                 # FastAPI entry, middleware, 45+ router registrations

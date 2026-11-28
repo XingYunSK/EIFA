@@ -274,7 +274,7 @@ class _TranscriptWidgetState extends State<TranscriptWidget> {
 
   Widget _getSpeakerAvatar(int speakerId, bool isUser, Person? person) {
     if (speakerId == omiSpeakerId) {
-      return Image.asset(Assets.images.herologo.path, height: 16, width: 16);
+      return Image.asset(Assets.images.herologo.path, height: 16, width: 16, color: OmiColors.textPrimary);
     }
     if (isUser) {
       return Image.asset(Assets.images.speaker0Icon.path, width: 24, height: 24);

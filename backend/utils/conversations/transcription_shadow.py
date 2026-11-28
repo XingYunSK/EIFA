@@ -47,7 +47,7 @@ from utils.speaker_tag_prompts.clips import pcm_to_wav, trim_pcm16
 from utils.stt.conversation_speakers import resolve_conversation_speakers
 from utils.stt.local_vad import offline_pcm_speech_segments
 from utils.stt.vad_compaction import transcribe_with_speech_compaction
-from utils.stt.pre_recorded import parakeet_prerecorded_from_bytes, postprocess_words
+from utils.stt.pre_recorded import prerecorded_from_bytes, postprocess_words
 from utils.stt.parakeet_request_metrics import parakeet_caller
 from utils.stt.speaker_embedding import extract_embedding_from_bytes, speaker_embedding_configured
 from utils.sync.speaker_identity import build_person_embeddings_cache, identify_speakers_for_segments
@@ -57,9 +57,9 @@ _pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix='transcription-shad
 _slots = threading.BoundedSemaphore(2)
 
 
-def _shadow_parakeet(speech_pcm: bytes) -> Any:
+def _shadow_transcribe(speech_pcm: bytes) -> Any:
     with parakeet_caller('shadow'):
-        return parakeet_prerecorded_from_bytes(speech_pcm, diarize=True, attempts=1, encoding='linear16')
+        return prerecorded_from_bytes(speech_pcm, diarize=True, attempts=1, encoding='linear16')
 
 
 _OUTCOMES = {'ok', 'failed', 'timeout', 'partial_audio', 'no_audio', 'skipped_budget'}
@@ -326,7 +326,7 @@ def _make_pass(
             part_start = chunk_start + offset / 32000
             words = transcribe_with_speech_compaction(
                 part,
-                _shadow_parakeet,
+                _shadow_transcribe,
                 offline_pcm_speech_segments,
             )
             if isinstance(words, tuple):

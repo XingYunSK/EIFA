@@ -1765,7 +1765,7 @@
     "@termsOfUse": {
         "description": "Link text for Terms of Use"
     },
-    "omiYourAiCompanion": "Omi – ನಿಮ್ಮ AI ಸಹಾಯಕ",
+    "omiYourAiCompanion": "Hollamuse – ನಿಮ್ಮ AI ಸಹಾಯಕ",
     "@omiYourAiCompanion": {
         "description": "App title or branding on onboarding screen"
     },

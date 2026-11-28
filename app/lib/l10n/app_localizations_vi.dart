@@ -12,7 +12,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sessionExpiredSignInAgain => 'Phiên đã hết hạn — hãy đăng nhập lại.';
 
   @override
-  String get appTitle => 'Omi';
+  String get appTitle => 'Hollamuse';
 
   @override
   String get conversationTab => 'Cuộc trò chuyện';
@@ -170,7 +170,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get couldNotAccessFile => 'Không thể truy cập tệp đã chọn';
 
   @override
-  String get askOmi => 'Hỏi Omi';
+  String get askOmi => 'Hỏi Hollamuse';
 
   @override
   String get done => 'Hoàn tất';
@@ -302,7 +302,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get maxFilesLimit => 'Bạn chỉ có thể tải lên tối đa 4 tệp cùng lúc';
 
   @override
-  String get chatWithOmi => 'Trò chuyện với Omi';
+  String get chatWithOmi => 'Trò chuyện với Hollamuse';
 
   @override
   String get apps => 'Ứng dụng';
@@ -329,7 +329,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get unableToFetchApps => 'Không thể tải ứng dụng :(\n\nVui lòng kiểm tra kết nối internet và thử lại.';
 
   @override
-  String get aboutOmi => 'Giới thiệu về Omi';
+  String get aboutOmi => 'Giới thiệu về Hollamuse';
 
   @override
   String get privacyPolicy => 'Chính sách bảo mật';
@@ -1832,7 +1832,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get termsOfUse => 'Điều khoản sử dụng';
 
   @override
-  String get omiYourAiCompanion => 'Omi – Trợ lý AI của bạn';
+  String get omiYourAiCompanion => 'Hollamuse – Trợ lý AI của bạn';
 
   @override
   String get captureEveryMoment =>

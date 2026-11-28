@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_recording_channel">Hollamuse 录音</string>
+    <string name="phone_recording_in_progress">正在录音</string>
+</resources>

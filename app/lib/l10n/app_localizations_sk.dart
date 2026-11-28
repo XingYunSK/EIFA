@@ -12,7 +12,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get sessionExpiredSignInAgain => 'Platnosť relácie vypršala — prihláste sa znova.';
 
   @override
-  String get appTitle => 'Omi';
+  String get appTitle => 'Hollamuse';
 
   @override
   String get conversationTab => 'Konverzácia';
@@ -170,7 +170,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get couldNotAccessFile => 'Nepodarilo sa pristúpiť k vybranému súboru';
 
   @override
-  String get askOmi => 'Opýtať sa Omi';
+  String get askOmi => 'Opýtať sa Hollamuse';
 
   @override
   String get done => 'Hotovo';
@@ -301,7 +301,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get maxFilesLimit => 'Môžete nahrať maximálne 4 súbory naraz';
 
   @override
-  String get chatWithOmi => 'Chat s Omi';
+  String get chatWithOmi => 'Chat s Hollamuse';
 
   @override
   String get apps => 'Aplikácie';
@@ -329,7 +329,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'Nepodarilo sa načítať aplikácie :(\n\nSkontrolujte prosím svoje internetové pripojenie a skúste to znova.';
 
   @override
-  String get aboutOmi => 'O Omi';
+  String get aboutOmi => 'O Hollamuse';
 
   @override
   String get privacyPolicy => 'Zásady ochrany osobných údajov';
@@ -1832,7 +1832,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get termsOfUse => 'Podmienky používania';
 
   @override
-  String get omiYourAiCompanion => 'Omi – Váš AI spoločník';
+  String get omiYourAiCompanion => 'Hollamuse – Váš AI spoločník';
 
   @override
   String get captureEveryMoment => 'Omi zaznamenáva vaše konverzácie a za vás píše\nzhrnutie a úlohy.';

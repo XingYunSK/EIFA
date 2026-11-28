@@ -4,6 +4,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 
 import 'package:omi/backend/preferences.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/pages/settings/settings_destinations.dart';
 import 'package:omi/pages/settings/settings_groups.dart';
 import 'package:omi/providers/usage_provider.dart';
@@ -76,7 +77,7 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
 
   SettingsSearchScope _searchScope(BuildContext context) => SettingsSearchScope(
         deviceConnected: context.read<DeviceProvider>().isConnected,
-        supportLinks: PlatformService.isIntercomSupported,
+        supportLinks: AppBrand.supportUrl.isNotEmpty,
         android: PlatformService.isAndroid,
         rememberedDevice: context.read<DeviceProvider>().hasRememberedDevice,
       );
@@ -163,13 +164,6 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
               title: l10n.planAndUsage,
               value: planValue,
             ),
-            _row(
-              SettingsDestination.referral,
-              key: 'settings_row_referral',
-              icon: FontAwesomeIcons.gift,
-              title: l10n.referralProgram,
-              tag: SettingsTag(l10n.newTag, OmiColors.success),
-            ),
           ],
         ),
         const SizedBox(height: OmiSpacing.xl),
@@ -247,7 +241,7 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
               icon: FontAwesomeIcons.circleQuestion,
               title: l10n.helpAndAbout,
             ),
-            if (PlatformService.isIntercomSupported)
+            if (AppBrand.supportUrl.isNotEmpty)
               _row(
                 SettingsDestination.feedback,
                 key: 'settings_row_feedback',

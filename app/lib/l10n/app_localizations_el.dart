@@ -12,7 +12,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get sessionExpiredSignInAgain => 'Η συνεδρία έληξε — συνδεθείτε ξανά.';
 
   @override
-  String get appTitle => 'Omi';
+  String get appTitle => 'Hollamuse';
 
   @override
   String get conversationTab => 'Συνομιλία';
@@ -171,7 +171,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get couldNotAccessFile => 'Δεν ήταν δυνατή η πρόσβαση στο επιλεγμένο αρχείο';
 
   @override
-  String get askOmi => 'Ρώτησε το Omi';
+  String get askOmi => 'Ρώτησε το Hollamuse';
 
   @override
   String get done => 'Ολοκληρώθηκε';
@@ -303,7 +303,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get maxFilesLimit => 'Μπορείτε να ανεβάσετε μόνο 4 αρχεία τη φορά';
 
   @override
-  String get chatWithOmi => 'Συνομιλία με το Omi';
+  String get chatWithOmi => 'Συνομιλία με το Hollamuse';
 
   @override
   String get apps => 'Εφαρμογές';
@@ -331,7 +331,7 @@ class AppLocalizationsEl extends AppLocalizations {
       'Αδυναμία λήψης εφαρμογών :(\n\nΠαρακαλώ ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά.';
 
   @override
-  String get aboutOmi => 'Σχετικά με το Omi';
+  String get aboutOmi => 'Σχετικά με το Hollamuse';
 
   @override
   String get privacyPolicy => 'Πολιτική Απορρήτου';
@@ -1841,7 +1841,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get termsOfUse => 'Όροι Χρήσης';
 
   @override
-  String get omiYourAiCompanion => 'Omi – Ο Βοηθός AI σας';
+  String get omiYourAiCompanion => 'Hollamuse – Ο Βοηθός AI σας';
 
   @override
   String get captureEveryMoment =>

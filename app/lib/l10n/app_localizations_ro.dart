@@ -12,7 +12,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get sessionExpiredSignInAgain => 'Sesiunea a expirat — autentifică-te din nou.';
 
   @override
-  String get appTitle => 'Omi';
+  String get appTitle => 'Hollamuse';
 
   @override
   String get conversationTab => 'Conversație';
@@ -171,7 +171,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get couldNotAccessFile => 'Nu s-a putut accesa fișierul selectat';
 
   @override
-  String get askOmi => 'Întreabă pe Omi';
+  String get askOmi => 'Întreabă pe Hollamuse';
 
   @override
   String get done => 'Gata';
@@ -302,7 +302,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get maxFilesLimit => 'Poți încărca doar 4 fișiere simultan';
 
   @override
-  String get chatWithOmi => 'Chat cu Omi';
+  String get chatWithOmi => 'Chat cu Hollamuse';
 
   @override
   String get apps => 'Aplicații';
@@ -330,7 +330,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Nu s-au putut prelua aplicațiile :(\n\nTe rugăm să verifici conexiunea la internet și să încerci din nou.';
 
   @override
-  String get aboutOmi => 'Despre Omi';
+  String get aboutOmi => 'Despre Hollamuse';
 
   @override
   String get privacyPolicy => 'Politica de confidențialitate';
@@ -1835,7 +1835,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get termsOfUse => 'Termeni de utilizare';
 
   @override
-  String get omiYourAiCompanion => 'Omi – Companionul tău AI';
+  String get omiYourAiCompanion => 'Hollamuse – Companionul tău AI';
 
   @override
   String get captureEveryMoment => 'Omi îți înregistrează conversațiile și scrie\nrezumatul și sarcinile pentru tine.';

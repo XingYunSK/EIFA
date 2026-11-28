@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:omi/branding/app_brand.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -356,11 +357,11 @@ class AuthenticationProvider extends BaseProvider {
   }
 
   void openTermsOfService() {
-    _launchUrl('https://www.omi.me/pages/terms-of-service');
+    _launchUrl(AppBrand.termsUrl);
   }
 
   void openPrivacyPolicy() {
-    _launchUrl('https://www.omi.me/pages/privacy');
+    _launchUrl(AppBrand.privacyUrl);
   }
 
   void _launchUrl(String url) async {

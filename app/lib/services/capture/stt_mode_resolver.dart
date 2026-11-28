@@ -8,6 +8,9 @@ import 'package:omi/services/capture/transcription_allowance_cache.dart';
 import 'package:omi/services/freemium_transcription_service.dart';
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/services/sockets/transcription_service.dart';
+import 'package:omi/env/env.dart';
+import 'package:omi/env/environment_profile.dart';
+import 'package:omi/services/sockets/local_binding_stt.dart';
 
 enum SttResolvedPath {
   /// Today's Omi managed socket (`customSttConfig == null`).
@@ -89,7 +92,21 @@ class SttModeResolver {
     return config.copyWith(identity: freemiumOnDeviceId, sendRawAudioToOmi: false);
   }
 
-  Future<SttModeDecision> decide({required CustomSttConfig persistedCustomStt, required BleAudioCodec codec}) async {
+  Future<SttModeDecision> decide({
+    required CustomSttConfig persistedCustomStt,
+    required BleAudioCodec codec,
+    String language = 'multi',
+  }) async {
+    if (!persistedCustomStt.isEnabled && Env.profile == AppEnvironmentProfile.localDev) {
+      final localBinding = await loadLocalBindingSttConfig(language: language);
+      if (localBinding != null) {
+        return SttModeDecision(
+          path: SttResolvedPath.honorCustom,
+          customSttConfig: localBinding,
+          reason: 'local_backend_binding',
+        );
+      }
+    }
     FreemiumReadiness readiness = FreemiumReadiness.ready;
     final flag = flagReader();
     final allowance = allowanceReader();

@@ -40,6 +40,8 @@ yarn.lock
 .pub-cache/
 .pub/
 build/
+# OmiGlass PlatformIO generated files
+/omiGlass/firmware/.pio/
 dist/
 .build/
 # scripts/worktree_env_doctor.py --fix moves a stale SwiftPM .build aside to this name.

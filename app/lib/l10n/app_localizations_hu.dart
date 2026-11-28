@@ -12,7 +12,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get sessionExpiredSignInAgain => 'A munkamenet lejárt — jelentkezz be újra.';
 
   @override
-  String get appTitle => 'Omi';
+  String get appTitle => 'Hollamuse';
 
   @override
   String get conversationTab => 'Beszélgetés';
@@ -302,7 +302,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get maxFilesLimit => 'Egyszerre csak 4 fájlt tölthetsz fel';
 
   @override
-  String get chatWithOmi => 'Csevegés Omi-val';
+  String get chatWithOmi => 'Csevegés Hollamuse-val';
 
   @override
   String get apps => 'Alkalmazások';
@@ -330,7 +330,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nem sikerült betölteni az alkalmazásokat :(\n\nKérlek, ellenőrizd az internetkapcsolatot, és próbáld újra.';
 
   @override
-  String get aboutOmi => 'Az Omi-ról';
+  String get aboutOmi => 'Az Hollamuse-ról';
 
   @override
   String get privacyPolicy => 'Adatvédelmi szabályzatot';
@@ -1839,7 +1839,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get termsOfUse => 'Felhasználási feltételeket';
 
   @override
-  String get omiYourAiCompanion => 'Omi – AI társad';
+  String get omiYourAiCompanion => 'Hollamuse – AI társad';
 
   @override
   String get captureEveryMoment =>

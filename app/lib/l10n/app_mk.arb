@@ -2,7 +2,7 @@
     "@@locale": "mk",
     "sessionExpiredSignInAgain": "Сесијата истече — најавете се повторно.",
     "@@last_modified": "2024-12-26",
-    "appTitle": "Omi",
+    "appTitle": "Hollamuse",
     "@appTitle": {
         "description": "The app title displayed in various places"
     },
@@ -212,7 +212,7 @@
     "@couldNotAccessFile": {
         "description": "Error when file access fails"
     },
-    "askOmi": "Праши ја Omi",
+    "askOmi": "Праши ја Hollamuse",
     "@askOmi": {
         "description": "Shortcut to ask Omi a question"
     },
@@ -390,7 +390,7 @@
     "@maxFilesLimit": {
         "description": "Max files upload warning"
     },
-    "chatWithOmi": "Разговарај со Omi",
+    "chatWithOmi": "Разговарај со Hollamuse",
     "@chatWithOmi": {
         "description": "Chat share subject"
     },
@@ -426,7 +426,7 @@
     "@unableToFetchApps": {
         "description": "Error when apps fail to load"
     },
-    "aboutOmi": "За Omi",
+    "aboutOmi": "За Hollamuse",
     "@aboutOmi": {
         "description": "About page title"
     },
@@ -1765,7 +1765,7 @@
     "@termsOfUse": {
         "description": "Link text for Terms of Use"
     },
-    "omiYourAiCompanion": "Omi – Ваш AI сопатник",
+    "omiYourAiCompanion": "Hollamuse – Ваш AI сопатник",
     "@omiYourAiCompanion": {
         "description": "App title or branding on onboarding screen"
     },

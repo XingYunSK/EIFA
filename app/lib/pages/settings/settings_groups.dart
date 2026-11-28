@@ -6,7 +6,9 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/pages/phone_calls/phone_calls_feature.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/models/stt_provider.dart';
@@ -424,7 +426,9 @@ class _HelpAboutGroupPageState extends State<HelpAboutGroupPage> with _GroupRows
   }
 
   Future<void> _copyVersionInfo() async {
-    final versionPart = _buildNumber != null ? 'Omi AI ${_version ?? ""} ($_buildNumber)' : 'Omi AI ${_version ?? ""}';
+    final versionPart = _buildNumber != null
+        ? '${AppBrand.name} ${_version ?? ""} ($_buildNumber)'
+        : '${AppBrand.name} ${_version ?? ""}';
     final devicePart = _shortDeviceInfo ?? context.l10n.unknownDevice;
     await OmiClipboard.copy(context, '$versionPart — $devicePart');
   }
@@ -454,11 +458,26 @@ class _HelpAboutGroupPageState extends State<HelpAboutGroupPage> with _GroupRows
       pageKey: 'settings_page_help',
       title: l10n.helpAndAbout,
       children: [
+        Image.asset('assets/images/herologo.png', height: 64, color: OmiColors.textPrimary),
+        const SizedBox(height: OmiSpacing.md),
+        Text(l10n.appTitle, style: OmiType.title1, textAlign: TextAlign.center),
+        const SizedBox(height: OmiSpacing.xs),
+        Text(l10n.captureEveryMoment, style: OmiType.callout, textAlign: TextAlign.center),
+        const SizedBox(height: OmiSpacing.xl),
         OmiSettingsGroup(
           children: [
-            if (PlatformService.isIntercomSupported)
+            OmiSettingsRow(
+              key: const ValueKey('settings_row_visitWebsite'),
+              leading: const FaIcon(FontAwesomeIcons.globe),
+              title: l10n.visitWebsite,
+              subtitle: AppBrand.websiteHost,
+              onTap: () async {
+                final opened = await launchUrl(Uri.parse(AppBrand.website), mode: LaunchMode.externalApplication);
+                if (!opened && context.mounted) OmiFeedback.error(context, l10n.couldNotOpenUrl);
+              },
+            ),
+            if (AppBrand.helpUrl.isNotEmpty)
               row(SettingsDestination.helpCenter, icon: FontAwesomeIcons.book, title: l10n.helpCenter),
-            row(SettingsDestination.whatsNew, icon: FontAwesomeIcons.solidStar, title: l10n.whatsNew),
           ],
         ),
         const SizedBox(height: OmiSpacing.xl),

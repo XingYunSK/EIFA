@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:omi/gen/assets.gen.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/providers/home_provider.dart';
 import 'package:omi/providers/onboarding_provider.dart';
 import 'package:omi/services/devices/bluetooth_readiness.dart';
@@ -114,8 +115,7 @@ class _FindDevicesPageState extends State<FindDevicesPage> {
               onRescan: _scanAgain,
               showStatus: !cantFind && provider.pairingFailureReason == null,
             ),
-            // Nothing found after a while: troubleshooting first, support last (onboarding-home #13).
-            // The pairing guide has no support route, so Contact Support stays as a small link.
+            // Pairing instructions stay available without a configured support destination.
             if (cantFind)
               OmiEmptyState(
                 key: const Key('find_devices_none'),
@@ -143,19 +143,23 @@ class _FindDevicesPageState extends State<FindDevicesPage> {
                       onPressed: _showConnectionGuide,
                     ),
                     if (notNow != null) notNow,
-                    Center(
-                      child: TextButton(
-                        key: const Key('find_devices_contact_support'),
-                        onPressed: () => launchUrl(Uri.parse('mailto:team@basedhardware.com')),
-                        style: TextButton.styleFrom(
-                          foregroundColor: OmiColors.textSecondary,
-                          minimumSize: const Size(kOmiMinTapTarget, kOmiMinTapTarget),
-                          textStyle:
-                              OmiType.footnote.copyWith(fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily),
+                    if (AppBrand.supportUrl.isNotEmpty)
+                      Center(
+                        child: TextButton(
+                          key: const Key('find_devices_contact_support'),
+                          onPressed: () async {
+                            final opened = await launchUrl(Uri.parse(AppBrand.supportUrl));
+                            if (!opened && context.mounted) OmiFeedback.error(context, context.l10n.couldNotOpenUrl);
+                          },
+                          style: TextButton.styleFrom(
+                            foregroundColor: OmiColors.textSecondary,
+                            minimumSize: const Size(kOmiMinTapTarget, kOmiMinTapTarget),
+                            textStyle: OmiType.footnote
+                                .copyWith(fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily),
+                          ),
+                          child: Text(context.l10n.contactSupportAction),
                         ),
-                        child: Text(context.l10n.contactSupportAction),
                       ),
-                    ),
                   ],
                 ),
               )

@@ -12,7 +12,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sessionExpiredSignInAgain => '세션이 만료되었습니다. 다시 로그인하세요.';
 
   @override
-  String get appTitle => 'Omi';
+  String get appTitle => 'Hollamuse';
 
   @override
   String get conversationTab => '대화';
@@ -169,7 +169,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get couldNotAccessFile => '선택한 파일에 접근할 수 없습니다';
 
   @override
-  String get askOmi => 'Omi에게 질문';
+  String get askOmi => 'Hollamuse에게 질문';
 
   @override
   String get done => '완료';
@@ -299,7 +299,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get maxFilesLimit => '한 번에 최대 4개의 파일만 업로드할 수 있습니다';
 
   @override
-  String get chatWithOmi => 'Omi와 채팅하기';
+  String get chatWithOmi => 'Hollamuse와 채팅하기';
 
   @override
   String get apps => '앱';
@@ -326,7 +326,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get unableToFetchApps => '앱을 가져올 수 없습니다 :(\n\n인터넷 연결을 확인하고 다시 시도해 주세요.';
 
   @override
-  String get aboutOmi => 'Omi 소개';
+  String get aboutOmi => 'Hollamuse 소개';
 
   @override
   String get privacyPolicy => '개인정보 처리방침';
@@ -1794,7 +1794,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get termsOfUse => '이용약관';
 
   @override
-  String get omiYourAiCompanion => 'Omi – 당신의 AI 동반자';
+  String get omiYourAiCompanion => 'Hollamuse – 당신의 AI 동반자';
 
   @override
   String get captureEveryMoment => 'Omi가 대화를 기록하고 요약과 할 일을\n대신 작성해 드려요.';

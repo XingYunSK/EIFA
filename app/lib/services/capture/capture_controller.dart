@@ -1769,7 +1769,11 @@ class CaptureController extends ChangeNotifier
     final sessionToken = _sessionOwner?.token;
     // Read the kill switch alongside the STT decision, not after it.
     final previewAllowed = _localPreview.preview?.requestAllowed() ?? Future.value(false);
-    final decision = await SttModeResolver.instance.decide(persistedCustomStt: customSttConfig, codec: codec);
+    final decision = await SttModeResolver.instance.decide(
+      persistedCustomStt: customSttConfig,
+      codec: codec,
+      language: language,
+    );
     if (!_captureSessionIsCurrent(sessionToken) || _deviceIdentityStale(deviceRevision)) return null;
 
     Logger.debug(
@@ -2470,7 +2474,11 @@ class CaptureController extends ChangeNotifier
     }
     var language = _preferences.hasSetPrimaryLanguage ? _preferences.userPrimaryLanguage : "multi";
     final customSttConfig = _preferences.customSttConfig;
-    final decision = await SttModeResolver.instance.decide(persistedCustomStt: customSttConfig, codec: codec);
+    final decision = await SttModeResolver.instance.decide(
+      persistedCustomStt: customSttConfig,
+      codec: codec,
+      language: language,
+    );
     if (_deviceIdentityStale(deviceRevision)) return;
     LocalSttCustody.selectedLocalRoute =
         decision.allowanceOnDevice || decision.customSttConfig?.provider == SttProvider.onDeviceWhisper;

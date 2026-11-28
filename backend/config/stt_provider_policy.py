@@ -10,7 +10,10 @@ traffic contract, and regression coverage are ready.
 from __future__ import annotations
 
 from enum import Enum
+import os
 from typing import Final, Mapping
+
+from config.transcription_models import qwen_enabled, transcription_models
 
 
 class STTServingSurface(str, Enum):
@@ -25,6 +28,7 @@ DEEPGRAM_SELF_HOSTED_PROVIDER: Final = 'deepgram_self_hosted'
 MODULATE_PROVIDER: Final = 'modulate'
 PARAKEET_PROVIDER: Final = 'parakeet'
 SONIOX_PROVIDER: Final = 'soniox'
+LOCAL_BINDING_PROVIDER: Final = 'local_binding'
 
 DEEPGRAM_PROVIDERS: Final[tuple[str, ...]] = (DEEPGRAM_CLOUD_PROVIDER, DEEPGRAM_SELF_HOSTED_PROVIDER)
 DEEPGRAM_MODEL_TOKENS: Final[frozenset[str]] = frozenset({'deepgram', 'nova-2', 'nova-3', 'dg-nova-2', 'dg-nova-3'})
@@ -102,6 +106,9 @@ MODULATE_SUPPORTED_LANGUAGES: Final[frozenset[str]] = frozenset(
 # This is the single source of truth for provider enablement. Batch stays on
 # Parakeet/Velma. Future availability changes start here.
 PROVIDER_SERVING_SURFACES: Final[Mapping[str, frozenset[STTServingSurface]]] = {
+    'qwen': frozenset(STTServingSurface),
+    # Local bindings accept batch uploads; they do not implement the live protocol.
+    LOCAL_BINDING_PROVIDER: frozenset({STTServingSurface.PRERECORDED}),
     # Deepgram retired 2026-08-27 (no contract); do not route or add keys.
     # Deliberately absent from this map: provider_is_enabled answers False for
     # both DEEPGRAM_PROVIDERS on every surface, so selection can never admit a
@@ -314,6 +321,8 @@ def provider_for_model_token(model: str) -> str | None:
     hosted identity; use ``deepgram_provider_for_runtime`` where it matters.
     """
     normalized = model.strip().lower()
+    if normalized in transcription_models():
+        return 'qwen'
     if normalized in ('parakeet', 'parakeet-window'):
         return PARAKEET_PROVIDER
     if normalized == 'modulate-velma-2':
@@ -332,6 +341,10 @@ def deepgram_provider_for_runtime(self_hosted: bool) -> str:
 
 def provider_is_enabled(provider: str, surface: STTServingSurface) -> bool:
     """Return whether a provider may serve the specified product surface."""
+    if provider == 'qwen':
+        return qwen_enabled() and surface in PROVIDER_SERVING_SURFACES['qwen']
+    if provider == LOCAL_BINDING_PROVIDER and os.environ.get('OMI_ENV_STAGE') != 'local':
+        return False
     return surface in PROVIDER_SERVING_SURFACES.get(provider, frozenset())
 
 
@@ -353,6 +366,9 @@ def model_is_enabled(model: str, surface: STTServingSurface) -> bool:
 
 def default_models_for_surface(surface: STTServingSurface) -> tuple[str, ...]:
     """Return the canonical model ordering for one serving surface."""
+    if qwen_enabled():
+        short, realtime, file_model = transcription_models()
+        return (realtime,) if surface in {STTServingSurface.STREAMING, STTServingSurface.PTT} else (file_model,)
     return tuple(model for model in DEFAULT_MODELS_BY_SURFACE[surface] if model_is_enabled(model, surface))
 
 
@@ -369,6 +385,8 @@ def provider_for_service(service: object) -> str | None:
     exclude the provider that just died.
     """
     value = getattr(service, 'value', service)
+    if value == 'qwen':
+        return 'qwen'
     if value == 'modulate':
         return MODULATE_PROVIDER
     if value == 'soniox':

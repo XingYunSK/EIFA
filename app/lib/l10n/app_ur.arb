@@ -2,7 +2,7 @@
     "@@locale": "ur",
     "sessionExpiredSignInAgain": "سیشن کی میعاد ختم ہو گئی — دوبارہ سائن ان کریں۔",
     "@@last_modified": "2024-12-26",
-    "appTitle": "Omi",
+    "appTitle": "Hollamuse",
     "@appTitle": {
         "description": "The app title displayed in various places"
     },
@@ -212,7 +212,7 @@
     "@couldNotAccessFile": {
         "description": "Error when file access fails"
     },
-    "askOmi": "Omi سے پوچھیں",
+    "askOmi": "Hollamuse سے پوچھیں",
     "@askOmi": {
         "description": "Shortcut to ask Omi a question"
     },
@@ -390,7 +390,7 @@
     "@maxFilesLimit": {
         "description": "Max files upload warning"
     },
-    "chatWithOmi": "Omi کے ساتھ بات چیت کریں",
+    "chatWithOmi": "Hollamuse کے ساتھ بات چیت کریں",
     "@chatWithOmi": {
         "description": "Chat share subject"
     },
@@ -426,7 +426,7 @@
     "@unableToFetchApps": {
         "description": "Error when apps fail to load"
     },
-    "aboutOmi": "Omi کے بارے میں",
+    "aboutOmi": "Hollamuse کے بارے میں",
     "@aboutOmi": {
         "description": "About page title"
     },
@@ -1765,7 +1765,7 @@
     "@termsOfUse": {
         "description": "Link text for Terms of Use"
     },
-    "omiYourAiCompanion": "Omi – آپ کا AI ساتھی",
+    "omiYourAiCompanion": "Hollamuse – آپ کا AI ساتھی",
     "@omiYourAiCompanion": {
         "description": "App title or branding on onboarding screen"
     },

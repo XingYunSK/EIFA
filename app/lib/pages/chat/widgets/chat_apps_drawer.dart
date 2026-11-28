@@ -209,7 +209,7 @@ class ChatOmiAvatar extends StatelessWidget {
       height: 24,
       width: 24,
       alignment: Alignment.center,
-      child: Image.asset(Assets.images.herologo.path, height: 16, width: 16),
+      child: Image.asset(Assets.images.herologo.path, height: 16, width: 16, color: OmiColors.textPrimary),
     );
   }
 }

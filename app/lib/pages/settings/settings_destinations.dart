@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:omi/utils/l10n_extensions.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:provider/provider.dart';
 import 'package:omi/providers/usage_provider.dart';
 import 'package:omi/pages/paywall/trial_paywall_page.dart';
@@ -129,10 +131,14 @@ Future<void> openSettingsDestination(BuildContext context, SettingsDestination d
     case SettingsDestination.connectAgent:
       await openConnectAgent(context);
     case SettingsDestination.feedback:
-      final url = Uri.parse('https://feedback.omi.me/');
-      if (await canLaunchUrl(url)) await launchUrl(url, mode: LaunchMode.inAppBrowserView);
+      if (AppBrand.supportUrl.isEmpty) return;
+      final opened = await launchUrl(Uri.parse(AppBrand.supportUrl), mode: LaunchMode.externalApplication);
+      if (!opened && context.mounted) OmiFeedback.error(context, context.l10n.couldNotOpenUrl);
     case SettingsDestination.helpCenter:
       await _openHelpCenter(context);
+    case SettingsDestination.website:
+      final opened = await launchUrl(Uri.parse(AppBrand.website), mode: LaunchMode.externalApplication);
+      if (!opened && context.mounted) OmiFeedback.error(context, context.l10n.couldNotOpenUrl);
     case SettingsDestination.whatsNew:
       PlatformManager.instance.analytics.whatsNewOpened();
       await ChangelogSheet.showWithLoading(context, () => getAppChangelogs(limit: 5));
@@ -194,7 +200,8 @@ Uri helpCenterUrl(Locale locale) {
 }
 
 Future<void> _openHelpCenter(BuildContext context) async {
-  final url = helpCenterUrl(Localizations.localeOf(context));
+  if (AppBrand.helpUrl.isEmpty) return;
+  final url = Uri.parse(AppBrand.helpUrl);
   if (!await canLaunchUrl(url)) return;
   try {
     await launchUrl(url, mode: LaunchMode.inAppBrowserView);

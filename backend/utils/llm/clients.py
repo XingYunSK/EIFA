@@ -2,6 +2,7 @@
 import hashlib
 import logging
 import os
+from config.local_binding import get_local_binding
 from functools import lru_cache
 from typing import Any, Callable, Dict, List, Optional
 
@@ -713,6 +714,16 @@ def get_llm(
         request_timeout = feature_request_timeout(feature)
 
     model, provider = _get_model_config(feature)
+    binding = get_local_binding()
+    if binding is not None and provider == 'openai':
+        return ChatOpenAI(
+            model=model,
+            base_url=binding.host,
+            api_key=binding.api_key,
+            streaming=streaming,
+            request_timeout=request_timeout,
+            max_retries=0 if max_retries is None else max_retries,
+        )
     if is_anthropic_only_feature(feature) or provider == 'anthropic':
         raise ValueError(
             f"Feature '{feature}' is Anthropic — use get_model('{feature}') with anthropic_client instead of get_llm()"
@@ -925,7 +936,8 @@ def get_qos_info() -> Dict[str, Dict[str, str]]:
 # Startup logging — log active profile so cost issues are traceable.
 _active_qos_profile = get_active_profile()
 logger.info('Model QoS profile=%s (%d features)', get_active_profile_name(), len(_active_qos_profile))
-for _feat, (_model, _provider) in sorted(_active_qos_profile.items()):
+for _feat in sorted(_active_qos_profile):
+    _model, _provider = _get_model_config(_feat)
     logger.info('  QoS %s: %s [%s]', _feat, _model, _provider)
 logger.info('BYOK QoS profile=%s', get_byok_profile_name())
 

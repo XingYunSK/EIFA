@@ -34,6 +34,108 @@ require_relative 'rayban_dat_plugin_boundary'
 
 flutter_ios_podfile_setup
 
+# Explicit local sources for downloaded dependencies.
+def install_local_downloaded_pods
+  posthog_source = ENV['OMI_LOCAL_POSTHOG_DIR']
+  if posthog_source && !posthog_source.empty?
+    pod 'PostHog', :path => File.expand_path(posthog_source)
+  end
+  root = ENV['OMI_LOCAL_PODS_DIR']
+  return if root.nil? || root.empty?
+
+  picker = File.expand_path('DKImagePickerController-4.3.9', root)
+  gallery = File.expand_path('DKPhotoGallery-0.0.19', root)
+  [File.join(picker, 'DKImagePickerController.podspec'),
+   File.join(gallery, 'DKPhotoGallery.podspec')].each do |spec|
+    raise "Missing local podspec: #{spec}" unless File.file?(spec)
+  end
+
+  pod 'DKImagePickerController/PhotoGallery', :path => picker
+  pod 'DKPhotoGallery', :path => gallery
+
+  transport = File.expand_path('GoogleDataTransport-CocoaPods-10.1.0', root)
+  utilities = File.expand_path('GoogleUtilities-CocoaPods-8.1.0', root)
+  posthog = File.expand_path('posthog-ios-3.64.1', root)
+  promises = File.expand_path('promises-2.4.0', root)
+  sdwebimage = File.expand_path('SDWebImage-5.21.7', root)
+  swiftcbor = File.expand_path('SwiftCBOR-0.4.4', root)
+  swiftygif = File.expand_path('SwiftyGif-5.4.5', root)
+  [File.join(transport, 'GoogleDataTransport.podspec'),
+   File.join(swiftygif, 'SwiftyGif.podspec'),
+   File.join(swiftcbor, 'SwiftCBOR.podspec'),
+   File.join(sdwebimage, 'SDWebImage.podspec'),
+   File.join(posthog, 'PostHog.podspec'),
+   File.join(promises, 'PromisesObjC.podspec'),
+   File.join(promises, 'PromisesSwift.podspec'),
+   File.join(utilities, 'GoogleUtilities.podspec')].each do |spec|
+    raise "Missing local podspec: #{spec}" unless File.file?(spec)
+  end
+  pod 'GoogleDataTransport', :path => transport
+  pod 'PostHog', :path => posthog
+  pod 'PromisesObjC', :path => promises
+  pod 'PromisesSwift', :path => promises
+  pod 'SDWebImage', :path => sdwebimage
+  pod 'SwiftCBOR', :path => swiftcbor
+  pod 'SwiftyGif', :path => swiftygif
+  {
+    'iOSMcuManagerLibrary' => 'IOS-nRF-Connect-Device-Manager-1.6',
+    'nanopb' => 'nanopb-0.3.9.10',
+    'onnxruntime-c' => 'onnxruntime-c-1.23.0',
+    'onnxruntime-objc' => 'onnxruntime-objc-1.23.0',
+  }.each do |name, directory|
+    source = File.expand_path(directory, root)
+    spec = File.join(source, "#{name}.podspec.json")
+    raise "Missing local podspec: #{spec}" unless File.file?(spec)
+
+    pod name, :path => source
+  end
+  %w[AppDelegateSwizzler Environment Logger NSData+zlib Network Privacy Reachability UserDefaults].each do |subspec|
+    pod "GoogleUtilities/#{subspec}", :path => utilities
+  end
+end
+
+# Optional source archive for the Firebase version pinned by FlutterFire.
+def install_local_firebase_pods
+  root = ENV['OMI_LOCAL_FIREBASE_DIR']
+  return if root.nil? || root.empty?
+
+  root = File.expand_path(root)
+  components = %w[FirebaseAuth FirebaseCore FirebaseCoreExtension FirebaseCoreInternal FirebaseCrashlytics FirebaseInstallations FirebaseMessaging FirebaseSessions]
+  (['Firebase'] + components).each do |name|
+    spec = File.join(root, "#{name}.podspec")
+    raise "Missing local podspec: #{spec}" unless File.file?(spec)
+  end
+
+  %w[Auth CoreOnly Crashlytics Messaging].each do |subspec|
+    pod "Firebase/#{subspec}", :path => root
+  end
+  components.each { |name| pod name, :path => root }
+
+  interop_root = ENV['OMI_LOCAL_FIREBASE_INTEROP_DIR']
+  return if interop_root.nil? || interop_root.empty?
+
+  interop_root = File.expand_path(interop_root)
+  %w[FirebaseAppCheckInterop FirebaseAuthInterop FirebaseRemoteConfigInterop].each do |name|
+    spec = File.join(interop_root, "#{name}.podspec")
+    raise "Missing local podspec: #{spec}" unless File.file?(spec)
+
+    pod name, :path => interop_root
+  end
+end
+
+def install_twilio_voice
+  root = ENV['OMI_LOCAL_PODS_DIR']
+  if root.nil? || root.empty?
+    pod 'TwilioVoice', '~> 6.13'
+  else
+    source = File.expand_path('TwilioVoice-6.13.6', root)
+    spec = File.join(source, 'TwilioVoice.podspec.json')
+    raise "Missing local podspec: #{spec}" unless File.file?(spec)
+
+    pod 'TwilioVoice', :path => source
+  end
+end
+
 if ENV['OMI_RAYBAN_DAT'] == '1'
   RayBanDatPluginBoundary.prepare!(
     app_root: File.expand_path('..', __dir__),
@@ -45,8 +147,10 @@ if ENV['OMI_RAYBAN_DAT'] == '1'
     use_modular_headers!
 
     flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+    install_local_downloaded_pods
+    install_local_firebase_pods
 
-    pod 'TwilioVoice', '~> 6.13'
+    install_twilio_voice
   end
 else
   # The default graph is untouched, including mcumgr_flutter firmware OTA.
@@ -55,8 +159,10 @@ else
     use_modular_headers!
 
     flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+    install_local_downloaded_pods
+    install_local_firebase_pods
 
-    pod 'TwilioVoice', '~> 6.13'
+    install_twilio_voice
   end
 end
 

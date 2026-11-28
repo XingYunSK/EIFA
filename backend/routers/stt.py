@@ -20,17 +20,23 @@ from typing import BinaryIO
 
 import httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from pydantic import BaseModel
+
+from config.local_binding import get_local_binding
+from config.transcription_models import qwen_config, qwen_enabled
 
 from utils.http_client import get_stt_proxy_client, get_stt_proxy_semaphore, get_stt_probe_semaphore
 from utils.log_sanitizer import sanitize
 from utils.other import endpoints as auth
 from utils.analytics import record_usage
-from utils.executors import db_executor, storage_executor, run_blocking
+from utils.executors import db_executor, storage_executor, sync_executor, run_blocking
 from utils.subscription import resolve_transcription_allowance, TRANSCRIPTION_ALLOWANCE_TRANSIENT_REASONS
 from utils.observability.fallback import record_fallback
 from utils.async_tasks import create_named_task
 from utils.stt import duration_probe
 from utils.stt.parakeet_request_metrics import observe_parakeet_request
+from utils.stt.pre_recorded import LocalBindingPrerecordedProvider, QwenPrerecordedProvider
+from utils.stt.outcomes import TranscriptionFailure
 
 logger = logging.getLogger(__name__)
 
@@ -49,6 +55,74 @@ _PROBE_TIMEOUT_SECS = 20.0
 _SAFE_FILENAME_RE = re.compile(r'[^A-Za-z0-9._-]')
 _MAX_FILENAME_LEN = 64
 _MAX_EXTENSION_LEN = 8
+
+
+class LocalBindingStatus(BaseModel):
+    enabled: bool
+    models: list[str]
+
+
+class LocalBindingSegment(BaseModel):
+    start: float
+    end: float
+    text: str
+
+
+class LocalBindingTranscript(BaseModel):
+    text: str
+    segments: list[LocalBindingSegment]
+
+
+@router.get('/v1/stt/local-binding', response_model=LocalBindingStatus, tags=['stt'])
+async def local_binding_status(uid: str = Depends(auth.get_current_user_uid)):
+    if qwen_enabled():
+        return LocalBindingStatus(enabled=True, models=[qwen_config(require_key=False).short_model])
+    binding = get_local_binding()
+    return LocalBindingStatus(enabled=binding is not None, models=list(binding.transcription_models) if binding else [])
+
+
+@router.post('/v1/stt/local-binding/transcribe', response_model=LocalBindingTranscript, tags=['stt'])
+async def local_binding_transcribe(
+    file: UploadFile = File(...),
+    language: str = Form('multi'),
+    uid: str = Depends(auth.with_rate_limit(auth.get_current_user_uid, 'stt:local-binding')),
+):
+    """Local development chunk transcription; credentials stay on the backend."""
+    if not qwen_enabled() and get_local_binding() is None:
+        raise HTTPException(status_code=503, detail='Local transcription binding not configured')
+    max_bytes = 25 * 1024 * 1024
+    if file.size is not None and file.size > max_bytes:
+        raise HTTPException(status_code=413, detail='Audio upload exceeds 25 MiB')
+    semaphore = get_stt_proxy_semaphore()
+    try:
+        await asyncio.wait_for(semaphore.acquire(), timeout=_UPSTREAM_WAIT_SECS)
+    except asyncio.TimeoutError:
+        raise HTTPException(status_code=503, detail='Transcription service busy') from None
+    try:
+        audio_bytes = await file.read(max_bytes + 1)
+        if not audio_bytes:
+            raise HTTPException(status_code=400, detail='No audio data provided')
+        if len(audio_bytes) > max_bytes:
+            raise HTTPException(status_code=413, detail='Audio upload exceeds 25 MiB')
+        try:
+            words = await run_blocking(
+                sync_executor,
+                (QwenPrerecordedProvider() if qwen_enabled() else LocalBindingPrerecordedProvider()).transcribe_bytes,
+                audio_bytes,
+                language=language,
+                diarize=False,
+            )
+        except TranscriptionFailure as error:
+            logger.warning('local binding chunk failed outcome=%s', error.outcome.value)
+            raise HTTPException(status_code=error.status_code, detail=error.as_detail()) from error
+        segments = [
+            LocalBindingSegment(start=word['timestamp'][0], end=word['timestamp'][1], text=word['text'])
+            for word in words
+        ]
+        logger.info('local binding chunk transcribed segments=%d', len(segments))
+        return LocalBindingTranscript(text=' '.join(segment.text for segment in segments), segments=segments)
+    finally:
+        semaphore.release()
 
 
 async def _probe_audio_seconds(audio_file: BinaryIO) -> int:
@@ -137,9 +211,9 @@ async def stt_transcribe(
     diarize: bool = Form(True),
     uid: str = Depends(auth.with_rate_limit(auth.get_current_user_uid, "stt:transcribe")),
 ):
-    """Transcribe an uploaded audio file via parakeet. Per-user rate limited."""
+    """Transcribe managed audio uploads with per-user admission and rate limits."""
     api_url = os.getenv('HOSTED_PARAKEET_API_URL')
-    if not api_url:
+    if not api_url and not qwen_enabled():
         logger.error('stt_transcribe: HOSTED_PARAKEET_API_URL not configured')
         raise HTTPException(status_code=503, detail='Transcription service not configured')
 
@@ -177,7 +251,7 @@ async def stt_transcribe(
     source = request.headers.get('x-app-platform')
     await _admit(uid, source, seconds)
 
-    upstream_url = api_url.rstrip('/') + '/v2/transcribe'
+    upstream_url = api_url.rstrip('/') + '/v2/transcribe' if api_url else None
     client = get_stt_proxy_client()
     semaphore = get_stt_proxy_semaphore()
 
@@ -201,6 +275,26 @@ async def stt_transcribe(
         if len(audio_bytes) > _MAX_UPLOAD_BYTES:
             del audio_bytes
             raise HTTPException(status_code=413, detail=f'Body too large (max {_MAX_UPLOAD_BYTES} bytes)')
+
+        if qwen_enabled():
+            try:
+                words, detected = await run_blocking(
+                    sync_executor, QwenPrerecordedProvider().transcribe_bytes, audio_bytes,
+                    diarize=diarize, return_language=True,
+                )
+            except TranscriptionFailure as error:
+                raise HTTPException(status_code=error.status_code, detail=error.as_detail()) from error
+            segments = [{'start': word['timestamp'][0], 'end': word['timestamp'][1],
+                         'text': word['text'], 'speaker': word['speaker']} for word in words]
+            payload = {'text': ''.join(word['text'] for word in words), 'segments': segments,
+                       'detected_language': detected}
+            try:
+                await run_blocking(db_executor, record_usage, uid, transcription_seconds=seconds,
+                                   usage_metadata={'funding': 'omi', 'provider': 'qwen', 'source': 'stt_proxy'})
+            except Exception as error:
+                logger.error('stt_transcribe: usage write failed exception_type=%s', type(error).__name__)
+                record_fallback(component='other', from_mode='none', to_mode='none', reason='other', outcome='degraded')
+            return payload
 
         files = {'file': (_safe_upstream_filename(file.filename), audio_bytes, file.content_type or 'audio/wav')}
         data = {'diarize': 'true' if diarize else 'false'}

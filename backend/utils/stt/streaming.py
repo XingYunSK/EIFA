@@ -59,6 +59,7 @@ from config.live_stt_replay import ReplayLimits
 from config.live_stt_recovery import recovery_enabled
 from utils.stt.recovery_state import current_recovery
 from utils.stt.socket import STTSocket
+from config.transcription_models import qwen_config, qwen_enabled
 from utils.stt.live_reason import (
     LOCAL_DELIVERY_EXPIRED,
     LOCAL_DELIVERY_REPLAY_SEND_STALLED,
@@ -104,6 +105,7 @@ logger = logging.getLogger(__name__)
 
 
 class STTService(str, Enum):
+    qwen = "qwen"
     deepgram = "deepgram"
     modulate = "modulate"
     parakeet = "parakeet"
@@ -111,6 +113,8 @@ class STTService(str, Enum):
 
     @staticmethod
     def get_model_name(value: 'STTService') -> Optional[str]:
+        if value == STTService.qwen:
+            return qwen_config(require_key=False).realtime_model
         if value == STTService.deepgram:
             return 'deepgram_streaming'
         if value == STTService.modulate:
@@ -849,6 +853,10 @@ def validate_streaming_stt_env(env: Any = None) -> None:
     a next hop in the documented chain. Do not print secret values.
     """
     source = os.environ if env is None else env
+    if qwen_enabled(source):
+        if not (source.get('QWEN_ASR_API_KEY') or source.get('DASHSCOPE_API_KEY') or '').strip():
+            raise RuntimeError('Qwen transcription requires QWEN_ASR_API_KEY or DASHSCOPE_API_KEY')
+        return
     models = source.get('STT_SERVICE_MODELS', ','.join(DEFAULT_STT_SERVICE_MODELS))
     listed = [model.strip() for model in models.split(',') if model.strip()]
     if 'soniox' in listed and not (source.get('SONIOX_API_KEY') or '').strip():
@@ -953,6 +961,10 @@ def get_stt_service_for_language(
     prefer_window: bool = False,
 ) -> Tuple[Optional[STTService], Optional[str], Optional[str]]:
     """Select a surface-compatible provider; see ARCHITECTURE.md (incident history)."""
+    if qwen_enabled():
+        if 'qwen' in exclude:
+            return None, None, None
+        return STTService.qwen, normalized_stt_language(language) or 'multi', qwen_config(require_key=False).realtime_model
     prefer_window = bool(prefer_window and surface == STTServingSurface.STREAMING and window_uid)
     base_lang = normalized_stt_language(language) or 'en'
     requested_language = _requested_stt_language(

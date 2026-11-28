@@ -1,6 +1,8 @@
-import 'dart:io' show Platform;
+import 'dart:ui' show Locale;
 
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:omi/branding/app_brand.dart';
+import 'package:omi/l10n/app_localizations.dart';
 
 /// Localized labels for Android / desktop notification *channels*.
 ///
@@ -11,8 +13,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// `BuildContext` available — we cannot use `AppLocalizations` /
 /// `context.l10n` here.
 ///
-/// Prefer the in-app locale saved by [LocaleProvider] (`app_locale`), then
-/// fall back to `Platform.localeName`. Call [loadAppLocale] before the first
+/// Use the in-app locale saved by LocaleProvider (`app_locale`), or Chinese
+/// on a fresh install. Call [loadAppLocale] before the first
 /// channel registration so the SharedPreferences read is warm.
 class NotificationChannelStrings {
   NotificationChannelStrings._();
@@ -28,37 +30,32 @@ class NotificationChannelStrings {
     _appLocale = prefs.getString(_appLocaleKey);
   }
 
-  /// Display name of the main Omi notification channel.
+  static AppLocalizations get _l10n {
+    final code = (_appLocale ?? 'zh').split(RegExp('[-_]')).first;
+    final locale = AppLocalizations.supportedLocales.firstWhere(
+      (locale) => locale.languageCode == code,
+      orElse: () => const Locale('zh'),
+    );
+    return lookupAppLocalizations(locale);
+  }
+
+  /// Public channel identity; the underlying channel ID stays unchanged.
   static String get omiChannelName {
-    if (_isJapanese) return 'Omi の通知';
-    return 'Omi Notifications';
+    return '${AppBrand.name} · ${_l10n.notifications}';
   }
 
   /// Description of the main Omi notification channel.
   static String get omiChannelDescription {
-    if (_isJapanese) return 'Omi の通知チャンネル';
-    return 'Notification channel for Omi';
+    return omiChannelName;
   }
 
   /// Display name of the foreground-transcription notification channel.
   static String get foregroundServiceChannelName {
-    if (_isJapanese) return 'フォアグラウンドサービス通知';
-    return 'Foreground Service Notification';
+    return _l10n.recordingAndTranscription;
   }
 
   /// Description of the foreground-transcription notification channel.
   static String get foregroundServiceChannelDescription {
-    if (_isJapanese) return '文字起こしサービスがバックグラウンドで実行中です。';
-    return 'Transcription service is running in the background.';
-  }
-
-  static bool get _isJapanese {
-    final saved = (_appLocale ?? '').toLowerCase();
-    if (saved.isNotEmpty) {
-      return saved == 'ja' || saved.startsWith('ja_') || saved.startsWith('ja-');
-    }
-    // Platform.localeName looks like "ja_JP.UTF-8" or "ja-JP".
-    final name = Platform.localeName.toLowerCase();
-    return name.startsWith('ja_') || name.startsWith('ja-') || name == 'ja';
+    return _l10n.backgroundActivityDesc;
   }
 }

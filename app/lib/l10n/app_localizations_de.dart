@@ -12,7 +12,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sessionExpiredSignInAgain => 'Deine Sitzung ist abgelaufen — melde dich erneut an.';
 
   @override
-  String get appTitle => 'Omi';
+  String get appTitle => 'Hollamuse';
 
   @override
   String get conversationTab => 'Unterhaltung';
@@ -173,7 +173,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get couldNotAccessFile => 'Die ausgewählte Datei konnte nicht geöffnet werden';
 
   @override
-  String get askOmi => 'Omi fragen';
+  String get askOmi => 'Hollamuse fragen';
 
   @override
   String get done => 'Fertig';
@@ -305,7 +305,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get maxFilesLimit => 'Sie können nur 4 Dateien gleichzeitig hochladen';
 
   @override
-  String get chatWithOmi => 'Chat mit Omi';
+  String get chatWithOmi => 'Chat mit Hollamuse';
 
   @override
   String get apps => 'Apps';
@@ -333,7 +333,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Apps konnten nicht geladen werden :(\n\nBitte überprüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.';
 
   @override
-  String get aboutOmi => 'Über Omi';
+  String get aboutOmi => 'Über Hollamuse';
 
   @override
   String get privacyPolicy => 'Datenschutzrichtlinie';
@@ -1844,7 +1844,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get termsOfUse => 'Nutzungsbedingungen';
 
   @override
-  String get omiYourAiCompanion => 'Omi – Ihr KI-Begleiter';
+  String get omiYourAiCompanion => 'Hollamuse – Ihr KI-Begleiter';
 
   @override
   String get captureEveryMoment => 'Omi zeichnet deine Gespräche auf und schreibt\ndir die Zusammenfassung und To-dos.';

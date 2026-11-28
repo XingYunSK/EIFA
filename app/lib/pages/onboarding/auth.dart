@@ -134,9 +134,9 @@ class _AuthComponentState extends State<AuthComponent> {
                       side: BorderSide(color: OmiColors.textPrimary.withValues(alpha: 0.4)),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
                     ),
-                    child: const Text(
-                      'Sign in (local dev)',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, fontFamily: 'Manrope'),
+                    child: Text(
+                      context.l10n.signInButton,
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, fontFamily: 'Manrope'),
                     ),
                   ),
                 ),

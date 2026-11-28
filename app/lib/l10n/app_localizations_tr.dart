@@ -12,7 +12,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sessionExpiredSignInAgain => 'Oturumun süresi doldu — tekrar giriş yapın.';
 
   @override
-  String get appTitle => 'Omi';
+  String get appTitle => 'Hollamuse';
 
   @override
   String get conversationTab => 'Konuşma';
@@ -170,7 +170,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get couldNotAccessFile => 'Seçilen dosyaya erişilemedi';
 
   @override
-  String get askOmi => 'Omi\'ye Sor';
+  String get askOmi => 'Hollamuse\'ye Sor';
 
   @override
   String get done => 'Tamamlandı';
@@ -301,7 +301,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get maxFilesLimit => 'Aynı anda en fazla 4 dosya yükleyebilirsiniz';
 
   @override
-  String get chatWithOmi => 'Omi ile Sohbet';
+  String get chatWithOmi => 'Hollamuse ile Sohbet';
 
   @override
   String get apps => 'Uygulamalar';
@@ -329,7 +329,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Uygulamalar alınamadı :(\n\nLütfen internet bağlantınızı kontrol edin ve tekrar deneyin.';
 
   @override
-  String get aboutOmi => 'Omi Hakkında';
+  String get aboutOmi => 'Hollamuse Hakkında';
 
   @override
   String get privacyPolicy => 'Gizlilik Politikası';
@@ -1830,7 +1830,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get termsOfUse => 'Kullanım Koşulları';
 
   @override
-  String get omiYourAiCompanion => 'Omi – Yapay Zeka Yardımcınız';
+  String get omiYourAiCompanion => 'Hollamuse – Yapay Zeka Yardımcınız';
 
   @override
   String get captureEveryMoment => 'Omi konuşmalarınızı kaydeder ve sizin için\nözeti ve yapılacakları yazar.';

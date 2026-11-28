@@ -269,7 +269,7 @@ OMI_AUDIO_TIMELINE_CALLBACK_ERRORS_TOTAL = Counter(
     'Deferred provider callback failures by bounded adapter',
     ['mode', 'provider'],
 )
-AUDIO_TIMELINE_PROVIDERS = ('modulate', 'soniox', 'deepgram', 'parakeet', 'unknown')
+AUDIO_TIMELINE_PROVIDERS = ('modulate', 'soniox', 'deepgram', 'parakeet', 'qwen', 'unknown')
 
 
 def audio_timeline_provider_label(provider: str | None) -> str:

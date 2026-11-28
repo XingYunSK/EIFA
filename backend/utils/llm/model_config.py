@@ -7,6 +7,7 @@ continue to use ``clients.get_llm(feature)``.
 
 import logging
 import os
+from config.local_binding import get_local_binding
 from dataclasses import dataclass
 from typing import Dict, Tuple, Union
 
@@ -303,8 +304,11 @@ class UnknownLLMFeature(KeyError):
 def _get_model_config(feature: str) -> Tuple[str, str]:
     """Get the (model, provider) tuple for a feature. Internal — used by get_llm/get_model/get_provider.
 
-    Resolution order: pinned > active profile. Unknown features raise UnknownLLMFeature.
+    Resolution order: local binding > pinned > active profile. Unknown features raise UnknownLLMFeature.
     """
+    binding = get_local_binding()
+    if binding is not None and feature in _active_profile and feature not in _PERPLEXITY_ONLY_FEATURES:
+        return binding.model, 'openai'
     if feature in _PINNED_FEATURES:
         return _PINNED_FEATURES[feature]
     try:
@@ -316,7 +320,7 @@ def _get_model_config(feature: str) -> Tuple[str, str]:
 def get_model_config(feature: str) -> Tuple[str, str]:
     """Get the (model, provider) tuple for a feature.
 
-    Resolution order: pinned > active profile. Unknown features raise UnknownLLMFeature.
+    Resolution order: local binding > pinned > active profile. Unknown features raise UnknownLLMFeature.
     """
     return _get_model_config(feature)
 
@@ -324,7 +328,7 @@ def get_model_config(feature: str) -> Tuple[str, str]:
 def get_model(feature: str) -> str:
     """Get the model name for a feature from the active Model QoS profile.
 
-    Resolution order: pinned > active profile. Unknown features raise UnknownLLMFeature.
+    Resolution order: local binding > pinned > active profile. Unknown features raise UnknownLLMFeature.
 
     Args:
         feature: Feature name (e.g. 'conv_action_items', 'chat_agent').

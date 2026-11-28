@@ -204,8 +204,8 @@ class ForegroundUtil {
         // FOREGROUND_SERVICE_TYPE_MANIFEST and adopt both, which imposes
         // the 3-minute shortService limit on this task.
         serviceTypes: const [ForegroundServiceTypes.location],
-        notificationTitle: 'Your Omi Device is connected.',
-        notificationText: 'Transcription service is running in the background.',
+        notificationTitle: NotificationChannelStrings.omiChannelName,
+        notificationText: NotificationChannelStrings.foregroundServiceChannelDescription,
         callback: _startForegroundCallback,
       );
       Logger.debug('ForegroundTask started successfully');

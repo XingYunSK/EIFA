@@ -1009,6 +1009,10 @@ class ListenReceiver(ReplayFilterMixin):
     ) -> Any:
         if getattr(self.host, 'server_batch_only', False) is True:
             return None  # Includes failover, reconnect and idle-reopen callers.
+        if self.host.stt_service == STTService.qwen:
+            from utils.stt.qwen_realtime import process_audio_qwen
+
+            return await process_audio_qwen(callback, sample_rate, self.host.stt_language)
         if managed_chain_enabled(self.host):
             from utils.stt.live_session import LiveChainSession
 
