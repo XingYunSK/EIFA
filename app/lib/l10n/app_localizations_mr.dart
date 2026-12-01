@@ -14966,4 +14966,58 @@ class AppLocalizationsMr extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'नवीन कोड मिळवा आणि तो $app अॅपमधून पाठवा.';
   }
+
+  @override
+  String get es100LatestHeartRate => 'शेवटची हृदयगती';
+
+  @override
+  String get es100ScreenOnDuration => 'स्क्रीन चालू राहण्याचा कालावधी';
+
+  @override
+  String get es100CommandUnsupported => 'या बँडवर हे वैशिष्ट्य उपलब्ध नाही';
+
+  @override
+  String get es100DoNotDisturb => 'व्यत्यय आणू नका';
+
+  @override
+  String get es100TodaySampledSteps => 'आज नोंदवलेली पावले';
+
+  @override
+  String get es100TodayCalories => 'आजच्या कॅलरी';
+
+  @override
+  String get es100Sleep => 'झोप';
+
+  @override
+  String get es100BloodPressure => 'रक्तदाब';
+
+  @override
+  String get es100BloodOxygen => 'रक्तातील ऑक्सिजन';
+
+  @override
+  String get es100Stress => 'ताण';
+
+  @override
+  String get es100Mood => 'मनोवस्था';
+
+  @override
+  String get es100MoodLow => 'नकारात्मक';
+
+  @override
+  String get es100MoodNeutral => 'शांत';
+
+  @override
+  String get es100MoodPositive => 'सकारात्मक';
+
+  @override
+  String get es100CallAlerts => 'येणाऱ्या कॉलच्या सूचना';
+
+  @override
+  String get es100SmsAlerts => 'एसएमएस सूचना';
+
+  @override
+  String get es100OtherAppAlerts => 'इतर अॅपच्या सूचना';
+
+  @override
+  String get es100Alarms => 'अलार्म';
 }

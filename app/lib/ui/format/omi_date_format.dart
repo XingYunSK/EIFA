@@ -70,8 +70,11 @@ class OmiDateFormat {
   String date(DateTime value) => DateFormat.yMMMd(localeName).format(value);
 
   /// An absolute moment: "Sep 23, 2026 10:43 AM" (locale order and separators).
-  String dateTime(DateTime value) {
+  String dateTime(DateTime value, {bool includeSeconds = false}) {
     final format = DateFormat.yMMMd(localeName);
+    if (includeSeconds) {
+      return use24HourFormat ? format.add_Hms().format(value) : format.add_jms().format(value);
+    }
     return use24HourFormat ? format.add_Hm().format(value) : format.add_jm().format(value);
   }
 

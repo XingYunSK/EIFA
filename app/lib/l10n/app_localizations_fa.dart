@@ -14953,4 +14953,58 @@ class AppLocalizationsFa extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'کد جدید بگیرید و از $app ارسال کنید.';
   }
+
+  @override
+  String get es100LatestHeartRate => 'آخرین ضربان قلب';
+
+  @override
+  String get es100ScreenOnDuration => 'مدت روشن ماندن صفحه';
+
+  @override
+  String get es100CommandUnsupported => 'این دستبند از این قابلیت پشتیبانی نمی‌کند';
+
+  @override
+  String get es100DoNotDisturb => 'مزاحم نشوید';
+
+  @override
+  String get es100TodaySampledSteps => 'گام‌های ثبت‌شده امروز';
+
+  @override
+  String get es100TodayCalories => 'کالری امروز';
+
+  @override
+  String get es100Sleep => 'خواب';
+
+  @override
+  String get es100BloodPressure => 'فشار خون';
+
+  @override
+  String get es100BloodOxygen => 'اکسیژن خون';
+
+  @override
+  String get es100Stress => 'استرس';
+
+  @override
+  String get es100Mood => 'خلق‌وخو';
+
+  @override
+  String get es100MoodLow => 'منفی';
+
+  @override
+  String get es100MoodNeutral => 'آرام';
+
+  @override
+  String get es100MoodPositive => 'مثبت';
+
+  @override
+  String get es100CallAlerts => 'اعلان تماس ورودی';
+
+  @override
+  String get es100SmsAlerts => 'اعلان پیامک';
+
+  @override
+  String get es100OtherAppAlerts => 'اعلان سایر برنامه‌ها';
+
+  @override
+  String get es100Alarms => 'زنگ‌های هشدار';
 }

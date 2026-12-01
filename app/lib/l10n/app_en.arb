@@ -18276,5 +18276,23 @@
                 "type": "String"
             }
         }
-    }
+    },
+    "es100LatestHeartRate": "Latest heart rate",
+    "es100ScreenOnDuration": "Screen-on duration",
+    "es100CommandUnsupported": "Not supported on this band",
+    "es100DoNotDisturb": "Do Not Disturb",
+    "es100TodaySampledSteps": "Steps sampled today",
+    "es100TodayCalories": "Calories today",
+    "es100Sleep": "Sleep",
+    "es100BloodPressure": "Blood pressure",
+    "es100BloodOxygen": "Blood oxygen",
+    "es100Stress": "Stress",
+    "es100Mood": "Mood",
+    "es100MoodLow": "Negative",
+    "es100MoodNeutral": "Calm",
+    "es100MoodPositive": "Positive",
+    "es100CallAlerts": "Incoming call alerts",
+    "es100SmsAlerts": "SMS alerts",
+    "es100OtherAppAlerts": "Other app alerts",
+    "es100Alarms": "Alarms"
 }

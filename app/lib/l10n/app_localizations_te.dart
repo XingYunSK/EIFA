@@ -15021,4 +15021,58 @@ class AppLocalizationsTe extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'కొత్త కోడ్ తీసుకుని $app నుండి పంపండి.';
   }
+
+  @override
+  String get es100LatestHeartRate => 'తాజా హృదయ స్పందన రేటు';
+
+  @override
+  String get es100ScreenOnDuration => 'స్క్రీన్ ఆన్‌లో ఉండే వ్యవధి';
+
+  @override
+  String get es100CommandUnsupported => 'ఈ బ్యాండ్‌లో ఈ ఫీచర్‌కు మద్దతు లేదు';
+
+  @override
+  String get es100DoNotDisturb => 'అంతరాయం కలిగించవద్దు';
+
+  @override
+  String get es100TodaySampledSteps => 'ఈరోజు నమోదైన అడుగులు';
+
+  @override
+  String get es100TodayCalories => 'ఈరోజు కేలరీలు';
+
+  @override
+  String get es100Sleep => 'నిద్ర';
+
+  @override
+  String get es100BloodPressure => 'రక్తపోటు';
+
+  @override
+  String get es100BloodOxygen => 'రక్త ఆక్సిజన్';
+
+  @override
+  String get es100Stress => 'ఒత్తిడి';
+
+  @override
+  String get es100Mood => 'మానసిక స్థితి';
+
+  @override
+  String get es100MoodLow => 'ప్రతికూలం';
+
+  @override
+  String get es100MoodNeutral => 'ప్రశాంతం';
+
+  @override
+  String get es100MoodPositive => 'అనుకూలం';
+
+  @override
+  String get es100CallAlerts => 'ఇన్‌కమింగ్ కాల్ హెచ్చరికలు';
+
+  @override
+  String get es100SmsAlerts => 'SMS హెచ్చరికలు';
+
+  @override
+  String get es100OtherAppAlerts => 'ఇతర యాప్ హెచ్చరికలు';
+
+  @override
+  String get es100Alarms => 'అలారాలు';
 }

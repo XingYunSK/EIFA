@@ -1397,6 +1397,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.0"
+  omi_es100:
+    dependency: "direct main"
+    description:
+      path: "packages/omi_es100"
+      relative: true
+    source: path
+    version: "0.1.0"
   onnxruntime_v2:
     dependency: "direct main"
     description:

@@ -15057,4 +15057,58 @@ class AppLocalizationsEl extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'Πάρε νέο κωδικό και στείλ\' τον από τα $app.';
   }
+
+  @override
+  String get es100LatestHeartRate => 'Τελευταία μέτρηση καρδιακού ρυθμού';
+
+  @override
+  String get es100ScreenOnDuration => 'Διάρκεια ενεργής οθόνης';
+
+  @override
+  String get es100CommandUnsupported => 'Αυτό το βραχιόλι δεν υποστηρίζει τη λειτουργία';
+
+  @override
+  String get es100DoNotDisturb => 'Μην ενοχλείτε';
+
+  @override
+  String get es100TodaySampledSteps => 'Καταγεγραμμένα βήματα σήμερα';
+
+  @override
+  String get es100TodayCalories => 'Σημερινές θερμίδες';
+
+  @override
+  String get es100Sleep => 'Ύπνος';
+
+  @override
+  String get es100BloodPressure => 'Αρτηριακή πίεση';
+
+  @override
+  String get es100BloodOxygen => 'Οξυγόνο αίματος';
+
+  @override
+  String get es100Stress => 'Στρες';
+
+  @override
+  String get es100Mood => 'Διάθεση';
+
+  @override
+  String get es100MoodLow => 'Αρνητική';
+
+  @override
+  String get es100MoodNeutral => 'Ήρεμη';
+
+  @override
+  String get es100MoodPositive => 'Θετική';
+
+  @override
+  String get es100CallAlerts => 'Ειδοποιήσεις κλήσεων';
+
+  @override
+  String get es100SmsAlerts => 'Ειδοποιήσεις SMS';
+
+  @override
+  String get es100OtherAppAlerts => 'Ειδοποιήσεις άλλων εφαρμογών';
+
+  @override
+  String get es100Alarms => 'Ξυπνητήρια';
 }

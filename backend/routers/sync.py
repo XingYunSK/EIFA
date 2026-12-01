@@ -3,6 +3,7 @@ from database.sync_snapshot_resolve_cache import sync_snapshot_resolve_job
 from database.legal_holds import DestructiveOperationInProgress
 from utils.sync import minimal_redrive, redrive_policy, playback_build
 from utils.other.playback_identity import PlaybackSourceChanged
+from utils.other.local_storage import local_storage_root_from_env
 from utils.capture.coverage_endpoint import router as coverage_router
 from utils.observability.sync_phases import sync_attempt, set_sync_metrics_lane
 import asyncio
@@ -776,6 +777,14 @@ async def sync_local_files_v2(
     cloud_tasks_dispatch_enabled = is_cloud_tasks_dispatch_enabled()
     byok_enabled = has_byok_keys()
     cloud_task_eligible = cloud_tasks_dispatch_enabled and not byok_enabled
+    local_backfill_dispatch = (
+        lane_decision.lane == SyncLane.BACKFILL
+        and not cloud_tasks_dispatch_enabled
+        and os.getenv('OMI_ENV_STAGE') == 'local'
+        and os.getenv('OMI_HARNESS_INLINE_BACKFILL') == '1'
+        and bool(os.getenv('FIREBASE_AUTH_EMULATOR_HOST'))
+        and local_storage_root_from_env() is not None
+    )
 
     # Create job_id early so we have it for the directory
     job_id = str(_uuid.uuid4())
@@ -1088,7 +1097,7 @@ async def sync_local_files_v2(
         owned_paths = list(paths)
         paths = []  # Prevent finally cleanup of files now owned by bg task
 
-        if lane_decision.lane == SyncLane.BACKFILL and not cloud_task_eligible:
+        if lane_decision.lane == SyncLane.BACKFILL and not (cloud_task_eligible or local_backfill_dispatch):
             # Fail closed: backfill may run only on the dedicated queue/service.
             # BYOK cannot be serialized into Cloud Tasks, so it is retained on
             # device until an isolated BYOK path exists.
@@ -1344,6 +1353,8 @@ async def sync_local_files_v2(
 
         if not dispatched:
             if not cloud_tasks_dispatch_enabled:
+                if local_backfill_dispatch:
+                    logger.info('event=sync_dispatch outcome=local_harness_inline lane=backfill job_id=%s', job_id)
                 record_fallback(
                     component='sync_dispatch',
                     from_mode='cloud_tasks',

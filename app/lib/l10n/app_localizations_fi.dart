@@ -14962,4 +14962,58 @@ class AppLocalizationsFi extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'Hae uusi koodi ja lähetä se $app-sovelluksesta.';
   }
+
+  @override
+  String get es100LatestHeartRate => 'Viimeisin syke';
+
+  @override
+  String get es100ScreenOnDuration => 'Näytön päälläoloaika';
+
+  @override
+  String get es100CommandUnsupported => 'Tämä ranneke ei tue toimintoa';
+
+  @override
+  String get es100DoNotDisturb => 'Älä häiritse';
+
+  @override
+  String get es100TodaySampledSteps => 'Tänään mitatut askeleet';
+
+  @override
+  String get es100TodayCalories => 'Tämän päivän kalorit';
+
+  @override
+  String get es100Sleep => 'Uni';
+
+  @override
+  String get es100BloodPressure => 'Verenpaine';
+
+  @override
+  String get es100BloodOxygen => 'Veren happitaso';
+
+  @override
+  String get es100Stress => 'Stressi';
+
+  @override
+  String get es100Mood => 'Mieliala';
+
+  @override
+  String get es100MoodLow => 'Kielteinen';
+
+  @override
+  String get es100MoodNeutral => 'Rauhallinen';
+
+  @override
+  String get es100MoodPositive => 'Myönteinen';
+
+  @override
+  String get es100CallAlerts => 'Puheluilmoitukset';
+
+  @override
+  String get es100SmsAlerts => 'Tekstiviesti-ilmoitukset';
+
+  @override
+  String get es100OtherAppAlerts => 'Muiden sovellusten ilmoitukset';
+
+  @override
+  String get es100Alarms => 'Herätykset';
 }

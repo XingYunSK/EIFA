@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 
@@ -16,6 +17,7 @@ import 'package:omi/services/pending_work/pending_work_store.dart';
 import 'package:omi/pages/conversations/sync_page.dart';
 import 'package:omi/pages/conversations/sync_pending_work.dart';
 import 'package:omi/pages/home/firmware_update.dart';
+import 'package:omi/pages/es100/device_page.dart';
 import 'package:omi/pages/home/omiglass_ota_update.dart';
 import 'package:omi/pages/onboarding/interactive_device_onboarding/interactive_device_onboarding_wrapper.dart';
 import 'package:omi/pages/settings/device/device_control_sheets.dart';
@@ -34,6 +36,7 @@ import 'package:omi/providers/connectivity_provider.dart';
 import 'package:omi/providers/device_provider.dart';
 import 'package:omi/providers/sync_provider.dart';
 import 'package:omi/services/devices.dart';
+import 'package:omi/services/es100/bridge.dart';
 import 'package:omi/services/devices/connectors/rayban_meta_connection.dart';
 import 'package:omi/services/services.dart';
 import 'package:omi/services/sync_health_watchdog.dart';
@@ -75,6 +78,17 @@ T? _maybeProvider<T>(BuildContext context, {bool listen = true}) {
 
 class _DeviceSettingsState extends State<DeviceSettings> {
   static const Duration _findDeviceRequestTimeout = Duration(seconds: 30);
+  bool _loadingEs100 = Platform.isIOS;
+
+  Future<void> _loadEs100() async {
+    try {
+      await loadPairedEs100();
+    } finally {
+      if (mounted) setState(() => _loadingEs100 = false);
+    }
+  }
+
+  void _onEs100PairingChanged() => setState(() {});
 
   CaptureProvider? _captureProvider;
 
@@ -102,6 +116,10 @@ class _DeviceSettingsState extends State<DeviceSettings> {
   @override
   void initState() {
     super.initState();
+    if (Platform.isIOS) {
+      pairedEs100.addListener(_onEs100PairingChanged);
+      unawaited(_loadEs100());
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       unawaited(_pendingWork.refresh());
@@ -117,6 +135,7 @@ class _DeviceSettingsState extends State<DeviceSettings> {
 
   @override
   void dispose() {
+    if (Platform.isIOS) pairedEs100.removeListener(_onEs100PairingChanged);
     _captureProvider?.removeMetricsListener();
     _debounce?.cancel();
     _micGainDebounce?.cancel();
@@ -628,6 +647,8 @@ class _DeviceSettingsState extends State<DeviceSettings> {
     const gap = SizedBox(height: OmiSpacing.xxl);
 
     final deviceStreaming = capture != null && deviceSource != null && deviceSource != 'phone';
+    final es100Id = Platform.isIOS ? pairedEs100.value : null;
+    final showOmiDevice = connected != null || (paired?.id.isNotEmpty ?? false) || (es100Id == null && !_loadingEs100);
 
     return Scaffold(
       backgroundColor: OmiColors.surface0,
@@ -635,51 +656,76 @@ class _DeviceSettingsState extends State<DeviceSettings> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xs, OmiSpacing.md, 48),
         children: [
-          DevicePageHeader(
-            pairedDevice: paired,
-            connectedDevice: connected,
-            listening: connected != null && deviceStreaming && !devicePaused,
-            paused: connected != null && deviceStreaming && devicePaused,
-          ),
-          const SizedBox(height: OmiSpacing.xl),
-          _liveSections(
-            connected: connected != null,
-            batteryLevel: connected == null ? 0 : provider.batteryLevel,
-            isCharging: connected != null && provider.isCharging,
-          ),
-          DeviceRecentlyGroup(load: provider.disconnectHistory),
-          if (deviceStreaming && canPause) ...[
-            DeviceControlsGroup(paused: devicePaused, onToggle: () => _togglePause(capture)),
+          if (es100Id != null)
+            OmiSettingsGroup(
+              header: context.l10n.device,
+              children: [
+                ValueListenableBuilder<Es100LinkState>(
+                  valueListenable: es100LinkState,
+                  builder: (context, state, _) => OmiSettingsRow(
+                    leading: const Icon(Icons.watch_outlined),
+                    title: 'ES100',
+                    value: switch (state) {
+                      Es100LinkState.connected => context.l10n.connected,
+                      Es100LinkState.connecting => context.l10n.deviceConnecting,
+                      Es100LinkState.disconnected => context.l10n.disconnected,
+                      Es100LinkState.unknown => context.l10n.unknown,
+                    },
+                    onTap: () => Navigator.of(context).push(omiPageRoute(
+                      builder: (_) => Es100DevicePage(deviceId: es100Id),
+                    )),
+                  ),
+                ),
+              ],
+            ),
+          if (showOmiDevice) ...[
+            if (es100Id != null) gap,
+            DevicePageHeader(
+              pairedDevice: paired,
+              connectedDevice: connected,
+              listening: connected != null && deviceStreaming && !devicePaused,
+              paused: connected != null && deviceStreaming && devicePaused,
+            ),
+            const SizedBox(height: OmiSpacing.xl),
+            _liveSections(
+              connected: connected != null,
+              batteryLevel: connected == null ? 0 : provider.batteryLevel,
+              isCharging: connected != null && provider.isCharging,
+            ),
+            DeviceRecentlyGroup(load: provider.disconnectHistory),
+            if (deviceStreaming && canPause) ...[
+              DeviceControlsGroup(paused: devicePaused, onToggle: () => _togglePause(capture)),
+              gap,
+            ],
+            if (provider.isConnected)
+              _customizationGroup(paired ?? connected, provider)
+            else
+              const DeviceDisconnectedCard(),
             gap,
+            _deviceGroup(provider),
+            gap,
+            DeviceInfoGroups(
+              pairedDevice: paired,
+              isDeviceConnected: connected != null,
+              rayBanCameraStatus: paired?.type == DeviceType.raybanMeta ? _rayBanMetaCameraStatus(provider) : null,
+            ),
+            gap,
+            _forgetGroup(provider),
+            if (connected != null)
+              Builder(builder: (context) {
+                final metrics = context.select<CaptureProvider?, (bool, double, double)>(
+                  (c) => c == null || !c.havingRecordingDevice
+                      ? (false, 0, 0)
+                      : (true, c.bleReceiveRateKbps, c.wsSendRateKbps),
+                );
+                return metrics.$1
+                    ? Column(children: [
+                        gap,
+                        DeviceStreamingMetrics(bleReceiveKbps: metrics.$2, wsSendKbps: metrics.$3),
+                      ])
+                    : const SizedBox.shrink();
+              }),
           ],
-          if (provider.isConnected)
-            _customizationGroup(paired ?? connected, provider)
-          else
-            const DeviceDisconnectedCard(),
-          gap,
-          _deviceGroup(provider),
-          gap,
-          DeviceInfoGroups(
-            pairedDevice: paired,
-            isDeviceConnected: connected != null,
-            rayBanCameraStatus: paired?.type == DeviceType.raybanMeta ? _rayBanMetaCameraStatus(provider) : null,
-          ),
-          gap,
-          _forgetGroup(provider),
-          if (connected != null)
-            Builder(builder: (context) {
-              final metrics = context.select<CaptureProvider?, (bool, double, double)>(
-                (c) => c == null || !c.havingRecordingDevice
-                    ? (false, 0, 0)
-                    : (true, c.bleReceiveRateKbps, c.wsSendRateKbps),
-              );
-              return metrics.$1
-                  ? Column(children: [
-                      gap,
-                      DeviceStreamingMetrics(bleReceiveKbps: metrics.$2, wsSendKbps: metrics.$3),
-                    ])
-                  : const SizedBox.shrink();
-            }),
         ],
       ),
     );

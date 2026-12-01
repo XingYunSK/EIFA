@@ -15021,4 +15021,58 @@ class AppLocalizationsRo extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'Obține un cod nou și trimite-l din $app.';
   }
+
+  @override
+  String get es100LatestHeartRate => 'Ultimul puls măsurat';
+
+  @override
+  String get es100ScreenOnDuration => 'Durata de iluminare a ecranului';
+
+  @override
+  String get es100CommandUnsupported => 'Această brățară nu acceptă funcția';
+
+  @override
+  String get es100DoNotDisturb => 'Nu deranja';
+
+  @override
+  String get es100TodaySampledSteps => 'Pași înregistrați astăzi';
+
+  @override
+  String get es100TodayCalories => 'Calorii astăzi';
+
+  @override
+  String get es100Sleep => 'Somn';
+
+  @override
+  String get es100BloodPressure => 'Tensiune arterială';
+
+  @override
+  String get es100BloodOxygen => 'Oxigen în sânge';
+
+  @override
+  String get es100Stress => 'Stres';
+
+  @override
+  String get es100Mood => 'Dispoziție';
+
+  @override
+  String get es100MoodLow => 'Negativă';
+
+  @override
+  String get es100MoodNeutral => 'Calmă';
+
+  @override
+  String get es100MoodPositive => 'Pozitivă';
+
+  @override
+  String get es100CallAlerts => 'Alerte pentru apeluri primite';
+
+  @override
+  String get es100SmsAlerts => 'Alerte SMS';
+
+  @override
+  String get es100OtherAppAlerts => 'Alerte de la alte aplicații';
+
+  @override
+  String get es100Alarms => 'Alarme';
 }

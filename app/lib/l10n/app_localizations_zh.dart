@@ -14715,4 +14715,58 @@ class AppLocalizationsZh extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return '获取新验证码，并从“$app”中发送。';
   }
+
+  @override
+  String get es100LatestHeartRate => '最近一次心率';
+
+  @override
+  String get es100ScreenOnDuration => '亮屏时长';
+
+  @override
+  String get es100CommandUnsupported => '这台手环不支持此操作';
+
+  @override
+  String get es100DoNotDisturb => '勿扰模式';
+
+  @override
+  String get es100TodaySampledSteps => '今日采样步数';
+
+  @override
+  String get es100TodayCalories => '今日消耗热量';
+
+  @override
+  String get es100Sleep => '睡眠';
+
+  @override
+  String get es100BloodPressure => '血压';
+
+  @override
+  String get es100BloodOxygen => '血氧';
+
+  @override
+  String get es100Stress => '压力';
+
+  @override
+  String get es100Mood => '情绪';
+
+  @override
+  String get es100MoodLow => '消极';
+
+  @override
+  String get es100MoodNeutral => '平和';
+
+  @override
+  String get es100MoodPositive => '积极';
+
+  @override
+  String get es100CallAlerts => '来电提醒';
+
+  @override
+  String get es100SmsAlerts => '短信提醒';
+
+  @override
+  String get es100OtherAppAlerts => '其他 App 提醒';
+
+  @override
+  String get es100Alarms => '闹钟';
 }

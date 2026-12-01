@@ -2,6 +2,7 @@ import 'package:omi/providers/usage_provider.dart';
 import 'package:omi/services/on_device/on_device_runner.dart';
 import 'package:omi/services/on_device/on_device_transcription_controller.dart';
 import 'package:omi/services/services.dart';
+import 'package:omi/services/es100/automatic_sync.dart';
 import 'package:omi/services/wals/local_wal_sync.dart';
 import 'dart:async';
 import 'dart:io';
@@ -45,6 +46,7 @@ import 'package:omi/providers/device_provider.dart';
 import 'package:omi/providers/local_recordings_provider.dart';
 import 'package:omi/providers/announcement_provider.dart';
 import 'package:omi/providers/home_provider.dart';
+import 'package:omi/providers/episode_provider.dart';
 import 'package:omi/providers/message_provider.dart';
 import 'package:omi/providers/sync_provider.dart';
 import 'package:omi/providers/task_integration_provider.dart';
@@ -178,6 +180,15 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> with WidgetsBindingObserver, TickerProviderStateMixin {
+  Es100AutomaticSync? _es100Sync;
+  SyncProvider? _es100SyncProvider;
+
+  void _refreshAfterEs100Sync() {
+    if (!mounted) return;
+    context.read<EpisodeProvider?>()?.invalidateHome();
+    unawaited(context.read<ConversationProvider>().forceRefreshConversations());
+  }
+
   ForegroundUtil foregroundUtil = ForegroundUtil();
 
   final _upgrader = MyUpgrader(debugLogging: false, debugDisplayOnce: false);
@@ -399,6 +410,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
+    _es100Sync?.setForeground(state == AppLifecycleState.resumed);
     ListenClientState.instance.onLifecycle(state);
     String event = '';
     if (state == AppLifecycleState.paused) {
@@ -492,6 +504,13 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
     context.read<HomeProvider>().selectedIndex = homePageIdx;
     _ensurePageInitialized(homePageIdx);
     WidgetsBinding.instance.addObserver(this);
+    if (Platform.isIOS) {
+      _es100SyncProvider = context.read<SyncProvider>();
+      _es100SyncProvider?.es100Completions.addListener(_refreshAfterEs100Sync);
+      final sync = Es100AutomaticSync(owner: SharedPreferencesUtil().uid);
+      _es100Sync = sync;
+      unawaited(sync.start(foreground: WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed));
+    }
     _prewarmRemainingTabs(homePageIdx);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -1082,6 +1101,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
 
   @override
   void dispose() {
+    _es100SyncProvider?.es100Completions.removeListener(_refreshAfterEs100Sync);
+    _es100Sync?.dispose();
     HomeNavigation.unregister(_openRoute);
     _promptGate.detach();
     // These prompts close over this Home; a later Home (after sign-out and sign-in) enqueues its own.

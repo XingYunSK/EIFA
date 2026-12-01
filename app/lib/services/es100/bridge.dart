@@ -1,0 +1,165 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:omi/backend/preferences.dart';
+import 'package:omi/utils/logger.dart';
+
+const es100Channel = MethodChannel('com.omi/es100');
+const es100PairedDeviceKey = 'es100.connected';
+
+final _events = StreamController<MethodCall>.broadcast();
+final _pairedEs100 = ValueNotifier<String?>(null);
+ValueListenable<String?> get pairedEs100 => _pairedEs100;
+
+enum Es100LinkState { unknown, disconnected, connecting, connected }
+
+final _linkState = ValueNotifier(Es100LinkState.unknown);
+ValueListenable<Es100LinkState> get es100LinkState => _linkState;
+String? _connectingId;
+int _linkRevision = 0;
+
+bool es100DiscoveryOpen = false;
+Future<void> _operations = Future.value();
+final _connectionAttempts = <(String, String), Future<bool>>{};
+
+typedef Es100DirectorySnapshot = ({String owner, String device, DateTime readAt, List<Map> files});
+final _recordingDirectory = ValueNotifier<Es100DirectorySnapshot?>(null);
+ValueListenable<Es100DirectorySnapshot?> get es100RecordingDirectory => _recordingDirectory;
+
+/// The vendor SDK uses one connection and one recording-transfer callback.
+Future<T> runEs100Operation<T>(Future<T> Function() action) {
+  final next = _operations.then((_) => action());
+  _operations = next.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+  return next;
+}
+
+String _ownerKey(String id) => 'es100.owner.$id';
+
+Future<bool> ownsEs100(String id, String owner) async =>
+    owner.isNotEmpty && (await SharedPreferences.getInstance()).getString(_ownerKey(id)) == owner;
+
+Future<void> checkEs100Owner(String id, String owner) async {
+  final boundOwner = (await SharedPreferences.getInstance()).getString(_ownerKey(id));
+  if (owner.isEmpty || owner != SharedPreferencesUtil().uid) throw StateError('请先登录');
+  if (boundOwner != null && boundOwner != owner) throw StateError('这台手环已关联到其他账号');
+}
+
+Future<void> loadPairedEs100() async {
+  final prefs = await SharedPreferences.getInstance();
+  await _setPairedEs100(prefs.getString(es100PairedDeviceKey));
+}
+
+Future<void> _setPairedEs100(String? id) async {
+  if (_pairedEs100.value != id) {
+    _linkState.value = Es100LinkState.unknown;
+    _pairedEs100.value = id;
+  }
+  await refreshEs100LinkState();
+}
+
+bool _eventsBound = false;
+Stream<MethodCall> get es100Events {
+  _bindEventsIfNeeded();
+  return _events.stream;
+}
+
+void _bindEventsIfNeeded() {
+  if (_eventsBound) return;
+  _eventsBound = true;
+  es100Channel.setMethodCallHandler((event) async {
+    if (event.method == 'connection' || event.method == 'bluetooth') {
+      unawaited(refreshEs100LinkState());
+    }
+    _events.add(event);
+  });
+}
+
+Future<void> refreshEs100LinkState() async {
+  final id = pairedEs100.value;
+  final revision = ++_linkRevision;
+  if (id == null) return;
+  _bindEventsIfNeeded();
+  var state = Es100LinkState.unknown;
+  try {
+    final connected = await isEs100Connected(id).timeout(const Duration(seconds: 2));
+    state = connected ? Es100LinkState.connected : Es100LinkState.disconnected;
+  } catch (error) {
+    Logger.debug('ES100 status unavailable: ${error.runtimeType}');
+  }
+  if (revision != _linkRevision) return;
+  _linkState.value = state != Es100LinkState.connected && _connectingId == id ? Es100LinkState.connecting : state;
+}
+
+Future<bool> isEs100Connected(String id) async {
+  final current = await es100Channel.invokeMapMethod<String, dynamic>('current');
+  return current?['connected'] == true && current?['id'] == id;
+}
+
+Future<List<Map>> readEs100Directory(String id, {required String owner}) async {
+  await checkEs100Owner(id, owner);
+  final rows = await es100Channel.invokeListMethod<dynamic>('files', {'id': id}).timeout(const Duration(seconds: 12));
+  if (rows == null) throw StateError('手环没有返回录音列表');
+  if (owner != SharedPreferencesUtil().uid) throw StateError('账号已切换，已停止同步');
+  final files = List<Map>.unmodifiable(rows.map((row) => Map.unmodifiable(row as Map)));
+  _recordingDirectory.value = (owner: owner, device: id, readAt: DateTime.now(), files: files);
+  return files;
+}
+
+Future<void> pairEs100(String id, {bool reconnectOnly = false}) async {
+  final owner = SharedPreferencesUtil().uid;
+  await checkEs100Owner(id, owner);
+  final connected = await _connectEs100(id, owner, reconnectOnly: reconnectOnly);
+  if (reconnectOnly) return;
+  // An automatic attempt can yield to discovery before it starts scanning.
+  if (!connected) await _connectEs100(id, owner, reconnectOnly: false);
+  return runEs100Operation(() async {
+    await checkEs100Owner(id, owner);
+    if (!await isEs100Connected(id)) throw StateError('手环连接已断开，请重试');
+    if (owner != SharedPreferencesUtil().uid) throw StateError('账号已切换，已停止连接');
+    final prefs = await SharedPreferences.getInstance();
+    if (owner != SharedPreferencesUtil().uid) return;
+    if (!await prefs.setString(_ownerKey(id), owner)) throw StateError('未能保存手环的账号关联');
+    if (owner != SharedPreferencesUtil().uid) return;
+    if (!await prefs.setString(es100PairedDeviceKey, id)) throw StateError('未能保存手环配对记录');
+    if (owner == SharedPreferencesUtil().uid) await _setPairedEs100(id);
+  });
+}
+
+Future<bool> _connectEs100(String id, String owner, {required bool reconnectOnly}) {
+  final key = (owner, id);
+  return _connectionAttempts.putIfAbsent(
+    key,
+    () => runEs100Operation(() async {
+      await checkEs100Owner(id, owner);
+      if (await isEs100Connected(id)) return true;
+      if (reconnectOnly && (!await ownsEs100(id, owner) || es100DiscoveryOpen || pairedEs100.value != id)) {
+        return false;
+      }
+      if (owner != SharedPreferencesUtil().uid) throw StateError('账号已切换，已停止连接');
+      _connectingId = id;
+      if (pairedEs100.value == id) {
+        ++_linkRevision;
+        _linkState.value = Es100LinkState.connecting;
+      }
+      try {
+        await es100Channel
+            .invokeMethod<void>('connect', {'id': id, 'reconnect': reconnectOnly}).timeout(const Duration(seconds: 85));
+        return true;
+      } finally {
+        _connectingId = null;
+        await refreshEs100LinkState();
+      }
+    }).whenComplete(() {
+      _connectionAttempts.remove(key);
+    }),
+  );
+}
+
+String? es100ConnectionMessage(PlatformException error) => switch (error.code) {
+      'device_not_seen' => '未搜到手环，请唤醒手环并靠近 iPhone 后重试',
+      'connection_timeout' => '已搜到手环，但连接超时，请重试',
+      'es100_connect_failed' => error.message ?? '手环连接失败，请重试',
+      _ => null,
+    };

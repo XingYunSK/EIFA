@@ -26300,6 +26300,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get a new code and send it from {app}.'**
   String chatAppsCodeExpiredMessageIn(String app);
+
+  /// No description provided for @es100LatestHeartRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest heart rate'**
+  String get es100LatestHeartRate;
+
+  /// No description provided for @es100ScreenOnDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen-on duration'**
+  String get es100ScreenOnDuration;
+
+  /// No description provided for @es100CommandUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not supported on this band'**
+  String get es100CommandUnsupported;
+
+  /// No description provided for @es100DoNotDisturb.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb'**
+  String get es100DoNotDisturb;
+
+  /// No description provided for @es100TodaySampledSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps sampled today'**
+  String get es100TodaySampledSteps;
+
+  /// No description provided for @es100TodayCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories today'**
+  String get es100TodayCalories;
+
+  /// No description provided for @es100Sleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get es100Sleep;
+
+  /// No description provided for @es100BloodPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood pressure'**
+  String get es100BloodPressure;
+
+  /// No description provided for @es100BloodOxygen.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood oxygen'**
+  String get es100BloodOxygen;
+
+  /// No description provided for @es100Stress.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress'**
+  String get es100Stress;
+
+  /// No description provided for @es100Mood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood'**
+  String get es100Mood;
+
+  /// No description provided for @es100MoodLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Negative'**
+  String get es100MoodLow;
+
+  /// No description provided for @es100MoodNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm'**
+  String get es100MoodNeutral;
+
+  /// No description provided for @es100MoodPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Positive'**
+  String get es100MoodPositive;
+
+  /// No description provided for @es100CallAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming call alerts'**
+  String get es100CallAlerts;
+
+  /// No description provided for @es100SmsAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS alerts'**
+  String get es100SmsAlerts;
+
+  /// No description provided for @es100OtherAppAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Other app alerts'**
+  String get es100OtherAppAlerts;
+
+  /// No description provided for @es100Alarms.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms'**
+  String get es100Alarms;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -23,6 +23,7 @@ import io
 import logging
 import os
 import shutil
+from utils.other.local_storage import local_storage_root_from_env
 from utils.other.owned_paths import owned_scratch_path
 import threading
 import time
@@ -971,6 +972,7 @@ def retrieve_vad_segments(
     segment_source_maps: dict | None = None,
     segment_source_lock: threading.Lock | None = None,
     keep_short: bool = False,
+    keep_full_recording: bool = False,
 ):
     try:
         start_timestamp = get_timestamp_from_path(path)
@@ -989,6 +991,10 @@ def retrieve_vad_segments(
     logger.debug('event=sync_vad outcome=success segment_count=%d', len(segments))
 
     aseg = AudioSegment.from_wav(path)
+    if keep_full_recording and segments and len(aseg) <= 30_000:
+        # Keep a short device recording's original clock and audio in playback.
+        # VAD still decides whether a recording contains speech.
+        segments = [{'start': 0, 'end': len(aseg) / 1000}]
     path_dir = '/'.join(path.split('/')[:-1])
     # An estimated-clock run follows the audio into every derived segment.
     clock_prefix = segment_name_prefix(path)
@@ -1669,6 +1675,26 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
         recovered_via_retry = False
         transcript_segments: List[TranscriptSegment] = []
         speech_offset = 0.0
+        transcribe_segment = prerecorded
+        if provider == 'qwen' and os.getenv('OMI_ENV_STAGE') == 'local' and local_storage_root_from_env() is not None:
+            # Private harness storage is unreachable by Qwen file transcription.
+            # Send the decoded WAV through Qwen's real short-audio endpoint.
+            from utils.stt.qwen import byte_transcript, configuration
+
+            model = configuration().short_model
+
+            def transcribe_local_segment(_url, *, return_language, language, **_kwargs):
+                with open(path, 'rb') as audio:
+                    return byte_transcript(
+                        audio.read(),
+                        diarize=False,
+                        return_language=return_language,
+                        # The short ASR endpoint rejects system messages. Use
+                        # the account language as its recognition hint.
+                        language=user_language or language,
+                    )
+
+            transcribe_segment = transcribe_local_segment
         while True:
             phase = 'provider_call'
             if (
@@ -1690,7 +1716,7 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
             words, detected_language = cap_recovery_provider.transcribe(
                 uid,
                 cap_recovery_checkpoint if cap_enforced() and cap_recovery else None,
-                prerecorded,
+                transcribe_segment,
                 url,
                 speakers_count=3,
                 attempts=0,
@@ -2494,6 +2520,8 @@ async def _run_sync_vad_phase(
     segmented_paths: set,
     source_frame_maps: dict | None = None,
     segment_source_maps: dict | None = None,
+    *,
+    keep_full_recording: bool = False,
 ) -> tuple[list[str], int]:
     """Finish all mutating VAD work before the coordinator advances or cleans up."""
     phase_started = time.monotonic()
@@ -2511,7 +2539,10 @@ async def _run_sync_vad_phase(
                     source_frame_map=(source_frame_maps or {}).get(path),
                     segment_source_maps=segment_source_maps,
                     segment_source_lock=segment_source_lock,
+                    keep_full_recording=keep_full_recording,
                 )
+            elif keep_full_recording:
+                retrieve_vad_segments(path, segmented_paths, local_errors, keep_full_recording=True)
             else:
                 retrieve_vad_segments(path, segmented_paths, local_errors)
         except Exception as error:
@@ -2963,8 +2994,14 @@ async def _run_full_pipeline_background_async(  # pyright: ignore[reportGeneralT
             )
             if source_frame_maps:
                 vad_errors, vad_ms = await _run_sync_vad_phase(
-                    wav_paths, segmented_paths, source_frame_maps, segment_source_maps
+                    wav_paths,
+                    segmented_paths,
+                    source_frame_maps,
+                    segment_source_maps,
+                    keep_full_recording=source == ConversationSource.es100,
                 )
+            elif source == ConversationSource.es100:
+                vad_errors, vad_ms = await _run_sync_vad_phase(wav_paths, segmented_paths, keep_full_recording=True)
             else:
                 vad_errors, vad_ms = await _run_sync_vad_phase(wav_paths, segmented_paths)
             stage_timings['vad_ms'] = vad_ms

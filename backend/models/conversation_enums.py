@@ -59,6 +59,7 @@ class ConversationSource(str, Enum):
     sdcard = 'sdcard'
     external_integration = 'external_integration'
     limitless = 'limitless'
+    es100 = 'es100'
     rayban_meta = 'rayban_meta'
     onboarding = 'onboarding'
     unknown = 'unknown'

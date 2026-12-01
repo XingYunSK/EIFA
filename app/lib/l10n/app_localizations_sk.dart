@@ -14952,4 +14952,58 @@ class AppLocalizationsSk extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'Získajte nový kód a pošlite ho z aplikácie $app.';
   }
+
+  @override
+  String get es100LatestHeartRate => 'Posledná tepová frekvencia';
+
+  @override
+  String get es100ScreenOnDuration => 'Doba rozsvietenia displeja';
+
+  @override
+  String get es100CommandUnsupported => 'Tento náramok funkciu nepodporuje';
+
+  @override
+  String get es100DoNotDisturb => 'Nerušiť';
+
+  @override
+  String get es100TodaySampledSteps => 'Dnes zaznamenané kroky';
+
+  @override
+  String get es100TodayCalories => 'Dnešné kalórie';
+
+  @override
+  String get es100Sleep => 'Spánok';
+
+  @override
+  String get es100BloodPressure => 'Krvný tlak';
+
+  @override
+  String get es100BloodOxygen => 'Kyslík v krvi';
+
+  @override
+  String get es100Stress => 'Stres';
+
+  @override
+  String get es100Mood => 'Nálada';
+
+  @override
+  String get es100MoodLow => 'Negatívna';
+
+  @override
+  String get es100MoodNeutral => 'Pokojná';
+
+  @override
+  String get es100MoodPositive => 'Pozitívna';
+
+  @override
+  String get es100CallAlerts => 'Upozornenia na hovory';
+
+  @override
+  String get es100SmsAlerts => 'Upozornenia na SMS';
+
+  @override
+  String get es100OtherAppAlerts => 'Upozornenia ostatných aplikácií';
+
+  @override
+  String get es100Alarms => 'Budíky';
 }

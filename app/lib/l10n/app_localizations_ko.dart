@@ -14751,4 +14751,58 @@ class AppLocalizationsKo extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return '새 코드를 받아 $app 앱에서 보내세요.';
   }
+
+  @override
+  String get es100LatestHeartRate => '최근 심박수';
+
+  @override
+  String get es100ScreenOnDuration => '화면 켜짐 시간';
+
+  @override
+  String get es100CommandUnsupported => '이 밴드에서 지원되지 않습니다';
+
+  @override
+  String get es100DoNotDisturb => '방해 금지';
+
+  @override
+  String get es100TodaySampledSteps => '오늘 기록된 걸음 수';
+
+  @override
+  String get es100TodayCalories => '오늘의 칼로리';
+
+  @override
+  String get es100Sleep => '수면';
+
+  @override
+  String get es100BloodPressure => '혈압';
+
+  @override
+  String get es100BloodOxygen => '혈중 산소';
+
+  @override
+  String get es100Stress => '스트레스';
+
+  @override
+  String get es100Mood => '기분';
+
+  @override
+  String get es100MoodLow => '부정적';
+
+  @override
+  String get es100MoodNeutral => '평온';
+
+  @override
+  String get es100MoodPositive => '긍정적';
+
+  @override
+  String get es100CallAlerts => '수신 전화 알림';
+
+  @override
+  String get es100SmsAlerts => '문자 알림';
+
+  @override
+  String get es100OtherAppAlerts => '기타 앱 알림';
+
+  @override
+  String get es100Alarms => '알람';
 }

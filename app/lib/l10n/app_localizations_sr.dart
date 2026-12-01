@@ -14965,4 +14965,58 @@ class AppLocalizationsSr extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'Затражите нови код и пошаљите га из апликације $app.';
   }
+
+  @override
+  String get es100LatestHeartRate => 'Последњи измерени пулс';
+
+  @override
+  String get es100ScreenOnDuration => 'Трајање осветљења екрана';
+
+  @override
+  String get es100CommandUnsupported => 'Ова наруквица не подржава функцију';
+
+  @override
+  String get es100DoNotDisturb => 'Не узнемиравај';
+
+  @override
+  String get es100TodaySampledSteps => 'Данас забележени кораци';
+
+  @override
+  String get es100TodayCalories => 'Данашње калорије';
+
+  @override
+  String get es100Sleep => 'Сан';
+
+  @override
+  String get es100BloodPressure => 'Крвни притисак';
+
+  @override
+  String get es100BloodOxygen => 'Кисеоник у крви';
+
+  @override
+  String get es100Stress => 'Стрес';
+
+  @override
+  String get es100Mood => 'Расположење';
+
+  @override
+  String get es100MoodLow => 'Негативно';
+
+  @override
+  String get es100MoodNeutral => 'Смирено';
+
+  @override
+  String get es100MoodPositive => 'Позитивно';
+
+  @override
+  String get es100CallAlerts => 'Обавештења о позивима';
+
+  @override
+  String get es100SmsAlerts => 'СМС обавештења';
+
+  @override
+  String get es100OtherAppAlerts => 'Обавештења других апликација';
+
+  @override
+  String get es100Alarms => 'Аларми';
 }

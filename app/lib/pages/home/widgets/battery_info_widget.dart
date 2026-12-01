@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:omi/pages/phone_calls/phone_calls_feature.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +18,7 @@ import 'package:omi/providers/capture_provider.dart';
 import 'package:omi/providers/conversation_provider.dart';
 import 'package:omi/providers/sync_provider.dart';
 import 'package:omi/services/pending_work/pending_work_store.dart';
+import 'package:omi/services/es100/bridge.dart';
 import 'package:omi/providers/device_provider.dart';
 import 'package:omi/providers/home_provider.dart';
 import 'package:omi/utils/device.dart';
@@ -46,6 +50,12 @@ class BatteryInfoWidget extends StatefulWidget {
 }
 
 class _BatteryInfoWidgetState extends State<BatteryInfoWidget> {
+  @override
+  void initState() {
+    super.initState();
+    if (Platform.isIOS) unawaited(loadPairedEs100());
+  }
+
   @override
   Widget build(BuildContext context) {
     return Selector<HomeProvider, bool>(
@@ -171,7 +181,7 @@ class _BatteryInfoWidgetState extends State<BatteryInfoWidget> {
               );
             } else {
               final label = isConnecting ? l10n.searching : l10n.connect;
-              return _DevicePill(
+              final connectPill = _DevicePill(
                 semanticsLabel: label,
                 onTap: () async {
                   OmiHaptics.selection();
@@ -196,8 +206,56 @@ class _BatteryInfoWidgetState extends State<BatteryInfoWidget> {
                   ],
                 ],
               );
+              if (!Platform.isIOS) return connectPill;
+              return ValueListenableBuilder<String?>(
+                valueListenable: pairedEs100,
+                child: connectPill,
+                builder: (context, es100Id, child) {
+                  if (es100Id == null) return child!;
+                  return _Es100Pill(showLabel: isMemoriesPage);
+                },
+              );
             }
           },
+        );
+      },
+    );
+  }
+}
+
+class _Es100Pill extends StatelessWidget {
+  const _Es100Pill({required this.showLabel});
+
+  final bool showLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<Es100LinkState>(
+      valueListenable: es100LinkState,
+      builder: (context, state, _) {
+        final label = switch (state) {
+          Es100LinkState.connected => context.l10n.connected,
+          Es100LinkState.connecting => context.l10n.deviceConnecting,
+          Es100LinkState.disconnected => context.l10n.disconnected,
+          Es100LinkState.unknown => context.l10n.unknown,
+        };
+        return _DevicePill(
+          semanticsLabel: 'ES100, $label',
+          onTap: () {
+            OmiHaptics.selection();
+            routeToPage(context, const ConnectedDevice());
+          },
+          children: [
+            if (state == Es100LinkState.connected)
+              const _SyncRing(child: Icon(Icons.watch_outlined, size: 16))
+            else
+              Icon(state == Es100LinkState.connecting ? Icons.bluetooth_searching : Icons.bluetooth_disabled,
+                  size: 16, color: OmiColors.textSecondary),
+            if (showLabel) ...[
+              const SizedBox(width: 6),
+              Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: OmiType.caption)),
+            ],
+          ],
         );
       },
     );

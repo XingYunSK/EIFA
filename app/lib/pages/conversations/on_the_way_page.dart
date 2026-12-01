@@ -12,6 +12,9 @@ import 'package:omi/providers/connectivity_provider.dart';
 import 'package:omi/providers/conversation_provider.dart';
 import 'package:omi/providers/sync_provider.dart';
 import 'package:omi/services/pending_work/pending_work_store.dart';
+import 'package:omi/backend/preferences.dart';
+import 'package:omi/services/es100/bridge.dart';
+import 'package:omi/services/es100/recording_sync.dart';
 import 'package:omi/services/wals/wal.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
@@ -68,6 +71,76 @@ mixin _PendingWorkListener<T extends StatefulWidget> on State<T> {
         l10n: context.l10n,
         clock: clock,
       );
+}
+
+class HomePendingRecordings extends StatefulWidget {
+  const HomePendingRecordings({super.key, required this.store});
+
+  final PendingWorkStore store;
+
+  @override
+  State<HomePendingRecordings> createState() => _HomePendingRecordingsState();
+}
+
+class _HomePendingRecordingsState extends State<HomePendingRecordings> {
+  static const _previewCount = 3;
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final sync = context.watch<SyncProvider?>();
+    if (sync == null) return const SizedBox.shrink();
+    final processing = context.watch<ConversationProvider?>()?.processingConversations ?? const [];
+    final l = context.l10n;
+    return ListenableBuilder(
+      listenable: Listenable.merge([widget.store, es100Downloads, pairedEs100]),
+      builder: (context, _) {
+        final work = _PendingWork.collect(sync, processing, widget.store.pending, l, forSupport: true);
+        final directory = es100Downloads.value;
+        final deviceItems = <_PendingItem>[];
+        if (directory != null &&
+            directory.owner == SharedPreferencesUtil().uid &&
+            directory.device == pairedEs100.value) {
+          for (final file in directory.files.values) {
+            deviceItems.add(_PendingItem.es100(file, l));
+          }
+        }
+        final items = [
+          ...[...work.dated, ...deviceItems.where((item) => item.start != null)]
+            ..sort((a, b) => b.start!.compareTo(a.start!)),
+          ...work.undated,
+          ...deviceItems.where((item) => item.start == null),
+        ];
+        if (items.isEmpty) return const SizedBox.shrink();
+        final dates = OmiDateFormat(
+          locale: Localizations.localeOf(context),
+          use24HourFormat: MediaQuery.maybeAlwaysUse24HourFormatOf(context) ?? false,
+          l10n: l,
+        );
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.sm, OmiSpacing.md, OmiSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: OmiSpacing.xs),
+                child: Text(l.recordingsToSync, style: OmiType.subhead),
+              ),
+              _Group(items: _expanded ? items : items.take(_previewCount).toList(), dates: dates, home: true),
+              if (items.length > _previewCount)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: () => setState(() => _expanded = !_expanded),
+                    child: Text(_expanded ? l.showLess : l.showMore),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }
 
 class _OnTheWayPageState extends State<OnTheWayPage> with _PendingWorkListener {
@@ -447,6 +520,21 @@ class _PendingWork {
 }
 
 class _PendingItem {
+  _PendingItem.es100(Es100Download file, AppLocalizations l)
+      : start = file.started,
+        seconds = file.seconds,
+        label = switch (file.state) {
+          Es100DownloadState.waiting => l.syncStatusOnDevice,
+          Es100DownloadState.downloading => l.syncCardDownloadingTitle,
+          Es100DownloadState.failed => l.audioDownloadFailed,
+          Es100DownloadState.unsupported => l.syncStatusUnsupportedAudio,
+        },
+        step = file.state == Es100DownloadState.waiting || file.state == Es100DownloadState.downloading ? 1 : 0,
+        moving = file.state == Es100DownloadState.downloading,
+        isRecording = true,
+        refused = false,
+        tokens = null;
+
   /// A conversation already on the server, writing itself now.
   _PendingItem.processing(ServerConversation conversation, AppLocalizations l)
       : start = (conversation.startedAt ?? conversation.createdAt).toLocal(),
@@ -610,10 +698,11 @@ class _DayRow extends StatelessWidget {
 }
 
 class _Group extends StatelessWidget {
-  const _Group({required this.items, required this.dates});
+  const _Group({required this.items, required this.dates, this.home = false});
 
   final List<_PendingItem> items;
   final OmiDateFormat dates;
+  final bool home;
 
   @override
   Widget build(BuildContext context) {
@@ -625,7 +714,7 @@ class _Group extends StatelessWidget {
         children: [
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0) Divider(height: 1, thickness: 1, indent: OmiSpacing.md, color: OmiColors.surface2),
-            _Row(item: items[i], dates: dates),
+            _Row(item: items[i], dates: dates, home: home),
           ],
         ],
       ),
@@ -637,15 +726,17 @@ class _Group extends StatelessWidget {
 /// clock exists) and how long it is; the second names its stage or the short reason it failed;
 /// a failed or refused recording adds its tokens on a third line.
 class _Row extends StatelessWidget {
-  const _Row({required this.item, required this.dates});
+  const _Row({required this.item, required this.dates, required this.home});
 
   final _PendingItem item;
   final OmiDateFormat dates;
+  final bool home;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final headline = [
+      if (home && item.start != null) dates.dayHeader(item.start!),
       if (item.start != null) dates.time(item.start!),
       if (item.seconds > 0) OmiDuration.compact(item.seconds, l),
     ].join(' · ');
@@ -668,7 +759,7 @@ class _Row extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(item.label, style: secondary),
                     ],
-                    if (item.tokens != null) ...[
+                    if (!home && item.tokens != null) ...[
                       const SizedBox(height: 3),
                       Text(item.tokens!, style: OmiType.footnote.copyWith(color: OmiColors.textTertiary)),
                     ],

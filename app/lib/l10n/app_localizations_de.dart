@@ -15071,4 +15071,58 @@ class AppLocalizationsDe extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'Hol dir einen neuen Code und sende ihn in $app.';
   }
+
+  @override
+  String get es100LatestHeartRate => 'Zuletzt gemessener Puls';
+
+  @override
+  String get es100ScreenOnDuration => 'Bildschirm-Einschaltdauer';
+
+  @override
+  String get es100CommandUnsupported => 'Dieses Armband unterstützt die Funktion nicht';
+
+  @override
+  String get es100DoNotDisturb => 'Nicht stören';
+
+  @override
+  String get es100TodaySampledSteps => 'Heute erfasste Schritte';
+
+  @override
+  String get es100TodayCalories => 'Heutige Kalorien';
+
+  @override
+  String get es100Sleep => 'Schlaf';
+
+  @override
+  String get es100BloodPressure => 'Blutdruck';
+
+  @override
+  String get es100BloodOxygen => 'Blutsauerstoff';
+
+  @override
+  String get es100Stress => 'Stress';
+
+  @override
+  String get es100Mood => 'Stimmung';
+
+  @override
+  String get es100MoodLow => 'Negativ';
+
+  @override
+  String get es100MoodNeutral => 'Ruhig';
+
+  @override
+  String get es100MoodPositive => 'Positiv';
+
+  @override
+  String get es100CallAlerts => 'Anrufhinweise';
+
+  @override
+  String get es100SmsAlerts => 'SMS-Hinweise';
+
+  @override
+  String get es100OtherAppAlerts => 'Hinweise von anderen Apps';
+
+  @override
+  String get es100Alarms => 'Wecker';
 }

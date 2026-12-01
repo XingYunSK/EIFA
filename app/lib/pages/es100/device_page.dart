@@ -1,0 +1,580 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import 'package:omi/backend/preferences.dart';
+import 'package:omi/pages/es100/health_cards.dart';
+import 'package:omi/providers/sync_provider.dart';
+import 'package:omi/services/es100/bridge.dart';
+import 'package:omi/services/es100/device_preferences.dart';
+import 'package:omi/services/es100/health.dart';
+import 'package:omi/services/es100/recording_sync.dart';
+import 'package:omi/ui/components/omi_settings.dart';
+import 'package:omi/ui/components/omi_spinner.dart';
+import 'package:omi/ui/format/omi_date_format.dart';
+import 'package:omi/l10n/app_localizations.dart';
+import 'package:omi/utils/audio/wav_bytes.dart';
+import 'package:omi/utils/l10n_extensions.dart';
+
+class Es100DevicePage extends StatefulWidget {
+  const Es100DevicePage({super.key, required this.deviceId});
+
+  final String deviceId;
+  @override
+  State<Es100DevicePage> createState() => _Es100DevicePageState();
+}
+
+class _Es100DevicePageState extends State<Es100DevicePage> {
+  String? connectedId, message;
+  Map device = {};
+  bool busy = false;
+  bool connecting = false;
+  int? battery;
+  bool batteryUnavailable = false;
+  int batteryRequest = 0;
+  int? activeSession;
+  int connectionRevision = 0;
+  Es100HealthSnapshot? health;
+  bool loadingHealth = false;
+  Es100DevicePreferences? devicePreferences;
+  bool loadingDevicePreferences = false;
+  int? screenDuration;
+  bool screenDurationUnsupported = false;
+  String? screenDurationError;
+  String? storageSummary, storageError;
+  bool storageUnsupported = false;
+  String? dndSummary, dndError;
+  bool dndUnsupported = false;
+  late final StreamSubscription<MethodCall> events;
+  @override
+  void initState() {
+    super.initState();
+    events = es100Events.listen(onEvent);
+    unawaited(run(connect));
+  }
+
+  Future<void> connect() async {
+    if (await refreshConnection() || !mounted) return;
+    await pairEs100(widget.deviceId);
+    if (mounted && connectedId == null && !await refreshConnection()) {
+      throw StateError('手环已断开，请重试');
+    }
+  }
+
+  Future<bool> refreshConnection() async {
+    final revision = connectionRevision;
+    final current = await es100Channel.invokeMapMethod<String, dynamic>('current').timeout(const Duration(seconds: 5));
+    if (!mounted || revision != connectionRevision) return connectedId == widget.deviceId;
+    if (current == null || current['connected'] != true || current['id'] != widget.deviceId) return false;
+    await onEvent(MethodCall('connection', current));
+    return true;
+  }
+
+  Future<void> onEvent(MethodCall event) async {
+    if (!mounted) return;
+    final data = Map.from(event.arguments as Map);
+    if (event.method == 'bluetooth') {
+      final status = data['status'];
+      setState(() => message = switch (status) {
+            0 => '正在搜索 ES100',
+            1 => '请打开 iPhone 蓝牙',
+            4 => '请在 iPhone 设置中允许此 App 使用蓝牙',
+            _ => '蓝牙状态：$status',
+          });
+    } else if (event.method == 'connection') {
+      if (data['connected'] == true && data['id'] != widget.deviceId) return;
+      connectionRevision++;
+      batteryRequest++;
+      setState(() {
+        battery = null;
+        batteryUnavailable = false;
+        device = data;
+        health = null;
+        devicePreferences = null;
+        screenDuration = null;
+        screenDurationUnsupported = false;
+        screenDurationError = null;
+        storageSummary = null;
+        storageError = null;
+        storageUnsupported = false;
+        dndSummary = null;
+        dndError = null;
+        dndUnsupported = false;
+        connectedId = data['connected'] == true ? data['id'] as String? : null;
+        final status = data['status'];
+        final error = data['error'];
+        connecting = status == 4 || status == 5;
+        message = switch (status) {
+          -1 => '手环配对检查失败',
+          1 => '手环已断开',
+          2 => '手环连接失败',
+          3 => '连接超时，请重新搜索手环后再试',
+          4 => '正在连接 ES100…',
+          5 => '正在断开 ES100…',
+          _ => null,
+        };
+        if (error != null) {
+          message = [if (message != null) message, "$error (${data['errorCode']})"].join(' · ');
+        }
+        if (connectedId == null) activeSession = null;
+      });
+      if (connectedId != null) {
+        unawaited(readBattery());
+      }
+    } else if (event.method == 'recording' && data['id'] == connectedId && connectedId != null) {
+      setState(() {
+        activeSession = data['active'] == true ? data['session'] as int : null;
+        if (data['saved'] == false) message = '手环未保存这段录音';
+      });
+    }
+  }
+
+  Future<T?> deviceMetric<T>(String method, [Map<String, Object> arguments = const {}]) =>
+      es100Channel.invokeMethod<T>(method, {'id': widget.deviceId, ...arguments}).timeout(const Duration(seconds: 12));
+
+  bool isSameConnection(int revision) => mounted && connectedId == widget.deviceId && connectionRevision == revision;
+
+  Future<void> runDeviceSetting(Future<void> Function() action) async {
+    final revision = connectionRevision;
+    final l10n = context.l10n;
+    await run(() async {
+      setState(() => screenDurationError = null);
+      try {
+        await action();
+      } on Exception catch (error) {
+        if (!isSameConnection(revision)) return;
+        final unsupported = error is PlatformException && error.code == 'unsupported';
+        setState(() {
+          screenDurationUnsupported = unsupported;
+          screenDurationError = deviceCommandError(l10n, error, unsupported);
+        });
+      } on StateError {
+        if (isSameConnection(revision)) setState(() => screenDurationError = l10n.failedTryAgain);
+      }
+    });
+  }
+
+  String deviceCommandError(AppLocalizations l10n, Exception error, bool unsupported) {
+    if (unsupported) return l10n.es100CommandUnsupported;
+    if (error is PlatformException && error.details is int) return '${l10n.failedTryAgain} (${error.details})';
+    return l10n.failedTryAgain;
+  }
+
+  Future<void> readStorage() async {
+    final revision = connectionRevision;
+    final l10n = context.l10n;
+    await run(() async {
+      setState(() {
+        storageSummary = null;
+        storageError = null;
+      });
+      try {
+        final result = await runEs100Operation(() async {
+          if (!isSameConnection(revision)) return null;
+          return deviceMetric<Map<Object?, Object?>>('storage');
+        });
+        if (!isSameConnection(revision)) return;
+        if (result case {'totalKB': final int total, 'freeKB': final int free}
+            when total > 0 && free >= 0 && free <= total) {
+          final used = WavBytesUtil.formatBytes((total - free) * 1024);
+          final capacity = WavBytesUtil.formatBytes(total * 1024);
+          final remaining = WavBytesUtil.formatBytes(free * 1024);
+          setState(() => storageSummary =
+              '${l10n.deviceStorageUsedOfTotal(used, capacity)} · ${l10n.deviceStorageFree(remaining)}');
+        } else {
+          throw const FormatException('Invalid ES100 storage report');
+        }
+      } on Exception catch (error) {
+        if (!isSameConnection(revision)) return;
+        setState(() {
+          storageUnsupported = error is PlatformException && error.code == 'unsupported';
+          storageError = deviceCommandError(l10n, error, storageUnsupported);
+        });
+      }
+    });
+  }
+
+  Future<void> readDoNotDisturb() async {
+    final revision = connectionRevision;
+    final l10n = context.l10n;
+    await run(() async {
+      setState(() {
+        dndSummary = null;
+        dndError = null;
+      });
+      try {
+        final result = await runEs100Operation(() async {
+          if (!isSameConnection(revision)) return null;
+          return deviceMetric<Map<Object?, Object?>>('doNotDisturb');
+        });
+        if (!isSameConnection(revision)) return;
+        if (result case {'allDay': final bool allDay, 'scheduled': final bool scheduled}) {
+          final start = result['start'];
+          final end = result['end'];
+          if (scheduled && (!isClockTime(start) || !isClockTime(end))) {
+            throw const FormatException('Invalid ES100 Do Not Disturb schedule');
+          }
+          setState(() => dndSummary = [
+                if (allDay || !scheduled) allDay ? l10n.on : l10n.off,
+                if (scheduled) '$start – $end',
+              ].join(' · '));
+        } else {
+          throw const FormatException('Invalid ES100 Do Not Disturb state');
+        }
+      } on Exception catch (error) {
+        if (!isSameConnection(revision)) return;
+        setState(() {
+          dndUnsupported = error is PlatformException && error.code == 'unsupported';
+          dndError = deviceCommandError(l10n, error, dndUnsupported);
+        });
+      }
+    });
+  }
+
+  bool isClockTime(Object? value) => value is String && RegExp(r'^(?:[01][0-9]|2[0-3]):[0-5][0-9]$').hasMatch(value);
+
+  Future<void> readHealth() async {
+    final revision = connectionRevision;
+    final owner = SharedPreferencesUtil().uid;
+    await run(() async {
+      setState(() => loadingHealth = true);
+      try {
+        final snapshot = await readEs100Health(widget.deviceId,
+            isCurrent: () =>
+                isSameConnection(revision) && activeSession == null && owner == SharedPreferencesUtil().uid);
+        if (isSameConnection(revision) && owner == SharedPreferencesUtil().uid) setState(() => health = snapshot);
+      } finally {
+        if (mounted) setState(() => loadingHealth = false);
+      }
+    });
+  }
+
+  Future<void> readDevicePreferences() async {
+    final revision = connectionRevision;
+    await run(() async {
+      setState(() => loadingDevicePreferences = true);
+      try {
+        final preferences = await readEs100DevicePreferences(widget.deviceId,
+            isCurrent: () => isSameConnection(revision) && activeSession == null);
+        if (isSameConnection(revision)) setState(() => devicePreferences = preferences);
+      } finally {
+        if (mounted) setState(() => loadingDevicePreferences = false);
+      }
+    });
+  }
+
+  Widget preferenceRow(String title, String method, String? value) {
+    final l10n = context.l10n;
+    final error = devicePreferences?.errors[method];
+    return OmiSettingsRow(
+      title: title,
+      subtitle: error == null
+          ? null
+          : deviceCommandError(l10n, error, error is PlatformException && error.code == 'unsupported'),
+      value: value ?? (devicePreferences != null && error == null ? l10n.wrappedNoDataAvailable : null),
+    );
+  }
+
+  String? preferenceSwitch(bool? enabled) => switch (enabled) {
+        true => context.l10n.on,
+        false => context.l10n.off,
+        null => null,
+      };
+
+  String? get alarmTimes {
+    final alarms = devicePreferences?.alarms;
+    if (alarms == null) return null;
+    if (alarms.isEmpty) return context.l10n.off;
+    final locale = MaterialLocalizations.of(context);
+    return alarms.map((time) => locale.formatTimeOfDay(TimeOfDay(hour: time ~/ 60, minute: time % 60))).join(' · ');
+  }
+
+  Future<void> editScreenDuration() async {
+    final revision = connectionRevision;
+    final current = await deviceMetric<int>('screenDuration');
+    if (!isSameConnection(revision)) return;
+    if (current == null || current <= 0) throw const FormatException('Invalid ES100 screen duration');
+    setState(() => screenDuration = current);
+
+    final options = await deviceMetric<List<Object?>>('screenDurationOptions');
+    if (!mounted || !isSameConnection(revision)) return;
+    if (options == null || options.isEmpty) throw const FormatException('ES100 returned no screen duration options');
+    final l10n = context.l10n;
+    final selected = await showDialog<int>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(l10n.es100ScreenOnDuration),
+        children: [
+          for (final seconds in options.cast<int>())
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, seconds),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [Text(l10n.secondsCount(seconds)), if (seconds == current) const Icon(Icons.check)],
+              ),
+            ),
+        ],
+      ),
+    );
+    if (!isSameConnection(revision) || selected == null || selected == current) return;
+    if (activeSession != null) throw StateError(l10n.failedTryAgain);
+    setState(() => screenDuration = null);
+    await deviceMetric<void>('setScreenDuration', {'seconds': selected});
+    if (!isSameConnection(revision)) return;
+    final actual = await deviceMetric<int>('screenDuration');
+    if (!isSameConnection(revision)) return;
+    if (actual != null && actual > 0) setState(() => screenDuration = actual);
+    if (actual != selected) throw StateError(l10n.failedTryAgain);
+  }
+
+  Future<void> readBattery() async {
+    final request = ++batteryRequest;
+    setState(() => batteryUnavailable = false);
+    try {
+      final value = await es100Channel.invokeMethod<int>('battery').timeout(const Duration(seconds: 8));
+      if (!mounted || request != batteryRequest) return;
+      setState(() {
+        battery = value;
+        batteryUnavailable = value == null;
+      });
+    } on Object {
+      if (mounted && request == batteryRequest) setState(() => batteryUnavailable = true);
+    }
+  }
+
+  Future<void> run(Future<void> Function() action, {String? timeoutMessage}) async {
+    if (busy || connecting || !mounted) return;
+    setState(() {
+      busy = true;
+      message = null;
+    });
+    try {
+      await action();
+    } on TimeoutException {
+      if (mounted) setState(() => message = timeoutMessage ?? '手环没有及时回应，请重试');
+    } on PlatformException catch (error) {
+      if (mounted) setState(() => message = es100ConnectionMessage(error) ?? error.toString());
+    } catch (error) {
+      if (mounted) setState(() => message = error.toString());
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> list() async {
+    final revision = connectionRevision;
+    final owner = SharedPreferencesUtil().uid;
+    await runEs100Operation(() async {
+      if (!isSameConnection(revision) || activeSession != null) return;
+      await readEs100Files(widget.deviceId, owner: owner);
+    });
+  }
+
+  String _fileTime(DateTime time) => OmiDateFormat.of(context).dateTime(time.toLocal(), includeSeconds: true);
+
+  Future<void> download(Map file, {required String owner}) async {
+    final id = connectedId!;
+    await checkEs100Owner(id, owner);
+    if (!mounted || id != connectedId) return;
+    final session = file['session'] as int;
+    // The device supplies a numeric session ID. Confirm the proposed capture time
+    // before the WAL uploader can attach it to a historical conversation.
+    final proposed = es100CaptureTime(session);
+    if (proposed == null) throw StateError('无法确认这段录音的录制时间');
+    final fileTime = _fileTime(proposed);
+    final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(title: const Text('确认录制时间'), content: Text('这段录音开始于 $fileTime？'), actions: [
+              TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('暂缓同步')),
+              TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('确认同步'))
+            ]));
+    if (confirmed != true || !mounted || id != connectedId) return;
+    final sync = context.read<SyncProvider>();
+    final wal = await runEs100Operation(() async {
+      await checkEs100Owner(id, owner);
+      if (!mounted || id != connectedId || !await isEs100Connected(id)) {
+        throw StateError('手环已断开');
+      }
+      return importEs100Recording(
+          owner: owner,
+          device: id,
+          session: session,
+          type: file['type'],
+          size: file['size'],
+          started: proposed,
+          progress: (bytes) {
+            if (mounted) setState(() => message = '已下载 $bytes / ${file['size']} 字节');
+          });
+    });
+    if (wal == null) {
+      if (mounted) setState(() => message = '这段录音已导入，可在录音同步页查看进度');
+      return;
+    }
+    if (mounted) setState(() => message = '已存手机，正在提交转写');
+    await sync.syncWal(wal);
+    if (mounted) setState(() => message = '已存手机，可在录音同步页查看进度');
+  }
+
+  @override
+  void dispose() {
+    unawaited(events.cancel());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+      appBar: AppBar(title: const Text('ES100')),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        if (connectedId == null) ...[
+          ListTile(
+            leading: busy || connecting ? const OmiSpinner(size: OmiSpinnerSize.small) : null,
+            title: Text(message ??
+                (busy || connecting
+                    ? context.l10n.connectingToDeviceName('ES100')
+                    : context.l10n.deviceDisconnectedTitle('ES100'))),
+          ),
+          if (!busy && !connecting)
+            OutlinedButton(
+              onPressed: () => run(connect),
+              child: Text(context.l10n.captureBannerTryReconnect),
+            ),
+        ] else if (message != null)
+          Text(message!),
+        if (connectedId != null) ...[
+          ListTile(
+            title: const Text('已连接 ES100'),
+            subtitle: Text([
+              if (device['firmware'] case final String version when version.isNotEmpty) '固件 $version',
+              if (battery != null) '电量 $battery%' else if (batteryUnavailable) '无法读取电量' else '正在读取电量',
+            ].join(' · ')),
+            trailing: batteryUnavailable
+                ? IconButton(onPressed: busy ? null : readBattery, icon: const Icon(Icons.refresh), tooltip: '重新读取电量')
+                : null,
+          ),
+          OmiSettingsGroup(
+            header: context.l10n.categoryHealth,
+            children: [
+              OmiSettingsRow(
+                key: const Key('es100_refresh_health'),
+                title: loadingHealth ? context.l10n.loading : context.l10n.refresh,
+                onTap: busy || activeSession != null ? null : readHealth,
+              ),
+            ],
+          ),
+          if (health case final snapshot?)
+            Es100HealthCards(
+              snapshot: snapshot,
+              formatError: (error) =>
+                  deviceCommandError(context.l10n, error, error is PlatformException && error.code == 'unsupported'),
+            ),
+          OmiSettingsGroup(
+            header: context.l10n.deviceSettings,
+            children: [
+              OmiSettingsRow(
+                key: const Key('es100_do_not_disturb'),
+                title: context.l10n.es100DoNotDisturb,
+                subtitle: dndError ?? dndSummary,
+                value: dndError == null && dndSummary == null ? context.l10n.refresh : null,
+                onTap: busy || activeSession != null || dndUnsupported ? null : readDoNotDisturb,
+              ),
+              if (device['recording'] == true)
+                OmiSettingsRow(
+                  key: const Key('es100_recording_storage'),
+                  title: context.l10n.deviceStorageTitle,
+                  subtitle: storageError ?? storageSummary,
+                  value: storageError == null && storageSummary == null ? context.l10n.refresh : null,
+                  onTap: busy || activeSession != null || storageUnsupported ? null : readStorage,
+                ),
+              OmiSettingsRow(
+                key: const Key('es100_screen_on_duration'),
+                title: context.l10n.es100ScreenOnDuration,
+                subtitle: screenDurationError,
+                value: screenDuration == null ? null : context.l10n.secondsCount(screenDuration!),
+                onTap: busy || activeSession != null || screenDurationUnsupported
+                    ? null
+                    : () => runDeviceSetting(editScreenDuration),
+              ),
+            ],
+          ),
+          OmiSettingsGroup(
+            header: context.l10n.notifications,
+            children: [
+              OmiSettingsRow(
+                key: const Key('es100_refresh_reminders'),
+                title: loadingDevicePreferences ? context.l10n.loading : context.l10n.refresh,
+                onTap: busy || activeSession != null ? null : readDevicePreferences,
+              ),
+              preferenceRow(
+                  context.l10n.es100CallAlerts, 'incomingCalls', preferenceSwitch(devicePreferences?.incomingCalls)),
+              preferenceRow(context.l10n.es100SmsAlerts, 'notificationTypes', preferenceSwitch(devicePreferences?.sms)),
+              preferenceRow(context.l10n.es100OtherAppAlerts, 'notificationTypes',
+                  preferenceSwitch(devicePreferences?.otherApps)),
+              preferenceRow(context.l10n.es100Alarms, 'alarms', alarmTimes),
+            ],
+          ),
+          if (device['recording'] == true) ...[
+            OutlinedButton(
+                onPressed: busy
+                    ? null
+                    : () => run(() async {
+                          final command = activeSession == null ? 'start' : 'stop';
+                          final response = await runEs100Operation(() => es100Channel.invokeMapMethod<String, dynamic>(
+                              command, {'id': widget.deviceId}).timeout(const Duration(seconds: 12)));
+                          if (command == 'start' && response?['result'] != 0) {
+                            throw StateError('手环返回 ${response?['result']}');
+                          }
+                          if (mounted) {
+                            setState(() {
+                              activeSession = command == 'start' ? (response?['session'] as int?) : null;
+                              if (response?['saved'] == 0) message = '手环未保存这段录音';
+                            });
+                          }
+                        }),
+                child: Text(activeSession == null ? '开始录音' : '结束录音')),
+          ],
+        ],
+        ValueListenableBuilder<Es100DirectorySnapshot?>(
+          valueListenable: es100RecordingDirectory,
+          builder: (context, snapshot, _) {
+            final directory =
+                snapshot != null && snapshot.owner == SharedPreferencesUtil().uid && snapshot.device == widget.deviceId
+                    ? snapshot
+                    : null;
+            final connected = connectedId == widget.deviceId;
+            final canRead = connected && !busy && activeSession == null && device['recording'] == true;
+            final files = directory?.files.toList() ?? <Map>[];
+            files.sort((a, b) => (b['session'] as int).compareTo(a['session'] as int));
+            return OmiSettingsGroup(
+              header: '手环录音目录',
+              children: [
+                OmiSettingsRow(
+                  title: context.l10n.storageLocationLabel,
+                  value: 'ES100',
+                ),
+                OmiSettingsRow(
+                  title: directory == null ? '读取手环录音' : context.l10n.refresh,
+                  subtitle: directory == null ? null : '上次读取 ${_fileTime(directory.readAt)}',
+                  value: connected ? null : context.l10n.offline,
+                  onTap: canRead ? () => run(list, timeoutMessage: '手环没有返回录音列表。请结束录音后重试。') : null,
+                ),
+                if (directory != null && files.isEmpty) OmiSettingsRow(title: context.l10n.noRecordings),
+                if (directory != null)
+                  for (final file in files) _recordingRow(file, owner: directory.owner, canRead: canRead),
+              ],
+            );
+          },
+        ),
+      ]));
+
+  Widget _recordingRow(Map file, {required String owner, required bool canRead}) {
+    final session = file['session'] as int;
+    final started = es100CaptureTime(session);
+    final size = MaterialLocalizations.of(context).formatDecimal(file['size'] as int);
+    return OmiSettingsRow(
+      title: started == null ? '录制时间待确认' : _fileTime(started),
+      subtitle: '$size 字节 · #$session',
+      trailing: canRead && started != null ? const Icon(Icons.download) : null,
+      onTap: canRead && started != null ? () => run(() => download(file, owner: owner)) : null,
+    );
+  }
+}

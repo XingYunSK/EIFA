@@ -14960,4 +14960,58 @@ class AppLocalizationsVi extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'Lấy mã mới và gửi từ $app.';
   }
+
+  @override
+  String get es100LatestHeartRate => 'Nhịp tim gần nhất';
+
+  @override
+  String get es100ScreenOnDuration => 'Thời gian sáng màn hình';
+
+  @override
+  String get es100CommandUnsupported => 'Vòng đeo này không hỗ trợ tính năng';
+
+  @override
+  String get es100DoNotDisturb => 'Không làm phiền';
+
+  @override
+  String get es100TodaySampledSteps => 'Số bước đã ghi hôm nay';
+
+  @override
+  String get es100TodayCalories => 'Calo hôm nay';
+
+  @override
+  String get es100Sleep => 'Giấc ngủ';
+
+  @override
+  String get es100BloodPressure => 'Huyết áp';
+
+  @override
+  String get es100BloodOxygen => 'Oxy trong máu';
+
+  @override
+  String get es100Stress => 'Căng thẳng';
+
+  @override
+  String get es100Mood => 'Tâm trạng';
+
+  @override
+  String get es100MoodLow => 'Tiêu cực';
+
+  @override
+  String get es100MoodNeutral => 'Bình tĩnh';
+
+  @override
+  String get es100MoodPositive => 'Tích cực';
+
+  @override
+  String get es100CallAlerts => 'Thông báo cuộc gọi đến';
+
+  @override
+  String get es100SmsAlerts => 'Thông báo SMS';
+
+  @override
+  String get es100OtherAppAlerts => 'Thông báo ứng dụng khác';
+
+  @override
+  String get es100Alarms => 'Báo thức';
 }

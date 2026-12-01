@@ -14885,4 +14885,58 @@ class AppLocalizationsTh extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'ขอรหัสใหม่แล้วส่งจากแอป$app';
   }
+
+  @override
+  String get es100LatestHeartRate => 'อัตราการเต้นของหัวใจล่าสุด';
+
+  @override
+  String get es100ScreenOnDuration => 'ระยะเวลาที่หน้าจอสว่าง';
+
+  @override
+  String get es100CommandUnsupported => 'สายรัดข้อมือนี้ไม่รองรับฟีเจอร์นี้';
+
+  @override
+  String get es100DoNotDisturb => 'ห้ามรบกวน';
+
+  @override
+  String get es100TodaySampledSteps => 'จำนวนก้าวที่บันทึกวันนี้';
+
+  @override
+  String get es100TodayCalories => 'แคลอรีวันนี้';
+
+  @override
+  String get es100Sleep => 'การนอนหลับ';
+
+  @override
+  String get es100BloodPressure => 'ความดันโลหิต';
+
+  @override
+  String get es100BloodOxygen => 'ออกซิเจนในเลือด';
+
+  @override
+  String get es100Stress => 'ความเครียด';
+
+  @override
+  String get es100Mood => 'อารมณ์';
+
+  @override
+  String get es100MoodLow => 'เชิงลบ';
+
+  @override
+  String get es100MoodNeutral => 'สงบ';
+
+  @override
+  String get es100MoodPositive => 'เชิงบวก';
+
+  @override
+  String get es100CallAlerts => 'การแจ้งเตือนสายเรียกเข้า';
+
+  @override
+  String get es100SmsAlerts => 'การแจ้งเตือน SMS';
+
+  @override
+  String get es100OtherAppAlerts => 'การแจ้งเตือนจากแอปอื่น';
+
+  @override
+  String get es100Alarms => 'นาฬิกาปลุก';
 }

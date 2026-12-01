@@ -14848,4 +14848,58 @@ class AppLocalizationsHe extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'קבלו קוד חדש ושלחו אותו מ$app.';
   }
+
+  @override
+  String get es100LatestHeartRate => 'דופק אחרון';
+
+  @override
+  String get es100ScreenOnDuration => 'משך תאורת המסך';
+
+  @override
+  String get es100CommandUnsupported => 'הצמיד הזה אינו תומך בתכונה';
+
+  @override
+  String get es100DoNotDisturb => 'נא לא להפריע';
+
+  @override
+  String get es100TodaySampledSteps => 'צעדים שנמדדו היום';
+
+  @override
+  String get es100TodayCalories => 'קלוריות היום';
+
+  @override
+  String get es100Sleep => 'שינה';
+
+  @override
+  String get es100BloodPressure => 'לחץ דם';
+
+  @override
+  String get es100BloodOxygen => 'חמצן בדם';
+
+  @override
+  String get es100Stress => 'מתח';
+
+  @override
+  String get es100Mood => 'מצב רוח';
+
+  @override
+  String get es100MoodLow => 'שלילי';
+
+  @override
+  String get es100MoodNeutral => 'רגוע';
+
+  @override
+  String get es100MoodPositive => 'חיובי';
+
+  @override
+  String get es100CallAlerts => 'התראות שיחות נכנסות';
+
+  @override
+  String get es100SmsAlerts => 'התראות SMS';
+
+  @override
+  String get es100OtherAppAlerts => 'התראות מיישומים אחרים';
+
+  @override
+  String get es100Alarms => 'שעונים מעוררים';
 }

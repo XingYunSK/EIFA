@@ -14980,4 +14980,58 @@ class AppLocalizationsLt extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'Gaukite naują kodą ir išsiųskite jį per $app.';
   }
+
+  @override
+  String get es100LatestHeartRate => 'Paskutinis pulsas';
+
+  @override
+  String get es100ScreenOnDuration => 'Ekrano švietimo trukmė';
+
+  @override
+  String get es100CommandUnsupported => 'Ši apyrankė nepalaiko šios funkcijos';
+
+  @override
+  String get es100DoNotDisturb => 'Netrukdyti';
+
+  @override
+  String get es100TodaySampledSteps => 'Šiandien užfiksuoti žingsniai';
+
+  @override
+  String get es100TodayCalories => 'Šiandienos kalorijos';
+
+  @override
+  String get es100Sleep => 'Miegas';
+
+  @override
+  String get es100BloodPressure => 'Kraujospūdis';
+
+  @override
+  String get es100BloodOxygen => 'Deguonis kraujyje';
+
+  @override
+  String get es100Stress => 'Stresas';
+
+  @override
+  String get es100Mood => 'Nuotaika';
+
+  @override
+  String get es100MoodLow => 'Neigiama';
+
+  @override
+  String get es100MoodNeutral => 'Rami';
+
+  @override
+  String get es100MoodPositive => 'Teigiama';
+
+  @override
+  String get es100CallAlerts => 'Skambučių pranešimai';
+
+  @override
+  String get es100SmsAlerts => 'SMS pranešimai';
+
+  @override
+  String get es100OtherAppAlerts => 'Kitų programėlių pranešimai';
+
+  @override
+  String get es100Alarms => 'Žadintuvai';
 }

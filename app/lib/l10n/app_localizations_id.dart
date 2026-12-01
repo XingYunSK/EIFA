@@ -14973,4 +14973,58 @@ class AppLocalizationsId extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'Dapatkan kode baru lalu kirim dari $app.';
   }
+
+  @override
+  String get es100LatestHeartRate => 'Denyut jantung terbaru';
+
+  @override
+  String get es100ScreenOnDuration => 'Durasi layar menyala';
+
+  @override
+  String get es100CommandUnsupported => 'Gelang ini tidak mendukung fitur ini';
+
+  @override
+  String get es100DoNotDisturb => 'Jangan Ganggu';
+
+  @override
+  String get es100TodaySampledSteps => 'Langkah tercatat hari ini';
+
+  @override
+  String get es100TodayCalories => 'Kalori hari ini';
+
+  @override
+  String get es100Sleep => 'Tidur';
+
+  @override
+  String get es100BloodPressure => 'Tekanan darah';
+
+  @override
+  String get es100BloodOxygen => 'Oksigen darah';
+
+  @override
+  String get es100Stress => 'Stres';
+
+  @override
+  String get es100Mood => 'Suasana hati';
+
+  @override
+  String get es100MoodLow => 'Negatif';
+
+  @override
+  String get es100MoodNeutral => 'Tenang';
+
+  @override
+  String get es100MoodPositive => 'Positif';
+
+  @override
+  String get es100CallAlerts => 'Notifikasi panggilan masuk';
+
+  @override
+  String get es100SmsAlerts => 'Notifikasi SMS';
+
+  @override
+  String get es100OtherAppAlerts => 'Notifikasi aplikasi lain';
+
+  @override
+  String get es100Alarms => 'Alarm';
 }

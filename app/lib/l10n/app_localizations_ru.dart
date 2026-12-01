@@ -15006,4 +15006,58 @@ class AppLocalizationsRu extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'Получите новый код и отправьте его из приложения «$app».';
   }
+
+  @override
+  String get es100LatestHeartRate => 'Последнее измерение пульса';
+
+  @override
+  String get es100ScreenOnDuration => 'Время подсветки экрана';
+
+  @override
+  String get es100CommandUnsupported => 'Этот браслет не поддерживает функцию';
+
+  @override
+  String get es100DoNotDisturb => 'Не беспокоить';
+
+  @override
+  String get es100TodaySampledSteps => 'Шаги, записанные сегодня';
+
+  @override
+  String get es100TodayCalories => 'Калории за сегодня';
+
+  @override
+  String get es100Sleep => 'Сон';
+
+  @override
+  String get es100BloodPressure => 'Артериальное давление';
+
+  @override
+  String get es100BloodOxygen => 'Кислород в крови';
+
+  @override
+  String get es100Stress => 'Стресс';
+
+  @override
+  String get es100Mood => 'Настроение';
+
+  @override
+  String get es100MoodLow => 'Негативное';
+
+  @override
+  String get es100MoodNeutral => 'Спокойное';
+
+  @override
+  String get es100MoodPositive => 'Позитивное';
+
+  @override
+  String get es100CallAlerts => 'Уведомления о входящих звонках';
+
+  @override
+  String get es100SmsAlerts => 'Уведомления о СМС';
+
+  @override
+  String get es100OtherAppAlerts => 'Уведомления других приложений';
+
+  @override
+  String get es100Alarms => 'Будильники';
 }

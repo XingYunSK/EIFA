@@ -14962,4 +14962,58 @@ class AppLocalizationsNo extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'Få en ny kode og send den fra $app.';
   }
+
+  @override
+  String get es100LatestHeartRate => 'Sist målte puls';
+
+  @override
+  String get es100ScreenOnDuration => 'Skjermens belysningstid';
+
+  @override
+  String get es100CommandUnsupported => 'Dette armbåndet støtter ikke funksjonen';
+
+  @override
+  String get es100DoNotDisturb => 'Ikke forstyrr';
+
+  @override
+  String get es100TodaySampledSteps => 'Registrerte skritt i dag';
+
+  @override
+  String get es100TodayCalories => 'Kalorier i dag';
+
+  @override
+  String get es100Sleep => 'Søvn';
+
+  @override
+  String get es100BloodPressure => 'Blodtrykk';
+
+  @override
+  String get es100BloodOxygen => 'Oksygen i blodet';
+
+  @override
+  String get es100Stress => 'Stress';
+
+  @override
+  String get es100Mood => 'Humør';
+
+  @override
+  String get es100MoodLow => 'Negativt';
+
+  @override
+  String get es100MoodNeutral => 'Rolig';
+
+  @override
+  String get es100MoodPositive => 'Positivt';
+
+  @override
+  String get es100CallAlerts => 'Varsler ved innkommende anrop';
+
+  @override
+  String get es100SmsAlerts => 'SMS-varsler';
+
+  @override
+  String get es100OtherAppAlerts => 'Varsler fra andre apper';
+
+  @override
+  String get es100Alarms => 'Alarmer';
 }

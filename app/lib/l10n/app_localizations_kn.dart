@@ -15007,4 +15007,58 @@ class AppLocalizationsKn extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'ಹೊಸ ಕೋಡ್ ಪಡೆದು $app ನಿಂದ ಕಳುಹಿಸಿ.';
   }
+
+  @override
+  String get es100LatestHeartRate => 'ಇತ್ತೀಚಿನ ಹೃದಯ ಬಡಿತ';
+
+  @override
+  String get es100ScreenOnDuration => 'ಪರದೆ ಆನ್ ಇರುವ ಅವಧಿ';
+
+  @override
+  String get es100CommandUnsupported => 'ಈ ಬ್ಯಾಂಡ್ ಈ ವೈಶಿಷ್ಟ್ಯವನ್ನು ಬೆಂಬಲಿಸುವುದಿಲ್ಲ';
+
+  @override
+  String get es100DoNotDisturb => 'ತೊಂದರೆ ಕೊಡಬೇಡಿ';
+
+  @override
+  String get es100TodaySampledSteps => 'ಇಂದು ದಾಖಲಾದ ಹೆಜ್ಜೆಗಳು';
+
+  @override
+  String get es100TodayCalories => 'ಇಂದಿನ ಕ್ಯಾಲರಿಗಳು';
+
+  @override
+  String get es100Sleep => 'ನಿದ್ರೆ';
+
+  @override
+  String get es100BloodPressure => 'ರಕ್ತದೊತ್ತಡ';
+
+  @override
+  String get es100BloodOxygen => 'ರಕ್ತದ ಆಮ್ಲಜನಕ';
+
+  @override
+  String get es100Stress => 'ಒತ್ತಡ';
+
+  @override
+  String get es100Mood => 'ಮನಸ್ಥಿತಿ';
+
+  @override
+  String get es100MoodLow => 'ಋಣಾತ್ಮಕ';
+
+  @override
+  String get es100MoodNeutral => 'ಶಾಂತ';
+
+  @override
+  String get es100MoodPositive => 'ಧನಾತ್ಮಕ';
+
+  @override
+  String get es100CallAlerts => 'ಒಳಬರುವ ಕರೆ ಎಚ್ಚರಿಕೆಗಳು';
+
+  @override
+  String get es100SmsAlerts => 'SMS ಎಚ್ಚರಿಕೆಗಳು';
+
+  @override
+  String get es100OtherAppAlerts => 'ಇತರ ಆ್ಯಪ್ ಎಚ್ಚರಿಕೆಗಳು';
+
+  @override
+  String get es100Alarms => 'ಅಲಾರಂಗಳು';
 }

@@ -14971,4 +14971,58 @@ class AppLocalizationsTr extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'Yeni bir kod al ve $app\'dan gönder.';
   }
+
+  @override
+  String get es100LatestHeartRate => 'Son ölçülen nabız';
+
+  @override
+  String get es100ScreenOnDuration => 'Ekranın açık kalma süresi';
+
+  @override
+  String get es100CommandUnsupported => 'Bu bileklik bu özelliği desteklemiyor';
+
+  @override
+  String get es100DoNotDisturb => 'Rahatsız Etmeyin';
+
+  @override
+  String get es100TodaySampledSteps => 'Bugün kaydedilen adımlar';
+
+  @override
+  String get es100TodayCalories => 'Bugünkü kalori';
+
+  @override
+  String get es100Sleep => 'Uyku';
+
+  @override
+  String get es100BloodPressure => 'Tansiyon';
+
+  @override
+  String get es100BloodOxygen => 'Kan oksijeni';
+
+  @override
+  String get es100Stress => 'Stres';
+
+  @override
+  String get es100Mood => 'Ruh hâli';
+
+  @override
+  String get es100MoodLow => 'Olumsuz';
+
+  @override
+  String get es100MoodNeutral => 'Sakin';
+
+  @override
+  String get es100MoodPositive => 'Olumlu';
+
+  @override
+  String get es100CallAlerts => 'Gelen arama bildirimleri';
+
+  @override
+  String get es100SmsAlerts => 'SMS bildirimleri';
+
+  @override
+  String get es100OtherAppAlerts => 'Diğer uygulama bildirimleri';
+
+  @override
+  String get es100Alarms => 'Alarmlar';
 }

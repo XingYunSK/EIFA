@@ -14986,4 +14986,58 @@ class AppLocalizationsPt extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'Gere um novo código e envie pelo app $app.';
   }
+
+  @override
+  String get es100LatestHeartRate => 'Última frequência cardíaca';
+
+  @override
+  String get es100ScreenOnDuration => 'Tempo de ecrã ligado';
+
+  @override
+  String get es100CommandUnsupported => 'Esta pulseira não suporta a função';
+
+  @override
+  String get es100DoNotDisturb => 'Não incomodar';
+
+  @override
+  String get es100TodaySampledSteps => 'Passos registados hoje';
+
+  @override
+  String get es100TodayCalories => 'Calorias de hoje';
+
+  @override
+  String get es100Sleep => 'Sono';
+
+  @override
+  String get es100BloodPressure => 'Pressão arterial';
+
+  @override
+  String get es100BloodOxygen => 'Oxigénio no sangue';
+
+  @override
+  String get es100Stress => 'Stress';
+
+  @override
+  String get es100Mood => 'Estado de espírito';
+
+  @override
+  String get es100MoodLow => 'Negativo';
+
+  @override
+  String get es100MoodNeutral => 'Calmo';
+
+  @override
+  String get es100MoodPositive => 'Positivo';
+
+  @override
+  String get es100CallAlerts => 'Alertas de chamadas recebidas';
+
+  @override
+  String get es100SmsAlerts => 'Alertas de SMS';
+
+  @override
+  String get es100OtherAppAlerts => 'Alertas de outras aplicações';
+
+  @override
+  String get es100Alarms => 'Alarmes';
 }

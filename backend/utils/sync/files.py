@@ -274,6 +274,8 @@ def detect_source_from_filenames(filenames: List[Optional[str]]) -> Conversation
         if not filename:
             continue
         name = filename.lower()
+        if name.split('_')[:2] == ['audio', 'es100']:
+            return ConversationSource.es100
         if 'limitless' in name:
             return ConversationSource.limitless
         if 'omibatchphone' in name or 'phonemic' in name:

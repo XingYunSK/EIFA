@@ -42,6 +42,9 @@ List<SyncedConversationPointer> sortSyncedConversationPointers(Iterable<SyncedCo
 }
 
 class SyncProvider extends ChangeNotifier implements IWalServiceListener, IWalSyncProgressListener {
+  final _es100Completions = ValueNotifier<int>(0);
+  ValueListenable<int> get es100Completions => _es100Completions;
+
   /// Machine-readable error state consumed by sync surfaces, which own the
   /// localized copy. Providers must not embed user-facing English in state.
   static const pendingUploadErrorCode = 'sync_pending_upload';
@@ -532,14 +535,20 @@ class SyncProvider extends ChangeNotifier implements IWalServiceListener, IWalSy
   Future<void> _onReconciledConversations(SyncLocalFilesResponse result, int generation) async {
     if (!_isCurrent(generation)) return;
     final refreshedIds = <String>{};
+    final completedIds = {...result.newConversationIds, ...result.updatedConversationIds};
+    var es100Completed = false;
     final conversations = await ConversationSyncUtils.processConversationIds(
       newConversationIds: result.newConversationIds,
       updatedConversationIds: {
         ...result.updatedConversationIds,
         ..._syncState.syncedConversations.map((p) => p.conversation.id),
       }.toList(),
-      onConversation: (id, _) {
-        if (_isCurrent(generation)) refreshedIds.add(id);
+      onConversation: (id, conversation) {
+        if (!_isCurrent(generation)) return;
+        refreshedIds.add(id);
+        es100Completed |= completedIds.contains(id) &&
+            conversation.source == ConversationSource.es100 &&
+            conversation.status == ConversationStatus.completed;
       },
     );
     if (!_isCurrent(generation)) return;
@@ -557,6 +566,11 @@ class SyncProvider extends ChangeNotifier implements IWalServiceListener, IWalSy
       final filtered = filterFullySyncedConversations(conversations: merged, wals: _allWals);
       _updateSyncState(_syncState.toCompleted(conversations: filtered), generation);
     }
+    if (es100Completed) _notifyEs100Completion(generation);
+  }
+
+  void _notifyEs100Completion(int generation) {
+    if (_isCurrent(generation)) _es100Completions.value++;
   }
 
   Future<void> _discoverPendingWals() async {
@@ -1096,6 +1110,9 @@ class SyncProvider extends ChangeNotifier implements IWalServiceListener, IWalSy
     if (!_isCurrent(generation)) return;
     final filtered = filterFullySyncedConversations(conversations: conversations, wals: _allWals);
     _updateSyncState(_syncState.toCompleted(conversations: filtered), generation);
+    if (conversations.any((entry) => entry.conversation.source == ConversationSource.es100)) {
+      _notifyEs100Completion(generation);
+    }
   }
 
   /// Filters "synced" conversation pointers down to only those conversations
@@ -1369,6 +1386,7 @@ class SyncProvider extends ChangeNotifier implements IWalServiceListener, IWalSy
 
   @override
   void dispose() {
+    _es100Completions.dispose();
     _derived?.dispose();
     _cancelQueuedWalUpdates();
     _walUpdateRefresh = null;

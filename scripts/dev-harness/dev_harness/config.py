@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+import shutil
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping
@@ -376,7 +378,7 @@ def _harness_service_extra(cfg: HarnessConfig) -> dict[str, str]:
         "FIREBASE_PROJECT_ID": cfg.project_id,
         "FIRESTORE_DATABASE_ID": cfg.database_id,
         "FIREBASE_API_KEY": LOCAL_FIREBASE_API_KEY,
-        "MEMORY_MODE": "read",
+        "MEMORY_ENABLED": "on",
         "MEMORY_CANONICAL_CONSOLIDATION_ENABLED": "true",
         "REDIS_DB_HOST": cfg.redis_host,
         "REDIS_DB_PORT": str(cfg.redis_port),
@@ -406,8 +408,18 @@ def child_env_for(cfg: HarnessConfig) -> dict[str, str]:
         "PORT": str(cfg.backend_port),
         "PYTHONUNBUFFERED": "1",
         "OMI_ENV_STAGE": "offline" if cfg.provider_mode == "offline" else "local",
+        # The legacy summary implementation has been retired.
+        "OMI_SHAPED_AGENT_MODE": "on",
     }
+    if sys.platform == "darwin":
+        brew = shutil.which("brew")
+        if brew:
+            brew_lib = Path(brew).parent.parent / "lib"
+            if (brew_lib / "libopus.dylib").is_file():
+                # ctypes does not search Homebrew's library directory on arm64.
+                extra["DYLD_FALLBACK_LIBRARY_PATH"] = str(brew_lib)
     if cfg.provider_mode != "offline":
+        extra["OMI_HARNESS_INLINE_BACKFILL"] = "1"
         extra.update(provider_secrets_from_file(cfg))
         if extra.get("LLM_BINDING_HOST"):
             extra["OPENAI_API_KEY"] = extra["LLM_BINDING_API_KEY"]

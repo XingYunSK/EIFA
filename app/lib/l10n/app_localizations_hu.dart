@@ -15017,4 +15017,58 @@ class AppLocalizationsHu extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'Kérj új kódot, és küldd el az $app alkalmazásból.';
   }
+
+  @override
+  String get es100LatestHeartRate => 'Legutóbbi pulzus';
+
+  @override
+  String get es100ScreenOnDuration => 'A kijelző bekapcsolva tartásának ideje';
+
+  @override
+  String get es100CommandUnsupported => 'Ez a karkötő nem támogatja a funkciót';
+
+  @override
+  String get es100DoNotDisturb => 'Ne zavarjanak';
+
+  @override
+  String get es100TodaySampledSteps => 'Ma rögzített lépések';
+
+  @override
+  String get es100TodayCalories => 'Mai kalória';
+
+  @override
+  String get es100Sleep => 'Alvás';
+
+  @override
+  String get es100BloodPressure => 'Vérnyomás';
+
+  @override
+  String get es100BloodOxygen => 'Véroxigénszint';
+
+  @override
+  String get es100Stress => 'Stressz';
+
+  @override
+  String get es100Mood => 'Hangulat';
+
+  @override
+  String get es100MoodLow => 'Negatív';
+
+  @override
+  String get es100MoodNeutral => 'Nyugodt';
+
+  @override
+  String get es100MoodPositive => 'Pozitív';
+
+  @override
+  String get es100CallAlerts => 'Bejövő hívások jelzése';
+
+  @override
+  String get es100SmsAlerts => 'SMS-értesítések';
+
+  @override
+  String get es100OtherAppAlerts => 'Egyéb alkalmazások értesítései';
+
+  @override
+  String get es100Alarms => 'Ébresztések';
 }

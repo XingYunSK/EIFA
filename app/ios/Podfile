@@ -127,6 +127,8 @@ def install_twilio_voice
   root = ENV['OMI_LOCAL_PODS_DIR']
   if root.nil? || root.empty?
     pod 'TwilioVoice', '~> 6.13'
+    pod 'onnxruntime-c', :podspec => 'vendor/onnxruntime/onnxruntime-c.podspec.json'
+    pod 'onnxruntime-objc', :podspec => 'vendor/onnxruntime/onnxruntime-objc.podspec.json'
   else
     source = File.expand_path('TwilioVoice-6.13.6', root)
     spec = File.join(source, 'TwilioVoice.podspec.json')

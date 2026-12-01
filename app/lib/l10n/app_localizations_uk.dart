@@ -14989,4 +14989,58 @@ class AppLocalizationsUk extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'Отримайте новий код і надішліть його з застосунку «$app».';
   }
+
+  @override
+  String get es100LatestHeartRate => 'Останній вимір пульсу';
+
+  @override
+  String get es100ScreenOnDuration => 'Тривалість підсвічування екрана';
+
+  @override
+  String get es100CommandUnsupported => 'Цей браслет не підтримує функцію';
+
+  @override
+  String get es100DoNotDisturb => 'Не турбувати';
+
+  @override
+  String get es100TodaySampledSteps => 'Кроки, записані сьогодні';
+
+  @override
+  String get es100TodayCalories => 'Калорії за сьогодні';
+
+  @override
+  String get es100Sleep => 'Сон';
+
+  @override
+  String get es100BloodPressure => 'Артеріальний тиск';
+
+  @override
+  String get es100BloodOxygen => 'Кисень у крові';
+
+  @override
+  String get es100Stress => 'Стрес';
+
+  @override
+  String get es100Mood => 'Настрій';
+
+  @override
+  String get es100MoodLow => 'Негативний';
+
+  @override
+  String get es100MoodNeutral => 'Спокійний';
+
+  @override
+  String get es100MoodPositive => 'Позитивний';
+
+  @override
+  String get es100CallAlerts => 'Сповіщення про вхідні дзвінки';
+
+  @override
+  String get es100SmsAlerts => 'Сповіщення про SMS';
+
+  @override
+  String get es100OtherAppAlerts => 'Сповіщення інших застосунків';
+
+  @override
+  String get es100Alarms => 'Будильники';
 }

@@ -14745,4 +14745,58 @@ class AppLocalizationsJa extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return '新しいコードを取得して、$appアプリから送信してください。';
   }
+
+  @override
+  String get es100LatestHeartRate => '最新の心拍数';
+
+  @override
+  String get es100ScreenOnDuration => '画面点灯時間';
+
+  @override
+  String get es100CommandUnsupported => 'このバンドでは利用できません';
+
+  @override
+  String get es100DoNotDisturb => 'おやすみモード';
+
+  @override
+  String get es100TodaySampledSteps => '今日記録した歩数';
+
+  @override
+  String get es100TodayCalories => '今日の消費カロリー';
+
+  @override
+  String get es100Sleep => '睡眠';
+
+  @override
+  String get es100BloodPressure => '血圧';
+
+  @override
+  String get es100BloodOxygen => '血中酸素';
+
+  @override
+  String get es100Stress => 'ストレス';
+
+  @override
+  String get es100Mood => '気分';
+
+  @override
+  String get es100MoodLow => 'ネガティブ';
+
+  @override
+  String get es100MoodNeutral => '穏やか';
+
+  @override
+  String get es100MoodPositive => 'ポジティブ';
+
+  @override
+  String get es100CallAlerts => '着信通知';
+
+  @override
+  String get es100SmsAlerts => 'SMS通知';
+
+  @override
+  String get es100OtherAppAlerts => 'その他のアプリ通知';
+
+  @override
+  String get es100Alarms => 'アラーム';
 }

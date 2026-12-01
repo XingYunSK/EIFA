@@ -15077,4 +15077,58 @@ class AppLocalizationsTl extends AppLocalizations {
   String chatAppsCodeExpiredMessageIn(String app) {
     return 'Kumuha ng bagong code at ipadala ito mula sa $app.';
   }
+
+  @override
+  String get es100LatestHeartRate => 'Huling sukat ng tibok ng puso';
+
+  @override
+  String get es100ScreenOnDuration => 'Tagal ng pagkailaw ng screen';
+
+  @override
+  String get es100CommandUnsupported => 'Hindi sinusuportahan ng band na ito ang feature';
+
+  @override
+  String get es100DoNotDisturb => 'Huwag Istorbohin';
+
+  @override
+  String get es100TodaySampledSteps => 'Mga hakbang na naitala ngayon';
+
+  @override
+  String get es100TodayCalories => 'Calorie ngayong araw';
+
+  @override
+  String get es100Sleep => 'Tulog';
+
+  @override
+  String get es100BloodPressure => 'Presyon ng dugo';
+
+  @override
+  String get es100BloodOxygen => 'Oksiheno sa dugo';
+
+  @override
+  String get es100Stress => 'Stress';
+
+  @override
+  String get es100Mood => 'Mood';
+
+  @override
+  String get es100MoodLow => 'Negatibo';
+
+  @override
+  String get es100MoodNeutral => 'Kalmado';
+
+  @override
+  String get es100MoodPositive => 'Positibo';
+
+  @override
+  String get es100CallAlerts => 'Mga alerto sa papasok na tawag';
+
+  @override
+  String get es100SmsAlerts => 'Mga alerto sa SMS';
+
+  @override
+  String get es100OtherAppAlerts => 'Mga alerto mula sa ibang app';
+
+  @override
+  String get es100Alarms => 'Mga alarm';
 }

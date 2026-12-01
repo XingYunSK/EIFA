@@ -1,0 +1,14 @@
+name: omi_es100
+description: iOS bridge to the ES100 wristband SDK.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  plugin:
+    platforms:
+      ios:
+        pluginClass: OmiEs100Plugin

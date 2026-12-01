@@ -12,6 +12,7 @@ import 'package:omi/pages/capture/widgets/widgets.dart';
 import 'package:omi/pages/held_audio/held_audio_views.dart';
 import 'package:omi/pages/on_device/on_device_queue_banner.dart';
 import 'package:omi/pages/conversations/widgets/processing_capture.dart';
+import 'package:omi/pages/conversations/on_the_way_page.dart';
 import 'package:omi/pages/conversations/widgets/capture_continuity_dogfood_banner.dart';
 import 'package:omi/pages/review/widgets/review_entry_card.dart';
 import 'package:omi/pages/episodes/episode_presentation.dart';
@@ -703,7 +704,7 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                           : HomeDailyRecaps(key: _recapsKey, load: widget.loadRecaps!),
                 ),
               ),
-              // Phone-local recordings stay with their conversations. Device catch-up lives on Device.
+              SliverToBoxAdapter(child: HomePendingRecordings(store: _pendingWork)),
               const SliverToBoxAdapter(child: OnDeviceQueueBanner()),
               const SliverToBoxAdapter(child: HeldAudioHomeSection()),
               const SliverToBoxAdapter(child: YearlySwitchHomeRow()),
