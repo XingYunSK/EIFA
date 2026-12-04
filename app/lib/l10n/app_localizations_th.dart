@@ -10970,6 +10970,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'บันทึกไม่สำเร็จ โปรดลองอีกครั้ง';
 
   @override
+  String get voiceSettingsIdentifyMe => 'ระบุตัวฉันด้วยเสียง';
+
+  @override
   String get voiceSettingsAskToTag => 'ขอให้ฉันระบุเสียง';
 
   @override

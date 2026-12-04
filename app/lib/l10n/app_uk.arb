@@ -3472,6 +3472,7 @@
     "speakerTagPromptNameHint": "Ім’я",
     "speakerTagPromptClipUnavailable": "Не вдалося відтворити фрагмент",
     "speakerTagPromptAnswerFailed": "Не вдалося зберегти. Спробуйте ще раз.",
+    "voiceSettingsIdentifyMe": "Розпізнавати мене за голосом",
     "voiceSettingsAskToTag": "Просити мене позначати голоси",
     "voiceSettingsAskToTagSubtitle": "Час від часу Omi запитує, хто говорив у ваших нещодавніх розмовах",
     "voiceSettingsSaveOthersSubtitle": "Коли ви називаєте когось, Omi зберігає короткий зразок голосу, щоб наступного разу впізнати цю людину",

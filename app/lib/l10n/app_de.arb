@@ -3472,6 +3472,7 @@
     "speakerTagPromptNameHint": "Name der Person",
     "speakerTagPromptClipUnavailable": "Dieser Clip konnte nicht abgespielt werden",
     "speakerTagPromptAnswerFailed": "Speichern fehlgeschlagen. Bitte versuche es erneut.",
+    "voiceSettingsIdentifyMe": "Mich anhand meiner Stimme erkennen",
     "voiceSettingsAskToTag": "Mich bitten, Stimmen zuzuordnen",
     "voiceSettingsAskToTagSubtitle": "Ab und zu fragt Omi, wer in deinen letzten Gesprächen gesprochen hat",
     "voiceSettingsSaveOthersSubtitle": "Wenn du jemanden benennst, speichert Omi eine kurze Stimmprobe, um die Person beim nächsten Mal zu erkennen",

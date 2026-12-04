@@ -3472,6 +3472,7 @@
     "speakerTagPromptNameHint": "اسمه",
     "speakerTagPromptClipUnavailable": "تعذّر تشغيل هذا المقطع",
     "speakerTagPromptAnswerFailed": "تعذّر حفظ ذلك. يُرجى المحاولة مرة أخرى.",
+    "voiceSettingsIdentifyMe": "التعرّف عليّ ببصمة الصوت",
     "voiceSettingsAskToTag": "اطلب مني تسمية الأصوات",
     "voiceSettingsAskToTagSubtitle": "من حين لآخر، يسألك Omi عمّن كان يتحدث في محادثاتك الأخيرة",
     "voiceSettingsSaveOthersSubtitle": "عندما تسمّي شخصًا، يحتفظ Omi بعيّنة صوتية قصيرة ليتعرّف عليه في المرة القادمة",

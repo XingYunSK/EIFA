@@ -7,8 +7,7 @@ import 'package:omi/providers/speaker_tag_prompts_provider.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 
-/// Two switches that control voice learning: whether Omi asks the user to tag
-/// voices, and whether naming someone saves a short voice sample of them.
+/// Voice recognition and learning preferences.
 class VoiceProfileSettingsSection extends StatefulWidget {
   const VoiceProfileSettingsSection({super.key});
 
@@ -34,6 +33,20 @@ class _VoiceProfileSettingsSectionState extends State<VoiceProfileSettingsSectio
         return OmiSettingsGroup(
           header: context.l10n.voiceRecognitionSettings,
           children: [
+            if (provider.useVoiceprintToIdentifyMe case final value?)
+              OmiSettingsRow.toggle(
+                key: const Key('voice_settings_identify_me_switch'),
+                title: context.l10n.voiceSettingsIdentifyMe,
+                value: value,
+                onChanged: provider.canChangeOwnerVoiceSetting
+                    ? (enabled) async {
+                        final saved = await provider.setUseVoiceprintToIdentifyMe(enabled);
+                        if (!saved && context.mounted) {
+                          OmiFeedback.error(context, context.l10n.failedToSaveCheckConnection);
+                        }
+                      }
+                    : null,
+              ),
             OmiSettingsRow.toggle(
               key: const Key('voice_settings_ask_to_tag_switch'),
               title: context.l10n.voiceSettingsAskToTag,

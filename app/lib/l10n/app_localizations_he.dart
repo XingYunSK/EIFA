@@ -10944,6 +10944,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'לא ניתן לשמור. נסו שוב.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'לזהות אותי לפי הקול שלי';
+
+  @override
   String get voiceSettingsAskToTag => 'בקשו ממני לתייג קולות';
 
   @override

@@ -10962,6 +10962,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'تعذّر حفظ ذلك. يُرجى المحاولة مرة أخرى.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'التعرّف عليّ ببصمة الصوت';
+
+  @override
   String get voiceSettingsAskToTag => 'اطلب مني تسمية الأصوات';
 
   @override

@@ -11066,6 +11066,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Spremanje nije uspjelo. Pokušajte ponovno.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Prepoznaj me po glasu';
+
+  @override
   String get voiceSettingsAskToTag => 'Traži od mene da označim glasove';
 
   @override

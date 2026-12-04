@@ -3244,6 +3244,11 @@ Parakeet service uses the `PARAKEET_`-prefixed equivalents.
 
 ### 4.1 Speaker tag prompts ("Was this you?" / "Who is this?")
 
+The account-level `use_voiceprint_to_identify_me` preference defaults on.
+Turning it off skips own-voice matching and voiceprint-based owner prompts on
+subsequent recognition loads. Conversation memory extraction then uses only
+explicitly self-tagged segments. Existing labels and memories are retained.
+
 `routers/speaker_tag_prompts.py` serves a small daily set from completed,
 unlocked conversations started in the last **48 hours** with stored audio.
 `owner_check` is free on every plan and asks only **Was this you? — Yes / No /

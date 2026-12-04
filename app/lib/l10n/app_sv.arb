@@ -3472,6 +3472,7 @@
     "speakerTagPromptNameHint": "Personens namn",
     "speakerTagPromptClipUnavailable": "Det gick inte att spela upp klippet",
     "speakerTagPromptAnswerFailed": "Det gick inte att spara. Försök igen.",
+    "voiceSettingsIdentifyMe": "Känn igen mig på rösten",
     "voiceSettingsAskToTag": "Be mig tagga röster",
     "voiceSettingsAskToTagSubtitle": "Då och då frågar Omi vem som pratade i dina senaste samtal",
     "voiceSettingsSaveOthersSubtitle": "När du namnger någon sparar Omi ett kort röstprov så att den känner igen personen nästa gång",

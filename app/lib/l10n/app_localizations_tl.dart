@@ -11124,6 +11124,9 @@ class AppLocalizationsTl extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Hindi ito ma-save. Pakisubukang muli.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Kilalanin ako gamit ang boses';
+
+  @override
   String get voiceSettingsAskToTag => 'Hilingin sa akin na i-tag ang mga boses';
 
   @override

@@ -383,7 +383,11 @@ def get_prompts(uid: str, now: Optional[datetime] = None, *, owner_excerpt: bool
     pinned = {person['id'] for person in stored_people if person.get('pinned') is True}
     deadline = time.monotonic() + LIST_VERIFY_BUDGET_SECONDS
     timed_out = False
-    owner_embedding = users_db.get_user_speaker_embedding(uid) if owner_has_voice and owner_excerpt else None
+    owner_embedding = (
+        users_db.get_user_speaker_embedding(uid)
+        if owner_has_voice and owner_excerpt and settings.get('use_voiceprint_to_identify_me', True)
+        else None
+    )
     owner_clips = {}
 
     def owner_evidence(conversation, runs):

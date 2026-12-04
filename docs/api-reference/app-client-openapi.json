@@ -38622,6 +38622,17 @@
             "default": true,
             "title": "Speaker Tag Prompts Enabled",
             "type": "boolean"
+          },
+          "use_voiceprint_to_identify_me": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Use Voiceprint To Identify Me"
           }
         },
         "title": "VoiceProfileSettings",
@@ -38663,6 +38674,17 @@
               }
             ],
             "title": "Speaker Tag Prompts Enabled"
+          },
+          "use_voiceprint_to_identify_me": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Use Voiceprint To Identify Me"
           }
         },
         "title": "VoiceProfileSettingsUpdate",

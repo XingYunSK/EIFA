@@ -11032,6 +11032,9 @@ class AppLocalizationsNo extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Kunne ikke lagre. Prøv igjen.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Gjenkjenn meg på stemmen';
+
+  @override
   String get voiceSettingsAskToTag => 'Be meg om å merke stemmer';
 
   @override

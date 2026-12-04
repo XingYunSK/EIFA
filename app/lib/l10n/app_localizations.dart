@@ -20031,6 +20031,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t save that. Please try again.'**
   String get speakerTagPromptAnswerFailed;
 
+  /// Toggle for identifying the account owner by voiceprint
+  ///
+  /// In en, this message translates to:
+  /// **'Recognize me by my voice'**
+  String get voiceSettingsIdentifyMe;
+
   /// Settings switch label for periodic speaker tagging prompts
   ///
   /// In en, this message translates to:

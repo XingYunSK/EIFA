@@ -3472,6 +3472,7 @@
     "speakerTagPromptNameHint": "Numele persoanei",
     "speakerTagPromptClipUnavailable": "Fragmentul nu a putut fi redat",
     "speakerTagPromptAnswerFailed": "Nu s-a putut salva. Încearcă din nou.",
+    "voiceSettingsIdentifyMe": "Recunoaște-mă după voce",
     "voiceSettingsAskToTag": "Cere-mi să etichetez vocile",
     "voiceSettingsAskToTagSubtitle": "Din când în când, Omi te întreabă cine vorbea în conversațiile tale recente",
     "voiceSettingsSaveOthersSubtitle": "Când numești pe cineva, Omi păstrează o scurtă mostră de voce pentru a-l recunoaște data viitoare",

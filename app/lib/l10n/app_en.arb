@@ -13108,6 +13108,10 @@
     "@speakerTagPromptAnswerFailed": {
         "description": "Error when saving an answer fails"
     },
+    "voiceSettingsIdentifyMe": "Recognize me by my voice",
+    "@voiceSettingsIdentifyMe": {
+        "description": "Toggle for identifying the account owner by voiceprint"
+    },
     "voiceSettingsAskToTag": "Ask me to tag voices",
     "@voiceSettingsAskToTag": {
         "description": "Settings switch label for periodic speaker tagging prompts"

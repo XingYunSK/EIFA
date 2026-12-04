@@ -11036,6 +11036,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Det gick inte att spara. Försök igen.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Känn igen mig på rösten';
+
+  @override
   String get voiceSettingsAskToTag => 'Be mig tagga röster';
 
   @override

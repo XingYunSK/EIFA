@@ -11085,6 +11085,9 @@ class AppLocalizationsMk extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Не може да се зачува. Обидете се повторно.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Препознај ме по гласот';
+
+  @override
   String get voiceSettingsAskToTag => 'Барај од мене да означувам гласови';
 
   @override

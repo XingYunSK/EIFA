@@ -27,6 +27,7 @@ import database._client as db_client_module
 from database import redis_db
 from database.firestore_read_metrics import FirestoreReadSite
 from database.auth import get_user_name
+from database.voice_profiles import use_voiceprint_to_identify_me
 from utils.conversations.transcript_for_llm import (
     conversation_transcript_and_speaker_map,
     conversation_transcript_for_llm,
@@ -1073,8 +1074,13 @@ def extract_memories(uid: str, conversation: Conversation) -> None:
     # configuration contract that Pusher qualification is meant to exercise.
     db_client = getattr(db_client_module, 'db', None)
     MemoryService(db_client=db_client).ensure_canonical_mutation_ready(uid)
-    if serving_for('SPEAKER_EVIDENCE_MODE', uid) and conversation.source != ConversationSource.external_integration:
-        owner_segments = confident_owner_segments(conversation.transcript_segments)
+    is_transcript = conversation.source != ConversationSource.external_integration
+    manual_only = is_transcript and not use_voiceprint_to_identify_me(uid, firestore_client=db_client)
+    if is_transcript and (manual_only or serving_for('SPEAKER_EVIDENCE_MODE', uid)):
+        segments = conversation.transcript_segments
+        if manual_only:
+            segments = [row for row in segments if row.speaker_label_source == 'manual']
+        owner_segments = confident_owner_segments(segments)
         observe_owner_memory_admission(len(conversation.transcript_segments), len(owner_segments))
         if not owner_segments:
             # No new memory and no empty replacement of earlier memories. A

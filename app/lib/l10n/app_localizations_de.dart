@@ -11121,6 +11121,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Speichern fehlgeschlagen. Bitte versuche es erneut.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Mich anhand meiner Stimme erkennen';
+
+  @override
   String get voiceSettingsAskToTag => 'Mich bitten, Stimmen zuzuordnen';
 
   @override

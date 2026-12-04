@@ -161,12 +161,14 @@ class SpeakerTagPromptClip(BaseModel):
 
 
 class VoiceProfileSettings(BaseModel):
+    use_voiceprint_to_identify_me: Optional[bool] = None
     speaker_tag_prompts_enabled: bool = True
     save_other_voice_profiles: bool = True
 
 
 class VoiceProfileSettingsUpdate(BaseModel):
     model_config = ConfigDict(extra='forbid')
+    use_voiceprint_to_identify_me: Optional[bool] = None
     speaker_tag_prompts_enabled: Optional[bool] = None
     save_other_voice_profiles: Optional[bool] = None
     # Where the change came from, for analytics only: settings | first_prompt.

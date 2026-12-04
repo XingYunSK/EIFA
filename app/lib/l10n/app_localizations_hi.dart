@@ -11011,6 +11011,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'सहेजा नहीं जा सका। कृपया फिर से कोशिश करें।';
 
   @override
+  String get voiceSettingsIdentifyMe => 'आवाज़ से मेरी पहचान करें';
+
+  @override
   String get voiceSettingsAskToTag => 'मुझसे आवाज़ें टैग करने को कहें';
 
   @override

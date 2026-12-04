@@ -3472,6 +3472,7 @@
     "speakerTagPromptNameHint": "Vārds",
     "speakerTagPromptClipUnavailable": "Neizdevās atskaņot šo fragmentu",
     "speakerTagPromptAnswerFailed": "Neizdevās saglabāt. Lūdzu, mēģiniet vēlreiz.",
+    "voiceSettingsIdentifyMe": "Atpazīt mani pēc balss",
     "voiceSettingsAskToTag": "Lūgt man atzīmēt balsis",
     "voiceSettingsAskToTagSubtitle": "Laiku pa laikam Omi jautās, kurš runāja jūsu nesenajās sarunās",
     "voiceSettingsSaveOthersSubtitle": "Kad kādu nosaucat, Omi saglabā īsu balss paraugu, lai nākamreiz viņu atpazītu",

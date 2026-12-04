@@ -11039,6 +11039,9 @@ class AppLocalizationsMr extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'सेव्ह करता आले नाही. कृपया पुन्हा प्रयत्न करा.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'आवाजावरून मला ओळखा';
+
+  @override
   String get voiceSettingsAskToTag => 'मला आवाज टॅग करायला सांगा';
 
   @override

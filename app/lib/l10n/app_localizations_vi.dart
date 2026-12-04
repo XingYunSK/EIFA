@@ -11030,6 +11030,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Không thể lưu. Vui lòng thử lại.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Nhận diện tôi bằng giọng nói';
+
+  @override
   String get voiceSettingsAskToTag => 'Nhắc tôi gắn thẻ giọng nói';
 
   @override

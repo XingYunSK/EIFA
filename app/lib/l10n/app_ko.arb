@@ -3472,6 +3472,7 @@
     "speakerTagPromptNameHint": "이름",
     "speakerTagPromptClipUnavailable": "이 클립을 재생할 수 없어요",
     "speakerTagPromptAnswerFailed": "저장하지 못했어요. 다시 시도해 주세요.",
+    "voiceSettingsIdentifyMe": "음성으로 나를 식별",
     "voiceSettingsAskToTag": "목소리 태그 요청 받기",
     "voiceSettingsAskToTagSubtitle": "가끔 Omi가 최근 대화에서 누가 말했는지 물어봐요",
     "voiceSettingsSaveOthersSubtitle": "누군가에게 이름을 붙이면, 다음에 알아볼 수 있도록 Omi가 짧은 음성 샘플을 보관해요",

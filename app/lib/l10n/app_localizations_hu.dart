@@ -11076,6 +11076,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Nem sikerült menteni. Próbáld újra.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Azonosítás hang alapján';
+
+  @override
   String get voiceSettingsAskToTag => 'Kérjen meg a hangok megjelölésére';
 
   @override

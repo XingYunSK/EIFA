@@ -3472,6 +3472,7 @@
     "speakerTagPromptNameHint": "Navnet",
     "speakerTagPromptClipUnavailable": "Kunne ikke spille av dette klippet",
     "speakerTagPromptAnswerFailed": "Kunne ikke lagre. Prøv igjen.",
+    "voiceSettingsIdentifyMe": "Gjenkjenn meg på stemmen",
     "voiceSettingsAskToTag": "Be meg om å merke stemmer",
     "voiceSettingsAskToTagSubtitle": "Av og til spør Omi hvem som snakket i de siste samtalene dine",
     "voiceSettingsSaveOthersSubtitle": "Når du navngir noen, lagrer Omi en kort stemmeprøve for å kjenne dem igjen neste gang",

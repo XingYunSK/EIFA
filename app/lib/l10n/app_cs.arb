@@ -3472,6 +3472,7 @@
     "speakerTagPromptNameHint": "Jméno",
     "speakerTagPromptClipUnavailable": "Tuto ukázku nelze přehrát",
     "speakerTagPromptAnswerFailed": "Nepodařilo se uložit. Zkuste to prosím znovu.",
+    "voiceSettingsIdentifyMe": "Rozpoznat mě podle hlasu",
     "voiceSettingsAskToTag": "Žádat mě o označení hlasů",
     "voiceSettingsAskToTagSubtitle": "Omi se občas zeptá, kdo mluvil ve vašich nedávných konverzacích",
     "voiceSettingsSaveOthersSubtitle": "Když někoho pojmenujete, Omi si uchová krátkou ukázku hlasu, aby ho příště poznal",

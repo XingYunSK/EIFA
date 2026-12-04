@@ -11067,6 +11067,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Nie udało się zapisać. Spróbuj ponownie.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Rozpoznawaj mnie po głosie';
+
+  @override
   String get voiceSettingsAskToTag => 'Proś mnie o oznaczanie głosów';
 
   @override

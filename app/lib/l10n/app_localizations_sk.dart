@@ -11022,6 +11022,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Nepodarilo sa uložiť. Skúste to znova.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Rozpoznať ma podľa hlasu';
+
+  @override
   String get voiceSettingsAskToTag => 'Žiadať ma o označenie hlasov';
 
   @override

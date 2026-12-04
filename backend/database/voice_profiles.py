@@ -13,6 +13,7 @@ from .speaker_profile_authority import owner_teaching_authorized
 from .speaker_auto_enroll import update_privacy
 
 SETTINGS_DEFAULTS: Dict[str, bool] = {
+    'use_voiceprint_to_identify_me': True,
     'speaker_tag_prompts_enabled': True,
     'save_other_voice_profiles': True,
 }
@@ -44,6 +45,10 @@ def _resolve_settings(data: Dict[str, Any]) -> Dict[str, bool]:
 def get_voice_profile_settings(uid: str, *, firestore_client: Any = None) -> Dict[str, bool]:
     data = _client(firestore_client).collection('users').document(uid).get().to_dict() or {}
     return _resolve_settings(data)
+
+
+def use_voiceprint_to_identify_me(uid: str, *, firestore_client: Any = None) -> bool:
+    return get_voice_profile_settings(uid, firestore_client=firestore_client)['use_voiceprint_to_identify_me']
 
 
 def get_voice_profile_context(uid: str, *, firestore_client: Any = None) -> Tuple[Dict[str, bool], bool]:

@@ -3472,6 +3472,7 @@
     "speakerTagPromptNameHint": "उनका नाम",
     "speakerTagPromptClipUnavailable": "यह क्लिप नहीं चल सकी",
     "speakerTagPromptAnswerFailed": "सहेजा नहीं जा सका। कृपया फिर से कोशिश करें।",
+    "voiceSettingsIdentifyMe": "आवाज़ से मेरी पहचान करें",
     "voiceSettingsAskToTag": "मुझसे आवाज़ें टैग करने को कहें",
     "voiceSettingsAskToTagSubtitle": "कभी-कभी Omi पूछेगा कि आपकी हाल की बातचीत में कौन बोल रहा था",
     "voiceSettingsSaveOthersSubtitle": "जब आप किसी का नाम बताते हैं, तो अगली बार पहचानने के लिए Omi आवाज़ का एक छोटा नमूना रखता है",

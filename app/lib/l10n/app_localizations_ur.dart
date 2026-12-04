@@ -11043,6 +11043,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'محفوظ نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں۔';
 
   @override
+  String get voiceSettingsIdentifyMe => 'آواز سے میری شناخت کریں';
+
+  @override
   String get voiceSettingsAskToTag => 'مجھ سے آوازیں ٹیگ کرنے کو کہیں';
 
   @override

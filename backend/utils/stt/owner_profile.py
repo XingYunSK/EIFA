@@ -7,6 +7,7 @@ import numpy as np
 
 from database import users as users_db
 from database import owner_profile_updates as recovery_db
+from database.voice_profiles import use_voiceprint_to_identify_me
 from utils.other.storage import get_profile_audio_if_exists
 from utils.other.owned_paths import owned_scratch_path
 from utils.stt.speaker_embedding import extract_embedding_from_bytes
@@ -38,6 +39,8 @@ def load_owner_embedding(
     read_file: Any = read_profile_file,
     extractor: Any = extract_embedding_from_bytes,
 ) -> Optional[np.ndarray]:
+    if not use_voiceprint_to_identify_me(uid):
+        return None
     stored = users.get_user_speaker_embedding(uid) if stored_embedding is _UNREAD else stored_embedding
     vector = validated_embedding(stored)
     if vector is not None or stored or not allow_audio_repair:

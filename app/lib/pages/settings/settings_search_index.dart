@@ -153,6 +153,7 @@ final List<SettingsSearchEntry> settingsSearchEntries = [
   SettingsSearchEntry('language', (l) => l.language, SettingsDestination.language, _groups),
   SettingsSearchEntry('customVocabulary', (l) => l.customVocabulary, SettingsDestination.customVocabulary, _groups),
   SettingsSearchEntry('speechProfile', (l) => l.speechProfile, SettingsDestination.voiceProfile, _groups),
+  SettingsSearchEntry('voiceSettingsIdentifyMe', (l) => l.voiceSettingsIdentifyMe, SettingsDestination.people, _groups),
   SettingsSearchEntry('identifyingOthers', (l) => l.identifyingOthers, SettingsDestination.people, _groups),
   SettingsSearchEntry('assistantVoice', (l) => l.assistantVoice, SettingsDestination.voice, _voice),
   SettingsSearchEntry('voiceResponseMode', (l) => l.voiceResponseMode, SettingsDestination.voice, _voice),

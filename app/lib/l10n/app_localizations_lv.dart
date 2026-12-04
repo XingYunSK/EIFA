@@ -11060,6 +11060,9 @@ class AppLocalizationsLv extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Neizdevās saglabāt. Lūdzu, mēģiniet vēlreiz.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Atpazīt mani pēc balss';
+
+  @override
   String get voiceSettingsAskToTag => 'Lūgt man atzīmēt balsis';
 
   @override

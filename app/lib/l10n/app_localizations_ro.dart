@@ -11083,6 +11083,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Nu s-a putut salva. Încearcă din nou.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Recunoaște-mă după voce';
+
+  @override
   String get voiceSettingsAskToTag => 'Cere-mi să etichetez vocile';
 
   @override

@@ -11031,6 +11031,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'এটি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
 
   @override
+  String get voiceSettingsIdentifyMe => 'কণ্ঠস্বর দিয়ে আমাকে শনাক্ত করুন';
+
+  @override
   String get voiceSettingsAskToTag => 'আমাকে কণ্ঠস্বর চিহ্নিত করতে বলুন';
 
   @override

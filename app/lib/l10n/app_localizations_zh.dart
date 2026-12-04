@@ -10847,6 +10847,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => '无法保存，请重试。';
 
   @override
+  String get voiceSettingsIdentifyMe => '用声纹识别我';
+
+  @override
   String get voiceSettingsAskToTag => '请我标记声音';
 
   @override

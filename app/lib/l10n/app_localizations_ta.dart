@@ -11111,6 +11111,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'குரல் மூலம் என்னை அடையாளம் காண்';
+
+  @override
   String get voiceSettingsAskToTag => 'குரல்களைக் குறிக்க என்னிடம் கேள்';
 
   @override

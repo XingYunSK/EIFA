@@ -3472,6 +3472,7 @@
     "speakerTagPromptNameHint": "Име",
     "speakerTagPromptClipUnavailable": "Откъсът не може да бъде пуснат",
     "speakerTagPromptAnswerFailed": "Не можа да се запази. Моля, опитайте отново.",
+    "voiceSettingsIdentifyMe": "Разпознаване на гласа ми",
     "voiceSettingsAskToTag": "Питай ме за гласовете",
     "voiceSettingsAskToTagSubtitle": "От време на време Omi ще пита кой е говорил в последните ви разговори",
     "voiceSettingsSaveOthersSubtitle": "Когато назовете някого, Omi пази кратък гласов образец, за да го разпознае следващия път",

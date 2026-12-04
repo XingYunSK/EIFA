@@ -11041,6 +11041,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Kaydedilemedi. Lütfen tekrar deneyin.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Beni sesimden tanı';
+
+  @override
   String get voiceSettingsAskToTag => 'Sesleri etiketlememi iste';
 
   @override

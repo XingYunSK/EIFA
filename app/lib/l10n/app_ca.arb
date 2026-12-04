@@ -3472,6 +3472,7 @@
     "speakerTagPromptNameHint": "El seu nom",
     "speakerTagPromptClipUnavailable": "No s’ha pogut reproduir aquest clip",
     "speakerTagPromptAnswerFailed": "No s’ha pogut desar. Torna-ho a provar.",
+    "voiceSettingsIdentifyMe": "Identifica’m per la veu",
     "voiceSettingsAskToTag": "Demana’m que etiqueti veus",
     "voiceSettingsAskToTagSubtitle": "De tant en tant, l’Omi et pregunta qui parlava a les teves converses recents",
     "voiceSettingsSaveOthersSubtitle": "Quan anomenes algú, l’Omi guarda una mostra de veu breu per reconèixer-lo la propera vegada",

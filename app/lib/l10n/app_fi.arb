@@ -3472,6 +3472,7 @@
     "speakerTagPromptNameHint": "Nimi",
     "speakerTagPromptClipUnavailable": "Leikettä ei voitu toistaa",
     "speakerTagPromptAnswerFailed": "Tallennus epäonnistui. Yritä uudelleen.",
+    "voiceSettingsIdentifyMe": "Tunnista minut äänestäni",
     "voiceSettingsAskToTag": "Pyydä minua merkitsemään äänet",
     "voiceSettingsAskToTagSubtitle": "Silloin tällöin Omi kysyy, kuka puhui viimeaikaisissa keskusteluissasi",
     "voiceSettingsSaveOthersSubtitle": "Kun nimeät jonkun, Omi tallentaa lyhyen ääninäytteen tunnistaakseen hänet ensi kerralla",

@@ -10895,6 +10895,7 @@
     "speakerTagPromptNameHint": "השם שלו/שלה",
     "speakerTagPromptClipUnavailable": "לא ניתן להפעיל את הקטע",
     "speakerTagPromptAnswerFailed": "לא ניתן לשמור. נסו שוב.",
+    "voiceSettingsIdentifyMe": "לזהות אותי לפי הקול שלי",
     "voiceSettingsAskToTag": "בקשו ממני לתייג קולות",
     "voiceSettingsAskToTagSubtitle": "מדי פעם Omi ישאל מי דיבר בשיחות האחרונות שלכם",
     "voiceSettingsSaveOthersSubtitle": "כשאתם נותנים שם למישהו, Omi שומר דגימת קול קצרה כדי לזהות אותו בפעם הבאה",

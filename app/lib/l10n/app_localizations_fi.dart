@@ -11032,6 +11032,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Tallennus epäonnistui. Yritä uudelleen.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Tunnista minut äänestäni';
+
+  @override
   String get voiceSettingsAskToTag => 'Pyydä minua merkitsemään äänet';
 
   @override

@@ -10868,6 +10868,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => '저장하지 못했어요. 다시 시도해 주세요.';
 
   @override
+  String get voiceSettingsIdentifyMe => '음성으로 나를 식별';
+
+  @override
   String get voiceSettingsAskToTag => '목소리 태그 요청 받기';
 
   @override

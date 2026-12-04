@@ -10895,6 +10895,7 @@
     "speakerTagPromptNameHint": "Име особе",
     "speakerTagPromptClipUnavailable": "Није могуће пустити овај исечак",
     "speakerTagPromptAnswerFailed": "Чување није успело. Покушајте поново.",
+    "voiceSettingsIdentifyMe": "Препознај ме по гласу",
     "voiceSettingsAskToTag": "Тражи од мене да означим гласове",
     "voiceSettingsAskToTagSubtitle": "Повремено Omi пита ко је говорио у вашим недавним разговорима",
     "voiceSettingsSaveOthersSubtitle": "Када некога именујете, Omi чува кратак узорак гласа да би га следећи пут препознао",

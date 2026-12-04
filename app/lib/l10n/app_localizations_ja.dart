@@ -10864,6 +10864,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => '保存できませんでした。もう一度お試しください。';
 
   @override
+  String get voiceSettingsIdentifyMe => '声紋で自分を識別';
+
+  @override
   String get voiceSettingsAskToTag => '声のタグ付けを依頼する';
 
   @override

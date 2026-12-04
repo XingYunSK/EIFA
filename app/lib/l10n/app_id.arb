@@ -3507,6 +3507,7 @@
     "speakerTagPromptNameHint": "Namanya",
     "speakerTagPromptClipUnavailable": "Tidak dapat memutar klip ini",
     "speakerTagPromptAnswerFailed": "Tidak dapat menyimpan. Silakan coba lagi.",
+    "voiceSettingsIdentifyMe": "Kenali saya lewat suara",
     "voiceSettingsAskToTag": "Minta saya menandai suara",
     "voiceSettingsAskToTagSubtitle": "Sesekali, Omi akan bertanya siapa yang berbicara dalam percakapan terbaru Anda",
     "voiceSettingsSaveOthersSubtitle": "Saat Anda memberi nama seseorang, Omi menyimpan sampel suara singkat agar bisa mengenalinya lain kali",

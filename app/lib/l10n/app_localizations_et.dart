@@ -11023,6 +11023,9 @@ class AppLocalizationsEt extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Salvestamine ebaõnnestus. Proovi uuesti.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Tuvasta mind hääle järgi';
+
+  @override
   String get voiceSettingsAskToTag => 'Palu mul hääli märgistada';
 
   @override

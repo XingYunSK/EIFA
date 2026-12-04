@@ -11060,6 +11060,9 @@ class AppLocalizationsSl extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Shranjevanje ni uspelo. Poskusite znova.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Prepoznaj me po glasu';
+
+  @override
   String get voiceSettingsAskToTag => 'Prosi me za označevanje glasov';
 
   @override

@@ -11089,6 +11089,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'No s’ha pogut desar. Torna-ho a provar.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Identifica’m per la veu';
+
+  @override
   String get voiceSettingsAskToTag => 'Demana’m que etiqueti veus';
 
   @override

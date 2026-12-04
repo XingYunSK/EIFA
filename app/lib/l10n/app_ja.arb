@@ -3472,6 +3472,7 @@
     "speakerTagPromptNameHint": "名前",
     "speakerTagPromptClipUnavailable": "このクリップを再生できませんでした",
     "speakerTagPromptAnswerFailed": "保存できませんでした。もう一度お試しください。",
+    "voiceSettingsIdentifyMe": "声紋で自分を識別",
     "voiceSettingsAskToTag": "声のタグ付けを依頼する",
     "voiceSettingsAskToTagSubtitle": "ときどき、最近の会話で誰が話していたかをOmiが尋ねます",
     "voiceSettingsSaveOthersSubtitle": "誰かに名前を付けると、次回聞き分けられるようOmiが短い音声サンプルを保存します",

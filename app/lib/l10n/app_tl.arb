@@ -10895,6 +10895,7 @@
     "speakerTagPromptNameHint": "Pangalan nila",
     "speakerTagPromptClipUnavailable": "Hindi ma-play ang clip na ito",
     "speakerTagPromptAnswerFailed": "Hindi ito ma-save. Pakisubukang muli.",
+    "voiceSettingsIdentifyMe": "Kilalanin ako gamit ang boses",
     "voiceSettingsAskToTag": "Hilingin sa akin na i-tag ang mga boses",
     "voiceSettingsAskToTagSubtitle": "Paminsan-minsan, itatanong ng Omi kung sino ang nagsasalita sa mga kamakailan mong pag-uusap",
     "voiceSettingsSaveOthersSubtitle": "Kapag pinangalanan mo ang isang tao, nagtatago ang Omi ng maikling sample ng boses para makilala siya sa susunod",

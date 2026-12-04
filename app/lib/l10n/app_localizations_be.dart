@@ -11059,6 +11059,9 @@ class AppLocalizationsBe extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Не ўдалося захаваць. Паспрабуйце яшчэ раз.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Пазнаваць мяне па голасе';
+
+  @override
   String get voiceSettingsAskToTag => 'Прасіць мяне пазначаць галасы';
 
   @override

@@ -11065,6 +11065,9 @@ class AppLocalizationsKn extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'ಧ್ವನಿಯ ಮೂಲಕ ನನ್ನನ್ನು ಗುರುತಿಸಿ';
+
+  @override
   String get voiceSettingsAskToTag => 'ಧ್ವನಿಗಳನ್ನು ಟ್ಯಾಗ್ ಮಾಡಲು ನನ್ನನ್ನು ಕೇಳಿ';
 
   @override

@@ -3472,6 +3472,7 @@
     "speakerTagPromptNameHint": "ชื่อของเขา",
     "speakerTagPromptClipUnavailable": "ไม่สามารถเล่นคลิปนี้ได้",
     "speakerTagPromptAnswerFailed": "บันทึกไม่สำเร็จ โปรดลองอีกครั้ง",
+    "voiceSettingsIdentifyMe": "ระบุตัวฉันด้วยเสียง",
     "voiceSettingsAskToTag": "ขอให้ฉันระบุเสียง",
     "voiceSettingsAskToTagSubtitle": "บางครั้ง Omi จะถามว่าใครพูดอยู่ในบทสนทนาล่าสุดของคุณ",
     "voiceSettingsSaveOthersSubtitle": "เมื่อคุณตั้งชื่อให้ใครสักคน Omi จะเก็บตัวอย่างเสียงสั้นๆ ไว้เพื่อจดจำเขาได้ในครั้งถัดไป",

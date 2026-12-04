@@ -11030,6 +11030,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Nepodařilo se uložit. Zkuste to prosím znovu.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Rozpoznat mě podle hlasu';
+
+  @override
   String get voiceSettingsAskToTag => 'Žádat mě o označení hlasů';
 
   @override

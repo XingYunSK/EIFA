@@ -11045,6 +11045,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Não foi possível salvar. Tente novamente.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Reconhecer-me pela voz';
+
+  @override
   String get voiceSettingsAskToTag => 'Pedir para eu marcar vozes';
 
   @override

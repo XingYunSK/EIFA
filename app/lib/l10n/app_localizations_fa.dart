@@ -11025,6 +11025,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'ذخیره نشد. لطفاً دوباره تلاش کنید.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'شناسایی من با اثر صوتی';
+
+  @override
   String get voiceSettingsAskToTag => 'از من بخواه صداها را برچسب بزنم';
 
   @override

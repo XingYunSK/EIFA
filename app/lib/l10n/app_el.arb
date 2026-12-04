@@ -3472,6 +3472,7 @@
     "speakerTagPromptNameHint": "Το όνομά του/της",
     "speakerTagPromptClipUnavailable": "Δεν ήταν δυνατή η αναπαραγωγή αυτού του αποσπάσματος",
     "speakerTagPromptAnswerFailed": "Δεν ήταν δυνατή η αποθήκευση. Δοκιμάστε ξανά.",
+    "voiceSettingsIdentifyMe": "Αναγνώρισή μου από τη φωνή",
     "voiceSettingsAskToTag": "Να μου ζητείται να επισημαίνω φωνές",
     "voiceSettingsAskToTagSubtitle": "Κάθε τόσο, το Omi ρωτά ποιος μιλούσε στις πρόσφατες συνομιλίες σας",
     "voiceSettingsSaveOthersSubtitle": "Όταν ονομάζετε κάποιον, το Omi κρατά ένα σύντομο δείγμα φωνής για να τον αναγνωρίσει την επόμενη φορά",

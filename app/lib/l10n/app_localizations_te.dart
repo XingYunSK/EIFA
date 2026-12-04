@@ -11080,6 +11080,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'సేవ్ చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'స్వరం ద్వారా నన్ను గుర్తించండి';
+
+  @override
   String get voiceSettingsAskToTag => 'గొంతులను ట్యాగ్ చేయమని నన్ను అడగండి';
 
   @override

@@ -85,11 +85,13 @@ Future<ApiResult<wire.GeneratedVoiceProfileSettings>> getVoiceProfileSettings() 
     );
 
 Future<ApiResult<wire.GeneratedVoiceProfileSettings>> updateVoiceProfileSettings({
+  bool? useVoiceprintToIdentifyMe,
   bool? speakerTagPromptsEnabled,
   bool? saveOtherVoiceProfiles,
   required String source,
 }) {
   final body = <String, dynamic>{'source': source};
+  if (useVoiceprintToIdentifyMe != null) body['use_voiceprint_to_identify_me'] = useVoiceprintToIdentifyMe;
   if (speakerTagPromptsEnabled != null) body['speaker_tag_prompts_enabled'] = speakerTagPromptsEnabled;
   if (saveOtherVoiceProfiles != null) body['save_other_voice_profiles'] = saveOtherVoiceProfiles;
   return executeApi(

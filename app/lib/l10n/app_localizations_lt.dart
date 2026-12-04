@@ -11049,6 +11049,9 @@ class AppLocalizationsLt extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Nepavyko išsaugoti. Bandykite dar kartą.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Atpažinti mane pagal balsą';
+
+  @override
   String get voiceSettingsAskToTag => 'Prašyti manęs pažymėti balsus';
 
   @override

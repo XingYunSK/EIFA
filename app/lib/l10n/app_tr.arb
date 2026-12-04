@@ -3507,6 +3507,7 @@
     "speakerTagPromptNameHint": "Adı",
     "speakerTagPromptClipUnavailable": "Bu klip oynatılamadı",
     "speakerTagPromptAnswerFailed": "Kaydedilemedi. Lütfen tekrar deneyin.",
+    "voiceSettingsIdentifyMe": "Beni sesimden tanı",
     "voiceSettingsAskToTag": "Sesleri etiketlememi iste",
     "voiceSettingsAskToTagSubtitle": "Omi arada bir, son konuşmalarında kimin konuştuğunu sorar",
     "voiceSettingsSaveOthersSubtitle": "Birine ad verdiğinde Omi, onu bir dahaki sefere tanıyabilmek için kısa bir ses örneği saklar",

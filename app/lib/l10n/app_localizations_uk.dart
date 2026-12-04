@@ -11054,6 +11054,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Не вдалося зберегти. Спробуйте ще раз.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Розпізнавати мене за голосом';
+
+  @override
   String get voiceSettingsAskToTag => 'Просити мене позначати голоси';
 
   @override

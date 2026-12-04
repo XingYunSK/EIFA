@@ -11018,6 +11018,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Kunne ikke gemme. Prøv igen.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Genkend mig på stemmen';
+
+  @override
   String get voiceSettingsAskToTag => 'Bed mig om at tagge stemmer';
 
   @override

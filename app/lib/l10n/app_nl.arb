@@ -3472,6 +3472,7 @@
     "speakerTagPromptNameHint": "Naam",
     "speakerTagPromptClipUnavailable": "Kan dit fragment niet afspelen",
     "speakerTagPromptAnswerFailed": "Opslaan mislukt. Probeer het opnieuw.",
+    "voiceSettingsIdentifyMe": "Herken mij aan mijn stem",
     "voiceSettingsAskToTag": "Vraag me stemmen te taggen",
     "voiceSettingsAskToTagSubtitle": "Af en toe vraagt Omi wie er sprak in je recente gesprekken",
     "voiceSettingsSaveOthersSubtitle": "Als je iemand een naam geeft, bewaart Omi een kort stemfragment om diegene de volgende keer te herkennen",

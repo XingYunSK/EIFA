@@ -3472,6 +3472,7 @@
     "speakerTagPromptNameHint": "Nama mereka",
     "speakerTagPromptClipUnavailable": "Tidak dapat memainkan klip ini",
     "speakerTagPromptAnswerFailed": "Tidak dapat menyimpan. Sila cuba lagi.",
+    "voiceSettingsIdentifyMe": "Kenal pasti saya melalui suara",
     "voiceSettingsAskToTag": "Minta saya tandakan suara",
     "voiceSettingsAskToTagSubtitle": "Sekali-sekala, Omi akan bertanya siapa yang bercakap dalam perbualan terkini anda",
     "voiceSettingsSaveOthersSubtitle": "Apabila anda menamakan seseorang, Omi menyimpan sampel suara pendek supaya dapat mengenalinya lain kali",

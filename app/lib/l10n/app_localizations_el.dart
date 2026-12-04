@@ -11105,6 +11105,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Δεν ήταν δυνατή η αποθήκευση. Δοκιμάστε ξανά.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Αναγνώρισή μου από τη φωνή';
+
+  @override
   String get voiceSettingsAskToTag => 'Να μου ζητείται να επισημαίνω φωνές';
 
   @override

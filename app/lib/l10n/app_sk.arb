@@ -3472,6 +3472,7 @@
     "speakerTagPromptNameHint": "Meno",
     "speakerTagPromptClipUnavailable": "Túto ukážku sa nepodarilo prehrať",
     "speakerTagPromptAnswerFailed": "Nepodarilo sa uložiť. Skúste to znova.",
+    "voiceSettingsIdentifyMe": "Rozpoznať ma podľa hlasu",
     "voiceSettingsAskToTag": "Žiadať ma o označenie hlasov",
     "voiceSettingsAskToTagSubtitle": "Omi sa občas opýta, kto hovoril vo vašich nedávnych konverzáciách",
     "voiceSettingsSaveOthersSubtitle": "Keď niekoho pomenujete, Omi si uchová krátku ukážku hlasu, aby ho nabudúce spoznal",

@@ -3507,6 +3507,7 @@
     "speakerTagPromptNameHint": "Nome da pessoa",
     "speakerTagPromptClipUnavailable": "Não foi possível reproduzir este trecho",
     "speakerTagPromptAnswerFailed": "Não foi possível salvar. Tente novamente.",
+    "voiceSettingsIdentifyMe": "Reconhecer-me pela voz",
     "voiceSettingsAskToTag": "Pedir para eu marcar vozes",
     "voiceSettingsAskToTagSubtitle": "De vez em quando, o Omi pergunta quem estava falando nas suas conversas recentes",
     "voiceSettingsSaveOthersSubtitle": "Quando você nomeia alguém, o Omi guarda uma pequena amostra de voz para reconhecer a pessoa da próxima vez",

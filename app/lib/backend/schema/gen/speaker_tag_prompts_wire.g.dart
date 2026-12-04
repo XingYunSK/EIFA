@@ -425,16 +425,19 @@ class GeneratedIgnoredVoicesResponse {
 class GeneratedVoiceProfileSettings {
   final bool saveOtherVoiceProfiles;
   final bool speakerTagPromptsEnabled;
+  final bool? useVoiceprintToIdentifyMe;
 
   const GeneratedVoiceProfileSettings({
     this.saveOtherVoiceProfiles = true,
     this.speakerTagPromptsEnabled = true,
+    this.useVoiceprintToIdentifyMe,
   });
 
   factory GeneratedVoiceProfileSettings.fromJson(Map<String, dynamic> json) {
     return GeneratedVoiceProfileSettings(
       saveOtherVoiceProfiles: _required(_readFieldValue<bool>(_readField(json, const ["save_other_voice_profiles"]), "save_other_voice_profiles", _readBool, requiredField: false, nullable: false, defaultValue: true), "save_other_voice_profiles"),
       speakerTagPromptsEnabled: _required(_readFieldValue<bool>(_readField(json, const ["speaker_tag_prompts_enabled"]), "speaker_tag_prompts_enabled", _readBool, requiredField: false, nullable: false, defaultValue: true), "speaker_tag_prompts_enabled"),
+      useVoiceprintToIdentifyMe: _readFieldValue<bool>(_readField(json, const ["use_voiceprint_to_identify_me"]), "use_voiceprint_to_identify_me", _readBool, requiredField: false, nullable: true),
     );
   }
 
@@ -442,6 +445,7 @@ class GeneratedVoiceProfileSettings {
     return {
       'save_other_voice_profiles': saveOtherVoiceProfiles,
       'speaker_tag_prompts_enabled': speakerTagPromptsEnabled,
+      'use_voiceprint_to_identify_me': useVoiceprintToIdentifyMe,
     };
   }
 }
@@ -450,11 +454,13 @@ class GeneratedVoiceProfileSettingsUpdate {
   final bool? saveOtherVoiceProfiles;
   final String? source;
   final bool? speakerTagPromptsEnabled;
+  final bool? useVoiceprintToIdentifyMe;
 
   const GeneratedVoiceProfileSettingsUpdate({
     this.saveOtherVoiceProfiles,
     this.source,
     this.speakerTagPromptsEnabled,
+    this.useVoiceprintToIdentifyMe,
   });
 
   factory GeneratedVoiceProfileSettingsUpdate.fromJson(Map<String, dynamic> json) {
@@ -462,6 +468,7 @@ class GeneratedVoiceProfileSettingsUpdate {
       saveOtherVoiceProfiles: _readFieldValue<bool>(_readField(json, const ["save_other_voice_profiles"]), "save_other_voice_profiles", _readBool, requiredField: false, nullable: true),
       source: _readFieldValue<String>(_readField(json, const ["source"]), "source", _readString, requiredField: false, nullable: true),
       speakerTagPromptsEnabled: _readFieldValue<bool>(_readField(json, const ["speaker_tag_prompts_enabled"]), "speaker_tag_prompts_enabled", _readBool, requiredField: false, nullable: true),
+      useVoiceprintToIdentifyMe: _readFieldValue<bool>(_readField(json, const ["use_voiceprint_to_identify_me"]), "use_voiceprint_to_identify_me", _readBool, requiredField: false, nullable: true),
     );
   }
 
@@ -470,6 +477,7 @@ class GeneratedVoiceProfileSettingsUpdate {
       'save_other_voice_profiles': saveOtherVoiceProfiles,
       'source': source,
       'speaker_tag_prompts_enabled': speakerTagPromptsEnabled,
+      'use_voiceprint_to_identify_me': useVoiceprintToIdentifyMe,
     };
   }
 }

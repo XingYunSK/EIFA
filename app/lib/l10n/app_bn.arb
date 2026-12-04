@@ -10895,6 +10895,7 @@
     "speakerTagPromptNameHint": "তাদের নাম",
     "speakerTagPromptClipUnavailable": "এই ক্লিপটি চালানো যায়নি",
     "speakerTagPromptAnswerFailed": "এটি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
+    "voiceSettingsIdentifyMe": "কণ্ঠস্বর দিয়ে আমাকে শনাক্ত করুন",
     "voiceSettingsAskToTag": "আমাকে কণ্ঠস্বর চিহ্নিত করতে বলুন",
     "voiceSettingsAskToTagSubtitle": "মাঝে মাঝে Omi জিজ্ঞাসা করবে আপনার সাম্প্রতিক কথোপকথনে কে কথা বলছিল",
     "voiceSettingsSaveOthersSubtitle": "আপনি কারও নাম দিলে, পরের বার চিনতে Omi একটি ছোট কণ্ঠস্বরের নমুনা রাখে",

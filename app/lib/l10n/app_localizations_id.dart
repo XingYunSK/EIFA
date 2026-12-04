@@ -11033,6 +11033,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Tidak dapat menyimpan. Silakan coba lagi.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Kenali saya lewat suara';
+
+  @override
   String get voiceSettingsAskToTag => 'Minta saya menandai suara';
 
   @override

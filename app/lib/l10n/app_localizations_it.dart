@@ -11090,6 +11090,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Impossibile salvare. Riprova.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Riconoscimi dalla voce';
+
+  @override
   String get voiceSettingsAskToTag => 'Chiedimi di etichettare le voci';
 
   @override

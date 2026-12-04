@@ -11060,6 +11060,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Opslaan mislukt. Probeer het opnieuw.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Herken mij aan mijn stem';
+
+  @override
   String get voiceSettingsAskToTag => 'Vraag me stemmen te taggen';
 
   @override

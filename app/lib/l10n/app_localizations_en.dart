@@ -11020,6 +11020,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speakerTagPromptAnswerFailed => 'Couldn\'t save that. Please try again.';
 
   @override
+  String get voiceSettingsIdentifyMe => 'Recognize me by my voice';
+
+  @override
   String get voiceSettingsAskToTag => 'Ask me to tag voices';
 
   @override

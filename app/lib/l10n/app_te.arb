@@ -10895,6 +10895,7 @@
     "speakerTagPromptNameHint": "వారి పేరు",
     "speakerTagPromptClipUnavailable": "ఈ క్లిప్‌ను ప్లే చేయలేకపోయాం",
     "speakerTagPromptAnswerFailed": "సేవ్ చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.",
+    "voiceSettingsIdentifyMe": "స్వరం ద్వారా నన్ను గుర్తించండి",
     "voiceSettingsAskToTag": "గొంతులను ట్యాగ్ చేయమని నన్ను అడగండి",
     "voiceSettingsAskToTagSubtitle": "అప్పుడప్పుడు, మీ ఇటీవలి సంభాషణల్లో ఎవరు మాట్లాడారో Omi అడుగుతుంది",
     "voiceSettingsSaveOthersSubtitle": "మీరు ఎవరికైనా పేరు పెట్టినప్పుడు, తదుపరిసారి గుర్తించడానికి Omi ఒక చిన్న గొంతు నమూనాను ఉంచుకుంటుంది",

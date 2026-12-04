@@ -163,6 +163,10 @@ class SpeakerTagPromptsProvider extends BaseProvider {
   GeneratedSpeakerTagPromptAnswerResponse? lastAnswer;
 
   bool saveOtherVoiceProfiles = true;
+  bool? useVoiceprintToIdentifyMe;
+  bool _savingOwnerVoiceSetting = false;
+  bool get canChangeOwnerVoiceSetting =>
+      settingsLoaded && useVoiceprintToIdentifyMe != null && !_savingOwnerVoiceSetting;
   bool speakerTagPromptsEnabled = true;
   bool settingsLoaded = false;
 
@@ -492,8 +496,29 @@ class SpeakerTagPromptsProvider extends BaseProvider {
     }
     saveOtherVoiceProfiles = settings.saveOtherVoiceProfiles;
     speakerTagPromptsEnabled = settings.speakerTagPromptsEnabled;
+    if (!_savingOwnerVoiceSetting) useVoiceprintToIdentifyMe = settings.useVoiceprintToIdentifyMe;
     settingsLoaded = true;
     notifyListeners();
+  }
+
+  Future<bool> setUseVoiceprintToIdentifyMe(bool enabled) async {
+    if (_isDisposed || !canChangeOwnerVoiceSetting) return false;
+    final generation = _sessionGeneration;
+    _savingOwnerVoiceSetting = true;
+    notifyListeners();
+    try {
+      final settings = _settingsOrNull(
+        await api.updateVoiceProfileSettings(useVoiceprintToIdentifyMe: enabled, source: 'settings'),
+      );
+      if (!_isCurrent(generation) || settings?.useVoiceprintToIdentifyMe != enabled) return false;
+      useVoiceprintToIdentifyMe = enabled;
+      return true;
+    } finally {
+      if (_isCurrent(generation)) {
+        _savingOwnerVoiceSetting = false;
+        notifyListeners();
+      }
+    }
   }
 
   /// Returns false and restores the previous value when the server rejects the change.
@@ -585,6 +610,8 @@ class SpeakerTagPromptsProvider extends BaseProvider {
     pending = null;
     lastAnswer = null;
     saveOtherVoiceProfiles = true;
+    useVoiceprintToIdentifyMe = null;
+    _savingOwnerVoiceSetting = false;
     speakerTagPromptsEnabled = true;
     settingsLoaded = false;
     _lastFetchAt = null;

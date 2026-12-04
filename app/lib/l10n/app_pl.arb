@@ -3507,6 +3507,7 @@
     "speakerTagPromptNameHint": "Imię",
     "speakerTagPromptClipUnavailable": "Nie udało się odtworzyć tego fragmentu",
     "speakerTagPromptAnswerFailed": "Nie udało się zapisać. Spróbuj ponownie.",
+    "voiceSettingsIdentifyMe": "Rozpoznawaj mnie po głosie",
     "voiceSettingsAskToTag": "Proś mnie o oznaczanie głosów",
     "voiceSettingsAskToTagSubtitle": "Od czasu do czasu Omi zapyta, kto mówił w Twoich ostatnich rozmowach",
     "voiceSettingsSaveOthersSubtitle": "Gdy nazwiesz osobę, Omi zachowa krótką próbkę jej głosu, aby następnym razem ją rozpoznać",

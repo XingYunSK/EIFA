@@ -10895,6 +10895,7 @@
     "speakerTagPromptNameHint": "نام او",
     "speakerTagPromptClipUnavailable": "پخش این کلیپ ممکن نشد",
     "speakerTagPromptAnswerFailed": "ذخیره نشد. لطفاً دوباره تلاش کنید.",
+    "voiceSettingsIdentifyMe": "شناسایی من با اثر صوتی",
     "voiceSettingsAskToTag": "از من بخواه صداها را برچسب بزنم",
     "voiceSettingsAskToTagSubtitle": "گاهی Omi می‌پرسد چه کسی در گفتگوهای اخیر شما صحبت می‌کرد",
     "voiceSettingsSaveOthersSubtitle": "وقتی کسی را نام‌گذاری می‌کنید، Omi یک نمونه کوتاه از صدا نگه می‌دارد تا دفعه بعد او را بشناسد",
