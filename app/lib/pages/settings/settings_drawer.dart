@@ -11,6 +11,9 @@ import 'package:omi/providers/usage_provider.dart';
 import 'package:omi/pages/settings/widgets/plans/plan_display_name.dart';
 import 'package:omi/pages/settings/settings_search_index.dart';
 import 'package:omi/providers/device_provider.dart';
+import 'package:omi/services/es100/bridge.dart';
+import 'package:omi/providers/capture_provider.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/platform/platform_service.dart';
@@ -23,7 +26,9 @@ import 'package:omi/utils/platform/platform_service.dart';
 /// (settings_groups.dart), whose rows open the same pages the sheet used to open directly.
 /// Developer Settings keeps only developer tools.
 class SettingsDrawer extends StatefulWidget {
-  const SettingsDrawer({super.key});
+  const SettingsDrawer({super.key, this.standalone = false});
+
+  final bool standalone;
 
   @override
   State<SettingsDrawer> createState() => _SettingsDrawerState();
@@ -56,7 +61,14 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
   }
 
   Future<void> _open(SettingsDestination destination) async {
+    final prefs = SharedPreferencesUtil();
+    final before = (prefs.userPrimaryLanguage, prefs.hasSpeakerProfile, prefs.transcriptionModel);
     await openSettingsDestination(context, destination);
+    if (mounted &&
+        widget.standalone &&
+        before != (prefs.userPrimaryLanguage, prefs.hasSpeakerProfile, prefs.transcriptionModel)) {
+      context.read<CaptureProvider>().onRecordProfileSettingChanged();
+    }
     // The Account row shows the name, which may have changed on the page just closed.
     if (mounted) setState(() {});
   }
@@ -266,6 +278,320 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
     );
   }
 
+  // ---------------------------------------------------------------------------------------------
+  // Profile tab (iOS)
+
+  Widget _hmRow(
+    SettingsDestination destination, {
+    required String key,
+    required IconData icon,
+    required Color color,
+    required String title,
+    String? subtitle,
+    String? value,
+    Widget? trailing,
+  }) =>
+      HmRow(
+        key: ValueKey(key),
+        icon: icon,
+        color: color,
+        title: title,
+        subtitle: subtitle,
+        value: value,
+        trailing: trailing,
+        showChevron: true,
+        onTap: () => _open(destination),
+      );
+
+  Widget _profileHeader(BuildContext context, String name, String email) {
+    final l10n = context.l10n;
+    final initial = name.trim().isEmpty ? null : name.trim().characters.first.toUpperCase();
+    return HmCard(
+      key: const ValueKey('settings_account'),
+      onTap: () => _open(SettingsDestination.profile),
+      semanticLabel: name.isEmpty ? l10n.account : name,
+      padding: const EdgeInsets.all(OmiSpacing.lg),
+      child: Row(
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF5AA8FF), Color(0xFF2FC6D6)],
+              ),
+              boxShadow: HmColors.cardShadow,
+            ),
+            alignment: Alignment.center,
+            child: initial == null
+                ? const Icon(Icons.person_rounded, size: 34, color: Colors.white)
+                : Text(initial, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: Colors.white)),
+          ),
+          const SizedBox(width: OmiSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name.isEmpty ? l10n.account : name,
+                    style: HmType.section, maxLines: 1, overflow: TextOverflow.ellipsis),
+                if (email.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(email, style: HmType.secondary, maxLines: 1, overflow: TextOverflow.ellipsis),
+                ],
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded, color: HmColors.textTertiary),
+        ],
+      ),
+    );
+  }
+
+  /// Plan name and this month's chat use, when the plan has a limit.
+  Widget _quotaCard(BuildContext context, UsageProvider usage) {
+    final l10n = context.l10n;
+    final subscription = usage.subscription;
+    final plan = subscription == null ? null : currentPlanDisplayName(context, subscription);
+    double? share;
+    String? detail;
+    if (subscription != null) {
+      final used = subscription.chatQuotaUsed;
+      final limits = subscription.subscription.limits;
+      if (subscription.chatQuotaUnit == 'cost_usd') {
+        final limit = limits.chatCostUsdPerMonth;
+        if (limit != null && limit > 0) share = (used / limit).clamp(0.0, 1.0);
+        if (share != null) detail = '${(share * 100).round()}%';
+      } else {
+        final limit = limits.chatQuestionsPerMonth;
+        if (limit != null && limit > 0) {
+          share = (used / limit).clamp(0.0, 1.0);
+          detail = '${used.toInt()} / $limit';
+        }
+      }
+    }
+    return HmCard(
+      key: const ValueKey('settings_row_planAndUsage'),
+      onTap: () => _open(SettingsDestination.planAndUsage),
+      semanticLabel: l10n.planAndUsage,
+      padding: const EdgeInsets.all(OmiSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Text(l10n.planAndUsage, style: HmType.cardTitle),
+              if (plan != null) ...[
+                const SizedBox(width: OmiSpacing.xs),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  decoration: const BoxDecoration(color: HmColors.primarySoft, borderRadius: BorderRadius.all(Radius.circular(12))),
+                  child: Text(plan,
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: HmColors.primary)),
+                ),
+              ],
+              const Spacer(),
+              const Icon(Icons.chevron_right_rounded, color: HmColors.textTertiary),
+            ],
+          ),
+          if (share != null) ...[
+            const SizedBox(height: OmiSpacing.md),
+            Row(
+              children: [
+                Expanded(child: Text(l10n.usageChatThisMonth, style: HmType.secondary)),
+                Text(detail ?? '', style: HmType.secondary.copyWith(color: HmColors.text)),
+              ],
+            ),
+            const SizedBox(height: OmiSpacing.xs),
+            ClipRRect(
+              borderRadius: const BorderRadius.all(Radius.circular(4)),
+              child: LinearProgressIndicator(
+                value: share,
+                minHeight: 6,
+                color: share > .9 ? HmColors.danger : HmColors.primary,
+                backgroundColor: HmColors.track,
+              ),
+            ),
+          ],
+          if (_showUpgradeRow(usage)) ...[
+            const SizedBox(height: OmiSpacing.md),
+            HmPrimaryButton(
+              key: const ValueKey('settings_row_upgrade'),
+              label: '${l10n.upgrade} · ${l10n.settingsUpgradeTrialSubtitle(7)}',
+              onPressed: () => _open(SettingsDestination.upgrade),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfile(BuildContext context) {
+    final l10n = context.l10n;
+    final usage = context.watch<UsageProvider>();
+    final prefs = SharedPreferencesUtil();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _profileHeader(context, prefs.givenName, prefs.email),
+        _quotaCard(context, usage),
+        const SizedBox(height: OmiSpacing.xs),
+        HmGroup(children: [
+          ListenableBuilder(
+            listenable: Listenable.merge([pairedEs100, es100LinkState]),
+            builder: (context, _) {
+              final paired = pairedEs100.value != null;
+              final connected = es100LinkState.value == Es100LinkState.connected;
+              return _hmRow(
+                SettingsDestination.deviceGroup,
+                key: 'settings_group_device',
+                icon: Icons.watch_rounded,
+                color: HmColors.primary,
+                title: l10n.device,
+                subtitle: paired ? 'ES100' : null,
+                trailing: paired
+                    ? Row(mainAxisSize: MainAxisSize.min, children: [
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: connected ? HmColors.success : HmColors.textTertiary,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          switch (es100LinkState.value) {
+                            Es100LinkState.connected => l10n.connected,
+                            Es100LinkState.connecting => l10n.deviceConnecting,
+                            Es100LinkState.disconnected => l10n.disconnected,
+                            Es100LinkState.unknown => l10n.unknown,
+                          },
+                          style: HmType.secondary,
+                        ),
+                      ])
+                    : null,
+              );
+            },
+          ),
+          _hmRow(SettingsDestination.recordingGroup,
+              key: 'settings_group_recording',
+              icon: Icons.mic_rounded,
+              color: const Color(0xFFFF6B6B),
+              title: l10n.recordingAndTranscription),
+          _hmRow(SettingsDestination.voice,
+              key: 'settings_group_voice',
+              icon: Icons.graphic_eq_rounded,
+              color: HmColors.oxygen,
+              title: l10n.assistantVoiceSettingsTitle),
+          _hmRow(SettingsDestination.notificationsGroup,
+              key: 'settings_group_notifications',
+              icon: Icons.notifications_rounded,
+              color: HmColors.bloodPressure,
+              title: l10n.notificationsAndDisplay),
+        ]),
+        const SizedBox(height: OmiSpacing.xs),
+        HmGroup(children: [
+          _hmRow(SettingsDestination.memories,
+              key: 'settings_row_memories',
+              icon: Icons.psychology_rounded,
+              color: HmColors.stress,
+              title: l10n.memories),
+          _hmRow(SettingsDestination.goals,
+              key: 'settings_row_goals',
+              icon: Icons.flag_rounded,
+              color: HmColors.steps,
+              title: l10n.goals),
+        ]),
+        const SizedBox(height: OmiSpacing.xs),
+        HmGroup(children: [
+          _hmRow(SettingsDestination.integrations,
+              key: 'settings_group_integrations',
+              icon: Icons.hub_rounded,
+              color: HmColors.primary,
+              title: l10n.integrations,
+              trailing: SettingsTag(l10n.beta, HmColors.warning)),
+          _hmRow(SettingsDestination.connectAgent,
+              key: 'settings_row_connect_agent',
+              icon: Icons.terminal_rounded,
+              color: HmColors.text,
+              title: l10n.connectAnAgent),
+          _hmRow(SettingsDestination.privacyGroup,
+              key: 'settings_group_privacy',
+              icon: Icons.shield_rounded,
+              color: HmColors.success,
+              title: l10n.dataAndPrivacy),
+        ]),
+        const SizedBox(height: OmiSpacing.xs),
+        HmGroup(children: [
+          _hmRow(SettingsDestination.helpGroup,
+              key: 'settings_group_help',
+              icon: Icons.help_rounded,
+              color: HmColors.mood,
+              title: l10n.helpAndAbout),
+          if (AppBrand.supportUrl.isNotEmpty)
+            _hmRow(SettingsDestination.feedback,
+                key: 'settings_row_feedback',
+                icon: Icons.mail_rounded,
+                color: HmColors.sleep,
+                title: l10n.feedbackBug),
+          _hmRow(SettingsDestination.developer,
+              key: 'settings_group_developer',
+              icon: Icons.code_rounded,
+              color: HmColors.textSecondary,
+              title: l10n.developerSettings),
+        ]),
+        const SizedBox(height: OmiSpacing.xl),
+      ],
+    );
+  }
+
+  Widget _buildProfileTab(BuildContext context) {
+    final l10n = context.l10n;
+    final searching = _isSearching && _searchQuery.trim().isNotEmpty;
+    return Scaffold(
+      backgroundColor: HmColors.page,
+      body: HmBackground(
+        child: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: OmiSpacing.xxl),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            children: [
+              if (_isSearching)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xs, OmiSpacing.xs, OmiSpacing.xs),
+                  child: Row(children: [
+                    Expanded(
+                      child: OmiSearchField(
+                        placeholder: l10n.searchSettings,
+                        controller: _searchController,
+                        focusNode: _searchFocusNode,
+                        autofocus: true,
+                        onChanged: (value) => setState(() => _searchQuery = value),
+                      ),
+                    ),
+                    OmiButton.tertiary(label: l10n.cancel, size: OmiButtonSize.compact, onPressed: _stopSearch),
+                  ]),
+                )
+              else
+                HmPageHeader(
+                  title: l10n.profile,
+                  actions: [HmCircleButton(icon: Icons.search_rounded, tooltip: l10n.search, onTap: _startSearch)],
+                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.sm, OmiSpacing.md, 0),
+                child: searching ? _buildSearchResults(context) : _buildProfile(context),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildSearchResults(BuildContext context) {
     final results = searchSettings(context.l10n, _searchQuery, _searchScope(context));
     if (results.isEmpty) {
@@ -324,10 +650,11 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text(l10n.settings, textAlign: TextAlign.center, style: OmiType.headline),
+                child: Text(widget.standalone ? l10n.profile : l10n.settings,
+                    textAlign: TextAlign.center, style: OmiType.headline),
               ),
             ),
-            const OmiCloseButton(),
+            if (widget.standalone) const SizedBox(width: 44) else const OmiCloseButton(),
           ],
         ),
       ),
@@ -336,6 +663,7 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.standalone) return _buildProfileTab(context);
     final motion = OmiMotion.of(context);
     return Column(
       children: [

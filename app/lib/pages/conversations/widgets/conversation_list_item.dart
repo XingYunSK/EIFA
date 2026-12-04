@@ -23,6 +23,8 @@ import 'package:omi/pages/settings/usage_page.dart';
 import 'package:omi/pages/held_audio/processing_backlog_view.dart';
 import 'package:omi/providers/conversation_provider.dart';
 import 'package:omi/providers/usage_provider.dart';
+import 'package:omi/ui/hm/hm_style.dart';
+import 'package:omi/utils/platform/platform_service.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/alerts/app_snackbar.dart';
 import 'package:omi/utils/analytics/registry/events.g.dart' show ConversationUntitledRenderedSurface;
@@ -464,8 +466,9 @@ class _ConversationListItemState extends State<ConversationListItem> {
                                     ? OmiColors.surface2
                                     : OmiColors.surface1,
                             borderRadius: OmiRadius.xlAll,
+                            boxShadow: PlatformService.isIOS && !isSelected ? HmColors.cardShadow : null,
                             border: isSelected
-                                ? Border.all(color: OmiColors.accent, width: 2)
+                                ? Border.all(color: PlatformService.isIOS ? HmColors.primary : OmiColors.accent, width: 2)
                                 : (isSelectionMode && !isEligible)
                                     ? Border.all(color: OmiColors.border, width: 1)
                                     : null,

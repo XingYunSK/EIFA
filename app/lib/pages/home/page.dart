@@ -30,6 +30,7 @@ import 'package:omi/pages/chat/page.dart';
 import 'package:omi/pages/action_items/widgets/task_selection_action_bar.dart';
 import 'package:omi/pages/conversations/widgets/merge_action_bar.dart';
 import 'package:omi/pages/home/home_content.dart';
+import 'package:omi/pages/es100/health_page.dart';
 import 'package:omi/pages/home/widgets/home_tab_switcher.dart';
 import 'package:omi/pages/home/home_widgets_publisher.dart';
 import 'package:omi/pages/phone_calls/active_call_banner.dart';
@@ -75,10 +76,13 @@ import 'package:omi/widgets/header_circle_button.dart';
 import 'package:omi/pages/onboarding/interactive_device_onboarding/interactive_device_onboarding_wrapper.dart';
 import 'package:omi/services/sockets/listen_client_state.dart';
 import 'package:omi/ui/ui.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'home_deep_links.dart';
 import 'home_navigation.dart';
 import 'home_prompt_gate.dart';
 import 'widgets/battery_info_widget.dart';
+
+enum _MainTab { chat, recordings, health, profile }
 
 class HomePageWrapper extends StatefulWidget {
   final String? navigateToRoute;
@@ -181,6 +185,28 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> with WidgetsBindingObserver, TickerProviderStateMixin {
   Es100AutomaticSync? _es100Sync;
+  _MainTab _mainTab = _MainTab.chat;
+  final _visitedTabs = <_MainTab>{};
+
+  void _selectMainTab(_MainTab tab) {
+    if (_mainTab == tab) return;
+    primaryFocus?.unfocus();
+    setState(() {
+      _mainTab = tab;
+      _visitedTabs.add(tab);
+    });
+  }
+
+  void _selectLinkTab(HomeDeepLink? link) {
+    if (link?.alias == 'settings') {
+      _selectMainTab(_MainTab.profile);
+    } else if (link?.tabIndex != null || link?.alias == 'daily-summary') {
+      _selectMainTab(_MainTab.recordings);
+    } else if (link?.alias == 'chat') {
+      _selectMainTab(_MainTab.chat);
+    }
+  }
+
   SyncProvider? _es100SyncProvider;
 
   void _refreshAfterEs100Sync() {
@@ -498,6 +524,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
 
     // A link the shell was opened with: select its tab now (parent), open its page after start-up.
     final initialLink = HomeDeepLink.parse(widget.navigateToRoute);
+    if (Platform.isIOS) {
+      _selectLinkTab(initialLink);
+      _visitedTabs.add(_mainTab);
+    }
     final homePageIdx = initialLink?.tabIndex ?? 0;
 
     // Home controller
@@ -569,6 +599,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
   Future<bool> _openRoute(String route, {bool Function()? canOpen}) async {
     final link = HomeDeepLink.parse(route);
     if (link == null || !mounted || (canOpen != null && !canOpen())) return false;
+    if (Platform.isIOS) _selectLinkTab(link);
     final tab = link.tabIndex;
     if (tab != null) {
       _ensurePageInitialized(tab);
@@ -589,6 +620,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
   /// language, speech profile or transcription model (onboarding-home #25: compare after the sheet
   /// closes, not the moment it opens).
   Future<void> _openSettings() async {
+    if (Platform.isIOS) {
+      _selectMainTab(_MainTab.profile);
+      return;
+    }
     final prefs = SharedPreferencesUtil();
     final language = prefs.userPrimaryLanguage;
     final hasSpeech = prefs.hasSpeakerProfile;
@@ -866,19 +901,40 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
           builder: (context, selectedIndex, _) {
             final onHome = selectedIndex == HomeProvider.homeTab;
             // D6: Android back on Tasks returns to Home before it leaves the app.
+            final showRecordings = !Platform.isIOS || _mainTab == _MainTab.recordings;
             return PopScope(
-              canPop: onHome,
+              canPop: onHome || !showRecordings,
               onPopInvokedWithResult: (didPop, _) {
-                if (didPop || onHome) return;
+                if (didPop || onHome || !showRecordings) return;
                 OmiHaptics.selection();
                 context.read<HomeProvider>().setIndex(HomeProvider.homeTab);
                 _schedulePageInitialization(HomeProvider.homeTab);
               },
               child: Scaffold(
-                backgroundColor: OmiColors.surface0,
+                backgroundColor: Platform.isIOS ? HmColors.page : OmiColors.surface0,
                 resizeToAvoidBottomInset: false,
-                appBar: _buildAppBar(context, onHome),
-                body: GestureDetector(
+                appBar: showRecordings ? _buildAppBar(context, onHome) : null,
+                bottomNavigationBar: Platform.isIOS && MediaQuery.viewInsetsOf(context).bottom == 0
+                    ? HmBottomBar(
+                        selected: _mainTab.index,
+                        onSelected: (index) => _selectMainTab(_MainTab.values[index]),
+                        items: [
+                          (
+                            icon: Icons.chat_bubble_outline_rounded,
+                            selectedIcon: Icons.chat_bubble_rounded,
+                            label: context.l10n.chat,
+                          ),
+                          (icon: Icons.mic_none_rounded, selectedIcon: Icons.mic_rounded, label: context.l10n.recordings),
+                          (
+                            icon: Icons.favorite_border_rounded,
+                            selectedIcon: Icons.favorite_rounded,
+                            label: context.l10n.categoryHealth,
+                          ),
+                          (icon: Icons.person_outline_rounded, selectedIcon: Icons.person_rounded, label: context.l10n.profile),
+                        ],
+                      )
+                    : null,
+                body: _mainTabBody(GestureDetector(
                   onTap: () => primaryFocus?.unfocus(),
                   child: Stack(
                     children: [
@@ -945,8 +1001,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
                                 bottom: homeChatBarOffset(context),
                                 child: Row(
                                   children: [
-                                    Expanded(child: _buildChatBar(context)),
-                                    const SizedBox(width: 10),
+                                    if (Platform.isIOS) const Spacer() else Expanded(child: _buildChatBar(context)),
+                                    if (!Platform.isIOS) const SizedBox(width: 10),
                                     const HomeRecordButton(),
                                   ],
                                 ),
@@ -960,7 +1016,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
                       if (!onHome) const Positioned(left: 0, right: 0, bottom: 0, child: TaskSelectionActionBar()),
                     ],
                   ),
-                ),
+                )),
               ),
             );
           },
@@ -974,6 +1030,35 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
     // success. A later Home then truthfully classifies as cold_start.
     BackgroundInterruptProcessLaunch.mark();
     return content;
+  }
+
+  Widget _mainTabBody(Widget recordings) {
+    if (!Platform.isIOS) return recordings;
+    return IndexedStack(
+      index: _mainTab.index,
+      children: [
+        for (final tab in _MainTab.values)
+          TickerMode(
+            enabled: tab == _mainTab,
+            child: switch (tab) {
+              _MainTab.chat when _visitedTabs.contains(tab) => ChatPage(
+                  standalone: true,
+                  onOpenRecordings: () {
+                    context.read<HomeProvider>().setIndex(HomeProvider.homeTab);
+                    _selectMainTab(_MainTab.recordings);
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) _scrollToTop(HomeProvider.homeTab);
+                    });
+                  },
+                ),
+              _MainTab.recordings => recordings,
+              _MainTab.health when _visitedTabs.contains(tab) => Es100HealthPage(active: _mainTab == tab),
+              _MainTab.profile when _visitedTabs.contains(tab) => const SettingsDrawer(standalone: true),
+              _ => const SizedBox.shrink(),
+            },
+          ),
+      ],
+    );
   }
 
   /// Chat opens as a sheet that rises over Home (see chat_route.dart); the mic opens it listening.
@@ -1043,7 +1128,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
   PreferredSizeWidget _buildAppBar(BuildContext context, bool onHome) {
     return AppBar(
       automaticallyImplyLeading: false,
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: Platform.isIOS ? Colors.transparent : Theme.of(context).colorScheme.surface,
+      flexibleSpace: Platform.isIOS
+          ? const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: [HmColors.washTop, HmColors.washMid]),
+              ),
+            )
+          : null,
       // The trailing buttons paint 36pt circles inside 44pt touch targets, so the
       // title gives up the 4pt the last target overhangs by. The circles stay on
       // the 16pt margin the rest of the screen uses.
@@ -1080,8 +1172,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
               ),
               // Activity: what Omi did on its own; the dot only for something new worth opening.
               if (onHome) const ActivityBellButton(),
-              // Settings button - always visible
-              HeaderCircleButton(
+              // Settings is the Profile tab on iOS.
+              if (!Platform.isIOS)
+                HeaderCircleButton(
                 semanticLabel: context.l10n.settings,
                 icon: FaIcon(FontAwesomeIcons.gear, size: 16, color: OmiColors.textSecondary),
                 onTap: () {

@@ -3,7 +3,10 @@ import 'package:provider/provider.dart';
 
 import 'package:omi/backend/schema/conversation.dart';
 import 'package:omi/pages/chat/widgets/chat_entrance.dart';
+import 'package:omi/pages/conversations/on_the_way_page.dart';
 import 'package:omi/providers/conversation_provider.dart';
+import 'package:omi/services/pending_work/pending_work_store.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 
@@ -16,11 +19,25 @@ int countConversationsForLocalDay(Iterable<ServerConversation> conversations, Da
 }
 
 class ChatGreeting extends StatelessWidget {
-  const ChatGreeting({super.key, required this.isConnected, this.name = '', this.hour, this.todayCount});
+  const ChatGreeting({
+    super.key,
+    required this.isConnected,
+    this.name = '',
+    this.hour,
+    this.todayCount,
+    this.standalone = false,
+    this.onStarter,
+    this.onOpenRecordings,
+  });
   final bool isConnected;
   final String name;
   final int? hour;
   final int? todayCount;
+  final bool standalone;
+
+  /// Sends a starter question; the standalone tab shows them as a grid.
+  final ValueChanged<String>? onStarter;
+  final VoidCallback? onOpenRecordings;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +51,13 @@ class ChatGreeting extends StatelessWidget {
             : l10n.greetingEvening;
     final heading = OmiType.title1.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.7, height: 1.2);
     final hello = name.trim().isEmpty ? greeting : l10n.greetingWithName(greeting, name.trim());
+    if (standalone) {
+      return _HmChatWelcome(
+        hello: hello,
+        onStarter: onStarter,
+        onOpenRecordings: onOpenRecordings,
+      );
+    }
     final count = todayCount ??
         context.select<ConversationProvider?, int>(
           (provider) => countConversationsForLocalDay(provider?.conversations ?? const [], DateTime.now()),
@@ -76,6 +100,235 @@ class ChatGreeting extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The Chat tab's empty state: pending-recordings banner, brand hero, welcome card with today's
+/// date, and a 2×2 grid of recording questions that send on tap.
+class _HmChatWelcome extends StatelessWidget {
+  const _HmChatWelcome({required this.hello, this.onStarter, this.onOpenRecordings});
+
+  final String hello;
+  final ValueChanged<String>? onStarter;
+  final VoidCallback? onOpenRecordings;
+
+  static const _starters = <(IconData, Color, String, String)>[
+    (Icons.today_rounded, Color(0xFF2F7BF6), '总结今天', '帮我总结今天的录音，列出重点'),
+    (Icons.checklist_rounded, Color(0xFF16B57F), '待办事项', '从我最近的录音里整理出待办事项'),
+    (Icons.manage_search_rounded, Color(0xFFFF9500), '找一段对话', '帮我找一段最近提到的对话'),
+    (Icons.groups_rounded, Color(0xFF14B8A6), '会议要点', '整理我最近一次会议的要点和结论'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xs, OmiSpacing.md, OmiSpacing.md),
+      children: [
+        if (onOpenRecordings case final VoidCallback open)
+          _PendingBanner(onOpen: open),
+        const SizedBox(height: OmiSpacing.md),
+        Center(
+          child: Container(
+            width: 112,
+            height: 112,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white.withValues(alpha: .75),
+              border: Border.all(color: Colors.white, width: 3),
+              boxShadow: HmColors.cardShadow,
+            ),
+            child: Image.asset('assets/images/hollamuse-logo.png', fit: BoxFit.contain),
+          ),
+        ),
+        const SizedBox(height: OmiSpacing.md),
+        HmCard(
+          padding: const EdgeInsets.all(OmiSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Hi',
+                          style: TextStyle(
+                            fontSize: 30,
+                            fontWeight: FontWeight.w800,
+                            fontStyle: FontStyle.italic,
+                            color: HmColors.primary,
+                            height: 1,
+                          ),
+                        ),
+                        const SizedBox(height: OmiSpacing.xs),
+                        Semantics(header: true, child: Text(hello, style: HmType.pageTitle.copyWith(fontSize: 24))),
+                      ],
+                    ),
+                  ),
+                  _DateBadge(date: now),
+                ],
+              ),
+              const SizedBox(height: OmiSpacing.sm),
+              const Text(
+                '我是你的录音助手。问我今天聊过什么、有哪些待办，或者找回一段对话。',
+                style: TextStyle(fontSize: 15, height: 1.5, color: HmColors.textSecondary),
+              ),
+              const SizedBox(height: OmiSpacing.md),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final columns = constraints.maxWidth < 280 || MediaQuery.textScalerOf(context).scale(16) > 22 ? 1 : 2;
+                  const gap = OmiSpacing.sm;
+                  final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+                  return Wrap(
+                    spacing: gap,
+                    runSpacing: gap,
+                    children: [
+                      for (final (icon, color, title, prompt) in _starters)
+                        SizedBox(
+                          width: width,
+                          child: _StarterButton(
+                            icon: icon,
+                            color: color,
+                            title: title,
+                            onTap: onStarter == null ? null : () => onStarter!(prompt),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DateBadge extends StatelessWidget {
+  const _DateBadge({required this.date});
+
+  final DateTime date;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: MaterialLocalizations.of(context).formatMediumDate(date),
+        excludeSemantics: true,
+        child: Container(
+          width: 54,
+          clipBehavior: Clip.antiAlias,
+          decoration: const BoxDecoration(
+            color: HmColors.card,
+            borderRadius: BorderRadius.all(Radius.circular(12)),
+            boxShadow: HmColors.cardShadow,
+          ),
+          child: Column(
+            children: [
+              Container(
+                width: double.infinity,
+                color: HmColors.primary,
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Text('${date.month}月',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white)),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(date.day.toString().padLeft(2, '0'),
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: HmColors.text)),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+class _StarterButton extends StatelessWidget {
+  const _StarterButton({required this.icon, required this.color, required this.title, this.onTap});
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        child: Material(
+          color: HmColors.page,
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
+          child: InkWell(
+            onTap: onTap == null
+                ? null
+                : () {
+                    OmiHaptics.selection();
+                    onTap!();
+                  },
+            borderRadius: const BorderRadius.all(Radius.circular(16)),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(color: color, borderRadius: const BorderRadius.all(Radius.circular(8))),
+                      child: Icon(icon, size: 17, color: Colors.white),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(title, style: HmType.body.copyWith(fontWeight: FontWeight.w500))),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// "N recordings to sync →" across the top of the Chat tab; hidden when nothing is pending.
+class _PendingBanner extends StatelessWidget {
+  const _PendingBanner({required this.onOpen});
+
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) => HomePendingRecordings(
+        store: PendingWorkStore.instance,
+        builder: (count) => HmCard(
+          onTap: onOpen,
+          margin: EdgeInsets.zero,
+          semanticLabel: context.l10n.recordingsToSync,
+          child: Row(
+            children: [
+              const HmIconBadge(icon: Icons.cloud_sync_rounded, color: HmColors.primary, size: 44),
+              const SizedBox(width: OmiSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(context.l10n.recordingsToSync, style: HmType.cardTitle),
+                    const SizedBox(height: 2),
+                    Text('$count 段录音等待处理', style: HmType.secondary),
+                  ],
+                ),
+              ),
+              Container(
+                width: 30,
+                height: 30,
+                decoration: const BoxDecoration(color: HmColors.primary, shape: BoxShape.circle),
+                child: const Icon(Icons.arrow_forward_rounded, size: 18, color: Colors.white),
+              ),
+            ],
+          ),
+        ),
+      );
 }
 
 class _ConversationCount extends StatelessWidget {

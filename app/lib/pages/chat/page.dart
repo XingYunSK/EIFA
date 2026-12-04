@@ -14,6 +14,9 @@ import 'package:uuid/uuid.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 import 'package:omi/backend/http/api/messages.dart';
+import 'package:omi/backend/http/api/chat_sessions.dart';
+import 'package:omi/backend/http/api_result.dart';
+import 'package:omi/backend/schema/chat_session.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/app.dart';
 import 'package:omi/backend/schema/conversation.dart';
@@ -45,6 +48,7 @@ import 'package:omi/pages/chat/widgets/chat_composer_parts.dart';
 import 'package:omi/pages/chat/widgets/chat_chrome.dart';
 import 'package:omi/pages/chat/widgets/chat_entrance.dart';
 import 'package:omi/pages/chat/widgets/chat_followup_chip.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 
 class ChatPage extends StatefulWidget {
@@ -53,6 +57,8 @@ class ChatPage extends StatefulWidget {
   final String? initialDraft;
   final bool autoStartVoice;
   final ChatPageContext? initialChatContext;
+  final bool standalone;
+  final VoidCallback? onOpenRecordings;
 
   const ChatPage({
     super.key,
@@ -61,6 +67,8 @@ class ChatPage extends StatefulWidget {
     this.initialDraft,
     this.autoStartVoice = false,
     this.initialChatContext,
+    this.standalone = false,
+    this.onOpenRecordings,
   });
 
   @override
@@ -315,15 +323,53 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
           final connectivityProvider = context.read<ConnectivityProvider>();
           // Empty, the sheet is glass over the blurred page underneath (chat_route.dart); once there
           // is a transcript it turns solid so long answers stay readable.
-          final isGlass = provider.messages.isEmpty && !provider.isLoadingMessages && !provider.isClearingChat;
-          return AnimatedContainer(
-            duration: const Duration(milliseconds: 260),
-            curve: Curves.easeOut,
-            color: isGlass ? Colors.transparent : OmiColors.surface0,
-            child: Scaffold(
+          final isGlass = !widget.standalone &&
+              provider.messages.isEmpty &&
+              !provider.isLoadingMessages &&
+              !provider.isClearingChat;
+          final PreferredSizeWidget appBar;
+          if (widget.standalone) {
+            appBar = PreferredSize(
+              preferredSize: const Size.fromHeight(56),
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(OmiSpacing.xs, OmiSpacing.xxs, OmiSpacing.sm, 0),
+                  child: Row(
+                    children: [
+                      HmCircleButton(
+                        icon: Icons.history_rounded,
+                        tooltip: context.l10n.pastChats,
+                        onTap: provider.canSwitchChat ? () => _openPastChats(provider) : null,
+                      ),
+                      const SizedBox(width: OmiSpacing.xxs),
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(context.l10n.askOmi, style: HmType.section, overflow: TextOverflow.ellipsis),
+                        ),
+                      ),
+                      HmCircleButton(
+                        icon: Icons.add_rounded,
+                        tooltip: context.l10n.newChat,
+                        onTap: provider.canSwitchChat
+                            ? () {
+                                if (provider.startFreshChat()) _resetStandaloneDraft();
+                              }
+                            : null,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          } else {
+            appBar = ChatHeader(provider: provider);
+          }
+          final scaffold = Scaffold(
               key: scaffoldKey,
               backgroundColor: Colors.transparent,
-              appBar: ChatHeader(provider: provider),
+              appBar: appBar,
               endDrawer: ChatAppsDrawer(
                 onSelectApp: (id) => _handleAppSelection(id, context.read<AppProvider>()),
                 onEnableApps: _navigateToChatAppsPage,
@@ -362,7 +408,19 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
                           : provider.isClearingChat
                               ? OmiLoadingState(label: context.l10n.deletingMessages)
                               : (provider.messages.isEmpty)
-                                  ? ChatGreeting(isConnected: connectivityProvider.isConnected, name: prefs.givenName)
+                                  ? ChatGreeting(
+                                      isConnected: connectivityProvider.isConnected,
+                                      name: prefs.givenName,
+                                      standalone: widget.standalone,
+                                      onOpenRecordings: widget.onOpenRecordings,
+                                      onStarter: widget.standalone
+                                          ? (prompt) {
+                                              if (provider.canSwitchChat && !provider.isUploadingFiles) {
+                                                _sendMessageUtil(prompt);
+                                              }
+                                            }
+                                          : null,
+                                    )
                                   : _buildTranscript(provider),
                     ),
                     const ChatBudgetPause(),
@@ -370,11 +428,42 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
                   ],
                 ),
               ),
-            ),
+            );
+          if (widget.standalone) return HmBackground(washHeight: 420, child: scaffold);
+          return AnimatedContainer(
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOut,
+            color: isGlass ? Colors.transparent : OmiColors.surface0,
+            child: scaffold,
           );
         },
       ),
     );
+  }
+
+  void _resetStandaloneDraft() {
+    _draftSaveTimer?.cancel();
+    textController.clear();
+    textFieldFocusNode.unfocus();
+    setState(() {
+      _chatScope = null;
+      _hasInitialScrolled = false;
+      _chatScrollMode = ChatScrollMode.followingBottom;
+    });
+  }
+
+  Future<void> _openPastChats(MessageProvider provider) async {
+    textFieldFocusNode.unfocus();
+    final session = await showOmiSurfaceSheet<ChatSessionSummary>(
+      context: context,
+      surface: () => OmiColors.surface0,
+      builder: (context) => FractionallySizedBox(heightFactor: .82, child: _PastChats(api: provider.chatSessionsApi)),
+    );
+    if (!mounted || session == null) return;
+    if (await provider.openChatSession(session) && mounted) {
+      _resetStandaloneDraft();
+      _resumeFollowingAndScroll();
+    }
   }
 
   Future<void> _loadOlderMessages(MessageProvider provider) async {
@@ -501,7 +590,10 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
                 );
               },
             ),
-            if (provider.messages.isEmpty && !provider.isLoadingMessages && !provider.isClearingChat)
+            if (!widget.standalone &&
+                provider.messages.isEmpty &&
+                !provider.isLoadingMessages &&
+                !provider.isClearingChat)
               ChatSuggestions(
                 isConnected: connectivityProvider.isConnected,
                 hasExistingData: _chatScope != null ||
@@ -530,14 +622,22 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
               bottom: true,
               maintainBottomViewPadding: false,
               child: Container(
-                margin: EdgeInsets.fromLTRB(10, provider.selectedFiles.isNotEmpty ? 0 : 8, 10, 10),
+                margin: EdgeInsets.fromLTRB(
+                    widget.standalone ? OmiSpacing.md : 10, provider.selectedFiles.isNotEmpty ? 0 : 8,
+                    widget.standalone ? OmiSpacing.md : 10, 10),
                 padding: const EdgeInsets.fromLTRB(16, 8, 6, 4),
-                decoration: BoxDecoration(
-                  color: OmiColors.surface1,
-                  borderRadius: const BorderRadius.all(Radius.circular(24)),
-                  border: Border.all(color: OmiColors.border),
-                  boxShadow: kChatComposerShadow,
-                ),
+                decoration: widget.standalone
+                    ? const BoxDecoration(
+                        color: HmColors.card,
+                        borderRadius: BorderRadius.all(Radius.circular(28)),
+                        boxShadow: [BoxShadow(color: Color(0x1A1B3A66), blurRadius: 24, offset: Offset(0, 8))],
+                      )
+                    : BoxDecoration(
+                        color: OmiColors.surface1,
+                        borderRadius: const BorderRadius.all(Radius.circular(24)),
+                        border: Border.all(color: OmiColors.border),
+                        boxShadow: kChatComposerShadow,
+                      ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1157,6 +1257,79 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
 }
 
 /// "You're offline" above the composer; Send is disabled until the connection returns.
+class _PastChats extends StatefulWidget {
+  const _PastChats({required this.api});
+
+  final ChatSessionsApi api;
+
+  @override
+  State<_PastChats> createState() => _PastChatsState();
+}
+
+class _PastChatsState extends State<_PastChats> {
+  static const _pageSize = 50;
+  final _sessions = <ChatSessionSummary>[];
+  int _offset = 0;
+  bool _loading = true;
+  bool _failed = false;
+  bool _hasMore = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    final result = await widget.api.list(offset: _offset, limit: _pageSize);
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _failed = result is ApiFailure<List<ChatSessionSummary>>;
+      if (result case ApiSuccess(:final data, :final rejectedRows)) {
+        _offset += data.length + rejectedRows;
+        _hasMore = data.length + rejectedRows == _pageSize;
+        _sessions.addAll(data.where((session) => !session.isChannelSession));
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = MaterialLocalizations.of(context);
+    return SafeArea(
+      child: Column(
+        children: [
+          ListTile(title: Text(l10n.pastChats, style: OmiType.headline), trailing: const OmiCloseButton()),
+          Expanded(
+            child: ListView(
+              children: [
+                for (final session in _sessions)
+                  OmiSettingsRow(
+                    title: session.hasTitle ? session.title : l10n.newChat,
+                    subtitle: session.preview.isNotEmpty ? session.preview : locale.formatShortDate(session.updatedAt),
+                    showChevron: true,
+                    onTap: () => Navigator.pop(context, session),
+                  ),
+                if (_loading)
+                  const Center(child: OmiSpinner(size: OmiSpinnerSize.small))
+                else if (_failed)
+                  OmiErrorState(message: l10n.somethingWentWrong, onRetry: _load)
+                else if (_hasMore)
+                  TextButton(onPressed: _load, child: Text(l10n.showMore))
+                else if (_sessions.isEmpty)
+                  OmiEmptyState(icon: Icons.history, title: l10n.noResultsFound),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _OfflineHint extends StatelessWidget {
   const _OfflineHint();
 
