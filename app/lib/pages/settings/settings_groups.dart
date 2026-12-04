@@ -314,7 +314,8 @@ class _NotificationsDisplayGroupPageState extends State<NotificationsDisplayGrou
           children: [
             row(SettingsDestination.notifications, icon: FontAwesomeIcons.solidBell, title: l10n.notifications),
             row(SettingsDestination.conversationDisplay, icon: FontAwesomeIcons.list, title: l10n.conversationDisplay),
-            OmiSettingsRow(
+            if (!PlatformService.isIOS)
+              OmiSettingsRow(
               key: const ValueKey('settings_row_appearance'),
               leading: const FaIcon(FontAwesomeIcons.circleHalfStroke),
               title: l10n.appearance,

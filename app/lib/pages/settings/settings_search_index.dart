@@ -198,7 +198,8 @@ final List<SettingsSearchEntry> settingsSearchEntries = [
     SettingsDestination.conversationDisplay,
     _groups,
   ),
-  SettingsSearchEntry('appearance', (l) => l.appearance, SettingsDestination.notificationsGroup, _groups),
+  SettingsSearchEntry('appearance', (l) => l.appearance, SettingsDestination.notificationsGroup, _groups,
+      visible: _whenAndroid),
   SettingsSearchEntry(
     'notificationsAndDisplay',
     (l) => l.notificationsAndDisplay,
