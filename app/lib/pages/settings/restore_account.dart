@@ -152,10 +152,14 @@ class AccountDeletionGate extends StatefulWidget {
   const AccountDeletionGate(
       {super.key,
       required this.check,
+      this.canOpenCachedHome,
+      this.unavailableBuilder,
       required this.productBuilder,
       required this.onFinished,
       required this.onRestored});
   final Future<ApiResult<AccountDeletionStatus>> Function({bool refresh}) check;
+  final bool Function(ApiProblem problem)? canOpenCachedHome;
+  final Widget Function(BuildContext, VoidCallback?)? unavailableBuilder;
   final WidgetBuilder productBuilder;
   final VoidCallback onFinished;
   final VoidCallback onRestored;
@@ -166,18 +170,27 @@ class AccountDeletionGate extends StatefulWidget {
 
 class _AccountDeletionGateState extends State<AccountDeletionGate> {
   late Future<ApiResult<AccountDeletionStatus>> _status = widget.check();
+  bool _retrying = false;
 
   Future<void> _retry() async {
+    if (_retrying) return;
     final next = widget.check(refresh: true);
     setState(() {
-      _status = next;
+      _retrying = true;
     });
-    final result = await next;
-    if (!mounted) return;
-    // Restart shell initialization too: its first attempt may have stopped
-    // behind the unavailable status, before loading any product providers.
-    if (result case ApiSuccess<AccountDeletionStatus>(data: final status) when !status.pendingDeletion) {
-      widget.onRestored();
+    try {
+      final result = await next;
+      if (!mounted) return;
+      if (result case ApiSuccess<AccountDeletionStatus>(data: final status) when !status.pendingDeletion) {
+        widget.onRestored();
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _status = next;
+          _retrying = false;
+        });
+      }
     }
   }
 
@@ -197,6 +210,30 @@ class _AccountDeletionGateState extends State<AccountDeletionGate> {
               onFinished: widget.onFinished,
             );
           }
+          if (result case ApiFailure<AccountDeletionStatus>(:final problem)
+              when widget.canOpenCachedHome?.call(problem) == true) {
+            final l10n = context.l10n;
+            return Column(
+              children: [
+                Material(
+                  color: OmiColors.surface1,
+                  child: SafeArea(
+                    bottom: false,
+                    child: ListTile(
+                      dense: true,
+                      leading: const Icon(Icons.cloud_off_outlined),
+                      title: Text(l10n.connectionErrorDesc),
+                      trailing: TextButton(onPressed: _retrying ? null : _retry, child: Text(l10n.retry)),
+                    ),
+                  ),
+                ),
+                Expanded(child: widget.productBuilder(context)),
+              ],
+            );
+          }
+          if (widget.unavailableBuilder case final builder?) {
+            return builder(context, _retrying ? null : _retry);
+          }
           return Scaffold(
             backgroundColor: OmiColors.surface0,
             body: snapshot.connectionState != ConnectionState.done
@@ -204,7 +241,7 @@ class _AccountDeletionGateState extends State<AccountDeletionGate> {
                 : OmiErrorState(
                     key: const Key('deletion_status_retry'),
                     message: context.l10n.somethingWentWrong,
-                    onRetry: _retry,
+                    onRetry: _retrying ? null : _retry,
                   ),
           );
         },

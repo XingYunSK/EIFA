@@ -127,7 +127,10 @@ abstract class Env {
 
   // static String? get apiBaseUrl => 'https://omi-backend.ngrok.app/';
   static String? get apiBaseUrl {
-    if (_apiBaseUrlOverride != null) return _apiBaseUrlOverride;
+    return _apiBaseUrlOverride ?? configuredApiBaseUrl;
+  }
+
+  static String get configuredApiBaseUrl {
     if (_apiBaseUrlFromDefine.isNotEmpty) return _apiBaseUrlFromDefine;
     final configuredApiBaseUrl = _instance.apiBaseUrl;
     if (configuredApiBaseUrl != null && configuredApiBaseUrl.isNotEmpty) {

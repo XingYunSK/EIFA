@@ -422,6 +422,12 @@ class _AppShellState extends State<AppShell> {
       final owner = SharedPreferencesUtil().uid;
       final deletion = await auth.checkAccountDeletion();
       if (!mounted || SharedPreferencesUtil().uid != owner) return false;
+      if (deletion case ApiFailure<AccountDeletionStatus>(:final problem) when auth.canOpenCachedHome(problem)) {
+        context.read<HomeProvider>().setupHasSpeakerProfile();
+        context.read<MessageProvider>().setMessagesFromCache();
+        context.read<AppProvider>().setAppsFromCache();
+        return false;
+      }
       if (deletion is! ApiSuccess<AccountDeletionStatus> || deletion.data.pendingDeletion) return false;
       final homeProvider = context.read<HomeProvider>();
       homeProvider.setupHasSpeakerProfile();

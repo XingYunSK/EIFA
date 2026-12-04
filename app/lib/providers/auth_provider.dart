@@ -85,14 +85,7 @@ class AuthenticationProvider extends BaseProvider {
   Future<ApiResult<AccountDeletionStatus>> _readDeletionStatusForOwner(String? uid) async {
     if (uid == null || uid.isEmpty) return const ApiFailure(ApiProblem(ApiProblemKind.authTerminal));
     final prefs = SharedPreferencesUtil();
-    final result = await readAccountDeletionForSignIn(
-      allowCachedOfflineAccount: canUseCachedAccountOffline(
-        uid: uid,
-        startupUid: _startupUid,
-        pendingUid: prefs.getStringList(_pendingDeletionUidsKey).contains(uid) ? uid : '',
-        onboardingCompleted: prefs.onboardingCompleted,
-      ),
-    );
+    final result = await readAccountDeletionForSignIn();
     if (_auth.currentUser?.uid != uid) return const ApiFailure(ApiProblem(ApiProblemKind.authTerminal));
     if (result case ApiSuccess<AccountDeletionStatus>(:final data)) {
       final pending = prefs.getStringList(_pendingDeletionUidsKey).toSet();
@@ -100,6 +93,21 @@ class AuthenticationProvider extends BaseProvider {
       if (changed) await prefs.saveStringList(_pendingDeletionUidsKey, pending.toList());
     }
     return result;
+  }
+
+  bool canOpenCachedHome(ApiProblem problem) {
+    final connectivityFailure = problem.kind == ApiProblemKind.transport ||
+        (problem.kind == ApiProblemKind.authTransient && problem.statusCode == null);
+    if (!connectivityFailure || !isSignedIn()) return false;
+    final uid = _auth.currentUser?.uid ?? '';
+    final prefs = SharedPreferencesUtil();
+    return uid == prefs.uid &&
+        canUseCachedAccountOffline(
+          uid: uid,
+          startupUid: _startupUid,
+          pendingUid: prefs.getStringList(_pendingDeletionUidsKey).contains(uid) ? uid : '',
+          onboardingCompleted: prefs.onboardingCompleted,
+        );
   }
 
   void _initializeAuthListeners() {

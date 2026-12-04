@@ -15,11 +15,12 @@ import 'package:omi/services/account_cutover/account_cutover_runtime.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 
 class AccountCutoverBlockingGate extends StatefulWidget {
-  const AccountCutoverBlockingGate({super.key, this.productBuilder, this.child})
+  const AccountCutoverBlockingGate({super.key, this.productBuilder, this.child, this.unavailableBuilder})
       : assert(productBuilder != null || child != null, 'productBuilder or child is required');
 
   /// Preferred: built only while product traffic is allowed.
   final WidgetBuilder? productBuilder;
+  final Widget Function(BuildContext, VoidCallback)? unavailableBuilder;
 
   /// Legacy child slot; still only mounted while product traffic is allowed.
   final Widget? child;
@@ -78,6 +79,14 @@ class _AccountCutoverBlockingGateState extends State<AccountCutoverBlockingGate>
         _syncFenceRefreshTimer(fenceVisible);
         if (!fenceVisible) {
           return widget.productBuilder?.call(context) ?? widget.child!;
+        }
+        if (widget.unavailableBuilder case final builder?) {
+          final reason = runtime.blockingReason;
+          if (reason == AccountCutoverBlockingReason.checkingStatus ||
+              reason == AccountCutoverBlockingReason.connectionUnavailable ||
+              reason == AccountCutoverBlockingReason.controlUnavailable) {
+            return builder(context, () => unawaited(_refreshFence()));
+          }
         }
 
         return AccountCutoverBlockingView(

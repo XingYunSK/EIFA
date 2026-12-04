@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:omi/env/env.dart';
+import 'package:omi/env/environment_profile.dart';
 
 final class BackendUrlOverride {
   const BackendUrlOverride._(this.url);
@@ -35,7 +36,14 @@ final class BackendUrlOverride {
       return true;
     }
     try {
-      Env.overrideApiBaseUrl(BackendUrlOverride.parse(value).url);
+      final url = BackendUrlOverride.parse(value).url;
+      final usesBuiltInLocalBackend = Env.profile == AppEnvironmentProfile.localDev &&
+          url == BackendUrlOverride.parse(Env.configuredApiBaseUrl).url;
+      if (usesBuiltInLocalBackend) {
+        Env.clearApiBaseUrlOverride();
+      } else {
+        Env.overrideApiBaseUrl(url);
+      }
       return true;
     } on FormatException {
       Env.clearApiBaseUrlOverride();

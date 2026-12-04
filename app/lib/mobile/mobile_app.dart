@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/pages/home/page.dart';
+import 'package:omi/pages/settings/developer.dart';
 import 'package:omi/pages/settings/restore_account.dart';
 import 'package:omi/pages/onboarding/permissions/permissions_checker.dart';
 import 'package:omi/pages/onboarding/wrapper.dart';
@@ -47,6 +48,16 @@ class _MobileAppState extends State<MobileApp> {
   Widget build(BuildContext context) {
     return Consumer<AuthenticationProvider>(
       builder: (context, authProvider, child) {
+        final localDev = authProvider.isLocalDevProfile;
+        if (localDev && !authProvider.isSignedIn()) {
+          return _LocalDevEntry(
+            message: authProvider.requiresReauthentication
+                ? context.l10n.sessionExpiredSignInAgain
+                : context.l10n.signInTitle,
+            actionLabel: context.l10n.signInButton,
+            onAction: authProvider.loading ? null : () => unawaited(authProvider.onLocalDevSignIn(() {})),
+          );
+        }
         if (authProvider.requiresReauthentication) {
           _presentSessionExpiration(authProvider.sessionExpirationGeneration, authProvider.sessionExpirationReason);
           return const OnboardingWrapper(forceAuthPage: true);
@@ -58,6 +69,8 @@ class _MobileAppState extends State<MobileApp> {
           return AccountDeletionGate(
             key: ValueKey(authProvider.user?.uid ?? SharedPreferencesUtil().uid),
             check: authProvider.checkAccountDeletion,
+            canOpenCachedHome: authProvider.canOpenCachedHome,
+            unavailableBuilder: localDev ? _localDevConnectionEntry : null,
             onFinished: () =>
                 Navigator.of(context).pushAndRemoveUntil(omiPageRoute(builder: (_) => const AppShell()), (_) => false),
             onRestored: () {
@@ -65,6 +78,7 @@ class _MobileAppState extends State<MobileApp> {
               Navigator.of(context).pushAndRemoveUntil(omiPageRoute(builder: (_) => const AppShell()), (_) => false);
             },
             productBuilder: (context) => AccountCutoverBlockingGate(
+              unavailableBuilder: localDev ? _localDevConnectionEntry : null,
               productBuilder: (context) {
                 // Returning users who haven't yet given consent under the new
                 // model must see the consent screen before any AI processing
@@ -89,6 +103,39 @@ class _MobileAppState extends State<MobileApp> {
           return const OnboardingWrapper();
         }
       },
+    );
+  }
+
+  Widget _localDevConnectionEntry(BuildContext context, VoidCallback? retry) => _LocalDevEntry(
+        message: context.l10n.connectionErrorDesc,
+        actionLabel: context.l10n.retry,
+        onAction: retry,
+      );
+}
+
+/// Local settings are available before an account can be verified.
+class _LocalDevEntry extends StatelessWidget {
+  const _LocalDevEntry({required this.message, required this.actionLabel, required this.onAction});
+
+  final String message;
+  final String actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: OmiColors.surface0,
+      appBar: AppBar(
+        title: Text(context.l10n.appName),
+        actions: [
+          IconButton(
+            tooltip: context.l10n.settings,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.of(context).push(omiPageRoute(builder: (_) => const DeveloperSettingsPage())),
+          ),
+        ],
+      ),
+      body: OmiErrorState(message: message, onRetry: onAction, retryLabel: actionLabel),
     );
   }
 }
