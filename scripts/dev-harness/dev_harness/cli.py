@@ -963,6 +963,22 @@ def _wait_health(
     return [f"{service}: {detail}" for service, detail in failures.items()]
 
 
+def _ensure_conversations_collection(cfg: config.HarnessConfig) -> None:
+    headers = {"X-TYPESENSE-API-KEY": config.LOCAL_TYPESENSE_API_KEY, "Content-Type": "application/json"}
+    collections = f"http://127.0.0.1:{cfg.typesense_port}/collections"
+    request = urllib.request.Request(f"{collections}/conversations", headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=5):
+            return
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            raise
+    schema = (cfg.repo_root / "backend" / "typesense" / "conversations.schema").read_bytes()
+    request = urllib.request.Request(collections, data=schema, headers=headers, method="POST")
+    with urllib.request.urlopen(request, timeout=5):
+        print("typesense: initialized conversations collection")
+
+
 def cmd_up(args: argparse.Namespace) -> int:
     cfg = config.load_config(_repo_root(), create_layout=True)
     missing, warnings = prerequisite_report(cfg)
@@ -1010,6 +1026,8 @@ def cmd_up(args: argparse.Namespace) -> int:
     try:
         _start_services(cfg)
         failures = _wait_health(cfg)
+        if not failures:
+            _ensure_conversations_collection(cfg)
     except Exception as exc:  # noqa: BLE001
         print(f"dev-up failed: {exc}")
         return 1

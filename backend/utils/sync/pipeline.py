@@ -1676,7 +1676,8 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
         transcript_segments: List[TranscriptSegment] = []
         speech_offset = 0.0
         transcribe_segment = prerecorded
-        if provider == 'qwen' and os.getenv('OMI_ENV_STAGE') == 'local' and local_storage_root_from_env() is not None:
+        local_harness_audio = os.getenv('OMI_ENV_STAGE') == 'local' and local_storage_root_from_env() is not None
+        if provider == 'qwen' and local_harness_audio:
             # Private harness storage is unreachable by Qwen file transcription.
             # Send the decoded WAV through Qwen's real short-audio endpoint.
             from utils.stt.qwen import byte_transcript, configuration
@@ -1846,13 +1847,16 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
                 owner_reserved = True
                 logger.warning('event=sync_speaker_receipt outcome=failed exception_type=%s', type(error).__name__)
 
-        # Download once for matching and optional private-cloud chunk storage.
+        # Read the same decoded WAV for matching and optional private-cloud
+        # chunk storage. The harness already has it on local disk.
         phase = 'download'
-        audio_bytes = (
-            _download_audio_bytes(url)
-            if (person_embeddings_cache or private_cloud_sync_enabled or sync_enabled_for(uid))
-            else None
-        )
+        audio_bytes = None
+        if person_embeddings_cache or private_cloud_sync_enabled or sync_enabled_for(uid):
+            if local_harness_audio:
+                with open(path, 'rb') as audio:
+                    audio_bytes = audio.read()
+            else:
+                audio_bytes = _download_audio_bytes(url)
         try:
             transcript_segments, segment_end_timestamp = _assign_segment_speakers(
                 uid,

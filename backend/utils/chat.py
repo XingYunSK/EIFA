@@ -1,4 +1,5 @@
 import base64
+import os
 import uuid
 from datetime import datetime, timezone
 from typing import AsyncGenerator, List, Optional, Tuple
@@ -21,6 +22,7 @@ from utils.llm.chat import initial_chat_message
 from utils.llm.persona import initial_persona_chat_message
 from utils.notifications import send_client_displayed_notification, send_client_displayed_notification_async
 from utils.observability.fallback import record_fallback
+from utils.other.local_storage import local_storage_root_from_env
 from utils.other.storage import get_syncing_file_temporal_signed_url, schedule_syncing_temporal_file_deletion
 from utils.retrieval.graph import execute_graph_chat, execute_graph_chat_stream
 from utils.stt.pre_recorded import (
@@ -30,6 +32,7 @@ from utils.stt.pre_recorded import (
     get_prerecorded_service,
 )
 from utils.stt.parakeet_request_metrics import parakeet_caller
+from utils.stt.qwen import byte_transcript as qwen_byte_transcript
 from utils.stt.outcomes import (
     TranscriptionFailure,
     TranscriptionOutcome,
@@ -146,8 +149,11 @@ def resolve_voice_message_language(uid: str, request_language: Optional[str]) ->
     return 'multi'
 
 
-def _prepare_voice_message_url(path: str) -> str:
+def _prepare_voice_message_url(path: str, *, provider: str) -> Optional[str]:
     """Create the signed input URL and schedule its cleanup on the storage lane."""
+    if provider == 'qwen' and os.getenv('OMI_ENV_STAGE') == 'local' and local_storage_root_from_env() is not None:
+        # DashScope cannot fetch the harness's private LAN storage URLs.
+        return None
     url = get_syncing_file_temporal_signed_url(path)
     schedule_syncing_temporal_file_deletion(path)
     return url
@@ -169,17 +175,26 @@ def _validated_wav_is_silent(path: str, *, provider: str) -> bool:
 
 
 def _transcribe_voice_message_url(
-    url: str,
+    url: Optional[str],
     path: str,
     language: str,
     detect_language: bool = True,
 ) -> Tuple[Optional[str], Optional[str]]:
-    """Run the synchronous prerecorded-STT pipeline for one signed URL."""
+    """Run prerecorded STT using a signed URL or the harness's local WAV."""
     provider, stt_language, stt_model = get_prerecorded_service(language)
     is_multi = stt_language == 'multi'
     try:
         with parakeet_caller('voice_message'):
-            if is_multi and detect_language:
+            if url is None:
+                with open(path, 'rb') as audio:
+                    result = qwen_byte_transcript(
+                        audio.read(), diarize=False, language=stt_language, return_language=is_multi and detect_language
+                    )
+                if is_multi and detect_language:
+                    words, detected_language = result
+                else:
+                    words, detected_language = result, stt_language
+            elif is_multi and detect_language:
                 words, detected_language = prerecorded(
                     url, diarize=False, language=stt_language, return_language=True, model=stt_model
                 )
@@ -224,7 +239,7 @@ def transcribe_voice_message_segment(
     provider, provider_language, _ = get_prerecorded_service(language)
     # Schedule deletion before the VAD gate as well: silence is a valid
     # terminal outcome, not a reason to retain temporary customer audio.
-    url = _prepare_voice_message_url(path)
+    url = _prepare_voice_message_url(path, provider=provider)
     if _validated_wav_is_silent(path, provider=provider):
         detected_language = provider_language if provider_language != 'multi' else None
         return None, detected_language
@@ -474,7 +489,7 @@ async def process_voice_message_segment_stream(
     # The storage lifecycle must cover silent files too. Keep both signing and
     # deletion scheduling on the storage executor before VAD decides whether
     # transcription should proceed.
-    url = await run_blocking(storage_executor, _prepare_voice_message_url, path)
+    url = await run_blocking(storage_executor, _prepare_voice_message_url, path, provider=provider)
     is_silent = await run_blocking(
         sync_executor,
         _validated_wav_is_silent,

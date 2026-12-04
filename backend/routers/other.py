@@ -5,7 +5,8 @@ from models.shared import StatusResponse
 router = APIRouter()
 
 
-@router.api_route("/v1/health", methods=["GET", "HEAD"], response_model=StatusResponse)
+@router.head("/v1/health", response_model=StatusResponse)
+@router.get("/v1/health", response_model=StatusResponse)
 def health_check():
     """
     Health check endpoint.

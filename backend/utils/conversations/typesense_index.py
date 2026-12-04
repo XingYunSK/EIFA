@@ -290,7 +290,7 @@ def build_conversation_index_document(uid: str, conversation_data: Dict[str, Any
         document["structured"] = _json_safe(structured)
     geolocation = _geolocation_point(conversation_data.get("geolocation"))
     if geolocation is not None:
-        document["geolocation"] = geolocation
+        document["geolocation"] = {"latitude": geolocation[0], "longitude": geolocation[1]}
     return document
 
 

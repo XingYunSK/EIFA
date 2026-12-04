@@ -347,6 +347,13 @@ remains unknown until these measurements are deployed.
 
 ## Sync storage round trips
 
+In the local emulator harness, chat voice messages selected for Qwen are sent
+from their temporary WAV files through Qwen's byte-based transcription client.
+DashScope cannot fetch the harness's private LAN storage URLs. Cloud storage
+deployments continue to use signed URLs for this path.
+The harness also reads the decoded recording directly when speaker matching
+or private-cloud chunk storage needs the WAV bytes.
+
 Retained server-only `open_loop_extractions` never reach the conversation
 write codec as encoded blobs. When the row's protection level is unchanged,
 sync assignment carries the stored blob and its compression marker verbatim —
