@@ -19,7 +19,7 @@ from utils.llm.conversation_notes_prompts import conversation_note_density
 from utils.llm.notes_lengths import length_guide
 from utils.llm.notes_refactor_metrics import shadow
 from utils.observability.fallback import record_fallback
-from utils.llm.output_language import normalize_language, resolve_output_language
+from utils.llm.output_language import DEFAULT_OUTPUT_LANGUAGE, normalize_language, resolve_output_language
 from utils.llm.speaker_evidence_prompt import render_speaker_evidence, SPEAKER_RULES
 
 PACKET_VERSION = 2
@@ -111,7 +111,7 @@ def build_notes_packet(
         language = (
             resolve_output_language(uid or '', inputs.get('language_code'))
             if serving_for(FLAG, uid)
-            else normalize_language(inputs.get('language_code')) or 'en'
+            else normalize_language(inputs.get('language_code')) or DEFAULT_OUTPUT_LANGUAGE
         )
     owner = prefix.account_owner_name or next(iter(prefix.owner_names), None)
     spellings = list(
@@ -186,7 +186,11 @@ def _select_packet(
     inputs = dict(inputs)
     if not serving_for(FLAG, uid) and not inputs.get('output_language_code'):
         # Shadow uses already supplied language data and never adds a preference read.
-        inputs['output_language_code'] = legacy.get('response_language') or inputs.get('language_code') or 'en'
+        inputs['output_language_code'] = (
+            normalize_language(legacy.get('response_language'))
+            or normalize_language(inputs.get('language_code'))
+            or DEFAULT_OUTPUT_LANGUAGE
+        )
     if 'people' not in inputs:
         inputs['people'] = notes_people(uid, inputs) if serving_for(FLAG, uid) else []
     packet = build_notes_packet(

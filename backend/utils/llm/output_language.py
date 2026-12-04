@@ -6,6 +6,8 @@ import re
 
 from utils.user_language import normalize_user_language
 
+DEFAULT_OUTPUT_LANGUAGE = 'zh'
+
 # Sentinel codes that name no single language; they must never reach a prompt
 # ("Write all output in multi"). Capture tags and preferences can both carry them.
 NON_LANGUAGE_CODES = frozenset({'multi', 'auto', 'unknown', 'none', 'und'})
@@ -35,5 +37,5 @@ def language_preference(uid: str) -> str:
 
 
 def resolve_output_language(uid: str, conversation_language: str | None) -> str:
-    """Explicit user preference, then capture language, then English. Never infer from noise."""
-    return language_preference(uid) or normalize_language(conversation_language) or 'en'
+    """Explicit user preference, then capture language, then Chinese."""
+    return language_preference(uid) or normalize_language(conversation_language) or DEFAULT_OUTPUT_LANGUAGE

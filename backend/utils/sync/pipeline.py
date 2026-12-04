@@ -1184,7 +1184,7 @@ def _reprocess_conversation_after_update(uid: str, conversation_id: str, languag
     # Convert to Conversation object
     conversation = deserialize_conversation(conversation_data)
     if language == _LINEAGE_RETRY_LANGUAGE:
-        language = conversation.language or 'en'
+        language = conversation.language or 'und'
 
     silent_redrive = is_silent_redrive(conversation_data)
     was_discarded = conversation.discarded
@@ -1202,7 +1202,7 @@ def _reprocess_conversation_after_update(uid: str, conversation_id: str, languag
     try:
         processed_conversation = process_conversation(
             uid=uid,
-            language_code=language or 'en',
+            language_code=language or 'und',
             conversation=conversation,
             trigger=ProcessingTrigger.SYNC_UPDATE,
             defer_derived_effects=silent_redrive,

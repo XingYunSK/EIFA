@@ -384,7 +384,7 @@ async def finalize_persisted_conversation(
         # validated live BYOK keys) while isolating this expensive sync path
         # from WebSocket and Cloud Tasks event loops.
         conversation = await run_blocking(db_executor, apply_call_metadata, uid, conversation)
-        resolved_language = language or getattr(conversation, 'language', None) or 'en'
+        resolved_language = language or getattr(conversation, 'language', None) or 'und'
         # Admission only schedules a bounded shadow job. It never awaits audio,
         # STT or metric persistence and cannot alter this processing input.
         stage = 'processing'

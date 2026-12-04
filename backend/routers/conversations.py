@@ -255,7 +255,7 @@ def _enrich_deferred_conversation(uid: str, conversation: dict) -> dict:
             with lifecycle_service.processing_admission_guard(uid, conversation_id, rollback_on_failure=False):
                 enriched = process_conversation(
                     uid,
-                    conv_obj.language or 'en',
+                    conv_obj.language or 'und',
                     conv_obj,
                     app_usage_attribution=AppUsageAttribution.NON_USER_REPROCESS,
                     trigger=ProcessingTrigger.FIRST_OPEN,
@@ -793,7 +793,7 @@ def reprocess_conversation(
     effects_transcript = None if was_discarded else conversation.get(DERIVED_EFFECTS_TRANSCRIPT_FIELD)
     conversation = deserialize_conversation(conversation)
     if not language_code:
-        language_code = conversation.language or 'en'
+        language_code = conversation.language or 'und'
 
     explicit_app = _validate_reprocess_app_selection(uid, app_id) if app_id else None
 

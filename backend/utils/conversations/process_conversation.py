@@ -78,7 +78,7 @@ from utils.conversations.relevance_media_metrics import observe_owner_memory_adm
 from utils.llm.notes_short_clip import quiet_minimum, has_explicit_reminder
 from utils.llm.notes_short_clip_policy import english_word_floor, selected_summary_app
 from utils.conversations.minimum_derived import is_server_minimum
-from utils.llm.output_language import normalize_language, resolve_output_language
+from utils.llm.output_language import DEFAULT_OUTPUT_LANGUAGE, normalize_language, resolve_output_language
 from utils.conversations.deterministic_minimum import (
     build_deterministic_minimum_structured,
     deterministic_minimum_title,
@@ -406,7 +406,7 @@ def _get_structured(
             if serving_for('NOTES_PACKET_V2_MODE', uid)
             else normalize_language(users_db.get_user_language_preference(uid))
             or normalize_language(language_code)
-            or 'en'
+            or DEFAULT_OUTPUT_LANGUAGE
         )
         summary_app_selected = selected_summary_app(uid, summary_app_selected, redis_db.get_user_preferred_app)
         minimum = quiet_minimum(
@@ -798,7 +798,9 @@ def trigger_conversation_apps(
         language_code = resolve_output_language(uid, normalize_language(conversation.language) or language_code)
     else:
         # The legacy branch never resolved: a 'multi' capture tag reached app prompts verbatim.
-        language_code = normalize_language(conversation.language) or normalize_language(language_code) or 'en'
+        language_code = (
+            normalize_language(conversation.language) or normalize_language(language_code) or DEFAULT_OUTPUT_LANGUAGE
+        )
     if first_party_only and app_id:
         raise ValueError('first_party_only excludes an explicit app selection')
     if usage_attribution is None:
@@ -1539,11 +1541,8 @@ def _extract_memories_canonical(
     source = source_for_conversation(conversation)
     memory_service = MemoryService(db_client=db_client)
 
-    language = users_db.get_user_language_preference(uid)
-    if dedupe_enabled():
-        # Prevent the extractor's None fallback from resolving a second,
-        # potentially different preference after we fingerprint the input.
-        language = language or 'en'
+    # Resolve once so the input fingerprint and the extractor use the same language.
+    language = resolve_output_language(uid, conversation.language)
     source_captured_at = getattr(conversation, "started_at", None) or getattr(conversation, "created_at", None)
     capture_candidates: List[Tuple[Memory, List[str], str, List[str], bool]] = []
     capture_decisions_by_memory_object: Dict[int, Tuple[str, bool]] = {}

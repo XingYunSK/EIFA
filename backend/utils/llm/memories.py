@@ -11,6 +11,7 @@ from models.memory_contracts import L1MemoryArchiveClass, MemoryExtractionError
 from models.other import Person
 from utils.llm.conversation_prompt_context import ConversationPromptPrefix
 from utils.llm.conversation_prompt_prefix import shared_conversation_cache_supported
+from utils.llm.output_language import DEFAULT_OUTPUT_LANGUAGE, normalize_language
 from models.transcript_segment import TranscriptSegment
 from database.users import get_user_language_preference
 from utils.conversations.owner_attribution import (
@@ -45,7 +46,8 @@ def _scoped_claim_arguments(value: Any, *, basis: Optional[str] = None) -> Dict[
 def _get_language_instruction(uid: str, language: Optional[str] = None) -> str:
     if language is None:
         language = get_user_language_preference(uid)
-    if language and language != 'en':
+    language = normalize_language(language) or DEFAULT_OUTPUT_LANGUAGE
+    if language != 'en':
         return f'You MUST write all extracted memories/learnings in {language}. Do NOT write them in English.'
     return 'Write all extracted memories/learnings in English.'
 
