@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -13,6 +14,7 @@ import 'package:omi/services/services.dart';
 import 'package:omi/services/wals/wal.dart';
 import 'package:omi/services/wals/wal_frame_encoder.dart';
 import 'package:omi/services/wals/wal_syncs.dart';
+import 'package:omi/utils/debug_log_manager.dart';
 
 // UTERecordMgr.h defines type 1 as mono Opus. The vendor iOS Demo's mono
 // decoder and the captured ES100 sample use 40-byte, 20 ms packets at 16 kHz.
@@ -26,7 +28,7 @@ const _packetsPerSecond = _sampleRate ~/ _frameSamples;
 
 enum Es100DownloadState { waiting, downloading, failed, unsupported }
 
-typedef Es100Download = ({DateTime? started, int seconds, Es100DownloadState state});
+typedef Es100Download = ({int session, int size, DateTime? started, int seconds, Es100DownloadState state});
 typedef Es100Downloads = ({String owner, String device, Map<String, Es100Download> files});
 final _downloads = ValueNotifier<Es100Downloads?>(null);
 ValueListenable<Es100Downloads?> get es100Downloads => _downloads;
@@ -51,8 +53,13 @@ Future<List<Map>> readEs100Files(String id, {required String owner}) async {
           ? (previous?.owner == owner && previous?.device == id ? previous!.files[key]?.state : null) ??
               Es100DownloadState.waiting
           : Es100DownloadState.unsupported;
-      pending[key] =
-          (started: started, seconds: supported ? (size / _packetBytes / _packetsPerSecond).ceil() : 0, state: state);
+      pending[key] = (
+        session: session,
+        size: size,
+        started: started,
+        seconds: supported ? (size / _packetBytes / _packetsPerSecond).ceil() : 0,
+        state: state,
+      );
     }
   }
   if (owner == SharedPreferencesUtil().uid && id == pairedEs100.value) {
@@ -70,7 +77,7 @@ void _updateDownload(String owner, String device, String key, Es100DownloadState
   if (state == null) {
     files.remove(key);
   } else {
-    files[key] = (started: file.started, seconds: file.seconds, state: state);
+    files[key] = (session: file.session, size: file.size, started: file.started, seconds: file.seconds, state: state);
   }
   _downloads.value = (owner: owner, device: device, files: files);
 }
@@ -186,7 +193,12 @@ Future<Wal?> importEs100Recording({
             final packets = [
               for (var i = 0; i < data.length; i += _packetBytes) Uint8List.sublistView(data, i, i + _packetBytes),
             ];
-            if (packets.any((packet) => !_isMono20msOpus(packet))) {
+            final invalidPacket = packets.indexWhere((packet) => !_isMono20msOpus(packet));
+            if (invalidPacket >= 0) {
+              unawaited(DebugLogManager.logEvent('es100_invalid_opus_packet', {
+                'session': session,
+                'packetIndex': offset ~/ _packetBytes + invalidPacket,
+              }));
               throw const FormatException('这段手环录音的音频帧格式不受支持');
             }
             await out.writeFrom(encodeWalFrames(packets));
@@ -224,10 +236,15 @@ Future<Wal?> importEs100Recording({
     } finally {
       if (!admitted) ledger.releaseStorageAdmission(bytes);
     }
-  } on FormatException {
+  } on FormatException catch (error) {
+    unawaited(DebugLogManager.logEvent('es100_import_failed', {'session': session, 'reason': error.message}));
     _updateDownload(owner, device, key, Es100DownloadState.unsupported);
     rethrow;
-  } catch (_) {
+  } catch (error) {
+    unawaited(DebugLogManager.logEvent('es100_import_failed', {
+      'session': session,
+      'reason': error is PlatformException ? error.code : error.runtimeType.toString(),
+    }));
     _updateDownload(owner, device, key, Es100DownloadState.failed);
     rethrow;
   } finally {

@@ -127,6 +127,24 @@ Future<void> pairEs100(String id, {bool reconnectOnly = false}) async {
   });
 }
 
+/// Forgets the band for this phone: drops the pairing and account link, then disconnects. The
+/// recordings already copied to the phone stay in the sync queue.
+Future<void> unpairEs100(String id) async {
+  final prefs = await SharedPreferences.getInstance();
+  if (prefs.getString(es100PairedDeviceKey) == id) await prefs.remove(es100PairedDeviceKey);
+  await prefs.remove(_ownerKey(id));
+  ++_linkRevision;
+  _connectingId = null;
+  if (_recordingDirectory.value?.device == id) _recordingDirectory.value = null;
+  _linkState.value = Es100LinkState.unknown;
+  _pairedEs100.value = null;
+  try {
+    await es100Channel.invokeMethod<void>('disconnect', {'id': id}).timeout(const Duration(seconds: 5));
+  } catch (error) {
+    Logger.debug('ES100 disconnect after unpair failed: ${error.runtimeType}');
+  }
+}
+
 Future<bool> _connectEs100(String id, String owner, {required bool reconnectOnly}) {
   final key = (owner, id);
   return _connectionAttempts.putIfAbsent(

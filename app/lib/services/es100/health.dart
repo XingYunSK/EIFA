@@ -21,13 +21,21 @@ class Es100HealthSnapshot {
   }
 }
 
-Future<Es100HealthSnapshot> readEs100Health(String id, {required bool Function() isCurrent}) =>
+Future<Es100HealthSnapshot> readEs100Health(
+  String id, {
+  required bool Function() isCurrent,
+  DateTime? day,
+  Future<void> Function()? beforeRead,
+}) =>
     runEs100Operation(() async {
+      if (beforeRead != null) await beforeRead();
       final result = Es100HealthSnapshot();
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
+      final selected = day == null ? today : DateTime(day.year, day.month, day.day);
+      final nextDay = DateTime(selected.year, selected.month, selected.day + 1);
       int seconds(DateTime date) => date.millisecondsSinceEpoch ~/ 1000;
-      final end = seconds(now) + 1;
+      final end = selected == today ? seconds(now) + 1 : seconds(nextDay);
       Map<String, int> window(DateTime start) => {'start': seconds(start), 'end': end};
 
       Future<T?> call<T>(String method, [Map<String, int> arguments = const {}]) {
@@ -60,16 +68,17 @@ Future<Es100HealthSnapshot> readEs100Health(String id, {required bool Function()
       }
 
       final activityMetrics = {Es100HealthMetric.calories};
-      await read(activityMetrics, () async {
-        final summary = await call<Map<Object?, Object?>>('healthActivity');
-        if (summary case {'calories': final int calories} when calories >= 0) {
-          record(Es100HealthMetric.calories, '${calories / 1000} kcal');
-        }
-        if (summary case {'heart': final int heart, 'timestamp': final int time}
-            when heart > 0 && time >= seconds(today) && time < end) {
-          sample(Es100HealthMetric.heart, time, heart, '$heart BPM');
-        }
-      });
+      if (selected == today)
+        await read(activityMetrics, () async {
+          final summary = await call<Map<Object?, Object?>>('healthActivity');
+          if (summary case {'calories': final int calories} when calories >= 0) {
+            record(Es100HealthMetric.calories, '${calories / 1000} kcal');
+          }
+          if (summary case {'heart': final int heart, 'timestamp': final int time}
+              when heart > 0 && time >= seconds(today) && time < end) {
+            sample(Es100HealthMetric.heart, time, heart, '$heart BPM');
+          }
+        });
 
       const frameMetrics = {
         Es100HealthMetric.heart,
@@ -80,7 +89,7 @@ Future<Es100HealthSnapshot> readEs100Health(String id, {required bool Function()
         Es100HealthMetric.steps,
       };
       await read(frameMetrics, () async {
-        final range = window(today);
+        final range = window(selected);
         final count = await call<int>('healthFrameCount', range);
         if (count == null || count < 0 || count > 1440) {
           throw const FormatException('Invalid ES100 health frame count');
@@ -119,7 +128,7 @@ Future<Es100HealthSnapshot> readEs100Health(String id, {required bool Function()
         }
       });
 
-      final recent = window(DateTime(now.year, now.month, now.day - 7));
+      final recent = day == null ? window(DateTime(today.year, today.month, today.day - 7)) : window(selected);
       await read({Es100HealthMetric.stress}, () async {
         final rows = await call<List<Object?>>('healthStress', recent);
         for (final row in (rows ?? const []).whereType<Map>()) {
@@ -130,12 +139,22 @@ Future<Es100HealthSnapshot> readEs100Health(String id, {required bool Function()
         }
       });
       await read({Es100HealthMetric.sleep}, () async {
-        final rows = await call<List<Object?>>('healthSleep', recent);
+        final sleepRange = day == null
+            ? recent
+            : {
+                'start': seconds(DateTime(selected.year, selected.month, selected.day - 1, 20)),
+                'end': seconds(DateTime(selected.year, selected.month, selected.day, 20)).clamp(0, seconds(now) + 1),
+              };
+        final rows = await call<List<Object?>>('healthSleep', sleepRange);
         // The SDK assigns a sleep day to the local 20:00-to-20:00 window.
         final days = <int, Map<(int, int), Es100SleepSegment>>{};
         for (final row in (rows ?? const []).whereType<Map>()) {
           if (row case {'timestamp': final int time, 'minutes': final int minutes, 'type': final int stage}
-              when time >= recent['start']! && time < end && minutes > 0 && stage >= 1 && stage <= 5) {
+              when time >= sleepRange['start']! &&
+                  time < sleepRange['end']! &&
+                  minutes > 0 &&
+                  stage >= 1 &&
+                  stage <= 5) {
             final date = DateTime.fromMillisecondsSinceEpoch(time * 1000);
             final day = DateTime(date.year, date.month, date.day + (date.hour >= 20 ? 1 : 0));
             (days[seconds(day)] ??= {})

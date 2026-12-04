@@ -179,7 +179,11 @@
     __block NSData *completeData = nil;
     __weak OmiEs100Plugin *weakSelf = self;
     [record onNotifySyncRecordDataBlock:^(BOOL completed, NSInteger sid, NSInteger size, NSData *part, NSData *whole) {
-        if (sid != session) return;
+        if (sid != session) {
+            if (completed) NSLog(@"[ES100] Audio callback session mismatch expected=%ld received=%ld bytes=%lu",
+                                 (long)session, (long)sid, (unsigned long)whole.length);
+            return;
+        }
         NSData *payload = [(completed ? whole : part) copy];
         dispatch_async(dispatch_get_main_queue(), ^{
             OmiEs100Plugin *plugin = weakSelf;
@@ -202,10 +206,12 @@
             NSData *audio = completeData;
             if (audio.length == 0 && !fragmentsOverflowed && fragments.length == expected) audio = [fragments copy];
             if (audio.length == expected) {
+                NSLog(@"[ES100] Recording range received session=%ld start=%ld bytes=%lu",
+                      (long)session, (long)start, (unsigned long)audio.length);
                 [plugin finishRead:[FlutterStandardTypedData typedDataWithBytes:audio] generation:generation];
             } else {
-                NSLog(@"[ES100] Incomplete recording range session=%ld expected=%lu full=%lu fragments=%lu overflow=%d",
-                      (long)session, (unsigned long)expected, (unsigned long)completeData.length,
+                NSLog(@"[ES100] Incomplete recording range session=%ld start=%ld expected=%lu full=%lu fragments=%lu overflow=%d",
+                      (long)session, (long)start, (unsigned long)expected, (unsigned long)completeData.length,
                       (unsigned long)fragments.length, fragmentsOverflowed);
                 [plugin finishRead:[FlutterError errorWithCode:@"short_read" message:@"ES100 returned an incomplete range"
                                                     details:@{@"expected":@(expected), @"full":@(completeData.length),
@@ -295,6 +301,26 @@ static void completeDeviceCommand(FlutterResult result, NSString *command, NSInt
         return;
     }
     UTEModelDevice *device = ble.connnectModel;
+    if ([method isEqualToString:@"disconnect"]) {
+        // Unpairing: stop any pending connection so a reconnect cannot revive the link.
+        ++self.connectionAttempt;
+        self.scanTarget = nil;
+        self.directTarget = nil;
+        self.directDevice = nil;
+        self.connectingIdentifier = nil;
+        if (self.pendingConnect) {
+            FlutterResult completion = self.pendingConnect;
+            self.pendingConnect = nil;
+            completion([FlutterError errorWithCode:@"cancelled" message:nil details:nil]);
+        }
+        if (!self.scanRequested && self.initialized) [ble stopScanDevices];
+        NSString *identifier = call.arguments[@"id"];
+        if (device && (!identifier.length || [device.identifier isEqualToString:identifier])) {
+            [ble disconnectDevices:device];
+        }
+        result(nil);
+        return;
+    }
     if ([method isEqualToString:@"current"]) {
         BOOL connected = device && ble.connectStatus == UTEDevicesStatusConnected;
         result(connected ? @{@"connected":@YES, @"id":device.identifier,

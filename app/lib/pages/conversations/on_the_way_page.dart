@@ -8,6 +8,7 @@ import 'package:omi/l10n/app_localizations.dart';
 import 'package:omi/models/sync_state.dart';
 import 'package:omi/pages/conversations/recording_blocks.dart';
 import 'package:omi/pages/conversations/sync_pending_work.dart';
+import 'package:omi/pages/es100/device_page.dart';
 import 'package:omi/providers/connectivity_provider.dart';
 import 'package:omi/providers/conversation_provider.dart';
 import 'package:omi/providers/sync_provider.dart';
@@ -74,9 +75,13 @@ mixin _PendingWorkListener<T extends StatefulWidget> on State<T> {
 }
 
 class HomePendingRecordings extends StatefulWidget {
-  const HomePendingRecordings({super.key, required this.store});
+  const HomePendingRecordings({super.key, required this.store, this.onOpen, this.builder});
 
   final PendingWorkStore store;
+  final VoidCallback? onOpen;
+
+  /// Draws the collapsed summary for [onOpen] from the pending count instead of the default row.
+  final Widget Function(int count)? builder;
 
   @override
   State<HomePendingRecordings> createState() => _HomePendingRecordingsState();
@@ -102,7 +107,7 @@ class _HomePendingRecordingsState extends State<HomePendingRecordings> {
             directory.owner == SharedPreferencesUtil().uid &&
             directory.device == pairedEs100.value) {
           for (final file in directory.files.values) {
-            deviceItems.add(_PendingItem.es100(file, l));
+            deviceItems.add(_Es100PendingItem(file, directory.device, l));
           }
         }
         final items = [
@@ -112,6 +117,18 @@ class _HomePendingRecordingsState extends State<HomePendingRecordings> {
           ...deviceItems.where((item) => item.start == null),
         ];
         if (items.isEmpty) return const SizedBox.shrink();
+        if (widget.builder case final build?) return build(items.length);
+        if (widget.onOpen case final VoidCallback open) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
+            child: OmiSettingsRow(
+              leading: const Icon(Icons.sync),
+              title: l.recordingsToSync,
+              value: '${items.length}',
+              onTap: open,
+            ),
+          );
+        }
         final dates = OmiDateFormat(
           locale: Localizations.localeOf(context),
           use24HourFormat: MediaQuery.maybeAlwaysUse24HourFormatOf(context) ?? false,
@@ -169,41 +186,41 @@ class _OnTheWayPageState extends State<OnTheWayPage> with _PendingWorkListener {
           final days = _groupByDay(work.dated);
           final statuses = _dayStatuses(days, work.undated, l);
           body = ListView(
-            padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xs, OmiSpacing.md, OmiSpacing.xxl),
-            children: [
-              if (work.recordings.isNotEmpty || work.status != null) ...[
-                _Header(work: work, online: online),
-                const SizedBox(height: OmiSpacing.lg),
-              ],
-              // Only something the user can actually fix earns a line, and only one.
-              if (refusals.userActionCanHelp && refusals.count > 0) ...[
-                OmiSettingsGroup(children: [
-                  OmiSettingsRow(
-                    key: const Key('on_the_way_user_action'),
-                    title: l.syncCardNeedsAttention(refusals.count),
-                    onTap: () => openOfflineSyncDetails(context, p, multiFileSync: widget.multiFileSync),
-                  ),
-                ]),
-                const SizedBox(height: OmiSpacing.lg),
-              ],
-              if (days.isNotEmpty || work.undatedRecordings.isNotEmpty)
-                OmiSettingsGroup(
-                  key: const Key('on_the_way_days'),
-                  children: [
-                    for (final day in days)
-                      _DayRow(
-                        key: Key('on_the_way_day_${_dayKey(day.day)}'),
-                        title: dates.dayHeader(day.day),
-                        subtitle: _totals(day.items, l),
-                        status: statuses[day.day] ?? '',
-                      ),
-                    if (work.undatedRecordings.isNotEmpty)
-                      _DayRow(
-                        key: const Key('on_the_way_day_undated'),
-                        title: l.onTheWayNoDate,
-                        subtitle: _totals(work.undatedRecordings, l),
-                        status: statuses[null] ?? '',
-                      ),
+              padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xs, OmiSpacing.md, OmiSpacing.xxl),
+              children: [
+                if (work.recordings.isNotEmpty || work.status != null) ...[
+                  _Header(work: work, online: online),
+                  const SizedBox(height: OmiSpacing.lg),
+                ],
+                // Only something the user can actually fix earns a line, and only one.
+                if (refusals.userActionCanHelp && refusals.count > 0) ...[
+                  OmiSettingsGroup(children: [
+                    OmiSettingsRow(
+                      key: const Key('on_the_way_user_action'),
+                      title: l.syncCardNeedsAttention(refusals.count),
+                      onTap: () => openOfflineSyncDetails(context, p, multiFileSync: widget.multiFileSync),
+                    ),
+                  ]),
+                  const SizedBox(height: OmiSpacing.lg),
+                ],
+                if (days.isNotEmpty || work.undatedRecordings.isNotEmpty)
+                  OmiSettingsGroup(
+                    key: const Key('on_the_way_days'),
+                    children: [
+                      for (final day in days)
+                        _DayRow(
+                          key: Key('on_the_way_day_${_dayKey(day.day)}'),
+                          title: dates.dayHeader(day.day),
+                          subtitle: _totals(day.items, l),
+                          status: statuses[day.day] ?? '',
+                        ),
+                      if (work.undatedRecordings.isNotEmpty)
+                        _DayRow(
+                          key: const Key('on_the_way_day_undated'),
+                          title: l.onTheWayNoDate,
+                          subtitle: _totals(work.undatedRecordings, l),
+                          status: statuses[null] ?? '',
+                        ),
                   ],
                 ),
               Padding(
@@ -519,6 +536,13 @@ class _PendingWork {
   }
 }
 
+class _Es100PendingItem extends _PendingItem {
+  _Es100PendingItem(this.file, this.device, AppLocalizations l10n) : super.es100(file, l10n);
+
+  final Es100Download file;
+  final String device;
+}
+
 class _PendingItem {
   _PendingItem.es100(Es100Download file, AppLocalizations l)
       : start = file.started,
@@ -732,6 +756,43 @@ class _Row extends StatelessWidget {
   final OmiDateFormat dates;
   final bool home;
 
+  void _openDetails(BuildContext context, String headline) {
+    final sync = context.read<SyncProvider>();
+    final l10n = context.l10n;
+    final recording = item;
+    if (recording is! _Es100PendingItem) {
+      openOfflineSyncDetails(context, sync);
+      return;
+    }
+    showOmiSurfaceSheet<void>(
+      context: context,
+      surface: () => OmiColors.surface0,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(OmiSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.recordingDetails, style: OmiType.headline),
+              const SizedBox(height: OmiSpacing.sm),
+              if (headline.isNotEmpty) Text(headline),
+              Text('ES100 · ${recording.file.session} · ${recording.file.size} B'),
+              Text(recording.label),
+              OmiButton.tertiary(
+                label: l10n.deviceSettings,
+                onPressed: () async {
+                  Navigator.of(sheetContext).pop();
+                  if (context.mounted) await routeToPage(context, Es100DevicePage(deviceId: recording.device));
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -741,7 +802,7 @@ class _Row extends StatelessWidget {
       if (item.seconds > 0) OmiDuration.compact(item.seconds, l),
     ].join(' · ');
     final secondary = OmiType.subhead.copyWith(color: OmiColors.textTertiary);
-    return MergeSemantics(
+    final row = MergeSemantics(
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
         child: Padding(
@@ -772,6 +833,8 @@ class _Row extends StatelessWidget {
         ),
       ),
     );
+    if (!home) return row;
+    return InkWell(onTap: () => _openDetails(context, headline), child: row);
   }
 }
 
