@@ -11,6 +11,9 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:omi/backend/http/api/action_items.dart' as action_items_api;
 import 'package:omi/backend/schema/schema.dart';
+import 'package:omi/backend/http/api/conversations.dart';
+import 'package:omi/pages/conversation_detail/page.dart';
+import 'package:omi/utils/other/temp.dart';
 import 'package:omi/pages/action_items/task_delete_undo.dart';
 import 'package:omi/providers/action_items_provider.dart';
 import 'package:omi/ui/ui.dart';
@@ -26,11 +29,17 @@ Future<void> showActionItemFormSheet(
   BuildContext context, {
   ActionItemWithMetadata? actionItem,
   DateTime? defaultDueDate,
+  String? initialDescription,
   VoidCallback? onRefresh,
 }) {
   return showOmiEditSheet<void>(
     context: context,
-    builder: (_) => ActionItemFormSheet(actionItem: actionItem, defaultDueDate: defaultDueDate, onRefresh: onRefresh),
+    builder: (_) => ActionItemFormSheet(
+      actionItem: actionItem,
+      defaultDueDate: defaultDueDate,
+      initialDescription: initialDescription,
+      onRefresh: onRefresh,
+    ),
   );
 }
 
@@ -48,8 +57,9 @@ class ActionItemFormSheet extends StatefulWidget {
   final ActionItemWithMetadata? actionItem; // null for create, non-null for edit
   final VoidCallback? onRefresh;
   final DateTime? defaultDueDate; // Default due date for new items
+  final String? initialDescription;
 
-  const ActionItemFormSheet({super.key, this.actionItem, this.onRefresh, this.defaultDueDate});
+  const ActionItemFormSheet({super.key, this.actionItem, this.onRefresh, this.defaultDueDate, this.initialDescription});
 
   bool get isEditing => actionItem != null;
 
@@ -65,6 +75,32 @@ class _ActionItemFormSheetState extends State<ActionItemFormSheet> {
   late final DateTime? _initialDueDate;
   bool _isSaving = false;
   bool _saveFailed = false;
+  bool _loadingSource = false;
+
+  Future<void> _openRecording(String id, double? start, double? end) async {
+    FocusScope.of(context).unfocus();
+    setState(() => _loadingSource = true);
+    try {
+      final result = await getConversationByIdResult(id);
+      if (!mounted) return;
+      if (result.item case final recording?) {
+        await routeToPage(
+            context,
+            ConversationDetailPage(
+              conversation: recording,
+              initialSeekStart: start,
+              initialSeekEnd: end,
+              stopAtInitialSeekEnd: true,
+            ));
+      } else {
+        OmiFeedback.error(context, context.l10n.failedTryAgain);
+      }
+    } catch (_) {
+      if (mounted) OmiFeedback.error(context, context.l10n.failedTryAgain);
+    } finally {
+      if (mounted) setState(() => _loadingSource = false);
+    }
+  }
 
   @override
   void initState() {
@@ -75,7 +111,8 @@ class _ActionItemFormSheetState extends State<ActionItemFormSheet> {
       _isCompleted = widget.actionItem!.completed;
       _selectedDueDate = widget.actionItem!.dueAt;
     } else {
-      _textController = TextEditingController();
+      _textController =
+          TextEditingController(text: widget.initialDescription?.characters.take(_kTaskMaxLength).toString());
       _isCompleted = false;
       _selectedDueDate = widget.defaultDueDate;
     }
@@ -245,6 +282,9 @@ class _ActionItemFormSheetState extends State<ActionItemFormSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final task = widget.actionItem;
+    final source = task?.provenance?.where((ref) => ref.kind == 'conversation' && ref.scope == 'canonical').firstOrNull;
+    final recordingId = source?.id ?? task?.conversationId;
     return OmiEditSheet(
       title: widget.isEditing ? l10n.editActionItem : l10n.newTask,
       isDirty: _isDirty,
@@ -305,6 +345,13 @@ class _ActionItemFormSheetState extends State<ActionItemFormSheet> {
                 }
               },
             ),
+            if (recordingId != null)
+              TextButton.icon(
+                onPressed:
+                    _loadingSource ? null : () => _openRecording(recordingId, source?.startSeconds, source?.endSeconds),
+                icon: const Icon(Icons.graphic_eq_rounded),
+                label: Text(Localizations.localeOf(context).languageCode == 'zh' ? '回到录音来源' : 'Open source recording'),
+              ),
             const SizedBox(height: OmiSpacing.md),
             InkWell(
               onTap: _isSaving ? null : _openDateTimePicker,

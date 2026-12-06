@@ -238,6 +238,16 @@ def repair_contract(
     for section in repaired.get('sections') or []:
         section = dict(section)
         body = str(section.get('body_markdown') or '').strip()
+        original_bullets = [line.strip() for line in re.findall(r'^[ \t]*[-*+][ \t]+([^\n]+)$', body, re.MULTILINE)]
+        source_rows = section.get('bullet_sources') or []
+        bullet_sources = {}
+        for source in source_rows:
+            if not isinstance(source, Mapping):
+                continue
+            text = str(source.get('text') or '').strip()
+            refs = source.get('source_segment_ids') or []
+            if text in original_bullets and original_bullets.count(text) == 1:
+                bullet_sources[text] = list(dict.fromkeys(ref for ref in refs if ref in allowed))
         lines = []
         for line in body.splitlines():
             if not line.strip():
@@ -263,6 +273,14 @@ def repair_contract(
         if not lines:
             continue
         section['body_markdown'] = '\n'.join(lines)
+        final_bullets = [
+            line.strip() for line in re.findall(r'^[ \t]*[-*+][ \t]+([^\n]+)$', section['body_markdown'], re.MULTILINE)
+        ]
+        section['bullet_sources'] = [
+            {'text': text, 'source_segment_ids': bullet_sources[text]}
+            for text in final_bullets
+            if final_bullets.count(text) == 1 and text in bullet_sources and bullet_sources[text]
+        ]
         original = section.get('source_segment_ids') or []
         section['source_segment_ids'] = list(dict.fromkeys(ref for ref in original if ref in allowed))
         if section['source_segment_ids'] != original:

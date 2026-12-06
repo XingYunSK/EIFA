@@ -56,9 +56,11 @@ class BatchRecordingInfo {
   final String marker;
   bool get isWatch => marker.startsWith("omibatchwatch");
   bool get isOverflow => marker == "omibatchoverflow";
+  bool get isPhoneMic => marker == phoneBatchRecordingDevice || marker == phoneBatchAutoRecordingDevice;
   bool get holdForUser => marker == batchRecordingDevice || marker == phoneBatchRecordingDevice;
 
   final int timerStart;
+  final int timerStartMilliseconds;
   final BleAudioCodec codec;
   final int frameSize;
   final int sampleRate;
@@ -66,6 +68,7 @@ class BatchRecordingInfo {
   const BatchRecordingInfo({
     this.marker = batchRecordingDevice,
     required this.timerStart,
+    required this.timerStartMilliseconds,
     required this.codec,
     required this.frameSize,
     this.sampleRate = 16000,
@@ -79,7 +82,8 @@ class BatchRecordingInfo {
     final base = name.substring(0, name.length - 4); // strip ".bin"
     final ts = int.tryParse(base.split('_').last);
     if (ts == null) return null;
-    final timerStart = ts > 100000000000 ? ts ~/ 1000 : ts; // ms -> s
+    final timerStartMilliseconds = ts > 100000000000 ? ts : ts * 1000;
+    final timerStart = timerStartMilliseconds ~/ 1000;
 
     final fsMatch = RegExp(r'_fs(\d+)').firstMatch(name);
     final frameSize = fsMatch != null ? int.parse(fsMatch.group(1)!) : 160;
@@ -97,7 +101,12 @@ class BatchRecordingInfo {
     }
 
     return BatchRecordingInfo(
-        marker: name.split('_')[1], timerStart: timerStart, codec: codec, frameSize: frameSize, sampleRate: sampleRate);
+        marker: name.split('_')[1],
+        timerStart: timerStart,
+        timerStartMilliseconds: timerStartMilliseconds,
+        codec: codec,
+        frameSize: frameSize,
+        sampleRate: sampleRate);
   }
 
   /// Exact duration in seconds from the decoded frame count. Each length-prefixed

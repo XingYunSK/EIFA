@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:omi/backend/schema/message.dart';
 import 'package:omi/pages/chat/widgets/files_handler_widget.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/widgets/extensions/string.dart';
 import 'package:omi/widgets/text_selection_controls.dart';
@@ -9,8 +10,9 @@ import 'package:omi/widgets/text_selection_controls.dart';
 class HumanMessage extends StatelessWidget {
   final ServerMessage message;
   final Function(String)? onAskOmi;
+  final bool standalone;
 
-  const HumanMessage({super.key, required this.message, this.onAskOmi});
+  const HumanMessage({super.key, required this.message, this.onAskOmi, this.standalone = false});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +29,7 @@ class HumanMessage extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(left: 40),
+      padding: const EdgeInsetsDirectional.only(start: 40),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -59,11 +61,23 @@ class HumanMessage extends StatelessWidget {
             alignment: WrapAlignment.end,
             children: [
               Container(
-                decoration: BoxDecoration(color: OmiColors.messageSurface, borderRadius: OmiRadius.lgAll),
+                decoration: BoxDecoration(
+                  color: standalone ? HmColors.primaryFill : OmiColors.messageSurface,
+                  borderRadius: standalone
+                      ? const BorderRadiusDirectional.only(
+                          topStart: Radius.circular(OmiRadius.lg),
+                          topEnd: Radius.circular(OmiRadius.lg),
+                          bottomStart: Radius.circular(OmiRadius.lg),
+                          bottomEnd: Radius.circular(OmiRadius.sm),
+                        )
+                      : OmiRadius.lgAll,
+                ),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 child: SelectableText(
                   messageText.trimRight(),
-                  style: OmiType.callout.copyWith(height: 1.4),
+                  style: standalone
+                      ? HmType.body.copyWith(color: HmColors.primaryInk, fontWeight: FontWeight.w500, height: 1.45)
+                      : OmiType.callout.copyWith(height: 1.4),
                   contextMenuBuilder: (context, editableTextState) {
                     return omiSelectionMenuBuilder(context, editableTextState, (text) {
                       onAskOmi?.call(text);
@@ -73,6 +87,11 @@ class HumanMessage extends StatelessWidget {
               ),
             ],
           ),
+          if (standalone)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: OmiSpacing.xxs, end: OmiSpacing.xxs),
+              child: Text(OmiDateFormat.of(context).time(message.createdAt.toLocal()), style: HmType.caption),
+            ),
         ],
       ),
     );

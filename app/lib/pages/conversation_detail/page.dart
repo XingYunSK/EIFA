@@ -17,6 +17,9 @@ import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/conversation.dart';
 import 'package:omi/pages/chat/chat_route.dart';
 import 'package:omi/pages/chat/page.dart';
+import 'package:omi/pages/es100/health_page.dart';
+import 'package:omi/services/es100/health.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/pages/conversations/conversation_action_analytics.dart';
 import 'package:omi/pages/conversations/conversation_actions.dart';
 import 'package:omi/pages/paywall/value_moment_paywall.dart';
@@ -38,6 +41,7 @@ import 'package:omi/utils/analytics/analytics_manager.dart';
 import 'package:omi/utils/conversations/capture_groups.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:omi/utils/share_sheet.dart';
+import 'package:omi/utils/share_text_card.dart';
 import 'package:omi/widgets/conversation_bottom_bar.dart';
 import 'package:omi/widgets/extensions/string.dart';
 import 'conversation_detail_provider.dart';
@@ -53,6 +57,7 @@ import 'widgets/conversation_detail_header.dart';
 import 'widgets/conversation_detail_tabs.dart';
 import 'widgets/detail_search_bar.dart';
 import 'widgets/summary_tab.dart';
+import 'widgets/recording_state.dart';
 import 'widgets/ask_agent_sheet.dart';
 import 'widgets/share_to_contacts_sheet.dart';
 import 'widgets/summarized_apps_sheet.dart';
@@ -113,6 +118,13 @@ class ConversationDetailPage extends StatefulWidget {
   /// When set (e.g. from search match snippet), open transcript and play this moment.
   final double? initialSeekStart;
   final double? initialSeekEnd;
+  final bool stopAtInitialSeekEnd;
+
+  /// Resolve the health chart's recording-start marker after the transcript loads.
+  final bool playRecordingStartMarker;
+  final DateTime? recordingMarkerAt;
+  final Es100HealthController? health;
+  final List<ServerConversation> es100Chapters;
 
   const ConversationDetailPage({
     super.key,
@@ -122,6 +134,11 @@ class ConversationDetailPage extends StatefulWidget {
     this.initialTab,
     this.initialSeekStart,
     this.initialSeekEnd,
+    this.stopAtInitialSeekEnd = false,
+    this.playRecordingStartMarker = false,
+    this.recordingMarkerAt,
+    this.health,
+    this.es100Chapters = const [],
   });
 
   @override
@@ -138,7 +155,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
   ConversationTab selectedTab = ConversationTab.summary;
 
   // Callback to seek audio to transcript segment (start, end) in wall seconds
-  Future<void> Function(double start, double end)? _seekToSegmentCallback;
+  ConversationSegmentPlayer? _seekToSegmentCallback;
 
   // Page-owned playback state: the bar's player reports into it, the transcript
   // highlights and follows from it.
@@ -247,6 +264,30 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     _hasExplicitTabSelection = true;
     setState(() => selectedTab = ConversationTab.transcript);
     _controller?.animateTo(_transcriptTabIndex);
+    _showTranscriptContent();
+  }
+
+  final _recordingHeaderScroll = ScrollController();
+  Es100HealthController? _ownedHealth;
+
+  Es100HealthController? get _recordingHealth {
+    if (defaultTargetPlatform != TargetPlatform.iOS) return null;
+    return widget.health ?? (_ownedHealth ??= Es100HealthController());
+  }
+
+  void _showTranscriptContent() {
+    if (!_recordingHeaderScroll.hasClients) return;
+    final position = _recordingHeaderScroll.position;
+    if (!position.hasContentDimensions || position.pixels >= position.maxScrollExtent) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      position.jumpTo(position.maxScrollExtent);
+    } else {
+      unawaited(position.animateTo(
+        position.maxScrollExtent,
+        duration: const Duration(milliseconds: 230),
+        curve: Curves.easeOutCubic,
+      ));
+    }
   }
 
   /// Brings the Summary tab forward. A reprocess started elsewhere (the ⋯ menu on Transcript,
@@ -316,7 +357,9 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
 
       await provider.initConversation();
       _recordResultViewed(provider, identityEpoch);
-      if (_awaitsTranscript(provider.conversation)) {
+      final opened = provider.conversation;
+      if (_awaitsTranscript(opened) ||
+          (widget.playRecordingStartMarker && !opened.isLocked && opened.transcriptSegments.isEmpty)) {
         // Opened from a copy without its lines (a search hit, a locked-then-unlocked row): fetch the
         // full conversation and let the Transcript tab say it is loading, or offer Try Again.
         unawaited(
@@ -465,6 +508,8 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     focusOverviewField.dispose();
     _searchController.dispose();
     _searchFocusNode.dispose();
+    _recordingHeaderScroll.dispose();
+    _ownedHealth?.dispose();
     _playbackController.dispose();
     super.dispose();
   }
@@ -511,11 +556,28 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
   }
 
   Future<void> _maybePlayInitialSeek() async {
-    if (_didInitialSeek || !mounted) return;
-    final start = widget.initialSeekStart;
-    if (start == null || _seekToSegmentCallback == null) return;
+    if (_didInitialSeek || !mounted || _seekToSegmentCallback == null) return;
+    var start = widget.initialSeekStart;
+    var end = widget.initialSeekEnd;
+    var stopAtEnd = widget.stopAtInitialSeekEnd;
+    if (start == null && widget.playRecordingStartMarker) {
+      final conversation = _detailProvider.conversationOrNull;
+      final origin = conversation?.startedAt;
+      if (conversation == null || origin == null || !conversation.hasAudio()) return;
+      final markerMs = (widget.recordingMarkerAt ?? conversation.occurredAt).difference(origin).inMilliseconds;
+      final segment = conversation.transcriptSegments.where((segment) {
+        return segment.start.isFinite &&
+            segment.end.isFinite &&
+            (segment.start * 1000).round() <= markerMs &&
+            (segment.end * 1000).round() > markerMs;
+      }).firstOrNull;
+      if (segment == null) return;
+      start = segment.start;
+      end = segment.end;
+      stopAtEnd = true;
+    }
+    if (start == null) return;
     _didInitialSeek = true;
-    final end = widget.initialSeekEnd ?? start;
     if (selectedTab != ConversationTab.transcript) {
       setState(() {
         selectedTab = ConversationTab.transcript;
@@ -523,7 +585,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
       _controller?.animateTo(_transcriptTabIndex);
     }
     try {
-      await _seekToSegmentCallback!(start, end);
+      await _seekToSegmentCallback!(start, end ?? start, stopAtEnd: stopAtEnd);
       if (mounted) HapticFeedback.lightImpact();
     } catch (_) {
       // Audio may be unavailable offline; search still opened the transcript tab.
@@ -561,6 +623,72 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
           conversation: target,
           isFromOnboarding: widget.isFromOnboarding,
           initialTab: selectedTab,
+          health: widget.health,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openEs100Chapters(ServerConversation conversation) async {
+    final members = widget.es100Chapters.isEmpty ? [conversation] : widget.es100Chapters;
+    final chapters = <({ServerConversation member, double start, String title})>[];
+    for (final original in members) {
+      final member = original.id == conversation.id ? conversation : original;
+      final segments = member.transcriptSegments;
+      if (segments.isEmpty) {
+        chapters.add((member: member, start: 0, title: member.structured.title));
+        continue;
+      }
+      final ordered = [...segments]..sort((a, b) => a.start.compareTo(b.start));
+      double? lastEnd;
+      for (final segment in ordered) {
+        if (segment.text.trim().isEmpty || segment.start < 0 || segment.end < segment.start) continue;
+        if (lastEnd == null || segment.start - lastEnd >= 120) {
+          chapters.add((member: member, start: segment.start, title: segment.text.trim()));
+        }
+        if (lastEnd == null || segment.end > lastEnd) lastEnd = segment.end;
+      }
+      if (lastEnd == null) chapters.add((member: member, start: 0, title: member.structured.title));
+    }
+    final selection = await showOmiSheet<int>(
+      context: context,
+      title: context.l10n.recordingDetails,
+      builder: (sheetContext) => ListView.builder(
+        shrinkWrap: true,
+        itemCount: chapters.length,
+        itemBuilder: (_, index) {
+          final chapter = chapters[index];
+          final origin = chapter.member.startedAt ?? chapter.member.occurredAt;
+          final time = origin.add(Duration(milliseconds: (chapter.start * 1000).round()));
+          return HmRow(
+            title: chapter.title,
+            subtitle: OmiDateFormat.of(sheetContext).time(time.toLocal()),
+            onTap: () => Navigator.pop(sheetContext, index),
+          );
+        },
+      ),
+    );
+    if (!mounted || selection == null) return;
+    final chapter = chapters[selection];
+    if (chapter.member.id == conversation.id) {
+      _openTranscriptTab();
+      final play = _seekToSegmentCallback;
+      if (play != null) {
+        await play(chapter.start, chapter.start);
+      } else {
+        OmiFeedback.info(context, context.l10n.playbackAudioUnavailable);
+      }
+      return;
+    }
+    Navigator.pushReplacement(
+      context,
+      omiPageRoute(
+        builder: (_) => ConversationDetailPage(
+          conversation: chapter.member,
+          initialTab: ConversationTab.transcript,
+          initialSeekStart: chapter.start,
+          health: widget.health,
+          es100Chapters: members,
         ),
       ),
     );
@@ -618,6 +746,18 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
       case 'download_audio':
         await _downloadAudio(context, provider);
         break;
+      case 'share_summary_card':
+        final summary = provider.getDisplayedSummarySelection().content;
+        try {
+          await shareTextCard(context,
+              title: provider.conversation.structured.title,
+              text: summary,
+              filename: 'recording-summary',
+              origin: shareSheetOrigin(_shareButtonKey));
+        } catch (_) {
+          if (context.mounted) OmiFeedback.error(context, context.l10n.somethingWentWrongTryAgain);
+        }
+        break;
       case 'test_prompt':
         routeToPage(context, TestPromptsPage(conversation: provider.conversation));
         break;
@@ -641,8 +781,9 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
       case 'rename':
         final controller = provider.titleController;
         provider.titleFocusNode?.requestFocus();
-        if (controller != null)
+        if (controller != null) {
           controller.selection = TextSelection(baseOffset: 0, extentOffset: controller.text.length);
+        }
         break;
       case 'move_to_folder':
         await showConversationFolderSheet(context, provider.conversation, source: 'detail_page_menu');
@@ -982,6 +1123,12 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
         iconWidget: const FaIcon(FontAwesomeIcons.clone, size: 16),
         onTap: () => _handleMenuSelection(context, 'copy_summary', provider),
       ),
+      if (defaultTargetPlatform == TargetPlatform.iOS && provider.getDisplayedSummarySelection().content.isNotEmpty)
+        PullDownMenuItem(
+          title: Localizations.localeOf(context).languageCode == 'zh' ? '分享纪要卡片' : 'Share summary card',
+          iconWidget: const FaIcon(FontAwesomeIcons.image, size: 16),
+          onTap: () => _handleMenuSelection(context, 'share_summary_card', provider),
+        ),
       if (provider.conversation.hasAudio())
         PullDownMenuItem(
           title: l10n.shareAudio,
@@ -1023,10 +1170,18 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
   void _openAskOmi(ConversationDetailProvider provider) {
     trackConversationAction(ConversationActionAction.askOmi, ConversationActionSurface.detailBody);
     final convo = provider.conversation;
+    final selectedId = selectedTab == ConversationTab.transcript ? _playbackController.currentSegmentId : null;
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
     openChatSheet(
       context,
       ChatPage(
-        initialChatContext: ChatPageContext(type: 'conversation', id: convo.id, title: convo.structured.title),
+        initialDraft: selectedId == null ? null : (zh ? '请解释这段录音' : 'Explain this recording excerpt'),
+        initialChatContext: ChatPageContext(
+          type: 'conversation',
+          id: convo.id,
+          title: convo.structured.title,
+          segmentIds: selectedId == null ? const [] : [selectedId],
+        ),
       ),
     );
   }
@@ -1113,6 +1268,12 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
 
   @override
   Widget build(BuildContext context) {
+    final health = _recordingHealth;
+    if (health == null) return _buildDetail(context);
+    return ListenableBuilder(listenable: health, builder: (context, _) => _buildDetail(context));
+  }
+
+  Widget _buildDetail(BuildContext context) {
     // Empty shell on first build (before initState's setCachedConversation
     // post-frame); after init, an unresolved conversation pops the route.
     final detailProvider = context.watch<ConversationDetailProvider>();
@@ -1133,6 +1294,59 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     final hasBar = conversation.transcriptSegments.isNotEmpty ||
         conversation.photos.isNotEmpty ||
         conversation.externalIntegration != null;
+    final health = _recordingHealth;
+    if (health != null && !conversation.isLocked) {
+      final window = Es100HealthController.recordingWindow(conversation);
+      final start = window?.start ?? conversation.occurredAt.toLocal();
+      final end = window?.end;
+      final nextDay = DateTime(start.year, start.month, start.day + 1);
+      final lastDay = end != null && !DateUtils.isSameDay(start, end) ? end : null;
+      final startThrough = lastDay == null ? end : nextDay;
+      if (health.needsDay(start, through: startThrough) ||
+          (lastDay != null && health.needsDay(lastDay, through: end))) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          health.ensureDay(start, through: startThrough);
+          if (lastDay != null) health.ensureDay(lastDay, through: end);
+        });
+      }
+    }
+    final heart = health?.samplesDuring(conversation, Es100HealthMetric.heart) ?? const <Es100HealthSample>[];
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
+    final inlinePlayer = ios && !conversation.isLocked && conversation.hasAudio();
+    if (widget.playRecordingStartMarker && !_didInitialSeek && conversation.transcriptSegments.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _maybePlayInitialSeek());
+    }
+    void seekReady(ConversationSegmentPlayer seekFunction) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        setState(() => _seekToSegmentCallback = seekFunction);
+        _maybePlayInitialSeek();
+      });
+    }
+
+    void onAudioInteraction() {
+      if (mounted && !_reviewInterrupted) setState(() => _reviewInterrupted = true);
+    }
+
+    final title = ConversationDetailHeader(onOpenRecordings: _openRecordings);
+    final tabs = ConversationDetailTabs(
+      controller: _controller!,
+      onTap: (index) {
+        _hasExplicitTabSelection = true;
+        if (index == _transcriptTabIndex) _showTranscriptContent();
+      },
+      segmented: ios,
+    );
+    final recordingState = ios && health != null
+        ? RecordingState(
+            conversation: conversation,
+            health: health,
+            heart: heart,
+            playback: _playbackController,
+            onPlay: (segment) => _seekToSegmentCallback?.call(segment.start, segment.end, stopAtEnd: true),
+          )
+        : null;
 
     return MessageListener<ConversationDetailProvider>(
       showError: (error) {
@@ -1172,10 +1386,14 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
       },
       child: Scaffold(
         key: scaffoldKey,
+        backgroundColor: ios ? HmColors.recordingPage : null,
         extendBody: true,
         appBar: AppBar(
+          backgroundColor: ios ? HmColors.recordingPage : null,
           automaticallyImplyLeading: false,
-          leading: const Center(child: OmiBackButton.circled()),
+          leading: ios
+              ? Center(child: OmiBackButton(color: HmColors.recordingLink))
+              : const Center(child: OmiBackButton.circled()),
           // No title: the tab bar below already names the active view, so a
           // header label only crowds the row with the back button and actions.
           // _getTabTitle still backs the `active_tab` search analytics property.
@@ -1194,71 +1412,114 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
                 // gesture here: a sideways swipe moves between the tabs, never to another
                 // conversation (D2), and the iOS edge swipe always goes back.
                 onTap: _closeSearchIfEmpty,
-                child: Column(
-                  children: [
-                    // Title and facts, shared by both tabs (#17297), then the tab row (v3).
-                    ConversationDetailHeader(onOpenRecordings: _openRecordings),
-                    if (conversation.processingDeferred)
-                      const Padding(padding: EdgeInsets.all(OmiSpacing.xs), child: ProcessingDeferredMarker()),
-                    ConversationDetailTabs(controller: _controller!, onTap: (_) => _hasExplicitTabSelection = true),
-                    ConversationActivityStrip(summaryTabVisible: selectedTab == ConversationTab.summary),
-                    Expanded(
-                      // Each tab owns the page's side margin, so a section can scroll edge to edge
-                      // (the Summary tab's screenshot strip) instead of clipping at the margin.
-                      child: TabBarView(
-                        controller: _controller,
-                        children: [
-                          SummaryTab(
-                            onOpenSource: (id) {
-                              final segments = detailProvider.conversation.transcriptSegments;
-                              final segment = segments.where((segment) => segment.id == id).firstOrNull;
-                              if (segment == null) return;
-                              _hasExplicitTabSelection = true;
-                              setState(() => selectedTab = ConversationTab.transcript);
+                child: Builder(builder: (context) {
+                  final content = TabBarView(
+                    controller: _controller,
+                    children: [
+                      SummaryTab(
+                        onOpenSource: (id) async {
+                          final segments = detailProvider.conversation.transcriptSegments;
+                          final segment = segments.where((segment) => segment.id == id).firstOrNull;
+                          if (segment == null) return;
+                          _playbackController.updateSegments(segments);
+                          final play = _seekToSegmentCallback;
+                          if (defaultTargetPlatform == TargetPlatform.iOS && play != null) {
+                            await play(segment.start, segment.end, stopAtEnd: true);
+                          } else {
+                            _openTranscriptTab();
+                            _playbackController.seek(segment.start, strict: true);
+                          }
+                        },
+                        reviewEnabled: !widget.isFromOnboarding &&
+                            widget.initialSeekStart == null &&
+                            !widget.playRecordingStartMarker &&
+                            selectedTab == ConversationTab.summary &&
+                            !_controller!.indexIsChanging &&
+                            !_isSearching &&
+                            !_isSharing &&
+                            !_isDownloadingAudio &&
+                            !_reviewInterrupted,
+                        searchQuery: _searchQuery,
+                        currentResultIndex: getCurrentResultIndexForHighlighting(),
+                        onTapWhenSearchEmpty: _closeSearchIfEmpty,
+                        onOpenTranscript: _openTranscriptTab,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
+                        child: TranscriptWidgets(
+                          searchQuery: _searchQuery,
+                          currentResultIndex: getCurrentResultIndexForHighlighting(),
+                          onTapWhenSearchEmpty: _closeSearchIfEmpty,
+                          heartSamples: heart,
+                          recordingStartedAt: conversation.startedAt,
+                          detailCardLayout: ios,
+                          onSegmentTap: (segment) async {
+                            if (selectedTab != ConversationTab.transcript) {
+                              setState(() {
+                                selectedTab = ConversationTab.transcript;
+                              });
                               _controller!.animateTo(_transcriptTabIndex);
-                              _playbackController.updateSegments(segments);
-                              _playbackController.seek(segment.start, strict: true);
-                            },
-                            reviewEnabled: !widget.isFromOnboarding &&
-                                widget.initialSeekStart == null &&
-                                selectedTab == ConversationTab.summary &&
-                                !_controller!.indexIsChanging &&
-                                !_isSearching &&
-                                !_isSharing &&
-                                !_isDownloadingAudio &&
-                                !_reviewInterrupted,
-                            searchQuery: _searchQuery,
-                            currentResultIndex: getCurrentResultIndexForHighlighting(),
-                            onTapWhenSearchEmpty: _closeSearchIfEmpty,
-                            onOpenTranscript: _openTranscriptTab,
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
-                            child: TranscriptWidgets(
-                              searchQuery: _searchQuery,
-                              currentResultIndex: getCurrentResultIndexForHighlighting(),
-                              onTapWhenSearchEmpty: _closeSearchIfEmpty,
-                              onSegmentTap: (segment) async {
-                                if (selectedTab != ConversationTab.transcript) {
-                                  setState(() {
-                                    selectedTab = ConversationTab.transcript;
-                                  });
-                                  _controller!.animateTo(_transcriptTabIndex);
-                                }
+                            }
 
-                                // Seek to segment start; playback keeps running past the segment end.
-                                if (_seekToSegmentCallback != null) {
-                                  await _seekToSegmentCallback!(segment.start, segment.end);
-                                }
-                              },
-                              playbackController: _playbackController,
+                            // Seek to segment start; playback keeps running past the segment end.
+                            if (_seekToSegmentCallback != null) {
+                              await _seekToSegmentCallback!(segment.start, segment.end);
+                            }
+                          },
+                          playbackController: _playbackController,
+                        ),
+                      ),
+                    ],
+                  );
+                  final deferred = conversation.processingDeferred
+                      ? const Padding(padding: EdgeInsets.all(OmiSpacing.xs), child: ProcessingDeferredMarker())
+                      : null;
+                  final activity = ConversationActivityStrip(summaryTabVisible: selectedTab == ConversationTab.summary);
+                  if (!ios) {
+                    return Column(
+                        children: [title, if (deferred != null) deferred, tabs, activity, Expanded(child: content)]);
+                  }
+                  return NestedScrollView(
+                    controller: _recordingHeaderScroll,
+                    headerSliverBuilder: (context, _) => [
+                      SliverToBoxAdapter(child: title),
+                      if (!conversation.isLocked &&
+                          conversation.source == ConversationSource.es100 &&
+                          (widget.es100Chapters.length > 1 ||
+                              conversation.transcriptSegments.any((segment) => segment.start >= 120)))
+                        SliverToBoxAdapter(
+                          child: HmRow(
+                            title: context.l10n.recordingDetails,
+                            onTap: () => _openEs100Chapters(conversation),
+                          ),
+                        ),
+                      if (deferred != null) SliverToBoxAdapter(child: deferred),
+                      if (recordingState != null || inlinePlayer)
+                        SliverPadding(
+                          padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
+                          sliver: SliverToBoxAdapter(
+                            child: Column(
+                              children: [
+                                if (recordingState != null) recordingState,
+                                if (inlinePlayer)
+                                  ConversationBottomBar(
+                                    key: ValueKey(('recording-player', conversation.id)),
+                                    mode: ConversationBottomBarMode.recordingDetailPlayer,
+                                    selectedTab: selectedTab,
+                                    conversation: conversation,
+                                    heart: heart,
+                                    playbackController: _playbackController,
+                                    onAudioInteraction: onAudioInteraction,
+                                    onSeekFunctionReady: seekReady,
+                                  ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                        ),
+                    ],
+                    body: Column(children: [tabs, activity, Expanded(child: content)]),
+                  );
+                }),
               ),
 
               // Floating bottom bar — hidden while keyboard is up (e.g. inline summary edit). The page
@@ -1277,33 +1538,14 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
                   left: 0,
                   right: 0,
                   child: ConversationBottomBar(
-                    onAudioInteraction: () {
-                      if (mounted && !_reviewInterrupted) setState(() => _reviewInterrupted = true);
-                    },
+                    onAudioInteraction: onAudioInteraction,
                     mode: ConversationBottomBarMode.detail,
                     onAskOmi: () => _openAskOmi(detailProvider),
                     selectedTab: selectedTab,
-                    conversation: conversation,
+                    conversation: inlinePlayer ? null : conversation,
                     hasSegments: hasBar,
-                    playbackController: _playbackController,
-                    onSeekFunctionReady: (seekFunction) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted) {
-                          setState(() {
-                            _seekToSegmentCallback = seekFunction;
-                          });
-                          _maybePlayInitialSeek();
-                        }
-                      });
-                    },
-                    onTabSelected: (tab) {
-                      _hasExplicitTabSelection = true;
-                      final index = _indexForTab(tab);
-                      if (index < _controller!.length) _controller!.animateTo(index);
-                    },
-                    onStopPressed: () {
-                      // Empty since we don't show the stop button in detail mode
-                    },
+                    playbackController: inlinePlayer ? null : _playbackController,
+                    onSeekFunctionReady: inlinePlayer ? null : seekReady,
                   ),
                 ),
 

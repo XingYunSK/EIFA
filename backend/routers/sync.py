@@ -284,6 +284,32 @@ async def _offer_shadow_upload(**kwargs) -> None:
 
 router = APIRouter(route_class=MultipartMaxPartSizeRoute, dependencies=[Depends(sync_stage.require_http_stage)])
 router.include_router(coverage_router)
+_LOCAL_WORKER_STARTED_AT = time.time()
+
+
+def _local_inline_backfill_enabled() -> bool:
+    return (
+        os.getenv('OMI_ENV_STAGE') == 'local'
+        and os.getenv('OMI_HARNESS_INLINE_BACKFILL') == '1'
+        and bool(os.getenv('FIREBASE_AUTH_EMULATOR_HOST'))
+        and local_storage_root_from_env() is not None
+    )
+
+
+def _owns_stale_job_recovery(job: dict) -> bool:
+    if job.get('dispatch_mode') == 'cloud_tasks':
+        return True
+    started_at = job.get('started_at')
+    # The single-worker local harness can prove a previous process is gone.
+    # Still take the run lease before changing the job or its retry claim.
+    return (
+        job.get('dispatch_mode') == 'inline'
+        and job.get('created_stage') == 'local'
+        and job.get('lane') == SyncLane.BACKFILL.value
+        and _local_inline_backfill_enabled()
+        and isinstance(started_at, (int, float))
+        and 0 < started_at < _LOCAL_WORKER_STARTED_AT
+    )
 
 
 @router.post('/v2/sync-capture-manifest', response_model=SyncCaptureManifestResponse)
@@ -780,10 +806,7 @@ async def sync_local_files_v2(
     local_backfill_dispatch = (
         lane_decision.lane == SyncLane.BACKFILL
         and not cloud_tasks_dispatch_enabled
-        and os.getenv('OMI_ENV_STAGE') == 'local'
-        and os.getenv('OMI_HARNESS_INLINE_BACKFILL') == '1'
-        and bool(os.getenv('FIREBASE_AUTH_EMULATOR_HOST'))
-        and local_storage_root_from_env() is not None
+        and _local_inline_backfill_enabled()
     )
 
     # Create job_id early so we have it for the directory
@@ -1555,17 +1578,16 @@ def get_sync_job_status(job_id: str, uid: str = Depends(auth.get_current_user_ui
     # A stale state can only be finalized by the holder of the same run lease
     # as Cloud Tasks/inline execution. Re-read after acquiring it so an active
     # worker can never be failed by a concurrent status poll.
-    # Inline work can include executor leaves that outlive coordinator
-    # cancellation. Do not let a polling read become a competing terminal
-    # owner: retained client audio remains recoverable if the inline worker
-    # dies, and only Cloud Tasks jobs use the owned stale finalizer.
+    # Inline executor leaves can outlive coordinator cancellation. Outside
+    # the single-worker local harness, the polling route cannot prove those
+    # leaves are gone and leaves inline recovery to the retained client audio.
     fence_mode = get_sync_ledger_fence_mode()
     job_uses_fence = sync_job_uses_ledger_fence(job)
     if (
         fence_mode is not SyncLedgerFenceMode.STANDBY
         and not (job_uses_fence and fence_mode is not SyncLedgerFenceMode.ACTIVE)
         and is_sync_job_stale(job)
-        and job.get('dispatch_mode') == 'cloud_tasks'
+        and _owns_stale_job_recovery(job)
     ):
         acquire_stale_lock = try_acquire_sync_job_run_lock if job_uses_fence else try_acquire_job_run_lock
         stale_lock_token = acquire_stale_lock(job_id)
@@ -1575,7 +1597,7 @@ def get_sync_job_status(job_id: str, uid: str = Depends(auth.get_current_user_ui
                 if (
                     locked_job
                     and locked_job.get('uid') == uid
-                    and locked_job.get('dispatch_mode') == 'cloud_tasks'
+                    and _owns_stale_job_recovery(locked_job)
                     and is_sync_job_stale(locked_job)
                 ):
                     locked_job_uses_fence = sync_job_uses_ledger_fence(locked_job)

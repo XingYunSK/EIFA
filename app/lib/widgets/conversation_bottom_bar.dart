@@ -14,6 +14,9 @@ import 'package:omi/backend/http/api_result.dart';
 import 'package:omi/backend/schema/conversation.dart';
 import 'package:omi/backend/schema/transcript_segment.dart';
 import 'package:omi/l10n/app_localizations.dart';
+import 'package:omi/pages/es100/health_charts.dart';
+import 'package:omi/services/es100/health.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/utils/analytics/analytics_manager.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/audio/audio_timeline_mapper.dart';
@@ -26,6 +29,7 @@ import 'package:omi/widgets/home_bottom_bar.dart' show kAskOmiGlyph;
 enum ConversationBottomBarMode {
   recording, // During active recording (no summary icon)
   detail, // For viewing completed conversations
+  recordingDetailPlayer,
 }
 
 /// The conversation page's tabs, in no particular order (the page owns the order).
@@ -58,14 +62,17 @@ List<double> speechLevels(List<TranscriptSegment> segments, int count, {double? 
   return [for (final level in levels) level.clamp(0.0, 1.0)];
 }
 
+typedef ConversationSegmentPlayer = Future<void> Function(double start, double end, {bool stopAtEnd});
+
 class ConversationBottomBar extends StatefulWidget {
   final ConversationBottomBarMode mode;
   final ConversationTab selectedTab;
-  final Function(ConversationTab) onTabSelected;
-  final VoidCallback onStopPressed;
+  final ValueChanged<ConversationTab>? onTabSelected;
+  final VoidCallback? onStopPressed;
   final bool hasSegments;
   final ServerConversation? conversation;
-  final Function(Future<void> Function(double start, double end))? onSeekFunctionReady;
+  final List<Es100HealthSample> heart;
+  final ValueChanged<ConversationSegmentPlayer>? onSeekFunctionReady;
   final VoidCallback? onAudioInteraction;
 
   /// Opens Ask Omi about this conversation; the detail bar's Ask button and Ask Omi bar.
@@ -82,10 +89,11 @@ class ConversationBottomBar extends StatefulWidget {
     super.key,
     required this.mode,
     required this.selectedTab,
-    required this.onTabSelected,
-    required this.onStopPressed,
+    this.onTabSelected,
+    this.onStopPressed,
     this.hasSegments = true,
     this.conversation,
+    this.heart = const [],
     this.onSeekFunctionReady,
     this.onAudioInteraction,
     this.onAskOmi,
@@ -111,6 +119,9 @@ class _UrlsRequestFailed implements Exception {
 class _ConversationBottomBarState extends State<ConversationBottomBar> {
   // Audio player for inline controls, created once a playback plan resolves.
   AudioPlayer? _audioPlayer;
+  double _playbackRate = 1;
+  (double, double)? _requestedClip;
+  double? _clipArtifactEnd;
   bool _isAudioLoading = false;
   bool _isAudioInitialized = false;
   Completer<bool>? _initCompleter;
@@ -276,6 +287,8 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
   /// ranges; a retry of the same conversation keeps its inline error until
   /// the fresh fetch answers.
   void _teardownPlayer({bool report = true, bool newConversation = false}) {
+    _clipArtifactEnd = null;
+    if (newConversation) _requestedClip = null;
     _loadGeneration++;
     _seekGeneration++;
     _loadLabelTimer?.cancel();
@@ -374,6 +387,9 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
   Future<void> _seekWall(double wallSeconds, {required bool play, required bool strict}) async {
     widget.onAudioInteraction?.call();
     final generation = ++_seekGeneration;
+    final clip = _requestedClip;
+    _requestedClip = null;
+    _clipArtifactEnd = null;
     if (!_isAudioInitialized && !await _initAudioIfNeeded()) return;
     if (!mounted || _audioPlayer == null || generation != _seekGeneration) return;
 
@@ -408,6 +424,10 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
     if (!mounted || _audioPlayer == null || generation != _seekGeneration) return;
     if (controller != null && intent != controller.intentGeneration) return;
     controller?.clearPending();
+    if (clip != null && play && clip.$1 == wallSeconds) {
+      final end = mapper.wallToArtifact(clip.$2);
+      if (end > artifact) _clipArtifactEnd = end;
+    }
 
     if (play && !_effectivePlaying) {
       PlatformManager.instance.analytics.audioPlaybackStarted(
@@ -425,13 +445,16 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
     }
   }
 
-  /// Seek to a transcript segment and play from there (unbounded).
+  /// Seek to a transcript segment, with an optional end for a cited excerpt.
   ///
   /// Uses strict wall→playback mapping (no gap-snap) so a segment whose start
   /// falls in a collapsed inter-part gap does not jump into a later span
   /// (#4471). Works on the dense conversation artifact and on a part playlist
   /// whose parts carry their start times; otherwise playback is unavailable.
-  Future<void> seekToTranscriptSegment(double segmentStartSeconds, double segmentEndSeconds) async {
+  Future<void> seekToTranscriptSegment(double segmentStartSeconds, double segmentEndSeconds,
+      {bool stopAtEnd = false}) async {
+    _requestedClip =
+        stopAtEnd && segmentEndSeconds > segmentStartSeconds ? (segmentStartSeconds, segmentEndSeconds) : null;
     final conversationId = widget.conversation?.id ?? '';
     final mapper = _timelineMapper;
     final mapped = mapper?.wallToArtifactStrict(segmentStartSeconds);
@@ -620,6 +643,7 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
               ),
         preload: true,
       );
+      if (_playbackRate != 1) await player.setSpeed(_playbackRate);
     } catch (e) {
       Logger.debug('Audio load failed for ${conversation.id}: $e');
       if (mounted && generation == _loadGeneration) {
@@ -667,6 +691,12 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
       final combined = _getCombinedPosition(player.currentIndex, position);
       _artifactPosition.value = combined.inMilliseconds / 1000;
       _reportWallPosition(combined);
+      if (_clipArtifactEnd case final end? when _effectivePlaying && combined.inMilliseconds >= end * 1000) {
+        _clipArtifactEnd = null;
+        unawaited(player.pause().catchError((Object error) {
+          if (identical(player, _audioPlayer)) _setFailure(_AudioFailure.loadFailed);
+        }));
+      }
     });
     _playerStateSubscription = player.playerStateStream.listen((state) {
       if (!identical(player, _audioPlayer)) return;
@@ -867,6 +897,9 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
   }
 
   Widget _buildBottomBar(BuildContext context) {
+    if (widget.mode == ConversationBottomBarMode.recordingDetailPlayer) {
+      return _buildPlayer();
+    }
     if (widget.mode == ConversationBottomBarMode.recording) {
       return _buildRecordingBar();
     }
@@ -901,7 +934,7 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
             _buildCircularButton(
               icon: FontAwesomeIcons.solidComments,
               isSelected: widget.selectedTab == ConversationTab.transcript,
-              onTap: () => widget.onTabSelected(ConversationTab.transcript),
+              onTap: () => widget.onTabSelected?.call(ConversationTab.transcript),
               semanticLabel: context.l10n.transcript,
             ),
             const SizedBox(width: 8),
@@ -947,7 +980,9 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
 
   /// "Ask Omi", centred in a full-width 56 pt capsule.
   Widget _buildAskBar(BuildContext context) {
-    final label = context.l10n.askOmi;
+    final label = Theme.of(context).platform == TargetPlatform.iOS
+        ? (Localizations.localeOf(context).languageCode == 'zh' ? '问问 Hollamuse' : 'Ask Hollamuse')
+        : context.l10n.askOmi;
     return Semantics(
       button: true,
       label: label,
@@ -961,7 +996,18 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
           child: InkWell(
             borderRadius: OmiRadius.pillAll,
             onTap: _askOmi,
-            child: Center(child: Text(label, style: OmiType.headline)),
+            child: Center(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (Theme.of(context).platform == TargetPlatform.iOS) ...[
+                    const _HollamuseOrb(),
+                    const SizedBox(width: OmiSpacing.xs),
+                  ],
+                  Flexible(child: Text(label, style: OmiType.headline)),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -987,7 +1033,11 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
             onTap: _askOmi,
             child: SizedBox.square(
               dimension: 56,
-              child: Center(child: FaIcon(kAskOmiGlyph, size: 20, color: OmiColors.onAccent)),
+              child: Center(
+                child: Theme.of(context).platform == TargetPlatform.iOS
+                    ? const _HollamuseOrb()
+                    : FaIcon(kAskOmiGlyph, size: 20, color: OmiColors.onAccent),
+              ),
             ),
           ),
         ),
@@ -1000,18 +1050,52 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
   /// scroll, Try Again after an inline failure.
   Widget _buildPlayer() {
     final controller = widget.playbackController;
-    final player = Container(
-      height: 56,
-      padding: const EdgeInsetsDirectional.only(start: 4, end: OmiSpacing.md),
-      decoration: _barDecoration,
-      child: Row(
-        children: [
-          _buildPlayPauseButton(),
-          const SizedBox(width: 8),
-          Expanded(child: _buildWaveform()),
-        ],
+    final inline = widget.mode == ConversationBottomBarMode.recordingDetailPlayer;
+    final speed = PopupMenuButton<double>(
+      tooltip: '${_playbackRate.toStringAsFixed(1)}×',
+      initialValue: _playbackRate,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: kOmiMinTapTarget, minHeight: kOmiMinTapTarget),
+        child: Center(
+          child: DecoratedBox(
+            decoration: inline
+                ? BoxDecoration(color: HmColors.primarySoft, borderRadius: OmiRadius.mdAll)
+                : const BoxDecoration(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.xs, vertical: OmiSpacing.xxs),
+              child: Text('${_playbackRate.toStringAsFixed(1)}×',
+                  style: HmType.caption.copyWith(color: inline ? HmColors.recordingLink : null)),
+            ),
+          ),
+        ),
       ),
+      onSelected: (rate) async {
+        try {
+          await _audioPlayer?.setSpeed(rate);
+          if (mounted) setState(() => _playbackRate = rate);
+        } catch (_) {
+          if (mounted) OmiFeedback.error(context, context.l10n.failedTryAgain);
+        }
+      },
+      itemBuilder: (_) => [
+        for (final rate in [1.0, 1.5, 2.0]) PopupMenuItem(value: rate, child: Text('${rate.toStringAsFixed(1)}×')),
+      ],
     );
+    final player = inline
+        ? _buildRecordingDetailPlayer(speed)
+        : Container(
+            height: 56,
+            padding: const EdgeInsetsDirectional.only(start: 4, end: OmiSpacing.md),
+            decoration: _barDecoration,
+            child: Row(
+              children: [
+                _buildPlayPauseButton(),
+                const SizedBox(width: 8),
+                Expanded(child: _buildWaveform()),
+                if (Theme.of(context).platform == TargetPlatform.iOS) speed,
+              ],
+            ),
+          );
     if (controller == null && _failure == null) return player;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -1055,14 +1139,55 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
     );
   }
 
+  Widget _buildRecordingDetailPlayer(Widget speed) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final origin = widget.conversation?.startedAt;
+    final peak = widget.heart.isEmpty ? null : widget.heart.reduce((a, b) => a.value >= b.value ? a : b);
+    return HmCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ExcludeSemantics(child: Icon(Icons.favorite_rounded, size: 14, color: HmColors.recordingPeak)),
+                  const SizedBox(width: OmiSpacing.xs),
+                  Flexible(
+                    child: Text(zh ? '录音与心率变化' : 'Recording and heart rate', style: HmType.secondary),
+                  ),
+                ],
+              ),
+              if (peak != null && origin != null)
+                TextButton(
+                  onPressed: () =>
+                      widget.playbackController?.seek(peak.timestamp - origin.millisecondsSinceEpoch / 1000),
+                  child: Text(
+                    // omi-ux-allow: hardcoded-text -- bilingual label names the selected heart-rate peak
+                    '${zh ? '峰值' : 'Peak'} ${OmiDateFormat.of(context).time(DateTime.fromMillisecondsSinceEpoch(peak.timestamp * 1000))} · ${peak.value} BPM ↗',
+                    style: HmType.secondary.copyWith(color: HmColors.recordingPeak, fontWeight: FontWeight.w600),
+                  ),
+                ),
+            ],
+          ),
+          _buildWaveform(speed: speed, playPause: _buildPlayPauseButton(), peak: peak),
+        ],
+      ),
+    );
+  }
+
   /// Play/pause: a 40 pt circle in the primary ink, labelled for screen readers.
   Widget _buildPlayPauseButton() {
+    final inline = widget.mode == ConversationBottomBarMode.recordingDetailPlayer;
     Widget button(bool isPlaying) => OmiIconButton.filled(
           icon: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 22),
           label: isPlaying ? context.l10n.pause : context.l10n.play,
-          diameter: 40,
-          fillColor: OmiColors.accent,
-          color: OmiColors.onAccent,
+          diameter: inline ? 44 : 40,
+          fillColor: inline ? HmColors.recordingSelection : OmiColors.accent,
+          color: inline ? Colors.black87 : OmiColors.onAccent,
           onPressed: _togglePlayPause,
         );
     const loading = SizedBox.square(
@@ -1091,7 +1216,7 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
   /// The waveform runs on the transcript's wall clock: speech bars from
   /// segment times, the playhead from the mapped wall position, and missing
   /// parts dimmed in place. The remaining-time label stays on heard audio.
-  Widget _buildWaveform() {
+  Widget _buildWaveform({Widget? speed, Widget? playPause, Es100HealthSample? peak}) {
     final conversation = widget.conversation;
     final segments = conversation?.transcriptSegments ?? const <TranscriptSegment>[];
     var wallEnd = _wallEndSeconds;
@@ -1100,7 +1225,13 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
     }
     final levels = speechLevels(segments, _waveformBars, start: 0, end: wallEnd > 0 ? wallEnd : null);
     final controller = widget.playbackController;
+    final heartStart = conversation?.startedAt?.millisecondsSinceEpoch;
+    final heartEnd = heartStart == null ? null : (heartStart / 1000 + wallEnd).ceil();
+    final peakOffset = heartStart == null || peak == null ? null : peak.timestamp - heartStart / 1000;
+    final peakFraction =
+        peakOffset != null && peakOffset >= 0 && peakOffset <= wallEnd && wallEnd > 0 ? peakOffset / wallEnd : null;
     final l10n = context.l10n;
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
     final partialAudioLabel = _partialAudioLabel(l10n);
 
     final String? statusLabel = switch ((_failure, _showPreparingLabel)) {
@@ -1146,36 +1277,114 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
             // Before anything is heard the slot explains a short recording;
             // once playback moves it goes back to the remaining time.
             final label = statusLabel ?? (position == Duration.zero ? partialAudioLabel : null);
-            return Row(
-              children: [
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      void seek(Offset local) => onSeekFraction((local.dx / constraints.maxWidth).clamp(0.0, 1.0));
-                      final canSeek = wallEnd > 0;
-                      return GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTapDown: canSeek ? (details) => seek(details.localPosition) : null,
-                        onHorizontalDragUpdate: canSeek ? (details) => seek(details.localPosition) : null,
-                        child: SizedBox(
-                          height: 44,
-                          child: CustomPaint(
-                            key: const Key('detail_audio_waveform'),
-                            painter: _WaveformPainter(
-                              levels: levels,
-                              progress: progress,
-                              played: OmiColors.textPrimary,
-                              unplayed: OmiColors.textPrimary.withValues(alpha: 0.3),
-                              dimmed: OmiColors.textPrimary.withValues(alpha: 0.1),
-                              dimRanges: _missingRanges,
-                              hasUnplaceableMissing: _hasUnplaceableMissing,
+            Es100HealthSample? currentHeart;
+            if (!unmapped && heartStart != null) {
+              final wallTimestamp = heartStart / 1000 + wallSeconds;
+              for (final sample in widget.heart) {
+                if (sample.timestamp > wallTimestamp) break;
+                if (wallTimestamp - sample.timestamp < Duration.secondsPerMinute) currentHeart = sample;
+              }
+            }
+            final inline = speed != null;
+            final waveform = LayoutBuilder(
+              builder: (context, constraints) {
+                void seek(Offset local) => onSeekFraction((local.dx / constraints.maxWidth).clamp(0.0, 1.0));
+                final canSeek = wallEnd > 0 && constraints.maxWidth > 0 && !unmapped;
+                final chart = GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapDown: canSeek ? (details) => seek(details.localPosition) : null,
+                  onHorizontalDragUpdate: canSeek ? (details) => seek(details.localPosition) : null,
+                  child: SizedBox(
+                    height: inline ? 56 : 44,
+                    child: SizedBox.expand(
+                      child: CustomPaint(
+                        key: const Key('detail_audio_waveform'),
+                        painter: _WaveformPainter(
+                          levels: levels,
+                          progress: progress,
+                          played: inline ? HmColors.recordingSelection : OmiColors.textPrimary,
+                          unplayed: OmiColors.textPrimary.withValues(alpha: 0.3),
+                          dimmed: OmiColors.textPrimary.withValues(alpha: 0.1),
+                          dimRanges: _missingRanges,
+                          hasUnplaceableMissing: _hasUnplaceableMissing,
+                          playhead: inline && !unmapped ? HmColors.steps : null,
+                          bottomAligned: inline,
+                          peakFraction: peakFraction,
+                        ),
+                        foregroundPainter: heartStart == null || heartEnd == null || widget.heart.isEmpty
+                            ? null
+                            : HmTrendPainter(
+                                samples: widget.heart,
+                                color: inline ? HmColors.recordingHeartTrace : HmColors.heart,
+                                start: heartStart ~/ 1000,
+                                end: heartEnd,
+                                gapSeconds: Duration.secondsPerMinute,
+                                drawBaseline: false,
+                                showPeakDot: inline,
+                                fillArea: !inline,
+                              ),
+                      ),
+                    ),
+                  ),
+                );
+                if (!inline || !canSeek) return chart;
+                final before = (progress - .05).clamp(0.0, 1.0);
+                final after = (progress + .05).clamp(0.0, 1.0);
+                return Semantics(
+                  slider: true,
+                  label: zh ? '音频与心率进度' : 'Audio and heart rate progress',
+                  value: OmiDuration.offset(wallSeconds),
+                  decreasedValue: OmiDuration.offset(before * wallEnd),
+                  increasedValue: OmiDuration.offset(after * wallEnd),
+                  onDecrease: before < progress ? () => onSeekFraction(before) : null,
+                  onIncrease: after > progress ? () => onSeekFraction(after) : null,
+                  child: chart,
+                );
+              },
+            );
+            if (speed != null) {
+              final total = _totalDuration.inMilliseconds > 0
+                  ? _totalDuration.inSeconds
+                  : widget.conversation?.getDurationInSeconds() ?? 0;
+              final timeText = '${OmiDuration.offset(position.inSeconds)} / ${OmiDuration.long(total, l10n)}';
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(children: [
+                    if (playPause != null) ...[playPause, const SizedBox(width: OmiSpacing.sm)],
+                    Expanded(child: waveform),
+                  ]),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: kOmiMinTapTarget + OmiSpacing.sm),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text.rich(
+                            TextSpan(
+                              text: label ?? timeText,
+                              children: [
+                                if (label == null && currentHeart != null) ...[
+                                  TextSpan(text: zh ? ' · 当前 ' : ' · Now '),
+                                  TextSpan(
+                                    text: '${currentHeart.value} BPM',
+                                    style: TextStyle(color: HmColors.recordingPeak, fontWeight: FontWeight.w600),
+                                  ),
+                                ],
+                              ],
                             ),
+                            style: HmType.caption.copyWith(fontFeatures: HmType.recordingDigits),
                           ),
                         ),
-                      );
-                    },
+                        speed,
+                      ],
+                    ),
                   ),
-                ),
+                ],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: waveform),
                 const SizedBox(width: 10),
                 if (label != null)
                   Flexible(
@@ -1191,7 +1400,7 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
                   )
                 else
                   Text(
-                    '-${_formatDurationRemaining(position)}',
+                    currentHeart == null ? '-${_formatDurationRemaining(position)}' : '${currentHeart.value} BPM',
                     style: OmiType.footnote.copyWith(
                       color: OmiColors.textTertiary,
                       fontFeatures: const [FontFeature.tabularFigures()],
@@ -1419,6 +1628,22 @@ final class ConversationPlaybackPlan {
 /// [progress] and the rest in [unplayed]. Silent slices keep a short bar so the track stays
 /// visible. Bars inside a [dimRanges] wall fraction — a part that cannot play or a collapsed
 /// gap — render in [dimmed] regardless of progress so missing audio reads as missing.
+class _HollamuseOrb extends StatelessWidget {
+  const _HollamuseOrb();
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: ClipOval(
+            child: Image.asset(
+          'assets/images/hollamuse-ask-orb.jpg',
+          width: 32,
+          height: 32,
+          fit: BoxFit.cover,
+          cacheWidth: 96,
+        )),
+      );
+}
+
 class _WaveformPainter extends CustomPainter {
   _WaveformPainter({
     required this.levels,
@@ -1428,6 +1653,9 @@ class _WaveformPainter extends CustomPainter {
     required this.dimmed,
     this.dimRanges = const [],
     this.hasUnplaceableMissing = false,
+    this.playhead,
+    this.bottomAligned = false,
+    this.peakFraction,
   });
 
   final List<double> levels;
@@ -1435,6 +1663,9 @@ class _WaveformPainter extends CustomPainter {
   final Color played;
   final Color unplayed;
   final Color dimmed;
+  final Color? playhead;
+  final bool bottomAligned;
+  final double? peakFraction;
 
   /// Wall fractions ([start, end] in 0..1) whose audio cannot play.
   final List<(double, double)> dimRanges;
@@ -1456,24 +1687,40 @@ class _WaveformPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (levels.isEmpty) return;
-    final barWidth = (size.width - _gap * (levels.length - 1)) / levels.length;
+    final gap = bottomAligned ? math.min(_gap, size.width / (levels.length * 2)) : _gap;
+    final barWidth = (size.width - gap * (levels.length - 1)) / levels.length;
     if (barWidth <= 0) return;
-    final maxHeight = size.height * 0.6;
+    final maxHeight = size.height * (bottomAligned ? 0.72 : 0.6);
     final paint = Paint();
     for (var i = 0; i < levels.length; i++) {
       // A fixed ripple per bar so speech reads as a voice rather than a block.
       final ripple = 0.55 + 0.45 * ((i * 7 + 3) % 11) / 10;
       final height = _minHeight + (maxHeight - _minHeight) * levels[i] * ripple;
-      final left = i * (barWidth + _gap);
+      final left = i * (barWidth + gap);
       final fraction = (i + 0.5) / levels.length;
-      paint.color = _isDimmed(fraction) ? dimmed : (fraction <= progress ? played : unplayed);
+      final isPlayed = fraction <= progress;
+      paint.color = switch (peakFraction) {
+        _ when _isDimmed(fraction) => dimmed,
+        final peak? when (fraction - peak).abs() <= .09 =>
+          HmColors.recordingHeartTrace.withValues(alpha: isPlayed ? 1 : .45),
+        _ => isPlayed ? played : unplayed,
+      };
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromLTWH(left, (size.height - height) / 2, barWidth, height),
-          Radius.circular(math.min(barWidth / 2, 1.5)),
+          Rect.fromLTWH(left, bottomAligned ? size.height - height - 2 : (size.height - height) / 2, barWidth, height),
+          Radius.circular(bottomAligned ? barWidth / 2 : math.min(barWidth / 2, 1.5)),
         ),
         paint,
       );
+    }
+    if (playhead case final color? when size.width >= 2) {
+      final x = (size.width * progress).clamp(1.0, size.width - 1).toDouble();
+      canvas.drawLine(
+          Offset(x, 2),
+          Offset(x, size.height - 2),
+          Paint()
+            ..color = color
+            ..strokeWidth = 1.5);
     }
   }
 
@@ -1484,6 +1731,9 @@ class _WaveformPainter extends CustomPainter {
       oldDelegate.played != played ||
       oldDelegate.unplayed != unplayed ||
       oldDelegate.dimmed != dimmed ||
+      oldDelegate.playhead != playhead ||
+      oldDelegate.bottomAligned != bottomAligned ||
+      oldDelegate.peakFraction != peakFraction ||
       oldDelegate.dimRanges != dimRanges ||
       oldDelegate.hasUnplaceableMissing != hasUnplaceableMissing;
 }

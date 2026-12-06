@@ -2133,6 +2133,22 @@ def update_conversation(
     return True
 
 
+def read_scene_label(uid: str, data: dict) -> Optional[str]:
+    protected = data.get('scene_label_protected')
+    if protected is None:
+        return None
+    value = _reveal_json_value(protected, uid, True)
+    if not isinstance(value, str):
+        raise ValueError('scene label must be a string')
+    return value
+
+
+def update_scene_label(uid: str, conversation_id: str, label: Optional[str]) -> bool:
+    # Location names stay encrypted at either protection level, including during protection migrations.
+    protected = _protect_json_value(label, uid, 'enhanced') if label is not None else None
+    return update_conversation(uid, conversation_id, {'scene_label_protected': protected})
+
+
 def claim_record_lane_owner(uid: str, conversation_id: str, owner: str, expected_updated_at, *, firestore_client=None):
     """CAS against the caller's loaded revision: one owner, zero added reads."""
     if owner not in {'batch_live_v1', 'batch_sync_v1', 'legacy_final_pass_v1'} or expected_updated_at is None:
@@ -4468,6 +4484,44 @@ def select_closest_conversation(conversations, start_timestamp: int, end_timesta
     return closest_conversation
 
 
+def _conversation_overlap_query(uid: str, start_threshold: datetime, end_threshold: datetime):
+    conversations_ref = db.collection('users').document(uid).collection(conversations_collection)
+    return (
+        conversations_ref.where(filter=FieldFilter('finished_at', '>=', start_threshold))
+        .where(filter=FieldFilter('started_at', '<=', end_threshold))
+        .order_by('created_at', direction=firestore.Query.DESCENDING)
+    )
+
+
+def get_recording_ids_at_time(uid: str, at: datetime) -> List[str]:
+    query = _conversation_overlap_query(uid, at, at).select([
+        'started_at', 'finished_at', 'recorded_start', 'recorded_end',
+        'deleted', 'discarded', 'is_locked', 'dream_duplicate_of', 'sync_bridge_pending',
+        'relevance_decision', 'status', 'sync_relevance_user_kept', 'has_photos',
+        'user_title', 'starred', 'folder_user_set',
+    ])
+    result = []
+    legacy_ids = []
+    for doc in query.stream(timeout=10):
+        row = doc.to_dict()
+        if not is_visible_conversation(row) or row.get('is_locked'):
+            continue
+        start, end = row.get('recorded_start'), row.get('recorded_end')
+        if start is None and end is None:
+            legacy_ids.append(doc.id)
+        elif start is not None and end is not None and start <= at < end:
+            result.append(doc.id)
+    # Legacy rows need the transcript timing to distinguish speech from the
+    # processing window. This read hydrates the same span the detail page uses.
+    for row in get_conversations_by_id_without_photos(uid, legacy_ids) if legacy_ids else ():
+        if row.get('is_locked'):
+            continue
+        start, end = row.get('recorded_start'), row.get('recorded_end')
+        if start is not None and end is not None and start <= at < end:
+            result.append(row['id'])
+    return result
+
+
 @prepare_for_read(decrypt_func=prepare_conversation_for_read)
 @with_photos(get_conversation_photos)
 def get_closest_conversation_to_timestamps(
@@ -4483,13 +4537,7 @@ def get_closest_conversation_to_timestamps(
     start_threshold = datetime.fromtimestamp(start_timestamp, tz=timezone.utc) - timedelta(seconds=window_seconds)
     end_threshold = datetime.fromtimestamp(end_timestamp, tz=timezone.utc) + timedelta(seconds=window_seconds)
 
-    conversations_ref = db.collection('users').document(uid).collection(conversations_collection)
-    query = (
-        conversations_ref.where(filter=FieldFilter('finished_at', '>=', start_threshold))
-        .where(filter=FieldFilter('started_at', '<=', end_threshold))
-        .order_by('created_at', direction=firestore.Query.DESCENDING)
-    )
-
+    query = _conversation_overlap_query(uid, start_threshold, end_threshold)
     conversations = [doc.to_dict() for doc in query.stream()]
     logger.debug(f'get_closest_conversation_to_timestamps len(conversations) {len(conversations)}')
     if not conversations:

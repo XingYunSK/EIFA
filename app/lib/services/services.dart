@@ -273,6 +273,10 @@ class BackgroundService {
 
 enum RecorderServiceStatus { initialising, recording, stop }
 
+abstract interface class ConfirmedMicStop {
+  Future<void> stopAndWait();
+}
+
 abstract class IMicRecorderService {
   Future<void> start({
     required Function(Uint8List bytes) onByteReceived,

@@ -212,7 +212,7 @@ class _BatteryInfoWidgetState extends State<BatteryInfoWidget> {
                 child: connectPill,
                 builder: (context, es100Id, child) {
                   if (es100Id == null) return child!;
-                  return _Es100Pill(showLabel: isMemoriesPage);
+                  return _Es100Pill(deviceId: es100Id, showLabel: isMemoriesPage);
                 },
               );
             }
@@ -224,15 +224,18 @@ class _BatteryInfoWidgetState extends State<BatteryInfoWidget> {
 }
 
 class _Es100Pill extends StatelessWidget {
-  const _Es100Pill({required this.showLabel});
+  const _Es100Pill({required this.deviceId, required this.showLabel});
 
+  final String deviceId;
   final bool showLabel;
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Es100LinkState>(
-      valueListenable: es100LinkState,
-      builder: (context, state, _) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([es100LinkState, es100BatteryReading]),
+      builder: (context, _) {
+        final state = es100LinkState.value;
+        final percent = es100BatteryPercentFor(deviceId);
         final label = switch (state) {
           Es100LinkState.connected => context.l10n.connected,
           Es100LinkState.connecting => context.l10n.deviceConnecting,
@@ -240,7 +243,11 @@ class _Es100Pill extends StatelessWidget {
           Es100LinkState.unknown => context.l10n.unknown,
         };
         return _DevicePill(
-          semanticsLabel: 'ES100, $label',
+          semanticsLabel: [
+            'ES100',
+            label,
+            if (percent != null) context.l10n.batteryLevelSemantics(percent),
+          ].join(', '),
           onTap: () {
             OmiHaptics.selection();
             routeToPage(context, const ConnectedDevice());
@@ -251,7 +258,12 @@ class _Es100Pill extends StatelessWidget {
             else
               Icon(state == Es100LinkState.connecting ? Icons.bluetooth_searching : Icons.bluetooth_disabled,
                   size: 16, color: OmiColors.textSecondary),
-            if (showLabel) ...[
+            if (percent != null) ...[
+              const SizedBox(width: OmiSpacing.xs),
+              BatteryGlyph(level: percent, critical: percent <= kLowBatteryPercent),
+              const SizedBox(width: OmiSpacing.xxs),
+              Text('$percent%', style: OmiType.caption),
+            ] else if (showLabel) ...[
               const SizedBox(width: 6),
               Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: OmiType.caption)),
             ],
@@ -318,9 +330,8 @@ class _DevicePill extends StatelessWidget {
 }
 
 /// Circular phone-mic record button shown to the right of the home chat bar.
-/// Tap starts/stops recording; long-press opens the record options sheet (phone call). The options
-/// are announced as the long-press action, and a one-time tip points them out after the first
-/// recording.
+/// Tap starts recording or manages an active phone recording. Long-press opens the record options
+/// sheet, which is announced as the long-press action.
 class HomeRecordButton extends StatefulWidget {
   const HomeRecordButton({super.key});
 
@@ -417,6 +428,12 @@ class _HomeRecordButtonState extends State<HomeRecordButton> {
   Future<void> _startPhoneRecording(BuildContext context) async {
     final captureProvider = context.read<CaptureProvider>();
     OmiHaptics.medium();
+    if (Platform.isIOS &&
+        !captureProvider.isPhoneMicBatchRecording &&
+        (captureProvider.liveCaptureSource == 'phone' || captureProvider.isPhoneMicPaused)) {
+      _openLivePhoneRecording(context, captureProvider);
+      return;
+    }
     if (captureProvider.recordingState == RecordingState.record || captureProvider.isPhoneMicPaused) {
       // The phone recording is this button's own: finish it (processed, except Transcribe Later,
       // whose local file is finalized on stop), then any pendant it paused resumes.
@@ -450,9 +467,15 @@ class _HomeRecordButtonState extends State<HomeRecordButton> {
       return;
     }
     if (context.mounted) {
-      routeToPage(context,
-          LiveEpisodePage(topConversationId: captureProvider.topConversationId, initialTab: LiveEpisodeTab.transcript));
+      _openLivePhoneRecording(context, captureProvider);
     }
+  }
+
+  void _openLivePhoneRecording(BuildContext context, CaptureProvider captureProvider) {
+    routeToPage(
+      context,
+      LiveEpisodePage(topConversationId: captureProvider.topConversationId, initialTab: LiveEpisodeTab.transcript),
+    );
   }
 
   @override
@@ -460,14 +483,23 @@ class _HomeRecordButtonState extends State<HomeRecordButton> {
     return Consumer<CaptureProvider>(
       builder: (context, captureProvider, _) {
         // The phone recording is this button's own (live or paused); anything else is idle here.
-        final isRecording = captureProvider.recordingState == RecordingState.record || captureProvider.isPhoneMicPaused;
+        final managesLiveRecording = Platform.isIOS &&
+            !captureProvider.isPhoneMicBatchRecording &&
+            (captureProvider.liveCaptureSource == 'phone' || captureProvider.isPhoneMicPaused);
+        final isRecording = managesLiveRecording ||
+            captureProvider.recordingState == RecordingState.record ||
+            captureProvider.isPhoneMicPaused;
         final isInitialising = captureProvider.recordingState == RecordingState.initialising;
         // The options sheet only adds a phone call; with calls hidden there is nothing else to offer.
         final canShowOptions = PhoneCallsFeature.visible && !isRecording && !isInitialising;
         final l10n = context.l10n;
         final circle = Semantics(
           button: true,
-          label: isRecording ? l10n.stopRecording : l10n.startRecording,
+          label: managesLiveRecording
+              ? l10n.recordingDetails
+              : isRecording
+                  ? l10n.stopRecording
+                  : l10n.startRecording,
           enabled: !isInitialising,
           // The child's gestures are excluded below, so the actions (tap, and long-press for the
           // record options) are declared here where assistive tech can reach them.
@@ -479,8 +511,6 @@ class _HomeRecordButtonState extends State<HomeRecordButton> {
             behavior: HitTestBehavior.opaque,
             onTap: () => _startRecording(context),
             onLongPress: canShowOptions ? () => _showRecordOptions(context) : null,
-            // "Record with this phone": a neutral circle with a white dot, a stop square while the
-            // phone records. The ⌄ badge opens the other ways to record.
             child: Container(
               width: 62,
               height: 62,
@@ -490,22 +520,23 @@ class _HomeRecordButtonState extends State<HomeRecordButton> {
                 shape: BoxShape.circle,
                 border: Border.all(color: OmiColors.border, width: 1),
               ),
-              child: isRecording
-                  ? Container(
-                      width: 18,
-                      height: 18,
-                      decoration: BoxDecoration(
-                        color: OmiColors.textPrimary,
-                        borderRadius: _stopGlyphRadius,
-                      ),
-                    )
-                  : isInitialising
-                      ? const OmiSpinner(size: OmiSpinnerSize.small)
-                      : Container(
-                          width: 20,
-                          height: 20,
-                          decoration: BoxDecoration(color: OmiColors.textPrimary, shape: BoxShape.circle),
-                        ),
+              child: switch ((managesLiveRecording, isRecording, isInitialising)) {
+                (true, _, _) => Icon(Icons.graphic_eq_rounded, color: OmiColors.textPrimary),
+                (_, true, _) => Container(
+                    width: 18,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      color: OmiColors.textPrimary,
+                      borderRadius: _stopGlyphRadius,
+                    ),
+                  ),
+                (_, _, true) => const OmiSpinner(size: OmiSpinnerSize.small),
+                _ => Container(
+                    width: 20,
+                    height: 20,
+                    decoration: BoxDecoration(color: OmiColors.textPrimary, shape: BoxShape.circle),
+                  ),
+              },
             ),
           ),
         );

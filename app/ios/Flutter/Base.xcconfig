@@ -1,6 +1,11 @@
 APP_BUNDLE_IDENTIFIER=com.friend-app-with-wearable.ios12
 AUTH_CALLBACK_SCHEME=omi
 
+// Swift autolinks the GeoToolbox/AppIntents overlay strongly in the iOS 27 SDK.
+// The Siri entities are availability guarded, so the loader must allow their overlay to be absent.
+OMI_SIRI_OVERLAY_LDFLAGS_270000 = -weak_framework _GeoToolbox_AppIntents
+OTHER_LDFLAGS = $(inherited) $(OMI_SIRI_OVERLAY_LDFLAGS_$(SDK_VERSION_MAJOR))
+
 // Ray-Ban Meta (Meta Wearables DAT) credentials — optional, git-ignored.
 // Copy RayBanMetaCredentials.xcconfig.template to RayBanMetaCredentials.xcconfig
 // and fill in values from https://wearables.developer.meta.com

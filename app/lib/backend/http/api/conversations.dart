@@ -39,9 +39,12 @@ Future<CreateConversationResponse?> processInProgressConversation() async {
   return (await processInProgressConversationOutcome()).response;
 }
 
-Future<InProgressProcessOutcome> processInProgressConversationOutcome() async {
+Future<InProgressProcessOutcome> processInProgressConversationOutcome({String? recordingSessionId}) async {
+  final path = recordingSessionId == null
+      ? 'v1/conversations'
+      : 'v1/conversations/phone-recordings/${Uri.encodeComponent(recordingSessionId)}/finish';
   var response = await makeApiCall(
-    url: '${Env.apiBaseUrl}v1/conversations',
+    url: '${Env.apiBaseUrl}$path',
     headers: {},
     method: 'POST',
     body: jsonEncode({}),
@@ -437,6 +440,16 @@ extension _Let<T> on T {
   R let<R>(R Function(T) f) => f(this);
 }
 
+Future<List<String>> getRecordingIdsAt(DateTime at) async {
+  final uri = Uri.parse('${Env.apiBaseUrl}v1/conversations/recordings-at')
+      .replace(queryParameters: {'at': at.toUtc().toIso8601String()});
+  final response = await makeApiCall(url: uri.toString(), headers: {}, method: 'GET', body: '');
+  if (response == null || response.statusCode != 200) {
+    throw StateError('Unable to find recordings for this sample');
+  }
+  return (jsonDecode(response.body) as List<dynamic>).cast<String>();
+}
+
 Future<ServerConversation?> getConversationById(String conversationId) async {
   return (await getConversationByIdResult(conversationId)).item;
 }
@@ -588,6 +601,48 @@ Future<Uint8List?> getConversationPhotoImage(String conversationId, String photo
   );
   if (response?.statusCode != 200) return null;
   return response!.bodyBytes;
+}
+
+Future<String> issueWorkshopClip(String id, List<String> segmentIds, String accountId) async {
+  final response = await makeApiCall(
+    url: '${Env.apiBaseUrl}v1/conversations/${Uri.encodeComponent(id)}/workshop-clip',
+    headers: {'Content-Type': 'application/json'},
+    method: 'POST',
+    body: jsonEncode({
+      'account_id': accountId,
+      if (segmentIds.length == 1) 'segment_id': segmentIds.single else 'segment_ids': segmentIds,
+    }),
+  );
+  if (response?.statusCode != 200) throw StateError('Unable to verify the transcript source');
+  return (jsonDecode(response!.body) as Map<String, dynamic>)['proof'] as String;
+}
+
+Future<({String? label, List<({String id, String content})> memories})> getConversationScene(String id) async {
+  final response = await makeApiCall(
+    url: '${Env.apiBaseUrl}v1/conversations/${Uri.encodeComponent(id)}/scene',
+    headers: {},
+    method: 'GET',
+    body: '',
+  );
+  if (response?.statusCode != 200) throw StateError('Unable to load the recording scene');
+  final data = jsonDecode(response!.body) as Map<String, dynamic>;
+  return (
+    label: data['label'] as String?,
+    memories: [
+      for (final item in (data['memories'] as List).cast<Map<String, dynamic>>())
+        (id: item['id'] as String, content: item['content'] as String),
+    ],
+  );
+}
+
+Future<bool> updateConversationScene(String id, String label) async {
+  final response = await makeApiCall(
+    url: '${Env.apiBaseUrl}v1/conversations/${Uri.encodeComponent(id)}/scene',
+    headers: {'Content-Type': 'application/json'},
+    method: 'PATCH',
+    body: jsonEncode({'label': label}),
+  );
+  return response?.statusCode == 200;
 }
 
 @visibleForTesting

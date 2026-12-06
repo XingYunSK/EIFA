@@ -14,12 +14,14 @@ import struct
 from typing import BinaryIO, Iterable
 
 from fastapi import HTTPException, UploadFile
+from utils.other.local_storage import local_storage_root_from_env
 
 MAX_BACKFILL_FILES = 20
 MAX_BACKFILL_RAW_BYTES = 64 * 1024**2
 MAX_BACKFILL_AUDIO_BYTES = 64 * 1024**2
 MAX_BACKFILL_SECONDS = 3600
 MAX_BACKFILL_FRAMES = 360000
+LOCAL_BACKFILL_SECONDS = 3 * 60 * 60
 MAX_FRAME_BYTES = 65536
 OPUS_FRAME_SAMPLES = frozenset((40, 80, 160, 320, 640, 960, 1280, 1920))
 PROBE_MAX_FILES = 8
@@ -58,6 +60,10 @@ def _validate(streams: Iterable[tuple[str, BinaryIO]], *, probe_only: bool = Fal
     max_audio = PROBE_MAX_AUDIO_BYTES if probe_only else MAX_BACKFILL_AUDIO_BYTES
     max_seconds = PROBE_MAX_SECONDS if probe_only else MAX_BACKFILL_SECONDS
     max_frames = PROBE_MAX_FRAMES if probe_only else MAX_BACKFILL_FRAMES
+    if not probe_only and os.getenv('OMI_ENV_STAGE') == 'local' and local_storage_root_from_env() is not None:
+        max_seconds = LOCAL_BACKFILL_SECONDS
+        max_audio = max_seconds * 32000
+        max_frames = max_seconds * 400  # Shortest supported Opus frame: 2.5 ms.
     raw_bytes = audio_bytes = frames = 0
     seconds = 0.0
     count = 0
@@ -77,6 +83,7 @@ def _validate(streams: Iterable[tuple[str, BinaryIO]], *, probe_only: bool = Fal
             frame_samples = int(match.group(1)) if match else 160
             if frame_samples not in OPUS_FRAME_SAMPLES:
                 raise BackfillInputLimitExceeded('backfill Opus frame size unsupported')
+        file_samples = 0
         position = stream.tell()
         try:
             stream.seek(0, os.SEEK_END)
@@ -97,15 +104,15 @@ def _validate(streams: Iterable[tuple[str, BinaryIO]], *, probe_only: bool = Fal
                 # PCM WAV bytes and its 16-kHz/16-bit VAD working representation
                 # are each covered. Opus output cannot exceed decoder frame_size.
                 samples = length // width if pcm else frame_samples
-                duration = samples / rate
+                file_samples += samples
                 audio_bytes += max(length, (samples * 32000 + rate - 1) // rate) if pcm else samples * 2
-                seconds += duration
-                if raw_bytes > max_raw or audio_bytes > max_audio or seconds > max_seconds or frames > max_frames:
+                if audio_bytes > max_audio or seconds + file_samples / rate > max_seconds or frames > max_frames:
                     raise BackfillInputLimitExceeded('backfill batch resource limit exceeded')
                 if len(stream.read(length)) != length:
                     break
         finally:
             stream.seek(position)
+        seconds += file_samples / rate
     if count == 0:
         raise BackfillInputLimitExceeded('backfill batch empty')
 

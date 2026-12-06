@@ -13,6 +13,8 @@ import 'package:omi/backend/schema/gen/conversation_wire.g.dart' as wire;
 
 // Section has no client-only fields or behavior, so it stays a typedef over the wire type.
 typedef Section = wire.GeneratedSection;
+typedef NoteClaim = wire.GeneratedNoteClaim;
+typedef NoteParticipant = wire.GeneratedParticipant;
 
 class Structured {
   /// The neutral emoji for a row where nothing chose one (server
@@ -27,8 +29,11 @@ class Structured {
   String overview;
   String emoji;
   String category;
+  String? meetingType;
 
   List<Section> sections = [];
+  List<NoteClaim> noteClaims = [];
+  List<NoteParticipant> participants = [];
 
   List<ActionItem> actionItems = [];
 
@@ -37,9 +42,24 @@ class Structured {
   /// 'highlight' or 'background' from the notes pass (Episodes M3); null on legacy notes.
   String? salience;
 
-  Structured(this.title, this.overview, {this.id = 0, this.emoji = '', this.category = 'other', this.salience});
+  Structured(this.title, this.overview,
+      {this.id = 0, this.emoji = '', this.category = 'other', this.salience, this.meetingType});
 
   bool get isBackground => salience == 'background';
+  bool get isHighlight => salience == 'highlight';
+
+  static List<T> _decodeOptionalRows<T>(Object? rows, T Function(Map<String, dynamic>) decode) {
+    if (rows is! List) return [];
+    final result = <T>[];
+    for (final row in rows.whereType<Map<String, dynamic>>()) {
+      try {
+        result.add(decode(row));
+      } on FormatException {
+        continue;
+      }
+    }
+    return result;
+  }
 
   getEmoji() {
     try {
@@ -58,7 +78,10 @@ class Structured {
       emoji: emojiSource is String && emojiSource.trim().isNotEmpty ? emojiSource : neutralEmoji,
       category: json['category'] ?? 'other',
       salience: json['salience'] is String ? json['salience'] as String : null,
+      meetingType: json['meeting_type'] is String ? json['meeting_type'] as String : null,
     );
+    structured.noteClaims = _decodeOptionalRows(json['note_claims'], NoteClaim.fromJson);
+    structured.participants = _decodeOptionalRows(json['participants'], NoteParticipant.fromJson);
     final sections = json['sections'];
     if (sections is List) {
       for (final section in sections) {
@@ -127,8 +150,11 @@ class Structured {
       emoji: generated.emoji,
       category: generated.category,
       salience: generated.salience,
+      meetingType: generated.meetingType,
     );
     structured.sections = generated.sections?.toList() ?? [];
+    structured.noteClaims = generated.noteClaims?.toList() ?? [];
+    structured.participants = generated.participants?.toList() ?? [];
     structured.actionItems = generated.actionItems?.indexed
             .map((entry) => ActionItem.fromGenerated(entry.$2, sourceIndex: entry.$1))
             .toList() ??
@@ -166,6 +192,8 @@ class Structured {
       'emoji': emoji,
       'category': category,
       'sections': sections.map((section) => section.toJson()).toList(),
+      if (noteClaims.isNotEmpty) 'note_claims': noteClaims.map((claim) => claim.toJson()).toList(),
+      if (participants.isNotEmpty) 'participants': participants.map((person) => person.toJson()).toList(),
       // This is the client cache adapter, not a task-write payload. Keep coordinates
       // alongside the compacted rows, plus completed/deleted state, for safe recovery
       // after reopening. Legacy description-string caches remain readable above.
@@ -177,6 +205,7 @@ class Structured {
           .toList(),
       'events': events.map((event) => event.toJson()).toList(),
       if (salience != null) 'salience': salience,
+      if (meetingType != null) 'meeting_type': meetingType,
     };
   }
 
@@ -187,9 +216,12 @@ class Structured {
       emoji: emoji,
       category: category,
       sections: sections.toList(),
+      noteClaims: noteClaims.isEmpty ? null : noteClaims.toList(),
+      participants: participants.isEmpty ? null : participants.toList(),
       actionItems: actionItems.map((item) => item.toGenerated()).toList(),
       events: events.map((event) => event.toGenerated()).toList(),
       salience: salience,
+      meetingType: meetingType,
     );
   }
 }
@@ -200,15 +232,20 @@ class ActionItem {
   /// Index in the original stored summary array, independent of filtered UI rows.
   /// Client cache metadata only; never included in generated wire/task-write payloads.
   final int? sourceIndex;
+  final List<String> sourceSegmentIds;
 
   String description;
   bool completed = false;
   bool deleted = false;
 
-  ActionItem(this.description, {this.id = 0, this.completed = false, this.deleted = false, this.sourceIndex});
+  ActionItem(this.description,
+      {this.id = 0, this.completed = false, this.deleted = false, this.sourceIndex, this.sourceSegmentIds = const []});
 
   factory ActionItem.fromGenerated(wire.GeneratedActionItem generated, {int? sourceIndex}) {
-    return ActionItem(generated.description, completed: generated.completed, sourceIndex: sourceIndex);
+    return ActionItem(generated.description,
+        completed: generated.completed,
+        sourceIndex: sourceIndex,
+        sourceSegmentIds: generated.sourceSegmentIds ?? const []);
   }
 
   static ActionItem fromJson(Map<String, dynamic> json, {int? sourceIndex, bool retainCachedSourceIndex = false}) {
@@ -223,11 +260,16 @@ class ActionItem {
       completed: generated.completed,
       deleted: json['deleted'] ?? false,
       sourceIndex: sourceIndex,
+      sourceSegmentIds: generated.sourceSegmentIds ?? const [],
     );
   }
 
   wire.GeneratedActionItem toGenerated() {
-    return wire.GeneratedActionItem(description: description, completed: completed);
+    return wire.GeneratedActionItem(
+      description: description,
+      completed: completed,
+      sourceSegmentIds: sourceSegmentIds.isEmpty ? null : sourceSegmentIds,
+    );
   }
 
   toJson() => {...toGenerated().toJson(), 'deleted': deleted};

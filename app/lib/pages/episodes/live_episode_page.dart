@@ -1,18 +1,22 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:omi/backend/http/api/conversations.dart';
 import 'package:omi/backend/http/api/speaker_labels.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/conversation.dart';
 import 'package:omi/backend/schema/episode.dart';
 import 'package:omi/backend/schema/person.dart';
 import 'package:omi/pages/conversation_capturing/capture_recovery_status.dart';
+import 'package:omi/pages/conversation_detail/page.dart';
 import 'package:omi/pages/conversation_detail/widgets/conversation_detail_tabs.dart';
 import 'package:omi/pages/conversations/capture_state_labels.dart';
 import 'package:omi/pages/episodes/episode_presentation.dart';
+import 'package:omi/pages/capture/phone_batch_finish.dart';
 import 'package:omi/pages/episodes/episode_content.dart';
 import 'package:omi/pages/episodes/live_episode_clock.dart';
 import 'package:omi/pages/episodes/previous_episode_link.dart';
@@ -64,6 +68,7 @@ class LiveEpisodePageState extends State<LiveEpisodePage> with SingleTickerProvi
   late final TabController _tabs;
   EpisodeProvider? _episodes;
   bool _mutePending = false;
+  bool _finishingPhone = false;
   Timer? _tick;
 
   @override
@@ -116,6 +121,17 @@ class LiveEpisodePageState extends State<LiveEpisodePage> with SingleTickerProvi
   /// episode closes while a fresh one starts counting from now. It never pauses the pendant: with
   /// nothing new since the last boundary there is nothing to process, and the clock still restarts.
   Future<void> _stopConversation(CaptureProvider provider) async {
+    if (provider.isPhoneMicBatchRecording) {
+      if (!await finishPhoneBatchWithPrompt(context, provider) || !mounted) return;
+      switchHomeToConversationsTab(context);
+      final batchRoute = ModalRoute.of(context);
+      if (batchRoute?.isCurrent == true) Navigator.of(context).pop();
+      return;
+    }
+    if (_isLivePhone(provider)) {
+      await _saveLivePhone(provider);
+      return;
+    }
     final hadContent = provider.segments.isNotEmpty || provider.photos.isNotEmpty;
     if (hadContent) {
       // Ending the capture fires the shared finalize hook, which closes the episode.
@@ -135,6 +151,80 @@ class LiveEpisodePageState extends State<LiveEpisodePage> with SingleTickerProvi
     // animates out, and a pop then would take Home with it and leave the navigator empty.
     final route = ModalRoute.of(context);
     if (route != null && route.isCurrent) Navigator.of(context).pop();
+  }
+
+  bool _isLivePhone(CaptureProvider provider) =>
+      defaultTargetPlatform == TargetPlatform.iOS &&
+      provider.liveCaptureSource == ConversationSource.phone.name &&
+      !provider.isPhoneMicBatchRecording;
+
+  Future<void> _renameLivePhone(CaptureProvider provider) async {
+    final recordingId = provider.activeRecordingId;
+    if (recordingId == null) return;
+    var title = provider.livePhoneTitle ?? '';
+    final result = await showOmiSheet<String>(
+      context: context,
+      title: context.l10n.renameConversation,
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.only(bottom: OmiSpacing.md),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              initialValue: title,
+              maxLength: 160,
+              autofocus: true,
+              onChanged: (value) => title = value,
+              onFieldSubmitted: (value) => Navigator.of(sheetContext).pop(value),
+            ),
+            const SizedBox(height: OmiSpacing.md),
+            OmiButton(
+              label: context.l10n.save,
+              expand: true,
+              onPressed: () => Navigator.of(sheetContext).pop(title),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (mounted && result != null) provider.setLivePhoneTitle(recordingId, result);
+  }
+
+  Future<void> _saveLivePhone(CaptureProvider provider) async {
+    if (_finishingPhone) return;
+    setState(() => _finishingPhone = true);
+    try {
+      final title = provider.livePhoneTitle;
+      final owner = SharedPreferencesUtil().uid;
+      final result = await provider.finishCaptureWithResult();
+      PlatformManager.instance.analytics.phoneMicRecordingStopped();
+      if (!mounted || owner != SharedPreferencesUtil().uid) return;
+      final conversation = result?.conversation;
+      if (title != null && conversation != null) {
+        var renamed = false;
+        try {
+          renamed = await updateConversationTitle(conversation.id, title);
+        } catch (_) {
+          // The recording and its optional title have separate write results.
+        }
+        if (renamed) conversation.structured.title = title;
+        if (!renamed && mounted) OmiFeedback.error(context, context.l10n.somethingWentWrongTryAgain);
+      }
+      if (!mounted || owner != SharedPreferencesUtil().uid || ModalRoute.of(context)?.isCurrent != true) return;
+      switchHomeToConversationsTab(context);
+      if (conversation == null) {
+        if (result == null) OmiFeedback.error(context, context.l10n.somethingWentWrongTryAgain);
+        Navigator.of(context).pop();
+      } else {
+        unawaited(Navigator.of(context).pushReplacement(
+          omiPageRoute<void>(builder: (_) => ConversationDetailPage(conversation: conversation)),
+        ));
+      }
+    } catch (_) {
+      if (mounted) OmiFeedback.error(context, context.l10n.somethingWentWrongTryAgain);
+    } finally {
+      if (mounted) setState(() => _finishingPhone = false);
+    }
   }
 
   @override
@@ -173,7 +263,19 @@ class LiveEpisodePageState extends State<LiveEpisodePage> with SingleTickerProvi
           final source => CaptureSources.label(context, source),
         },
       ),
-      body: LiveTranscriptView(topConversationId: widget.topConversationId, rejectSpeaker: widget.rejectSpeaker),
+      body: Column(
+        children: [
+          if (_isLivePhone(provider))
+            ListTile(
+              title: Text(provider.livePhoneTitle ?? context.l10n.captureSourcePhoneMic),
+              trailing: const Icon(Icons.edit_outlined),
+              onTap: _finishingPhone ? null : () => _renameLivePhone(provider),
+            ),
+          Expanded(
+            child: LiveTranscriptView(topConversationId: widget.topConversationId, rejectSpeaker: widget.rejectSpeaker),
+          ),
+        ],
+      ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       // Pause/Resume (a pause glyph: mics belong to Ask Omi) and Finish, the one stop.
       floatingActionButton:
@@ -197,7 +299,8 @@ class LiveEpisodePageState extends State<LiveEpisodePage> with SingleTickerProvi
                       key: const Key('process_now_button'),
                       label: context.l10n.finish,
                       leading: const Icon(Icons.check_rounded),
-                      onPressed: () => _stopConversation(provider),
+                      isLoading: _finishingPhone,
+                      onPressed: _finishingPhone ? null : () => _stopConversation(provider),
                     ),
                   ],
                 )
@@ -312,6 +415,12 @@ class LiveEpisodePageState extends State<LiveEpisodePage> with SingleTickerProvi
     showOmiRowMenu(
       context,
       actions: [
+        if (_isLivePhone(provider))
+          OmiMenuAction(
+            icon: Icons.edit_outlined,
+            label: context.l10n.renameConversation,
+            onSelected: () => _renameLivePhone(provider),
+          ),
         OmiMenuAction(
           icon: paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
           label: paused ? context.l10n.resumeRecording : context.l10n.pauseRecording,
@@ -336,7 +445,8 @@ class LiveEpisodePageState extends State<LiveEpisodePage> with SingleTickerProvi
             episode?.startedAt ?? now.subtract(EpisodePresentation.elapsed(null, provider, now, anchor: anchor));
         // Named from the transcript's own speaker resolution, so the header and the lines agree.
         final participants = _participantsMemo(provider, people);
-        final title = (episode?.title ?? '').trim().isEmpty ? l10n.episodeListeningNow : episode!.title;
+        final title = context.select<CaptureProvider, String?>((c) => c.livePhoneTitle) ??
+            ((episode?.title ?? '').trim().isEmpty ? l10n.episodeListeningNow : episode!.title);
         final namesOthers = participants.length > (provider.segments.any((s) => s.isUser) ? 1 : 0);
         final meta = OmiType.subhead.copyWith(color: OmiColors.textSecondary);
         final names = namesOthers ? participants.join(', ') : '';
@@ -463,8 +573,8 @@ class LiveEpisodePageState extends State<LiveEpisodePage> with SingleTickerProvi
                 label: l10n.episodeWrapUpNow,
                 expand: true,
                 variant: paused ? OmiButtonVariant.secondary : OmiButtonVariant.primary,
-                isLoading: episodes.wrappingUp,
-                onPressed: () => _stopConversation(context.read<CaptureProvider>()),
+                isLoading: episodes.wrappingUp || _finishingPhone,
+                onPressed: _finishingPhone ? null : () => _stopConversation(context.read<CaptureProvider>()),
               ),
             ],
           ),

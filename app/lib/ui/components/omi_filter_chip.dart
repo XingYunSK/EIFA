@@ -19,6 +19,13 @@ class OmiFilterChip extends StatelessWidget {
     this.count,
     this.semanticsLabel,
     this.icon,
+    this.iconColor,
+    this.iconSize = 16,
+    this.selectedFill,
+    this.selectedInk,
+    this.idleFill,
+    this.idleInk,
+    this.borderRadius = OmiRadius.pillAll,
   });
 
   final String label;
@@ -27,10 +34,17 @@ class OmiFilterChip extends StatelessWidget {
   final int? count;
   final String? semanticsLabel;
   final IconData? icon;
+  final Color? iconColor;
+  final double iconSize;
+  final Color? selectedFill;
+  final Color? selectedInk;
+  final Color? idleFill;
+  final Color? idleInk;
+  final BorderRadius borderRadius;
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected ? OmiColors.onAccent : OmiColors.textPrimary;
+    final foreground = selected ? selectedInk ?? OmiColors.onAccent : idleInk ?? OmiColors.textPrimary;
     return Semantics(
       button: true,
       selected: selected,
@@ -53,8 +67,8 @@ class OmiFilterChip extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 32),
               padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.sm, vertical: 6),
               decoration: BoxDecoration(
-                color: selected ? OmiColors.accent : OmiColors.chipSurface,
-                borderRadius: OmiRadius.pillAll,
+                color: selected ? selectedFill ?? OmiColors.accent : idleFill ?? OmiColors.chipSurface,
+                borderRadius: borderRadius,
               ),
               child: _withIcon(
                 Text.rich(
@@ -83,11 +97,12 @@ class OmiFilterChip extends StatelessWidget {
     final glyph = icon;
     if (glyph == null) return text;
     // An icon-only chip ("+") names itself through [semanticsLabel].
-    if (label.isEmpty && count == null) return Icon(glyph, size: 16, color: foreground);
+    final badge = Icon(glyph, size: iconSize, color: iconColor ?? foreground);
+    if (label.isEmpty && count == null) return badge;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(glyph, size: 16, color: foreground),
+        badge,
         const SizedBox(width: OmiSpacing.xxs),
         Flexible(child: text),
       ],

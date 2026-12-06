@@ -108,13 +108,13 @@ final class PhoneMicBatchAudioWriter: BaseBatchAudioWriter {
         if !isOpen {
             // codec opus_fs320 (20ms frames), 16kHz mono — mirrors the BLE/pendant
             // batch naming so the Dart scanner (`audio_omibatch*`) and backend both match.
-            var startSec = nowMs / 1000
-            while FileManager.default.fileExists(atPath: "\(dir)/audio_\(marker)_opus_fs320_16000_1_fs320_\(startSec).bin") ||
-                FileManager.default.fileExists(atPath: "\(dir)/audio_\(marker)_opus_fs320_16000_1_fs320_\(startSec).bin.\(partSuffix)") {
-                startSec += 1
+            var startMs = nowMs
+            while FileManager.default.fileExists(atPath: "\(dir)/audio_\(marker)_opus_fs320_16000_1_fs320_\(startMs).bin") ||
+                FileManager.default.fileExists(atPath: "\(dir)/audio_\(marker)_opus_fs320_16000_1_fs320_\(startMs).bin.\(partSuffix)") {
+                startMs += 1
             }
-            let name = "audio_\(marker)_opus_fs320_16000_1_fs320_\(startSec).bin.\(partSuffix)"
-            guard openLocked(dirPath: dir, fileName: name, startSec: startSec, nowMs: nowMs) else {
+            let name = "audio_\(marker)_opus_fs320_16000_1_fs320_\(startMs).bin.\(partSuffix)"
+            guard openLocked(dirPath: dir, fileName: name, startSec: startMs / 1000, nowMs: nowMs) else {
                 noteStorageFullTransition() // open refused — most likely the free-space guard tripped
                 return
             }

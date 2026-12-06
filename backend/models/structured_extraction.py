@@ -221,6 +221,11 @@ class ExtractedEvent(BaseModel):
         )
 
 
+class ExtractedBulletSource(BaseModel):
+    text: str = Field(description='Exact text of one markdown bullet, excluding its list marker')
+    source_segment_ids: List[str] = Field(description='Exact transcript IDs supporting this bullet')
+
+
 class ExtractedSection(BaseModel):
     # Near-miss keys a model writes for the body; the agent harness normalizes them before
     # validation (utils.llm.shaped_agent.normalize_output). Not part of the JSON schema.
@@ -234,6 +239,15 @@ class ExtractedSection(BaseModel):
         default_factory=list,
         description='Transcript segment IDs that directly support this section',
     )
+    bullet_sources: List[ExtractedBulletSource] = Field(
+        default_factory=list,
+        description='Individual bullet texts and their direct transcript references',
+    )
+
+    @model_validator(mode='before')
+    @classmethod
+    def keep_usable_bullet_sources(cls, data: Any) -> Any:
+        return _keep_usable_content(data, {'bullet_sources': ExtractedBulletSource})
 
     def to_section(self) -> Section:
         return Section(
@@ -323,6 +337,16 @@ class StructuredExtraction(BaseModel):
         default_factory=list,
     )
 
+    meeting_type: Optional[MeetingType] = Field(
+        default=None, description='The kind of meeting, when evidenced by the recording'
+    )
+
+    @field_validator('meeting_type', mode='before')
+    @classmethod
+    def normalize_meeting_type(cls, value: Any) -> Any:
+        normalized = value.strip().lower() if isinstance(value, str) else None
+        return normalized if normalized in MeetingType.__args__ else None
+
     @model_validator(mode='before')
     @classmethod
     def keep_usable_content(cls, data: Any) -> Any:
@@ -342,7 +366,7 @@ class StructuredExtraction(BaseModel):
             return CategoryEnum.other
 
     def to_structured(self) -> Structured:
-        return Structured(
+        structured = Structured(
             title=self.title,
             overview=self.overview,
             # The schema default (🧠) means the model never chose; persist the
@@ -353,6 +377,9 @@ class StructuredExtraction(BaseModel):
             action_items=[item.to_action_item() for item in self.action_items],
             events=[event.to_event() for event in self.events],
         )
+        if self.meeting_type is not None:
+            structured.meeting_type = self.meeting_type
+        return structured
 
 
 class RichStructuredExtraction(StructuredExtraction):
@@ -366,9 +393,6 @@ class RichStructuredExtraction(StructuredExtraction):
 
     sections: List[ExtractedRichSection] = Field(
         description='Detailed, free-form note sections in the model-chosen structure', default_factory=list
-    )
-    meeting_type: Optional[MeetingType] = Field(
-        default=None, description='The kind of meeting, when the capture is a meeting'
     )
     participants: List[ExtractedParticipant] = Field(
         default_factory=list,
@@ -396,31 +420,15 @@ class RichStructuredExtraction(StructuredExtraction):
         if not isinstance(data, dict):
             return data
         coerced = dict(data)
-        # meeting_type has a fixed vocabulary like the other optional literals;
-        # an out-of-vocabulary answer must not cost the whole note.
-        value = coerced.get('meeting_type')
-        if value is not None and value not in MeetingType.__args__:
-            normalized = value.strip().lower() if isinstance(value, str) else None
-            coerced['meeting_type'] = normalized if normalized in MeetingType.__args__ else None
         if coerced.get('salience') is not None:
             coerced['salience'] = _salience(coerced['salience'])
         return coerced
 
     def to_structured(self) -> Structured:
-        structured = Structured(
-            title=self.title,
-            overview=self.overview,
-            emoji=fallback_emoji(self.emoji, self.category),
-            category=self.category,
-            sections=[section.to_section() for section in self.sections],
-            action_items=[item.to_action_item() for item in self.action_items],
-            events=[event.to_event() for event in self.events],
-        )
+        structured = super().to_structured()
         # Only mark the rich fields as set when the model actually answered
         # them — unset fields serialize away, so non-meeting notes keep the
         # baseline document shape even with the flag on.
-        if self.meeting_type is not None:
-            structured.meeting_type = self.meeting_type
         if self.salience is not None:
             structured.salience = self.salience
         if self.participants:

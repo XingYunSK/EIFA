@@ -1712,18 +1712,21 @@ class DailySummarySettingsResponse(BaseModel):
     enabled: bool
     hour: int  # Local hour (0-23) in user's timezone
     depth: DailySummaryDepth = DEFAULT_DAILY_SUMMARY_DEPTH
+    highlight_enabled: bool = False
 
 
 class DailySummarySettingsUpdate(BaseModel):
     enabled: Optional[bool] = None
     hour: Optional[int] = None  # Local hour (0-23), e.g., 22 for 10 PM, 8 for 8 AM
     depth: Optional[DailySummaryDepth] = None
+    highlight_enabled: Optional[bool] = None
 
 
 class DailySummarySettingsUpdateResponse(UserStatusResponse):
     # An echo lets a new desktop client detect an older backend that silently
     # ignores the additive PATCH field instead of falsely claiming it was saved.
     depth: Optional[DailySummaryDepth] = None
+    highlight_enabled: Optional[bool] = None
 
 
 @router.get('/v1/users/daily-summary-settings', tags=['v1'], response_model=DailySummarySettingsResponse)
@@ -1744,7 +1747,10 @@ def get_daily_summary_settings(uid: str = Depends(auth.get_current_user_uid)):
         local_hour = notification_db.DEFAULT_DAILY_SUMMARY_HOUR_LOCAL
 
     return DailySummarySettingsResponse(
-        enabled=enabled, hour=local_hour, depth=notification_db.get_daily_summary_depth(uid)
+        enabled=enabled,
+        hour=local_hour,
+        depth=notification_db.get_daily_summary_depth(uid),
+        highlight_enabled=notification_db.get_daily_highlight_enabled(uid),
     )
 
 
@@ -1778,7 +1784,10 @@ def update_daily_summary_settings(data: DailySummarySettingsUpdate, uid: str = D
     if data.depth is not None:
         notification_db.set_daily_summary_depth(uid, data.depth)
 
-    return {'status': 'ok', 'depth': data.depth}
+    if data.highlight_enabled is not None:
+        notification_db.set_daily_highlight_enabled(uid, data.highlight_enabled)
+
+    return {'status': 'ok', 'depth': data.depth, 'highlight_enabled': data.highlight_enabled}
 
 
 def _memories_learned_payload(uid, conversations, start_date_utc, end_date_utc):

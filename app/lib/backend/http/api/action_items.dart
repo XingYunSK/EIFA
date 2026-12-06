@@ -260,8 +260,13 @@ Future<ActionItemWithMetadata?> createActionItem({
   DateTime? dueAt,
   String? conversationId,
   bool completed = false,
+  List<wire.GeneratedEvidenceRef> provenance = const [],
 }) async {
-  var requestBody = {'description': description, 'completed': completed};
+  final requestBody = <String, Object>{
+    'description': description,
+    'completed': completed,
+    if (provenance.isNotEmpty) 'provenance': provenance.map((ref) => ref.toJson()).toList(),
+  };
 
   if (dueAt != null) {
     requestBody['due_at'] = dueAt.toUtc().toIso8601String();

@@ -1,14 +1,20 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:provider/provider.dart';
 
+import 'package:omi/backend/http/api/action_items.dart';
 import 'package:omi/backend/http/api/conversations.dart';
+import 'package:omi/backend/schema/action_item.dart';
 import 'package:omi/backend/schema/conversation.dart';
 import 'package:omi/pages/conversation_detail/page.dart';
 import 'package:omi/pages/episodes/episode_moments_section.dart';
 import 'package:omi/providers/conversation_provider.dart';
+import 'package:omi/providers/action_items_provider.dart';
 import 'package:omi/utils/other/temp.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/backend/http/api/users.dart';
 import 'package:omi/pages/conversation_detail/conversation_detail_provider.dart';
 import 'package:omi/pages/conversation_detail/widgets.dart';
@@ -25,6 +31,9 @@ import 'package:visibility_detector/visibility_detector.dart';
 import 'package:uuid/uuid.dart';
 
 import 'conversation_screenshots_section.dart';
+import 'conversation_section_sources.dart';
+import 'recording_scene.dart';
+import 'recording_task.dart';
 import 'feedback_prompt_policy.dart';
 import 'feedback_sheet.dart';
 import 'summary_task_recovery.dart';
@@ -54,6 +63,270 @@ class SummaryTab extends StatefulWidget {
 
 class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMixin {
   bool _isEditing = false;
+  int _section = 0;
+  final _pendingTasks = <int>{};
+  final _pendingSavedTasks = <String>{};
+  String? _taskConversationId;
+  Future<List<ActionItemWithMetadata>?>? _savedTasks;
+
+  Future<List<ActionItemWithMetadata>?> _loadSavedTasks(String conversationId) async {
+    try {
+      final items = <ActionItemWithMetadata>[];
+      while (true) {
+        final page = await tryGetActionItems(conversationId: conversationId, offset: items.length);
+        if (page == null) return null;
+        items.addAll(page.actionItems);
+        if (!page.hasMore) return items;
+        if (page.actionItems.isEmpty) return null;
+      }
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _refreshSavedTasks(String conversationId) {
+    if (!mounted || context.read<ConversationDetailProvider>().conversationOrNull?.id != conversationId) return;
+    setState(() => _savedTasks = _loadSavedTasks(conversationId));
+  }
+
+  Future<void> _setSavedItemState(String conversationId, String id, bool value) async {
+    if (!_pendingSavedTasks.add(id)) return;
+    final tasks = context.read<ActionItemsProvider?>();
+    setState(() {});
+    try {
+      final saved = await updateActionItem(id, completed: value);
+      if (!mounted) return;
+      if (saved == null) {
+        OmiFeedback.error(context, context.l10n.failedTryAgain);
+        return;
+      }
+      unawaited(tasks?.receiveSavedTask(id));
+      _refreshSavedTasks(conversationId);
+    } catch (_) {
+      if (mounted) OmiFeedback.error(context, context.l10n.failedTryAgain);
+    } finally {
+      _pendingSavedTasks.remove(id);
+      if (mounted) setState(() {});
+    }
+  }
+
+  Future<void> _setItemState(
+      ConversationDetailProvider provider, ServerConversation conversation, int index, bool value) async {
+    if (!_pendingTasks.add(index)) return;
+    setState(() {});
+    final item = conversation.structured.actionItems[index];
+    try {
+      final saved = await setConversationActionItemState(conversation.id, [item.sourceIndex ?? index], [value]);
+      if (!mounted || provider.conversationOrNull?.id != conversation.id) return;
+      if (saved &&
+          index < provider.conversation.structured.actionItems.length &&
+          provider.conversation.structured.actionItems[index].description == item.description) {
+        provider.updateActionItemState(value, index);
+      } else if (!saved) {
+        OmiFeedback.error(context, context.l10n.failedTryAgain);
+      }
+    } catch (_) {
+      if (mounted) OmiFeedback.error(context, context.l10n.failedTryAgain);
+    } finally {
+      _pendingTasks.remove(index);
+      if (mounted) setState(() {});
+    }
+  }
+
+  Widget _summarySections(BuildContext context, ServerConversation conversation, ConversationDetailProvider provider) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final notes = conversation.structured;
+    final sections = notes.sections.where((section) => section.heading.trim().isNotEmpty).toList();
+    final visibleActions = notes.actionItems.where((item) => !item.deleted).toList();
+    if (_section == 1 && _taskConversationId != conversation.id) {
+      _taskConversationId = conversation.id;
+      _savedTasks = _loadSavedTasks(conversation.id);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final (index, label)
+                  in (zh ? ['核心纪要', '行动项', '内容大纲'] : ['Minutes', 'Action items', 'Outline']).indexed)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: OmiSpacing.xs),
+                  child: Semantics(
+                    selected: _section == index,
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(44, 44),
+                        backgroundColor: _section == index ? HmColors.recordingSelection : HmColors.card,
+                        foregroundColor: _section == index ? Colors.black87 : HmColors.textSecondary,
+                        shape: const RoundedRectangleBorder(borderRadius: OmiRadius.mdAll),
+                      ),
+                      onPressed: () {
+                        setState(() => _section = index);
+                        if (index == 1 && _taskConversationId == conversation.id) {
+                          _refreshSavedTasks(conversation.id);
+                        }
+                      },
+                      child: Text(label),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: OmiSpacing.sm),
+        if (_section == 1)
+          HmCard(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(zh ? '行动项' : 'Action items', style: HmType.section),
+            for (final (index, item) in notes.actionItems.indexed)
+              if (!item.deleted) ...[
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(item.description, style: HmType.body),
+                  value: item.completed,
+                  onChanged: _pendingTasks.contains(index)
+                      ? null
+                      : (value) => _setItemState(provider, conversation, index, value ?? false),
+                ),
+                if (conversation.hasAudio() && widget.onOpenSource != null)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: ConversationSectionSourcesButton(
+                      heading: item.description,
+                      sourceIDs: [
+                        ...item.sourceSegmentIds,
+                        for (final claim in notes.noteClaims)
+                          if (claim.target == '/action_items/${item.sourceIndex ?? index}/description' &&
+                              item.description.contains(claim.text))
+                            for (final evidence in claim.evidenceSources ?? const [])
+                              if (evidence.sourceKind == 'speech' && evidence.sourceRef != null) evidence.sourceRef!,
+                      ],
+                      transcriptSegments: conversation.transcriptSegments,
+                      onOpenSource: widget.onOpenSource!,
+                      textButton: true,
+                      showTime: true,
+                      recordingStart: conversation.startedAt,
+                    ),
+                  ),
+              ],
+            FutureBuilder<List<ActionItemWithMetadata>?>(
+              key: ValueKey(conversation.id),
+              future: _savedTasks,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) return const LinearProgressIndicator();
+                final saved = snapshot.data;
+                if (saved == null) {
+                  return TextButton(
+                    onPressed: () => _refreshSavedTasks(conversation.id),
+                    child: Text(zh ? '待办读取失败，点此重试' : 'Could not load tasks. Retry'),
+                  );
+                }
+                final embeddedDescriptions = visibleActions.map((item) => item.description.trim()).toSet();
+                final extra = saved.where((item) => !embeddedDescriptions.contains(item.description.trim()));
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final item in extra) ...[
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(item.description, style: HmType.body),
+                        value: item.completed,
+                        onChanged: item.isLocked || _pendingSavedTasks.contains(item.id)
+                            ? null
+                            : (value) => _setSavedItemState(conversation.id, item.id, value ?? false),
+                      ),
+                      if (conversation.hasAudio() && widget.onOpenSource != null)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: ConversationSectionSourcesButton(
+                            heading: item.description,
+                            sourceIDs: [
+                              for (final source in item.provenance ?? const [])
+                                if (source.id == conversation.id) ...?source.transcriptSegmentIds,
+                            ],
+                            transcriptSegments: conversation.transcriptSegments,
+                            onOpenSource: widget.onOpenSource!,
+                            textButton: true,
+                            showTime: true,
+                            recordingStart: conversation.startedAt,
+                          ),
+                        ),
+                    ],
+                    if (visibleActions.isEmpty && extra.isEmpty)
+                      Text(zh ? '这条记录暂无行动项' : 'No action items for this recording', style: HmType.caption),
+                  ],
+                );
+              },
+            ),
+            if (!conversation.isLocked && !conversation.id.startsWith('ondevice-'))
+              Wrap(
+                children: [
+                  TextButton(
+                    onPressed: () => addRecordingTask(
+                      context,
+                      conversationId: conversation.id,
+                      lines: const [],
+                      initialDescription: '',
+                      onSaved: () => _refreshSavedTasks(conversation.id),
+                    ),
+                    child: Text(context.l10n.addTask),
+                  ),
+                  if (conversation.transcriptSegments.isNotEmpty)
+                    TextButton(
+                      onPressed: provider.loadingReprocessConversation
+                          ? null
+                          : () async {
+                              if (await provider.reprocessConversation(forceOmi: true)) {
+                                _refreshSavedTasks(conversation.id);
+                              }
+                            },
+                      child: Text(zh ? '重新提取行动项' : 'Extract action items again'),
+                    ),
+                ],
+              ),
+          ])),
+        if (_section == 2)
+          HmCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(zh ? '内容大纲' : 'Outline', style: HmType.section),
+                const SizedBox(height: OmiSpacing.sm),
+                for (final (index, section) in sections.indexed) ...[
+                  if (index > 0) Divider(color: HmColors.divider, height: OmiSpacing.lg),
+                  Text(section.heading, style: HmType.cardTitle),
+                  if (section.bodyMarkdown.trim().isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: OmiSpacing.xs),
+                      child: MarkdownBody(
+                        data: section.bodyMarkdown,
+                        styleSheet: MarkdownStyleSheet(p: HmType.secondary.copyWith(height: 1.45)),
+                      ),
+                    ),
+                  if (conversation.hasAudio() && widget.onOpenSource != null)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: ConversationSectionSourcesButton(
+                        heading: section.heading,
+                        sourceIDs: section.sourceSegmentIds ?? const [],
+                        transcriptSegments: conversation.transcriptSegments,
+                        onOpenSource: widget.onOpenSource!,
+                        textButton: true,
+                        showTime: true,
+                        recordingStart: conversation.startedAt,
+                      ),
+                    ),
+                ],
+                if (sections.isEmpty) Text(zh ? '这条记录暂无内容大纲' : 'No outline for this recording', style: HmType.caption),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
   @override
   bool get wantKeepAlive => true;
 
@@ -85,6 +358,16 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
           // Base the surrounding tab state on the summary the user is actually looking at
           // (the displayed source chip), not the canonical server selection.
           final summarySelection = provider.getDisplayedSummarySelection();
+          final showSections = Platform.isIOS &&
+              conversation != null &&
+              !discarded &&
+              !conversation.isLocked &&
+              conversation.status == ConversationStatus.completed &&
+              !_isEditing &&
+              widget.searchQuery.isEmpty &&
+              !summarySelection.isApp &&
+              !provider.isReprocessingOpenConversation;
+          final showMinutes = !showSections || _section == 0;
           // Room under the tab row (Omi v8 `.sum`). A leading section heading brings its own.
           final leadsWithHeading = summarySelection.content.trimLeft().startsWith('#');
           // App-result summaries require result coordinates for trustworthy
@@ -129,38 +412,39 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
                         // Redo with Omi Cloud waits on a re-transcription endpoint.
                         if (conversation != null && !discarded)
                           SliverToBoxAdapter(child: OnDeviceProvenanceSection(conversationId: conversation.id)),
-                        discarded
-                            ? const SliverToBoxAdapter(child: ReprocessDiscardedWidget())
-                            : GetAppsWidgets(
-                                onOpenSource: widget.onOpenSource,
-                                searchQuery: widget.searchQuery,
-                                currentResultIndex: widget.currentResultIndex,
-                                onOpenTranscript: widget.onOpenTranscript,
-                                canStartEditing: () {
-                                  final connectivityProvider =
-                                      Provider.of<ConnectivityProvider>(context, listen: false);
-                                  if (!connectivityProvider.isConnected) {
-                                    ConnectivityProvider.showNoInternetDialog(context);
-                                    return false;
-                                  }
-                                  return true;
-                                },
-                                onEditStarted: (_) {
-                                  setState(() => _isEditing = true);
-                                  PlatformManager.instance.analytics.editSummaryStarted();
-                                },
-                                onEditCancelled: (_) {
-                                  setState(() => _isEditing = false);
-                                  PlatformManager.instance.analytics.editSummaryCancelled();
-                                },
-                                onSaveSummarySelection: (selection, newContent) {
-                                  PlatformManager.instance.analytics.editSummarySaved();
-                                  context.read<ConversationDetailProvider>().saveEditingSummarySelection(
-                                        selection,
-                                        newContent,
-                                      );
-                                },
-                              ),
+                        if (showSections) SliverToBoxAdapter(child: _summarySections(context, conversation, provider)),
+                        if (discarded)
+                          const SliverToBoxAdapter(child: ReprocessDiscardedWidget())
+                        else if (showMinutes)
+                          GetAppsWidgets(
+                            onOpenSource: widget.onOpenSource,
+                            searchQuery: widget.searchQuery,
+                            currentResultIndex: widget.currentResultIndex,
+                            onOpenTranscript: widget.onOpenTranscript,
+                            canStartEditing: () {
+                              final connectivityProvider = Provider.of<ConnectivityProvider>(context, listen: false);
+                              if (!connectivityProvider.isConnected) {
+                                ConnectivityProvider.showNoInternetDialog(context);
+                                return false;
+                              }
+                              return true;
+                            },
+                            onEditStarted: (_) {
+                              setState(() => _isEditing = true);
+                              PlatformManager.instance.analytics.editSummaryStarted();
+                            },
+                            onEditCancelled: (_) {
+                              setState(() => _isEditing = false);
+                              PlatformManager.instance.analytics.editSummaryCancelled();
+                            },
+                            onSaveSummarySelection: (selection, newContent) {
+                              PlatformManager.instance.analytics.editSummarySaved();
+                              context.read<ConversationDetailProvider>().saveEditingSummarySelection(
+                                    selection,
+                                    newContent,
+                                  );
+                            },
+                          ),
                         if (conversation != null &&
                             !_isEditing &&
                             !summarySelection.isApp &&
@@ -198,7 +482,11 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
                             key: ValueKey('recording-feedback-${conversation.id}'),
                             recordingId: conversation.id,
                           ),
-                        const SliverToBoxAdapter(child: GetGeolocationWidgets()),
+                        if (conversation != null && !conversation.isLocked && Platform.isIOS)
+                          SliverToBoxAdapter(
+                              child: RecordingScene(key: ValueKey(conversation.id), conversation: conversation))
+                        else
+                          const SliverToBoxAdapter(child: GetGeolocationWidgets()),
                         const SliverToBoxAdapter(child: SizedBox(height: 150)),
                       ]),
                     ),

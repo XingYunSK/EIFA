@@ -7,6 +7,7 @@ from typing import Any, Awaitable, Callable
 
 from utils.executors import run_blocking, storage_executor, db_executor
 from utils.sync import cap_hold
+from utils.sync.es100_recording import FIELD as ES100_ID, START_FIELD as ES100_START
 from utils.sync.files import get_wav_duration
 
 
@@ -54,6 +55,7 @@ async def ensure_plan(
             'target_conversation_id': targets.get(path, meta.get('target_conversation_id')),
             'source_position_map': source_maps.get(path),
             **({'recording_session_id': meta['recording_session_id']} if meta.get('recording_session_id') else {}),
+            **({ES100_ID: meta[ES100_ID], ES100_START: meta.get(ES100_START)} if meta.get(ES100_ID) else {}),
             'lineage_binding': bindings.get(path, meta.get('lineage_binding')),
         }
         if row.get('live_custody_version') == 4:

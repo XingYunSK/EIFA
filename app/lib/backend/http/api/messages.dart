@@ -16,6 +16,16 @@ import 'package:omi/utils/off_ui_isolate.dart';
 import 'package:omi/utils/other/string_utils.dart';
 import 'package:path/path.dart' as p;
 
+enum ChatRequestMode {
+  memory('memory'),
+  personalIp('personal_ip'),
+  health('health');
+
+  const ChatRequestMode(this.wire);
+
+  final String wire;
+}
+
 /// Hard-scope payload for POST /v2/messages `context` (#4515).
 class ChatPageContext {
   final String type;
@@ -23,6 +33,8 @@ class ChatPageContext {
   final String? title;
   final String? startDate;
   final String? endDate;
+  final ChatRequestMode? mode;
+  final List<String> segmentIds;
 
   const ChatPageContext({
     required this.type,
@@ -30,10 +42,14 @@ class ChatPageContext {
     this.title,
     this.startDate,
     this.endDate,
+    this.mode,
+    this.segmentIds = const [],
   });
 
   Map<String, dynamic> toJson() => {
         'type': type,
+        if (segmentIds.isNotEmpty) 'segment_ids': segmentIds,
+        if (mode != null) 'mode': mode!.wire,
         if (id != null) 'id': id,
         if (title != null) 'title': title,
         if (startDate != null) 'start_date': startDate,
@@ -54,6 +70,8 @@ class ChatPageContext {
       title: title ?? this.title,
       startDate: clearDates ? null : (startDate ?? this.startDate),
       endDate: clearDates ? null : (endDate ?? this.endDate),
+      mode: mode,
+      segmentIds: id == null || id == this.id ? segmentIds : const [],
     );
   }
 }

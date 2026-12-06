@@ -611,6 +611,10 @@ def remove_in_progress_conversation_id(uid: str) -> None:
     r.delete(f'users:{uid}:in_progress_memory_id')
 
 
+def remove_in_progress_conversation_id_if_matching(uid: str, conversation_id: str) -> None:
+    release_token_lock(f'users:{uid}:in_progress_memory_id', conversation_id)
+
+
 def get_in_progress_conversation_id(uid: str) -> str:
     conversation_id = r.get(f'users:{uid}:in_progress_memory_id')
     if not conversation_id:

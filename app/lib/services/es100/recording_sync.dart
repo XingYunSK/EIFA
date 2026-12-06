@@ -15,6 +15,7 @@ import 'package:omi/services/wals/wal.dart';
 import 'package:omi/services/wals/wal_frame_encoder.dart';
 import 'package:omi/services/wals/wal_syncs.dart';
 import 'package:omi/utils/debug_log_manager.dart';
+import 'package:omi/utils/logger.dart';
 
 // UTERecordMgr.h defines type 1 as mono Opus. The vendor iOS Demo's mono
 // decoder and the captured ES100 sample use 40-byte, 20 ms packets at 16 kHz.
@@ -32,6 +33,37 @@ typedef Es100Download = ({int session, int size, DateTime? started, int seconds,
 typedef Es100Downloads = ({String owner, String device, Map<String, Es100Download> files});
 final _downloads = ValueNotifier<Es100Downloads?>(null);
 ValueListenable<Es100Downloads?> get es100Downloads => _downloads;
+
+typedef Es100RecordingImport = ({String owner, String device, DateTime at});
+final _recordingImports = ValueNotifier<Es100RecordingImport?>(null);
+ValueListenable<Es100RecordingImport?> get es100RecordingImports => _recordingImports;
+
+String _lastImportKey(String owner, String device) =>
+    'es100.lastRecordingImport.${sha256.convert(utf8.encode(jsonEncode([owner, device])))}';
+
+DateTime? lastEs100RecordingImport(String device) {
+  final prefs = SharedPreferencesUtil();
+  final owner = prefs.uid;
+  if (owner.isEmpty || pairedEs100.value != device) return null;
+  final recent = _recordingImports.value;
+  if (recent != null && recent.owner == owner && recent.device == device) return recent.at;
+  final timestamp = prefs.getInt(_lastImportKey(owner, device));
+  return timestamp > 0 ? DateTime.fromMillisecondsSinceEpoch(timestamp) : null;
+}
+
+Future<void> _recordImportTime(String owner, String device) async {
+  final prefs = SharedPreferencesUtil();
+  if (prefs.uid != owner) return;
+  final now = DateTime.now();
+  _recordingImports.value = (owner: owner, device: device, at: now);
+  try {
+    if (!await prefs.saveInt(_lastImportKey(owner, device), now.millisecondsSinceEpoch)) {
+      Logger.debug('ES100 last recording import time was not saved');
+    }
+  } catch (error) {
+    Logger.debug('ES100 could not save the last recording import time: ${error.runtimeType}');
+  }
+}
 
 String _recordingKey(String owner, String device, int session, int type, int size) =>
     sha256.convert(utf8.encode(jsonEncode([owner, device, session, type, size]))).toString();
@@ -230,6 +262,7 @@ Future<Wal?> importEs100Recording({
       admitted = true;
       if (!await ledger.hasDurableWal(wal, admittedGeneration: generation)) throw StateError('待上传记录尚未保存');
       await receipt.writeAsString(name, flush: true);
+      await _recordImportTime(owner, device);
       _updateDownload(owner, device, key, null);
       checkOwner();
       return wal;

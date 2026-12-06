@@ -522,7 +522,7 @@ final class PhoneMicController {
         guard let encoder = environment.makeEncoder() else {
             return ("opus_init_failed", "could not create the opus encoder")
         }
-        batchMarker = environment.batchAutoMarker() ? "omibatchphoneauto" : "omibatchphone"
+        batchMarker = "omibatchphone"
         batchEncoder = encoder
         batchWriter = environment.makeWriter(dir, audioQueue)
         return nil

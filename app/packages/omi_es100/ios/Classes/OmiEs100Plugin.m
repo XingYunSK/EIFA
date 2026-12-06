@@ -335,6 +335,7 @@ static void completeDeviceCommand(FlutterResult result, NSString *command, NSInt
     UTEDeviceMgr *manager = ble.mgrDevice;
     UTERecordMgr *record = manager.recordMgr;
     if ([method isEqualToString:@"range"] || [method isEqualToString:@"files"] ||
+        [method isEqualToString:@"battery"] ||
         [method isEqualToString:@"status"] || [method isEqualToString:@"start"] || [method isEqualToString:@"stop"] ||
         [method isEqualToString:@"storage"] ||
         [method isEqualToString:@"healthFrameCount"] || [method isEqualToString:@"healthFrame"] ||
@@ -353,7 +354,8 @@ static void completeDeviceCommand(FlutterResult result, NSString *command, NSInt
     if ([method isEqualToString:@"healthActivity"]) {
         [manager getCurrentDayTotalWorkoutData:^(UTEModelTodayStep *model, NSInteger code, NSDictionary *info) {
             UTEModelTodayHRM *sample = model.lastHeartRate;
-            completeDeviceCommand(result, @"getCurrentDayTotalWorkoutData", code,
+            completeDeviceCommand(result, @"getCurrentDayTotalWorkoutData",
+                                  code == UTEDeviceErrorDataEmpty ? UTEDeviceErrorNil : code,
                                   model ? @{@"calories":@(model.totalCalorie),
                                             @"heart":@(sample.rate), @"timestamp":@(sample.lastTime)} : nil);
         }];
@@ -367,7 +369,11 @@ static void completeDeviceCommand(FlutterResult result, NSString *command, NSInt
         }
         if ([method isEqualToString:@"healthFrameCount"]) {
             void (^completed)(NSInteger, NSInteger, NSDictionary *) = ^(NSInteger count, NSInteger code, NSDictionary *info) {
-                completeDeviceCommand(result, method, code, @(count));
+                if (code == UTEDeviceErrorDataEmpty) {
+                    completeDeviceCommand(result, method, UTEDeviceErrorNil, @0);
+                } else {
+                    completeDeviceCommand(result, method, code, @(count));
+                }
             };
             if (device.hasHealthExpansion) [manager getSampleFrameListNew:start endTime:end block:completed];
             else [manager getSampleFrameList:start endTime:end block:completed];
@@ -396,7 +402,8 @@ static void completeDeviceCommand(FlutterResult result, NSString *command, NSInt
                 for (UTEModeStressOneData *sample in samples) {
                     [rows addObject:@{@"timestamp":@(sample.startTime), @"stress":@(sample.stressValue)}];
                 }
-                completeDeviceCommand(result, method, code == UTEDeviceErrorFileEmpty ? UTEDeviceErrorNil : code, rows);
+                BOOL empty = code == UTEDeviceErrorFileEmpty || code == UTEDeviceErrorDataEmpty;
+                completeDeviceCommand(result, method, empty ? UTEDeviceErrorNil : code, rows);
             }];
         } else {
             [manager getSciSleepModelWithStartTime:start endTime:end block:^(NSArray<UTEModelSciSleepFileData *> *debug,
@@ -409,7 +416,8 @@ static void completeDeviceCommand(FlutterResult result, NSString *command, NSInt
                                            @"type":@(segment.sleepType)}];
                     }
                 }
-                completeDeviceCommand(result, method, code == UTEDeviceErrorFileEmpty ? UTEDeviceErrorNil : code, rows);
+                BOOL empty = code == UTEDeviceErrorFileEmpty || code == UTEDeviceErrorDataEmpty;
+                completeDeviceCommand(result, method, empty ? UTEDeviceErrorNil : code, rows);
             }];
         }
     } else if ([method isEqualToString:@"incomingCalls"]) {

@@ -8,6 +8,7 @@ import 'package:omi/providers/local_recordings_provider.dart';
 import 'package:omi/providers/usage_provider.dart';
 import 'package:omi/services/on_device/on_device_transcription_controller.dart';
 import 'package:omi/ui/ui.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 
 /// A row in the conversations list for a batch/offline-mode recording captured
@@ -17,8 +18,9 @@ import 'package:omi/utils/l10n_extensions.dart';
 /// playback sheet (transcribe, share, delete).
 class RecordingListItem extends StatelessWidget {
   final LocalRecording recording;
+  final bool todayTimeline;
 
-  const RecordingListItem({super.key, required this.recording});
+  const RecordingListItem({super.key, required this.recording, this.todayTimeline = false});
 
   (Color, String) _status(BuildContext context) {
     final l = context.l10n;
@@ -41,17 +43,25 @@ class RecordingListItem extends StatelessWidget {
         final (statusColor, statusLabel) = _status(context);
         final isPlaying = provider.isPlaying(recording);
         final timeStr = OmiDateFormat.of(context).time(recording.startedAt);
+        final needsAttention = todayTimeline &&
+            (recording.state == LocalRecordingState.pending || recording.state == LocalRecordingState.failed);
 
         return Padding(
           padding: const EdgeInsets.only(top: 12, left: 16, right: 16),
           child: Container(
             width: double.maxFinite,
-            decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: OmiRadius.xlAll),
+            decoration: BoxDecoration(
+              color: needsAttention ? HmColors.warning.withValues(alpha: 0.12) : OmiColors.surface1,
+              borderRadius: OmiRadius.xlAll,
+              border: needsAttention ? Border.all(color: HmColors.warning.withValues(alpha: 0.42)) : null,
+            ),
             child: ClipRRect(
               borderRadius: OmiRadius.xlAll,
               child: Dismissible(
                 key: ValueKey('rec_${recording.id}'),
-                direction: recording.isBusy ? DismissDirection.none : DismissDirection.endToStart,
+                direction: recording.isBusy || provider.isActivePhoneBatch(recording)
+                    ? DismissDirection.none
+                    : DismissDirection.endToStart,
                 background: Container(
                   alignment: Alignment.centerRight,
                   color: OmiColors.danger,
@@ -60,14 +70,22 @@ class RecordingListItem extends StatelessWidget {
                 ),
                 // The file on this phone may be the only copy of the audio: deleting it cannot be
                 // undone, so the swipe always confirms (tokens audit #1, docs/ux-contract.md §4).
-                confirmDismiss: (_) => showOmiConfirm(
-                  context,
-                  title: context.l10n.deleteRecording,
-                  message: context.l10n.thisCannotBeUndone,
-                  confirmLabel: context.l10n.delete,
-                  destructive: true,
-                ),
-                onDismissed: (_) => provider.delete(recording),
+                confirmDismiss: (_) async {
+                  final confirmed = await showOmiConfirm(
+                    context,
+                    title: context.l10n.deleteRecording,
+                    message: context.l10n.thisCannotBeUndone,
+                    confirmLabel: context.l10n.delete,
+                    destructive: true,
+                  );
+                  if (confirmed && context.mounted) {
+                    final deleted = await provider.delete(recording);
+                    if (!deleted && context.mounted) {
+                      OmiFeedback.error(context, context.l10n.anErrorOccurredTryAgain);
+                    }
+                  }
+                  return false;
+                },
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => showRecordingDetailSheet(context, recording),
@@ -99,12 +117,27 @@ class RecordingListItem extends StatelessWidget {
                                   statusLabel,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: statusColor, fontSize: 12),
+                                  style: HmType.caption.copyWith(color: statusColor),
                                 ),
                               ),
                             ],
                           ),
                         ),
+                        if (recording.state == LocalRecordingState.pending ||
+                            recording.state == LocalRecordingState.failed)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(end: OmiSpacing.xs),
+                            child: OmiButton.secondary(
+                              size: OmiButtonSize.compact,
+                              label: recording.state == LocalRecordingState.failed
+                                  ? context.l10n.retry
+                                  : context.l10n.processNow,
+                              icon: recording.state == LocalRecordingState.failed
+                                  ? Icons.refresh_rounded
+                                  : Icons.cloud_upload_outlined,
+                              onPressed: () => _upload(context, provider, recording),
+                            ),
+                          ),
                         const SizedBox(width: 10),
                         OmiIconButton.filled(
                           key: ValueKey('rec_play_${recording.id}'),
@@ -124,6 +157,22 @@ class RecordingListItem extends StatelessWidget {
         );
       },
     );
+  }
+
+  Future<void> _upload(BuildContext context, LocalRecordingsProvider provider, LocalRecording recording) async {
+    final outcome = await provider.upload(recording);
+    if (!context.mounted) return;
+    switch (outcome) {
+      case LocalUploadOutcome.fairUseLimited:
+        OmiFeedback.error(context, context.l10n.fairUseBudgetExhausted);
+      case LocalUploadOutcome.backendBusy:
+        OmiFeedback.error(context, context.l10n.msgUploadFileFailed);
+      case LocalUploadOutcome.failed:
+        OmiFeedback.error(context, context.l10n.anErrorOccurredTryAgain);
+      case LocalUploadOutcome.busy:
+      case LocalUploadOutcome.started:
+        break;
+    }
   }
 }
 

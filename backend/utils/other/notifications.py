@@ -253,6 +253,7 @@ def _legacy_generate_and_store_daily_summary(
         # Bound the generator's input (#12530). Keep the most recent conversations
         # that fit, drop the rest loudly, and always keep at least one so a recap is
         # still attempted.
+        highlight_id = latest_daily_highlight_id(conversations)
         conversations = bound_daily_summary_conversations(uid, date_str, conversations)
 
         # The prompt is built by ``conversations_to_string(use_transcript=False)``,
@@ -285,6 +286,7 @@ def _legacy_generate_and_store_daily_summary(
         # by-date idempotency guard and prevent the user's next attempt from generating.
         require_daily_summary(summary_data, uid=uid, operation='legacy_generation_candidate')
         summary_data = finish_legacy_stub(existing_summary, summary_data)
+        summary_data['highlight_conversation_id'] = highlight_id
         if fingerprint is not None:
             summary_data[FINGERPRINT_FIELD] = fingerprint
         if existing_summary:
@@ -859,6 +861,18 @@ def _get_timezones_grouped_by_hour(at: Optional[datetime] = None) -> Dict[int, L
     return timezones_by_hour
 
 
+def latest_daily_highlight_id(conversations) -> Optional[str]:
+    choices = [
+        conversation
+        for conversation in conversations
+        if conversation.status == 'completed'
+        and not conversation.discarded
+        and conversation.structured.salience == 'highlight'
+    ]
+    latest = max(choices, key=lambda item: item.started_at or item.created_at, default=None)
+    return latest.id if latest is not None else None
+
+
 def _deliver_current_day_summary(uid, date_str: str, summary_data: dict, tokens) -> None:
     """Push + webhook for a newly generated *current* day. Backfilled days never call this."""
     summary_id = str(summary_data.get('id') or '')
@@ -880,13 +894,30 @@ def _deliver_current_day_summary(uid, date_str: str, summary_data: dict, tokens)
         memories_learned=summary_data.get('memories_learned') or [],
     )
 
+    target = summary_data.get('highlight_conversation_id')
+    highlight = None
+    if tokens and target and notification_db.get_daily_highlight_enabled(uid):
+        highlight = conversations_db.get_conversation_raw_snapshot(
+            uid,
+            target,
+            field_paths=['status', 'deleted', 'is_locked', 'discarded', 'sync_merged_into', 'structured.salience'],
+        )
+        if highlight and (
+            highlight.get('status') != 'completed'
+            or highlight.get('is_locked')
+            or highlight.get('discarded')
+            or conversations_db.is_soft_deleted(highlight)
+            or (highlight.get('structured') or {}).get('salience') != 'highlight'
+        ):
+            highlight = None
+
     ai_message = NotificationMessage(
         text=summary_body,
         from_integration='false',
         type='day_summary',
         notification_type='daily_summary',
-        navigate_to=f"/daily-summary/{summary_id}",
-        content_blocks=[review_block] if review_block else None,
+        navigate_to=f'/conversation/{target}' if highlight else f'/daily-summary/{summary_id}',
+        content_blocks=[review_block] if review_block and not highlight else None,
     )
 
     if tokens:

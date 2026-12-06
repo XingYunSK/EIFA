@@ -174,6 +174,15 @@ DEFAULT_DAILY_SUMMARY_HOUR_LOCAL = 22
 DEFAULT_DAILY_SUMMARY_ENABLED = True
 
 
+def get_daily_highlight_enabled(uid: str) -> bool:
+    snapshot = db.collection('users').document(uid).get()
+    return snapshot.exists and _typed_doc(snapshot).get('daily_highlight_enabled') is True
+
+
+def set_daily_highlight_enabled(uid: str, enabled: bool) -> bool:
+    return _update_summary_schedule(uid, {'daily_highlight_enabled': enabled})
+
+
 def get_daily_summary_depth(uid: str, *, firestore_client: Any = None) -> str:
     """Read the account's recap depth, including the brief default for older users."""
     client = firestore_client if firestore_client is not None else get_firestore_client()

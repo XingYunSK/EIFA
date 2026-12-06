@@ -907,12 +907,13 @@ class MessageProvider extends ChangeNotifier with ChatHistoryState {
     return const VoiceQuestionResult.failed(VoiceQuestionFailure.unavailable);
   }
 
-  Future sendMessageStreamToServer(String text, {ChatPageContext? context}) => _streamReply(text, context: context);
+  Future<ServerMessage?> sendMessageStreamToServer(String text, {ChatPageContext? context}) =>
+      _streamReply(text, context: context);
 
   /// Streams the reply to [text]. [retryFileIds] resends a failed message's attachments without
   /// touching the files currently selected in the composer (see [retryFailedReply]).
-  Future<void> _streamReply(String text, {ChatPageContext? context, List<String>? retryFileIds}) async {
-    if (chatAtCap != null) return;
+  Future<ServerMessage?> _streamReply(String text, {ChatPageContext? context, List<String>? retryFileIds}) async {
+    if (chatAtCap != null) return null;
     _chatQuotaExceeded = false; // Clear stale quota state from previous sends
     aiStreamProgress = 0.0;
     beginChatTurn();
@@ -1046,7 +1047,7 @@ class MessageProvider extends ChangeNotifier with ChatHistoryState {
               unawaited(_readAloud.readFinalReply(message.text, generation: readAloudGeneration));
             }
             notifyListeners();
-            return;
+            return message;
           }
 
           if (chunk.type == MessageChunkType.error) {
@@ -1060,14 +1061,14 @@ class MessageProvider extends ChangeNotifier with ChatHistoryState {
               _logChatFailure(ChatStreamFailureClass.quota, stage: 'stream');
               completeChat(ProductOutcome.failure, failure: ProductFailure.quota);
               notifyListeners();
-              return;
+              return null;
             }
             final failure = _chunkFailureClass(chunk);
             _logChatFailure(failure, stage: 'stream');
             _markReplyFailed(message, _FailedReply(text: text, context: context, fileIds: fileIds, failure: failure));
             completeChat(ProductOutcome.failure, failure: _productFailureFor(failure));
             notifyListeners();
-            return;
+            return null;
           }
         }
       } finally {
@@ -1110,6 +1111,7 @@ class MessageProvider extends ChangeNotifier with ChatHistoryState {
       }
       completeChat(ProductOutcome.failure, failure: ProductFailure.incomplete);
     }
+    return null;
   }
 
   ChatStreamFailureClass _chunkFailureClass(ServerMessageChunk chunk) => switch (chunk.errorCode) {
@@ -1137,23 +1139,23 @@ class MessageProvider extends ChangeNotifier with ChatHistoryState {
   /// Sends the user message behind the failed reply [message] again: the failed reply is removed
   /// and a new one streams in its place. No-op unless [canRetryReply]. The caller owns
   /// [sendingMessage] the same way it does for a normal send.
-  Future<void> retryFailedReply(ServerMessage message) async {
+  Future<ServerMessage?> retryFailedReply(ServerMessage message) async {
     // A paused chat sends nothing, so removing the failed reply here would lose its Try Again and
     // leave the composer the caller locked; keep both until the pause ends.
     if (chatAtCap != null) {
       setSendingMessage(false);
-      return;
+      return null;
     }
     final failed = _failedReplies.remove(message);
     if (failed == null || !failed.canRetry) {
       // The failure was cleared (a refresh) between build and tap: nothing to resend, so release the
       // composer the caller locked.
       setSendingMessage(false);
-      return;
+      return null;
     }
     messages.removeWhere((m) => identical(m, message));
     notifyListeners();
-    await _streamReply(failed.text!, context: failed.context, retryFileIds: failed.fileIds);
+    return _streamReply(failed.text!, context: failed.context, retryFileIds: failed.fileIds);
   }
 
   bool _tryParseQuotaError(String errorText) {

@@ -115,9 +115,33 @@ class $AssetsImagesGen {
   AssetGenImage get herologo =>
       const AssetGenImage('assets/images/herologo.png');
 
+  /// File path: assets/images/hollamuse-ask-orb.jpg
+  AssetGenImage get hollamuseAskOrb =>
+      const AssetGenImage('assets/images/hollamuse-ask-orb.jpg');
+
+  /// File path: assets/images/hollamuse-es100-hero.jpg
+  AssetGenImage get hollamuseEs100Hero =>
+      const AssetGenImage('assets/images/hollamuse-es100-hero.jpg');
+
+  /// File path: assets/images/hollamuse-highlight-expo.jpg
+  AssetGenImage get hollamuseHighlightExpo =>
+      const AssetGenImage('assets/images/hollamuse-highlight-expo.jpg');
+
+  /// File path: assets/images/hollamuse-highlight-metro.jpg
+  AssetGenImage get hollamuseHighlightMetro =>
+      const AssetGenImage('assets/images/hollamuse-highlight-metro.jpg');
+
+  /// File path: assets/images/hollamuse-highlight.jpg
+  AssetGenImage get hollamuseHighlight =>
+      const AssetGenImage('assets/images/hollamuse-highlight.jpg');
+
   /// File path: assets/images/hollamuse-logo.png
   AssetGenImage get hollamuseLogo =>
       const AssetGenImage('assets/images/hollamuse-logo.png');
+
+  /// File path: assets/images/hollamuse-scene-map.jpg
+  AssetGenImage get hollamuseSceneMap =>
+      const AssetGenImage('assets/images/hollamuse-scene-map.jpg');
 
   /// File path: assets/images/ic_chart.svg
   String get icChart => 'assets/images/ic_chart.svg';
@@ -322,7 +346,13 @@ class $AssetsImagesGen {
         googleLogo,
         gradientCard,
         herologo,
+        hollamuseAskOrb,
+        hollamuseEs100Hero,
+        hollamuseHighlightExpo,
+        hollamuseHighlightMetro,
+        hollamuseHighlight,
         hollamuseLogo,
+        hollamuseSceneMap,
         icChart,
         icCloneChat,
         icClonePlus,

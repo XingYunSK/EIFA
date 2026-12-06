@@ -111,21 +111,13 @@ class _HmChatWelcome extends StatelessWidget {
   final ValueChanged<String>? onStarter;
   final VoidCallback? onOpenRecordings;
 
-  static const _starters = <(IconData, Color, String, String)>[
-    (Icons.today_rounded, Color(0xFF2F7BF6), '总结今天', '帮我总结今天的录音，列出重点'),
-    (Icons.checklist_rounded, Color(0xFF16B57F), '待办事项', '从我最近的录音里整理出待办事项'),
-    (Icons.manage_search_rounded, Color(0xFFFF9500), '找一段对话', '帮我找一段最近提到的对话'),
-    (Icons.groups_rounded, Color(0xFF14B8A6), '会议要点', '整理我最近一次会议的要点和结论'),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
     return ListView(
       padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xs, OmiSpacing.md, OmiSpacing.md),
       children: [
-        if (onOpenRecordings case final VoidCallback open)
-          _PendingBanner(onOpen: open),
+        if (onOpenRecordings case final VoidCallback open) _PendingBanner(onOpen: open),
         const SizedBox(height: OmiSpacing.md),
         Center(
           child: Container(
@@ -154,28 +146,12 @@ class _HmChatWelcome extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Hi',
-                          style: TextStyle(
-                            fontSize: 30,
-                            fontWeight: FontWeight.w800,
-                            fontStyle: FontStyle.italic,
-                            color: HmColors.primary,
-                            height: 1,
-                          ),
-                        ),
-                        const SizedBox(height: OmiSpacing.xs),
-                        Semantics(header: true, child: Text(hello, style: HmType.pageTitle.copyWith(fontSize: 24))),
+                        Semantics(header: true, child: Text(hello, style: HmType.pageTitle)),
                       ],
                     ),
                   ),
                   _DateBadge(date: now),
                 ],
-              ),
-              const SizedBox(height: OmiSpacing.sm),
-              const Text(
-                '我是你的录音助手。问我今天聊过什么、有哪些待办，或者找回一段对话。',
-                style: TextStyle(fontSize: 15, height: 1.5, color: HmColors.textSecondary),
               ),
               const SizedBox(height: OmiSpacing.md),
               LayoutBuilder(
@@ -187,7 +163,16 @@ class _HmChatWelcome extends StatelessWidget {
                     spacing: gap,
                     runSpacing: gap,
                     children: [
-                      for (final (icon, color, title, prompt) in _starters)
+                      for (final (icon, color, title, prompt) in [
+                        (Icons.today_rounded, HmColors.primary, context.l10n.today,
+                            context.l10n.chatStarterPrompt('activity')),
+                        (Icons.checklist_rounded, HmColors.success, context.l10n.actionItems,
+                            context.l10n.chatStarterPrompt('goal')),
+                        (Icons.manage_search_rounded, HmColors.warning, context.l10n.searchConversations,
+                            context.l10n.chatStarterPrompt('capabilities')),
+                        (Icons.groups_rounded, HmColors.oxygen, context.l10n.recordings,
+                            context.l10n.chatStarterPrompt('improve')),
+                      ])
                         SizedBox(
                           width: width,
                           child: _StarterButton(
@@ -221,9 +206,9 @@ class _DateBadge extends StatelessWidget {
         child: Container(
           width: 54,
           clipBehavior: Clip.antiAlias,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: HmColors.card,
-            borderRadius: BorderRadius.all(Radius.circular(12)),
+            borderRadius: OmiRadius.mdAll,
             boxShadow: HmColors.cardShadow,
           ),
           child: Column(
@@ -232,14 +217,14 @@ class _DateBadge extends StatelessWidget {
                 width: double.infinity,
                 color: HmColors.primary,
                 padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Text('${date.month}月',
+                child: Text('${date.month}',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white)),
+                    style: HmType.caption.copyWith(fontWeight: FontWeight.w600, color: Colors.white)),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Text(date.day.toString().padLeft(2, '0'),
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: HmColors.text)),
+                    style: HmType.section.copyWith(color: HmColors.text)),
               ),
             ],
           ),
@@ -315,7 +300,7 @@ class _PendingBanner extends StatelessWidget {
                   children: [
                     Text(context.l10n.recordingsToSync, style: HmType.cardTitle),
                     const SizedBox(height: 2),
-                    Text('$count 段录音等待处理', style: HmType.secondary),
+                    Text(context.l10n.syncCardReadyCount(count), style: HmType.secondary),
                   ],
                 ),
               ),

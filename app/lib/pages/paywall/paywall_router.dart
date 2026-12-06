@@ -26,12 +26,14 @@ abstract final class PaywallRouter {
     PaywallExperimentConfig? config,
     bool Function(String key, String variant)? record,
     void Function(Object? result)? onResult,
+    bool Function()? canPresent,
   }) async {
     final usage = context.read<UsageProvider>();
     if (!usage.showSubscriptionUI) return false;
     if (usage.subscription?.subscription.plan.isPaid == true) return false;
     final resolved = config ?? await PaywallExperiment.resolve();
     if (!context.mounted) return false;
+    if (canPresent?.call() == false) return false;
     if (!context.read<UsageProvider>().showSubscriptionUI) return false;
     // The trial page promises a free trial; only a reader the backend says can still get one sees
     // it. Anyone else in that arm (a former subscriber, or a subscription not loaded yet) gets the

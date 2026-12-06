@@ -9,6 +9,7 @@ import 'package:omi/pages/conversation_detail/widgets/conversation_detail_chip.d
 import 'package:omi/pages/conversation_detail/widgets/conversation_detail_header.dart';
 import 'package:omi/pages/conversations/conversation_action_analytics.dart';
 import 'package:omi/ui/ui.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 
 /// Summary and Transcript under the title and its chips (Omi v8 `.ctabs`): 15/600 labels 22 pt
@@ -17,7 +18,13 @@ import 'package:omi/utils/l10n_extensions.dart';
 /// conversation says so at the trailing end, which opens [ConversationVisibilitySheet]; a private one
 /// (the default) shows nothing there, and Visibility stays in the ⋯ menu.
 class ConversationDetailTabs extends StatelessWidget {
-  const ConversationDetailTabs({super.key, required this.controller, required this.onTap, this.showVisibility = true});
+  const ConversationDetailTabs({
+    super.key,
+    required this.controller,
+    required this.onTap,
+    this.showVisibility = true,
+    this.segmented = false,
+  });
 
   /// Index 0 is Summary, 1 is Transcript.
   final TabController controller;
@@ -27,11 +34,52 @@ class ConversationDetailTabs extends StatelessWidget {
 
   /// The saved conversation's "Shared" label; a live episode has no saved conversation to share yet.
   final bool showVisibility;
+  final bool segmented;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final style = OmiType.subhead.copyWith(fontWeight: FontWeight.w600, height: 1.4);
+    if (segmented) {
+      final zh = Localizations.localeOf(context).languageCode == 'zh';
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
+        child: Row(
+          children: [
+            Expanded(
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: HmColors.track, borderRadius: OmiRadius.mdAll),
+                child: TabBar(
+                  controller: controller,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  indicator: BoxDecoration(color: HmColors.card, borderRadius: OmiRadius.mdAll),
+                  indicatorPadding: const EdgeInsets.all(2),
+                  dividerHeight: 0,
+                  labelColor: HmColors.text,
+                  unselectedLabelColor: HmColors.textSecondary,
+                  labelStyle: style,
+                  onTap: (index) {
+                    OmiHaptics.selection();
+                    onTap(index);
+                  },
+                  tabs: [
+                    Tab(
+                      key: const Key('conversation_tab_summary'),
+                      child: Text(zh ? '摘要与高光' : 'Summary & highlights', textAlign: TextAlign.center),
+                    ),
+                    Tab(
+                      key: const Key('conversation_tab_transcript'),
+                      child: Text(l10n.transcript, textAlign: TextAlign.center),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (showVisibility) const _VisibilityLabel(),
+          ],
+        ),
+      );
+    }
     // A scrollable TabBar shrinks to its labels (and the page's column would centre it), so the
     // hairline is drawn full width here and the underline paints over its last point.
     return Padding(

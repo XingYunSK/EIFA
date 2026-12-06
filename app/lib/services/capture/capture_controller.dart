@@ -522,6 +522,9 @@ class CaptureController extends ChangeNotifier
 
   bool _phoneMicRestartInFlight = false;
   bool _phoneMicBatchRestartInFlight = false;
+  bool _phoneBatchFinishInFlight = false;
+  int _phoneBatchStartSeconds = 0;
+  int _phoneBatchStartMilliseconds = 0;
 
   /// The CheckPhonePermission preflight's grant, consumed by the next phone
   /// start stage so the OS permission is requested exactly once per start.
@@ -1113,18 +1116,46 @@ class CaptureController extends ChangeNotifier
   bool _firstCaptureProcess = false;
 
   /// Finish through the coordinator and return that exact Process Now response.
-  /// Used by onboarding to avoid attributing an unrelated list refresh to this capture.
   Future<CreateConversationResponse?> finishCaptureWithResult() async {
+    if (_firstCaptureProcess) throw StateError('a capture is already finishing');
+    final recordingId = activeRecordingId;
+    if (liveCaptureSource != ConversationSource.phone.name || recordingId == null || isPhoneMicBatchRecording) {
+      throw StateError('No active live phone recording');
+    }
     _lastProcessRequest = null;
     _firstCaptureProcess = true;
     try {
-      await finishCapture();
+      final outcome = await _capture.dispatch(FinishRequested(
+        recordingSessionId: recordingId,
+        target: SystemSurfaceTarget(
+          recordingId: recordingId,
+          conversationRevision: _systemSurfaceConversationRevision,
+        ),
+      ));
+      outcome.throwIfFailed();
+      if (!outcome.admitted || outcome.result is StaleSystemSurfaceTarget) throw StateError('Recording changed');
       final request = _lastProcessRequest;
       if (request == null) throw StateError('capture did not request live processing');
       return await request;
     } finally {
       _firstCaptureProcess = false;
     }
+  }
+
+  String? _phoneTitleRecordingId;
+  String? _phoneTitle;
+
+  String? get livePhoneTitle => liveCaptureSource == ConversationSource.phone.name &&
+          _phoneTitleRecordingId != null &&
+          _phoneTitleRecordingId == activeRecordingId
+      ? _phoneTitle
+      : null;
+
+  void setLivePhoneTitle(String recordingId, String title) {
+    if (liveCaptureSource != ConversationSource.phone.name || activeRecordingId != recordingId) return;
+    _phoneTitleRecordingId = recordingId;
+    _phoneTitle = title.trim().isEmpty ? null : title.trim();
+    notifyListeners();
   }
 
   // Force-processing requests share one optimistic row; only the newest may remove it.
@@ -3114,6 +3145,31 @@ class CaptureController extends ChangeNotifier
     return outcome.result as bool? ?? outcome.admitted;
   }
 
+  bool get isFinishingPhoneBatch => _phoneBatchFinishInFlight;
+
+  Future<bool> finishPhoneBatchRecording({required bool save}) async {
+    if (_phoneBatchFinishInFlight || !isPhoneMicBatchRecording || _phoneBatchStartSeconds == 0) return false;
+    _phoneBatchFinishInFlight = true;
+    notifyListeners();
+    try {
+      if (!await stopStreamRecording()) return false;
+      return await _wal.getSyncs().phone.resolvePhoneBatchSession(
+            startMilliseconds: _phoneBatchStartMilliseconds,
+            endMilliseconds: _now().millisecondsSinceEpoch,
+            save: save,
+          )
+          as bool;
+    } finally {
+      if (!isPhoneMicBatchRecording) {
+        _wal.getSyncs().phone.endPhoneBatchSession();
+        _phoneBatchStartSeconds = 0;
+        _phoneBatchStartMilliseconds = 0;
+      }
+      _phoneBatchFinishInFlight = false;
+      notifyListeners();
+    }
+  }
+
   Future<bool> _stopPhoneLiveBody({required String reason}) async {
     await _setCaptureForegroundRequired(false);
     // Flush remaining phone mic WAL buffer before stopping
@@ -3134,10 +3190,20 @@ class CaptureController extends ChangeNotifier
   }
 
   Future<bool> _stopPhoneBatchBody({required String reason}) async {
+    final recorder = _phoneMicBatchRecorder ?? _phoneMic;
+    if (recorder is ConfirmedMicStop) {
+      await (recorder as ConfirmedMicStop).stopAndWait();
+    } else {
+      recorder.stop();
+    }
     await _setCaptureForegroundRequired(false);
-    _phoneMic.stop();
     _phoneBatchGeolocationPreference.invalidateSession();
     _endOfflineSession();
+    if (!_phoneBatchFinishInFlight) {
+      _wal.getSyncs().phone.endPhoneBatchSession();
+      _phoneBatchStartSeconds = 0;
+      _phoneBatchStartMilliseconds = 0;
+    }
     _rollCaptureSession('stopped');
     await _cleanupCurrentState();
     updateRecordingState(RecordingState.stop);
@@ -3221,10 +3287,8 @@ class CaptureController extends ChangeNotifier
     unawaited(_dispatchLogged(const CallStateChanged()));
   }
 
-  /// Start a phone-mic Transcribe Later (batch) session. Native opus-encodes and
-  /// writes WAL-compatible .bin files; no socket, WAL, or AudioSource is used
-  /// (_activeSource stays null). [auto] selects the file marker: false = explicit
-  /// Transcribe Later, true = automatic offline fallback.
+  /// Start a phone-mic batch session. Native opus-encodes and writes WAL-compatible
+  /// .bin files; each finished file stays held until the session is resolved.
   Future<Object?> _startPhoneMicBatchBody({required bool auto}) async {
     updateRecordingState(RecordingState.initialising);
     final micPermissionGranted = _prefetchedMicPermission || await _requestMicrophonePermission();
@@ -3251,6 +3315,11 @@ class CaptureController extends ChangeNotifier
     final docs = await getApplicationDocumentsDirectory();
     await _preferences.saveString('batchAudioDir', docs.path);
     await _preferences.saveBool('phoneBatchAuto', auto);
+    if (_phoneBatchStartSeconds == 0) {
+      _phoneBatchStartSeconds = _nowSeconds;
+      _phoneBatchStartMilliseconds = _now().millisecondsSinceEpoch;
+      _wal.getSyncs().phone.beginPhoneBatchSession(_phoneBatchStartMilliseconds);
+    }
     if (_preferences.batchCutRequested) _preferences.batchCutRequested = false;
 
     // Offline-session bookkeeping drives the capture-card timer (mirrors
@@ -3282,6 +3351,9 @@ class CaptureController extends ChangeNotifier
       _phoneBatchGeolocationPreference.invalidateSession();
       _clearSessionLocation();
       _endOfflineSession();
+      _wal.getSyncs().phone.endPhoneBatchSession();
+      _phoneBatchStartSeconds = 0;
+      _phoneBatchStartMilliseconds = 0;
       updateRecordingState(RecordingState.stop);
       _recordingTelemetry.failStart(failureClass: 'capture_unavailable');
       return CaptureStageFailure(e);
@@ -3944,10 +4016,11 @@ class CaptureController extends ChangeNotifier
     }
   }
 
-  Future<void> forceProcessingCurrentConversation() async {
+  Future<void> forceProcessingCurrentConversation({String? recordingSessionIdForFinish}) async {
     final sessionStart = _sessionStartSeconds;
     final recordingSessionId = activeRecordingId;
     final conversationRevision = _systemSurfaceConversationRevision;
+    final account = _preferences.uid;
 
     final phoneSync = _wal.getSyncs().phone;
     // Show the Conversations-tab skeleton before the WAL drain. Awaiting
@@ -3961,7 +4034,8 @@ class CaptureController extends ChangeNotifier
     externalActions.onLiveFinalized(); // The live episode closes; the next counts from now.
 
     await phoneSync.finalizeCurrentSession();
-    if (lifetime.isClosed ||
+    final accountIsCurrent = !lifetime.isClosed && account == _preferences.uid;
+    if (!accountIsCurrent ||
         recordingSessionId != activeRecordingId ||
         conversationRevision != _systemSurfaceConversationRevision) {
       // Another path finished this conversation during the drain; never reset
@@ -3970,12 +4044,18 @@ class CaptureController extends ChangeNotifier
       if (placeholderOwner == _processingPlaceholderOwner) {
         externalActions.removeProcessingConversation(OptimisticProcessingPlaceholder.id);
       }
+      if (accountIsCurrent && recordingSessionIdForFinish != null) {
+        // A socket event already advanced the live UI. The finish request can
+        // still retrieve or finalize the original recording by its session ID.
+        final outcome = await processInProgressConversationOutcome(recordingSessionId: recordingSessionIdForFinish);
+        _lastProcessRequest = Future.value(outcome.response);
+      }
       return;
     }
     _clearSessionLocation();
 
     _resetStateVariables();
-    final confirmedProcessing = _firstCaptureProcess;
+    final confirmedProcessing = recordingSessionIdForFinish != null;
     final Future<InProgressProcessOutcome> request;
     if (_processInProgressOutcomeOverride != null) {
       request = _processInProgressOutcomeOverride!();
@@ -3985,7 +4065,7 @@ class CaptureController extends ChangeNotifier
             InProgressProcessOutcome(response: result, absence: result == null ? ProcessAbsence.transport : null),
       );
     } else {
-      request = processInProgressConversationOutcome();
+      request = processInProgressConversationOutcome(recordingSessionId: recordingSessionIdForFinish);
     }
     if (confirmedProcessing) {
       _lastProcessRequest = request.then((outcome) => outcome.response);
@@ -4002,7 +4082,7 @@ class CaptureController extends ChangeNotifier
       );
       if (sessionStart > 0 && conversationId != null) {
         if (phoneSync is LocalWalSyncImpl) {
-          phoneSync.prepareConversationStamp(recordingSessionId);
+          phoneSync.prepareConversationStamp(recordingSessionIdForFinish ?? recordingSessionId);
         }
         await phoneSync.stampConversationId(sessionStart, conversationId);
         _autoSyncSessionWals();
@@ -4588,7 +4668,7 @@ class CaptureController extends ChangeNotifier
           FlushPhoneFramesStage() => Future.sync(_flushPhoneFrames),
           RecordingMarkStage() => Future.sync(() => updateRecordingState(stage.state)),
           DeviceStopTelemetryStage() => _deviceStopTelemetryBody(cleanDevice: stage.cleanDevice),
-          ProcessConversationStage() => _processConversationBody(),
+          ProcessConversationStage() => _processConversationBody(recordingSessionId: stage.recordingSessionId),
           SocketClosedStage() => _socketClosedBody(stage.closeCode),
           SocketConnectedStage() => _socketConnectedBody(),
           SocketErrorStage() => _socketErrorBody(stage.error),
@@ -4606,8 +4686,8 @@ class CaptureController extends ChangeNotifier
           StartPhoneBatchStage() => _startPhoneMicBatchBody(auto: stage.auto),
         };
 
-  Future<void> _processConversationBody() async {
-    await forceProcessingCurrentConversation();
+  Future<void> _processConversationBody({String? recordingSessionId}) async {
+    await forceProcessingCurrentConversation(recordingSessionIdForFinish: recordingSessionId);
     await _processInFlight;
   }
 }

@@ -141,6 +141,7 @@ def generate(uid, date_str, start_date_utc, end_date_utc, *, legacy, prepare_del
         if not conversations or not any(c.transcript_segments for c in conversations):
             _state(n, uid, date_str, existing, 'pending', fingerprint)
             return None, False, n.DAILY_SUMMARY_DECLINE_NOTHING_TO_SUMMARIZE
+        highlight_id = n.latest_daily_highlight_id(conversations)
         conversations = n.bound_daily_summary_conversations(uid, date_str, conversations)
         if not any(n.conversation_has_summary_content(c) for c in conversations):
             _state(n, uid, date_str, existing, 'pending', fingerprint)
@@ -160,7 +161,12 @@ def generate(uid, date_str, start_date_utc, end_date_utc, *, legacy, prepare_del
         # Pending/failed state rows remain retryable; malformed generated content
         # must never replace them (or a previous valid recap) in the store.
         require_daily_summary(payload, uid=uid, operation='v4_generation_candidate')
-        payload.update(status='generated', generated_at=datetime.now(timezone.utc), **{FINGERPRINT_FIELD: fingerprint})
+        payload.update(
+            status='generated',
+            generated_at=datetime.now(timezone.utc),
+            highlight_conversation_id=highlight_id,
+            **{FINGERPRINT_FIELD: fingerprint},
+        )
         payload = _persist(n, uid, date_str, pending, payload)
         observe('recap_generated', 'agree')
         return payload, True, None

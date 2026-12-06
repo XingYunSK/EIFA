@@ -10,6 +10,25 @@ import 'package:omi/utils/logger.dart';
 import 'package:omi/utils/memory_graph_identity.dart';
 
 class KnowledgeGraphApi {
+  static Future<Map<String, dynamic>> getMemorySource(String id) async {
+    final session = AuthService.instance.captureSessionSnapshot();
+    if (session == null) throw const KnowledgeGraphSessionChanged();
+    final origin = Env.apiBaseUrl;
+    bool current() => Env.apiBaseUrl == origin && AuthService.instance.isSessionSnapshotCurrent(session);
+    final result = await makeApiCall(
+      url: '${origin}v1/knowledge-graph/memory-source/${Uri.encodeComponent(id)}',
+      headers: {},
+      body: '',
+      method: 'GET',
+      canSend: current,
+    );
+    if (!current()) throw const KnowledgeGraphSessionChanged();
+    if (result == null || result.statusCode != 200) {
+      _throwHttpFailure(action: 'load memory source', statusCode: result?.statusCode);
+    }
+    return jsonDecode(result.body) as Map<String, dynamic>;
+  }
+
   /// Short user-facing copy for a knowledge-graph HTTP failure.
   ///
   /// [statusCode] and [body] are accepted so a regression that interpolates
@@ -126,22 +145,20 @@ class KnowledgeGraphApi {
     _throwHttpFailure(action: 'load', statusCode: response?.statusCode, body: response?.body);
   }
 
-  /// Optional onboarding warm-up. Only a successfully read empty legacy graph
-  /// may schedule a rebuild; canonical graphs are derived on read.
+  /// Optional onboarding warm-up. An empty legacy graph uses the legacy rebuild;
+  /// an empty canonical graph asks the server to enrich one missing assertion.
   /// Read failures (including a replaced session) propagate to onboarding's
   /// best-effort boundary. They are not evidence that legacy recovery is safe.
   static Future<void> prebuildForOnboarding() async {
     final current = await getKnowledgeGraph();
-    if (current['canonical'] == true) return;
     final nodes = current['nodes'] as List<dynamic>? ?? const [];
     final hasGraph = nodes.any((node) => (node['id'] ?? '') != 'user-node');
     if (hasGraph) return;
 
-    final rebuildResult = await rebuildKnowledgeGraph();
-    final status = rebuildResult['status'];
-    // 'canonical_up_to_date' is the synthetic client status returned on HTTP 409.
-    if (status == 'canonical_up_to_date') {
-      return;
+    if (current['canonical'] == true) {
+      await enrichKnowledgeGraph();
+    } else {
+      await rebuildKnowledgeGraph();
     }
     await waitForGraphStability(
       timeout: const Duration(seconds: 25),
@@ -152,12 +169,7 @@ class KnowledgeGraphApi {
 
   /// Triggers a rebuild of the knowledge graph.
   ///
-  /// Accounts with canonical memory assertions return HTTP 409
-  /// (CANONICAL_GRAPH_MUTATION_CONFLICT) because their derived state is
-  /// protected. A conflict does not prove that the map is populated or current.
-  /// This method preserves the historical client-side
-  /// [wire.GeneratedRebuildResponse] with status `'canonical_up_to_date'` so
-  /// callers can recognize this terminal state without polling or failing.
+  /// Rebuilds only legacy graph state. Canonical accounts use [enrichKnowledgeGraph].
   static Future<Map<String, dynamic>> rebuildKnowledgeGraph({
     @visibleForTesting
     Future<http.Response?> Function({
@@ -176,7 +188,6 @@ class KnowledgeGraphApi {
     }
     if (response != null && response.statusCode == 409) {
       Logger.debug('Knowledge graph rebuild skipped: account has canonical graph state');
-      // Historical status name: mutation is disabled; this is not a freshness check.
       return const wire.GeneratedRebuildResponse(
         edgesCount: 0,
         nodesCount: 0,
@@ -184,6 +195,27 @@ class KnowledgeGraphApi {
       ).toJson();
     }
     _throwHttpFailure(action: 'rebuild', statusCode: response?.statusCode, body: response?.body);
+  }
+
+  /// Adds one missing canonical graph assertion through the fenced apply ledger.
+  static Future<Map<String, dynamic>> enrichKnowledgeGraph() async {
+    final session = AuthService.instance.captureSessionSnapshot();
+    if (session == null) throw const KnowledgeGraphSessionChanged();
+    final origin = Env.apiBaseUrl;
+    bool current() => Env.apiBaseUrl == origin && AuthService.instance.isSessionSnapshotCurrent(session);
+    final response = await makeApiCall(
+      url: '${origin}v1/knowledge-graph/enrich',
+      headers: {},
+      body: '{}',
+      method: 'POST',
+      timeout: const Duration(seconds: 35),
+      canSend: current,
+    );
+    if (!current()) throw const KnowledgeGraphSessionChanged();
+    if (response != null && response.statusCode == 200) {
+      return jsonDecode(response.body) as Map<String, dynamic>;
+    }
+    _throwHttpFailure(action: 'enrich', statusCode: response?.statusCode, body: response?.body);
   }
 
   /// Polls the graph endpoint until the node count stabilizes or timeout is reached.

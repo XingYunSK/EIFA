@@ -754,8 +754,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         ChangeNotifierProvider(lazy: true, create: (context) => PhoneCallProvider()),
       ],
       builder: (context, child) {
-        // The Hollamuse iOS tabs are designed light only, so iOS ignores the appearance setting.
-        final mode = PlatformService.isIOS ? ThemeMode.light : context.watch<AppearanceProvider>().mode;
+        final mode = context.watch<AppearanceProvider>().mode;
         final platformBrightness = WidgetsBinding.instance.platformDispatcher.platformBrightness;
         final brightness = resolveAppearanceBrightness(mode, platformBrightness);
         OmiColors.active = OmiColors.forBrightness(brightness);

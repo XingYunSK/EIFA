@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:omi/services/es100/bridge.dart';
 
 enum Es100HealthMetric { heart, oxygen, bloodPressure, stress, mood, hrv, steps, calories, sleep }
@@ -12,6 +11,7 @@ class Es100HealthSnapshot {
   final errors = <Es100HealthMetric, Exception>{};
   final _samples = <Es100HealthMetric, Map<int, Es100HealthSample>>{};
   List<Es100SleepSegment> sleep = const [];
+  int? sleepEndedAt;
 
   List<Es100HealthSample> samplesFor(Es100HealthMetric metric) =>
       (_samples[metric]?.values.toList() ?? <Es100HealthSample>[])..sort((a, b) => a.timestamp.compareTo(b.timestamp));
@@ -48,9 +48,8 @@ Future<Es100HealthSnapshot> readEs100Health(
         try {
           await operation();
         } on Exception catch (error) {
-          if (error is PlatformException && error.details == -601) return;
           for (final metric in metrics) {
-            if (!result.readings.containsKey(metric)) result.errors[metric] = error;
+            result.errors[metric] = error;
           }
         }
       }
@@ -68,7 +67,7 @@ Future<Es100HealthSnapshot> readEs100Health(
       }
 
       final activityMetrics = {Es100HealthMetric.calories};
-      if (selected == today)
+      if (selected == today) {
         await read(activityMetrics, () async {
           final summary = await call<Map<Object?, Object?>>('healthActivity');
           if (summary case {'calories': final int calories} when calories >= 0) {
@@ -79,6 +78,7 @@ Future<Es100HealthSnapshot> readEs100Health(
             sample(Es100HealthMetric.heart, time, heart, '$heart BPM');
           }
         });
+      }
 
       const frameMetrics = {
         Es100HealthMetric.heart,
@@ -117,13 +117,14 @@ Future<Es100HealthSnapshot> readEs100Health(
             }
             if (mood is int && mood >= 1 && mood <= 3) sample(Es100HealthMetric.mood, timestamp, mood, '$mood');
             if (hrv is int && hrv > 0) sample(Es100HealthMetric.hrv, timestamp, hrv, '$hrv');
-            if (step is int && step > 0) steps[timestamp ~/ 60] = step;
+            if (step is int && step > 0) {
+              final minute = timestamp ~/ 60;
+              steps[minute] = step;
+              result._recordSample(Es100HealthMetric.steps, minute * 60, step);
+            }
           }
         }
         if (steps.isNotEmpty) {
-          for (final entry in steps.entries) {
-            result._recordSample(Es100HealthMetric.steps, entry.key * 60, entry.value);
-          }
           record(Es100HealthMetric.steps, '${steps.values.reduce((a, b) => a + b)}');
         }
       });
@@ -143,28 +144,33 @@ Future<Es100HealthSnapshot> readEs100Health(
             ? recent
             : {
                 'start': seconds(DateTime(selected.year, selected.month, selected.day - 1, 20)),
-                'end': seconds(DateTime(selected.year, selected.month, selected.day, 20)).clamp(0, seconds(now) + 1),
+                'end': seconds(DateTime(selected.year, selected.month, selected.day, 20))
+                    .clamp(0, seconds(now) + 1)
+                    .toInt(),
               };
         final rows = await call<List<Object?>>('healthSleep', sleepRange);
         // The SDK assigns a sleep day to the local 20:00-to-20:00 window.
         final days = <int, Map<(int, int), Es100SleepSegment>>{};
+        final sleepEnds = <int, int>{};
         for (final row in (rows ?? const []).whereType<Map>()) {
           if (row case {'timestamp': final int time, 'minutes': final int minutes, 'type': final int stage}
-              when time >= sleepRange['start']! &&
-                  time < sleepRange['end']! &&
-                  minutes > 0 &&
-                  stage >= 1 &&
-                  stage <= 5) {
+              when time >= sleepRange['start']! && time < sleepRange['end']!) {
             final date = DateTime.fromMillisecondsSinceEpoch(time * 1000);
             final day = DateTime(date.year, date.month, date.day + (date.hour >= 20 ? 1 : 0));
-            (days[seconds(day)] ??= {})
-                .putIfAbsent((time, stage), () => (timestamp: time, minutes: minutes, stage: stage));
+            final dayKey = seconds(day);
+            if (stage == 8) {
+              sleepEnds.update(dayKey, (previous) => time > previous ? time : previous, ifAbsent: () => time);
+            } else if (minutes > 0 && stage >= 1 && stage <= 5) {
+              (days[dayKey] ??= {})
+                  .putIfAbsent((time, stage), () => (timestamp: time, minutes: minutes, stage: stage));
+            }
           }
         }
         final sleepDays = days.keys.where((day) => days[day]!.values.any((segment) => segment.stage != 3));
         if (sleepDays.isNotEmpty) {
           final day = sleepDays.reduce((a, b) => a > b ? a : b);
           result.sleep = days[day]!.values.toList()..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+          result.sleepEndedAt = sleepEnds[day];
           final minutes = result.sleep.where((segment) => segment.stage != 3).fold(0, (sum, s) => sum + s.minutes);
           record(Es100HealthMetric.sleep, '$minutes', day);
         }

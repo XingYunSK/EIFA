@@ -73,6 +73,8 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
   // Daily Summary settings
   bool _dailySummaryEnabled = true;
   int _dailySummaryHour = 22; // Default to 10 PM
+  bool? _dailyHighlightEnabled;
+  bool _savingDailyHighlight = false;
 
   @override
   void initState() {
@@ -96,6 +98,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
         if (settings != null) {
           _dailySummaryEnabled = settings.enabled;
           _dailySummaryHour = settings.hour;
+          _dailyHighlightEnabled = settings.highlightEnabled;
         }
         // Use backend value if available, otherwise use local
         _notificationFrequency = mentorSettings?.frequency ?? localFrequency;
@@ -302,7 +305,22 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
     );
   }
 
+  Future<void> _updateDailyHighlight(bool enabled) async {
+    if (_savingDailyHighlight) return;
+    setState(() => _savingDailyHighlight = true);
+    try {
+      if (!await setDailySummarySettings(highlightEnabled: enabled)) throw StateError('Highlight preference not saved');
+      if (mounted) setState(() => _dailyHighlightEnabled = enabled);
+    } catch (_) {
+      if (mounted) OmiFeedback.error(context, context.l10n.failedTryAgain);
+    } finally {
+      if (mounted) setState(() => _savingDailyHighlight = false);
+    }
+  }
+
   Widget _buildDailySummaryGroup() {
+    final chinese = Localizations.localeOf(context).languageCode == 'zh';
+    final highlightEnabled = _dailyHighlightEnabled;
     // The toggle row names the feature, so the group needs no header or explainer of its own.
     return OmiSettingsGroup(
       children: [
@@ -324,6 +342,16 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
             onTap: _dailySummaryEnabled ? _showHourPicker : null,
           ),
         ),
+        if (highlightEnabled != null)
+          OmiSettingsRow.toggle(
+            leading: const Icon(Icons.auto_awesome_outlined),
+            title: chinese ? '每日高光通知' : 'Daily highlight notification',
+            subtitle: chinese
+                ? '当日有高光时，点击每日通知可打开对应录音'
+                : 'When there is a highlight, the daily notification opens its recording.',
+            value: highlightEnabled,
+            onChanged: _dailySummaryEnabled && !_savingDailyHighlight ? _updateDailyHighlight : null,
+          ),
         const DailyRecapRecoveryAction(settingsRow: true),
       ],
     );

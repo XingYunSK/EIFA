@@ -409,6 +409,8 @@ def child_env_for(cfg: HarnessConfig) -> dict[str, str]:
         "PORT": str(cfg.backend_port),
         "PYTHONUNBUFFERED": "1",
         "OMI_ENV_STAGE": "offline" if cfg.provider_mode == "offline" else "local",
+        # This harness runs sync inline and has no enrichment queue worker.
+        "SYNC_PROCESSING_HOLD_ENABLED": "false",
         # The legacy summary implementation has been retired.
         "OMI_SHAPED_AGENT_MODE": "on",
     }

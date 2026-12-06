@@ -288,6 +288,8 @@ async def _recover_row(uid: str, snapshot: Any, row: dict[str, Any]) -> bool:
                         target_conversation_id=context.get('target_conversation_id'),
                         geolocation=geolocation,
                         source_position_map=context.get('source_position_map'),
+                        es100_recording_id=context.get('es100_recording_id'),
+                        es100_recording_started_at=context.get('es100_recording_started_at'),
                         **(
                             {'recording_session_id': context['recording_session_id']}
                             if context.get('recording_session_id')

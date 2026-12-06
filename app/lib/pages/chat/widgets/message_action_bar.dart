@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -10,6 +11,7 @@ import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:omi/utils/share_sheet.dart';
+import 'package:omi/utils/share_text_card.dart';
 
 /// Why a reply was rated down. [key] is the wire value the backend stores.
 enum FeedbackReason {
@@ -269,9 +271,20 @@ class _MessageActionBarState extends State<MessageActionBar> {
             onTap: () async {
               if (widget.messageText.isEmpty) return;
               OmiHaptics.light();
-              await SharePlus.instance.share(
-                ShareParams(text: widget.messageText, sharePositionOrigin: shareSheetOrigin()),
-              );
+              try {
+                if (defaultTargetPlatform == TargetPlatform.iOS) {
+                  final zh = Localizations.localeOf(context).languageCode == 'zh';
+                  await shareTextCard(context,
+                      title: zh ? '对话摘录' : 'Chat excerpt', text: widget.messageText, filename: 'chat-excerpt');
+                } else {
+                  await SharePlus.instance.share(
+                    ShareParams(text: widget.messageText, sharePositionOrigin: shareSheetOrigin()),
+                  );
+                }
+              } catch (_) {
+                if (context.mounted) OmiFeedback.error(context, context.l10n.somethingWentWrongTryAgain);
+                return;
+              }
               PlatformManager.instance.analytics.track('Chat Message Shared', properties: _messageAnalytics);
             },
           ),

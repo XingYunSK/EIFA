@@ -31,7 +31,10 @@ import 'package:omi/pages/action_items/widgets/task_selection_action_bar.dart';
 import 'package:omi/pages/conversations/widgets/merge_action_bar.dart';
 import 'package:omi/pages/home/home_content.dart';
 import 'package:omi/pages/es100/health_page.dart';
+import 'package:omi/pages/workshop/workshop_library.dart';
+import 'package:omi/pages/workshop/workshop_page.dart';
 import 'package:omi/pages/home/widgets/home_tab_switcher.dart';
+import 'package:omi/pages/memories/widgets/memory_graph_page.dart';
 import 'package:omi/pages/home/home_widgets_publisher.dart';
 import 'package:omi/pages/phone_calls/active_call_banner.dart';
 import 'package:omi/pages/settings/settings_drawer.dart';
@@ -40,6 +43,7 @@ import 'package:omi/pages/settings/task_integrations_page.dart';
 import 'package:omi/providers/action_items_provider.dart';
 import 'package:omi/providers/app_provider.dart';
 import 'package:omi/providers/capture_provider.dart';
+import 'package:omi/pages/episodes/live_episode_page.dart';
 import 'package:omi/providers/connectivity_provider.dart';
 import 'package:omi/pages/conversations/day_conversations_page.dart';
 import 'package:omi/providers/conversation_provider.dart';
@@ -81,8 +85,6 @@ import 'home_deep_links.dart';
 import 'home_navigation.dart';
 import 'home_prompt_gate.dart';
 import 'widgets/battery_info_widget.dart';
-
-enum _MainTab { chat, recordings, health, profile }
 
 class HomePageWrapper extends StatefulWidget {
   final String? navigateToRoute;
@@ -183,29 +185,14 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
+enum _IosHomeTab { today, workshop, chat }
+
 class _HomePageState extends State<HomePage> with WidgetsBindingObserver, TickerProviderStateMixin {
   Es100AutomaticSync? _es100Sync;
-  _MainTab _mainTab = _MainTab.chat;
-  final _visitedTabs = <_MainTab>{};
-
-  void _selectMainTab(_MainTab tab) {
-    if (_mainTab == tab) return;
-    primaryFocus?.unfocus();
-    setState(() {
-      _mainTab = tab;
-      _visitedTabs.add(tab);
-    });
-  }
-
-  void _selectLinkTab(HomeDeepLink? link) {
-    if (link?.alias == 'settings') {
-      _selectMainTab(_MainTab.profile);
-    } else if (link?.tabIndex != null || link?.alias == 'daily-summary') {
-      _selectMainTab(_MainTab.recordings);
-    } else if (link?.alias == 'chat') {
-      _selectMainTab(_MainTab.chat);
-    }
-  }
+  final Es100HealthController? _todayHealth = Platform.isIOS ? Es100HealthController() : null;
+  _IosHomeTab _iosTab = _IosHomeTab.today;
+  bool _openedWorkshop = false;
+  bool _openedChat = false;
 
   SyncProvider? _es100SyncProvider;
 
@@ -260,7 +247,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
 
     switch (pageIndex) {
       case HomeProvider.homeTab:
-        _pages[pageIndex] = HomeContentPage(key: _homeContentPageKey);
+        _pages[pageIndex] = HomeContentPage(
+          key: _homeContentPageKey,
+          todayHealth: _todayHealth,
+          onOpenSettings: _openSettings,
+        );
         break;
       case HomeProvider.tasksTab:
         _pages[pageIndex] = ActionItemsPage(key: _actionItemsPageKey);
@@ -450,6 +441,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
 
       // Reload convos
       if (mounted) {
+        _todayHealth?.ensureDay(DateTime.now());
         Provider.of<ConversationProvider>(context, listen: false).refreshConversations();
         final captureProvider = Provider.of<CaptureProvider>(context, listen: false);
         captureProvider.setMetricsAppActive(true);
@@ -524,10 +516,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
 
     // A link the shell was opened with: select its tab now (parent), open its page after start-up.
     final initialLink = HomeDeepLink.parse(widget.navigateToRoute);
-    if (Platform.isIOS) {
-      _selectLinkTab(initialLink);
-      _visitedTabs.add(_mainTab);
-    }
+    _todayHealth?.active = true;
     final homePageIdx = initialLink?.tabIndex ?? 0;
 
     // Home controller
@@ -599,7 +588,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
   Future<bool> _openRoute(String route, {bool Function()? canOpen}) async {
     final link = HomeDeepLink.parse(route);
     if (link == null || !mounted || (canOpen != null && !canOpen())) return false;
-    if (Platform.isIOS) _selectLinkTab(link);
     final tab = link.tabIndex;
     if (tab != null) {
       _ensurePageInitialized(tab);
@@ -620,15 +608,18 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
   /// language, speech profile or transcription model (onboarding-home #25: compare after the sheet
   /// closes, not the moment it opens).
   Future<void> _openSettings() async {
-    if (Platform.isIOS) {
-      _selectMainTab(_MainTab.profile);
-      return;
-    }
     final prefs = SharedPreferencesUtil();
     final language = prefs.userPrimaryLanguage;
     final hasSpeech = prefs.hasSpeakerProfile;
     final transcriptModel = prefs.transcriptionModel;
-    await SettingsDrawer.show(context);
+    if (Platform.isIOS) {
+      await routeToPage(
+        context,
+        SettingsDrawer(standalone: true, health: _todayHealth),
+      );
+    } else {
+      await SettingsDrawer.show(context);
+    }
     if (!mounted) return;
     if (language != prefs.userPrimaryLanguage ||
         hasSpeech != prefs.hasSpeakerProfile ||
@@ -900,12 +891,35 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
           selector: (_, homeProvider) => homeProvider.selectedIndex,
           builder: (context, selectedIndex, _) {
             final onHome = selectedIndex == HomeProvider.homeTab;
+            final onToday = _iosTab == _IosHomeTab.today;
+            final showWorkshop = _iosTab == _IosHomeTab.workshop;
+            final showChat = _iosTab == _IosHomeTab.chat;
+            final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+            void openToday({bool scrollToTop = false}) {
+              FocusManager.instance.primaryFocus?.unfocus();
+              if (!onToday) setState(() => _iosTab = _IosHomeTab.today);
+              if (!onHome) {
+                context.read<HomeProvider>().setIndex(HomeProvider.homeTab);
+                _schedulePageInitialization(HomeProvider.homeTab);
+              }
+              if (scrollToTop) _scrollToTop(HomeProvider.homeTab);
+            }
+
+            Widget recordingCapsule() => _TodayRecordingCapsule(
+                  padding: const EdgeInsets.fromLTRB(OmiSpacing.md, 0, OmiSpacing.md, OmiSpacing.sm),
+                  onOpenBatch: () => openToday(scrollToTop: true),
+                );
+
             // D6: Android back on Tasks returns to Home before it leaves the app.
-            final showRecordings = !Platform.isIOS || _mainTab == _MainTab.recordings;
             return PopScope(
-              canPop: onHome || !showRecordings,
+              canPop: onHome && onToday,
               onPopInvokedWithResult: (didPop, _) {
-                if (didPop || onHome || !showRecordings) return;
+                if (didPop) return;
+                if (!onToday) {
+                  openToday();
+                  return;
+                }
+                if (onHome) return;
                 OmiHaptics.selection();
                 context.read<HomeProvider>().setIndex(HomeProvider.homeTab);
                 _schedulePageInitialization(HomeProvider.homeTab);
@@ -913,110 +927,162 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
               child: Scaffold(
                 backgroundColor: Platform.isIOS ? HmColors.page : OmiColors.surface0,
                 resizeToAvoidBottomInset: false,
-                appBar: showRecordings ? _buildAppBar(context, onHome) : null,
-                bottomNavigationBar: Platform.isIOS && MediaQuery.viewInsetsOf(context).bottom == 0
+                appBar: onToday ? _buildAppBar(context, onHome) : null,
+                bottomNavigationBar: Platform.isIOS && !keyboardOpen
                     ? HmBottomBar(
-                        selected: _mainTab.index,
-                        onSelected: (index) => _selectMainTab(_MainTab.values[index]),
+                        selected: _iosTab.index,
+                        onSelected: (index) {
+                          final next = _IosHomeTab.values[index];
+                          if (next == _IosHomeTab.today) {
+                            openToday(scrollToTop: onToday && onHome);
+                          } else if (next != _iosTab) {
+                            if (next == _IosHomeTab.chat) {
+                              PlatformManager.instance.analytics.bottomNavigationTabClicked('Chat');
+                            }
+                            setState(() {
+                              _openedWorkshop |= next == _IosHomeTab.workshop;
+                              _openedChat |= next == _IosHomeTab.chat;
+                              _iosTab = next;
+                            });
+                          }
+                        },
                         items: [
+                          (
+                            icon: Icons.monitor_heart_outlined,
+                            selectedIcon: Icons.monitor_heart_rounded,
+                            label: context.l10n.today,
+                          ),
+                          (
+                            icon: Icons.auto_awesome_outlined,
+                            selectedIcon: Icons.auto_awesome_rounded,
+                            label: workshopLabel(context, '工坊', 'Workshop'),
+                          ),
                           (
                             icon: Icons.chat_bubble_outline_rounded,
                             selectedIcon: Icons.chat_bubble_rounded,
                             label: context.l10n.chat,
                           ),
-                          (icon: Icons.mic_none_rounded, selectedIcon: Icons.mic_rounded, label: context.l10n.recordings),
-                          (
-                            icon: Icons.favorite_border_rounded,
-                            selectedIcon: Icons.favorite_rounded,
-                            label: context.l10n.categoryHealth,
-                          ),
-                          (icon: Icons.person_outline_rounded, selectedIcon: Icons.person_rounded, label: context.l10n.profile),
                         ],
                       )
                     : null,
-                body: _mainTabBody(GestureDetector(
-                  onTap: () => primaryFocus?.unfocus(),
-                  child: Stack(
-                    children: [
-                      Column(
+                body: IndexedStack(
+                  index: _iosTab.index,
+                  children: [
+                    GestureDetector(
+                      onTap: () => primaryFocus?.unfocus(),
+                      child: Stack(
                         children: [
-                          HomeTabSwitcher(
-                            trailing: onHome ? null : _buildTasksActions(context),
-                            onTabTap: (index, isRepeat) {
-                              if (index == HomeProvider.tasksTab) {
-                                unawaited(context.read<ActionItemsProvider>().forceRefreshActionItems());
-                              }
-                              if (isRepeat) {
-                                _scrollToTop(index);
-                              } else {
-                                // Change pages immediately. If background prewarming has not
-                                // finished, the destination paints a skeleton for one frame.
-                                context.read<HomeProvider>().setIndex(index);
-                                _schedulePageInitialization(index);
-                              }
-                            },
-                          ),
-                          if (onHome)
-                            Selector<ConversationProvider, (DateTime?, DateTime?)>(
-                              selector: (_, provider) => (provider.selectedStartDate, provider.selectedEndDate),
-                              builder: (context, range, _) {
-                                final start = range.$1;
-                                if (start == null) return const SizedBox.shrink();
-                                final provider = context.read<ConversationProvider>();
-                                return Padding(
-                                  padding: const EdgeInsets.fromLTRB(OmiSpacing.md, 0, OmiSpacing.md, OmiSpacing.xs),
-                                  child: Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: OmiDateFilterChip(
-                                      key: const ValueKey('home_date_filter'),
-                                      start: start,
-                                      end: range.$2,
-                                      onClear: () => unawaited(provider.clearDateFilter()),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          // Home shows an active call in its capture row; Tasks gets the slim bar.
-                          if (!onHome) const ActiveCallTopBar(),
-                          Expanded(
-                            child: IndexedStack(index: selectedIndex, children: _buildPages(selectedIndex)),
-                          ),
-                        ],
-                      ),
-                      if (onHome)
-                        Consumer<HomeProvider>(
-                          builder: (context, home, child) {
-                            if (home.isChatFieldFocused || home.isMemoriesSearchFieldFocused) {
-                              return const SizedBox.shrink();
-                            }
-                            return child!;
-                          },
-                          child: Stack(
+                          Column(
                             children: [
-                              const HomeChatBarBackdrop(),
-                              Positioned(
-                                left: 16,
-                                right: 16,
-                                bottom: homeChatBarOffset(context),
-                                child: Row(
-                                  children: [
-                                    if (Platform.isIOS) const Spacer() else Expanded(child: _buildChatBar(context)),
-                                    if (!Platform.isIOS) const SizedBox(width: 10),
-                                    const HomeRecordButton(),
-                                  ],
+                              if (!Platform.isIOS || !onHome)
+                                HomeTabSwitcher(
+                                  trailing: onHome ? null : _buildTasksActions(context),
+                                  onTabTap: (index, isRepeat) {
+                                    if (index == HomeProvider.tasksTab) {
+                                      unawaited(context.read<ActionItemsProvider>().forceRefreshActionItems());
+                                    }
+                                    if (isRepeat) {
+                                      _scrollToTop(index);
+                                    } else {
+                                      // Change pages immediately. If background prewarming has not
+                                      // finished, the destination paints a skeleton for one frame.
+                                      context.read<HomeProvider>().setIndex(index);
+                                      _schedulePageInitialization(index);
+                                    }
+                                  },
                                 ),
+                              if (onHome)
+                                Selector<ConversationProvider, (DateTime?, DateTime?)>(
+                                  selector: (_, provider) => (provider.selectedStartDate, provider.selectedEndDate),
+                                  builder: (context, range, _) {
+                                    final start = range.$1;
+                                    if (start == null) return const SizedBox.shrink();
+                                    final provider = context.read<ConversationProvider>();
+                                    return Padding(
+                                      padding:
+                                          const EdgeInsets.fromLTRB(OmiSpacing.md, 0, OmiSpacing.md, OmiSpacing.xs),
+                                      child: Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: OmiDateFilterChip(
+                                          key: const ValueKey('home_date_filter'),
+                                          start: start,
+                                          end: range.$2,
+                                          onClear: () => unawaited(provider.clearDateFilter()),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              // Home shows an active call in its capture row; Tasks gets the slim bar.
+                              if (!onHome) const ActiveCallTopBar(),
+                              Expanded(
+                                child: IndexedStack(index: selectedIndex, children: _buildPages(selectedIndex)),
                               ),
                             ],
                           ),
-                        ),
-                      // Merge action bar - replaces the chat bar while conversations are selected
-                      if (onHome) const Positioned(left: 0, right: 0, bottom: 0, child: MergeActionBar()),
-                      // Task selection action bar - at the bottom of Tasks while tasks are selected.
-                      if (!onHome) const Positioned(left: 0, right: 0, bottom: 0, child: TaskSelectionActionBar()),
-                    ],
-                  ),
-                )),
+                          if (onHome)
+                            Consumer<HomeProvider>(
+                              builder: (context, home, child) {
+                                if (home.isChatFieldFocused || home.isMemoriesSearchFieldFocused) {
+                                  return const SizedBox.shrink();
+                                }
+                                return child!;
+                              },
+                              child: Stack(
+                                children: [
+                                  const HomeChatBarBackdrop(),
+                                  Positioned(
+                                    left: 16,
+                                    right: 16,
+                                    bottom: homeChatBarOffset(context),
+                                    child: Row(
+                                      children: [
+                                        if (Platform.isIOS)
+                                          const Expanded(child: _TodayRecordingCapsule())
+                                        else
+                                          Expanded(child: _buildChatBar(context)),
+                                        if (!Platform.isIOS) const SizedBox(width: 10),
+                                        const HomeRecordButton(),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          // Merge action bar - replaces the chat bar while conversations are selected
+                          if (onHome) const Positioned(left: 0, right: 0, bottom: 0, child: MergeActionBar()),
+                          // Task selection action bar - at the bottom of Tasks while tasks are selected.
+                          if (!onHome) const Positioned(left: 0, right: 0, bottom: 0, child: TaskSelectionActionBar()),
+                        ],
+                      ),
+                    ),
+                    if (_openedWorkshop)
+                      Column(
+                        children: [
+                          Expanded(child: WorkshopPage(active: showWorkshop, onOpenProfile: _openSettings)),
+                          if (showWorkshop && !keyboardOpen) recordingCapsule(),
+                        ],
+                      )
+                    else
+                      const SizedBox.shrink(),
+                    if (_openedChat)
+                      Column(
+                        children: [
+                          Expanded(
+                            child: ChatPage(
+                              standalone: true,
+                              visible: showChat,
+                              onOpenRecordings: () => openToday(),
+                              onOpenProfile: _openSettings,
+                            ),
+                          ),
+                          if (showChat && !keyboardOpen) recordingCapsule(),
+                        ],
+                      )
+                    else
+                      const SizedBox.shrink(),
+                  ],
+                ),
               ),
             );
           },
@@ -1030,35 +1096,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
     // success. A later Home then truthfully classifies as cold_start.
     BackgroundInterruptProcessLaunch.mark();
     return content;
-  }
-
-  Widget _mainTabBody(Widget recordings) {
-    if (!Platform.isIOS) return recordings;
-    return IndexedStack(
-      index: _mainTab.index,
-      children: [
-        for (final tab in _MainTab.values)
-          TickerMode(
-            enabled: tab == _mainTab,
-            child: switch (tab) {
-              _MainTab.chat when _visitedTabs.contains(tab) => ChatPage(
-                  standalone: true,
-                  onOpenRecordings: () {
-                    context.read<HomeProvider>().setIndex(HomeProvider.homeTab);
-                    _selectMainTab(_MainTab.recordings);
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted) _scrollToTop(HomeProvider.homeTab);
-                    });
-                  },
-                ),
-              _MainTab.recordings => recordings,
-              _MainTab.health when _visitedTabs.contains(tab) => Es100HealthPage(active: _mainTab == tab),
-              _MainTab.profile when _visitedTabs.contains(tab) => const SettingsDrawer(standalone: true),
-              _ => const SizedBox.shrink(),
-            },
-          ),
-      ],
-    );
   }
 
   /// Chat opens as a sheet that rises over Home (see chat_route.dart); the mic opens it listening.
@@ -1129,13 +1166,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
     return AppBar(
       automaticallyImplyLeading: false,
       backgroundColor: Platform.isIOS ? Colors.transparent : Theme.of(context).colorScheme.surface,
-      flexibleSpace: Platform.isIOS
-          ? const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [HmColors.washTop, HmColors.washMid]),
-              ),
-            )
-          : null,
+      flexibleSpace: Platform.isIOS ? ColoredBox(color: HmColors.page) : null,
       // The trailing buttons paint 36pt circles inside 44pt touch targets, so the
       // title gives up the 4pt the last target overhangs by. The circles stay on
       // the 16pt margin the rest of the screen uses.
@@ -1153,7 +1184,18 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
           ),
           Row(
             children: [
-              if (onHome)
+              if (onHome && Platform.isIOS)
+                HeaderCircleButton(
+                  key: const ValueKey('home_memory_graph_button'),
+                  semanticLabel: context.l10n.memoryGraph,
+                  icon: Icon(Icons.hub_outlined, size: 20, color: HmColors.textSecondary),
+                  onTap: () {
+                    OmiHaptics.selection();
+                    unawaited(
+                        routeToPage(context, MemoryGraphPage(constellation: true, onOpenSettings: _openSettings)));
+                  },
+                ),
+              if (onHome && !Platform.isIOS)
                 HeaderCircleButton(
                   key: const ValueKey('home_calendar_button'),
                   semanticLabel: context.l10n.filterByDate,
@@ -1171,12 +1213,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
                 onTap: () => unawaited(_openSearch()),
               ),
               // Activity: what Omi did on its own; the dot only for something new worth opening.
-              if (onHome) const ActivityBellButton(),
-              // Settings is the Profile tab on iOS.
-              if (!Platform.isIOS)
-                HeaderCircleButton(
+              if (onHome && !Platform.isIOS) const ActivityBellButton(),
+              HeaderCircleButton(
                 semanticLabel: context.l10n.settings,
-                icon: FaIcon(FontAwesomeIcons.gear, size: 16, color: OmiColors.textSecondary),
+                icon: Platform.isIOS
+                    ? Icon(Icons.person_outline_rounded, size: 20, color: HmColors.textSecondary)
+                    : FaIcon(FontAwesomeIcons.gear, size: 16, color: OmiColors.textSecondary),
                 onTap: () {
                   OmiHaptics.selection();
                   PlatformManager.instance.analytics.pageOpened('Settings');
@@ -1194,6 +1236,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver, Ticker
 
   @override
   void dispose() {
+    _todayHealth?.dispose();
     _es100SyncProvider?.es100Completions.removeListener(_refreshAfterEs100Sync);
     _es100Sync?.dispose();
     HomeNavigation.unregister(_openRoute);
@@ -1264,6 +1307,52 @@ class _TabLoadingSkeleton extends StatelessWidget {
               decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: OmiRadius.lgAll),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TodayRecordingCapsule extends StatelessWidget {
+  const _TodayRecordingCapsule({
+    this.padding = const EdgeInsetsDirectional.only(end: OmiSpacing.sm),
+    this.onOpenBatch,
+  });
+
+  final EdgeInsetsGeometry padding;
+  final VoidCallback? onOpenBatch;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.select<CaptureProvider, ({bool phone, bool paused, bool batch, String? title})>(
+      (capture) => (
+        phone: capture.liveCaptureSource == 'phone',
+        paused: capture.isPhoneMicBatchRecording ? capture.offlineMuted : capture.isPhoneMicPaused,
+        batch: capture.isPhoneMicBatchRecording,
+        title: capture.livePhoneTitle,
+      ),
+    );
+    if (state.batch ? onOpenBatch == null : !state.phone && !state.paused) return const SizedBox.shrink();
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Padding(
+        padding: padding,
+        child: ActionChip(
+          avatar: Icon(state.paused ? Icons.pause_rounded : Icons.graphic_eq_rounded),
+          label: Text(
+            state.title ?? (state.paused ? context.l10n.recordingPaused : context.l10n.recording),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          onPressed: state.batch
+              ? onOpenBatch
+              : () => routeToPage(
+                    context,
+                    LiveEpisodePage(
+                      topConversationId: context.read<CaptureProvider>().topConversationId,
+                      initialTab: LiveEpisodeTab.transcript,
+                    ),
+                  ),
         ),
       ),
     );

@@ -59,10 +59,11 @@ typedef ConversationGroupEntry = ({DateTime time, ServerConversation? conversati
 List<ConversationGroupEntry> buildConversationGroupEntries({
   required List<ServerConversation> conversations,
   required List<LocalRecording> recordings,
+  DateTime Function(ServerConversation)? occurrence,
 }) {
   return <ConversationGroupEntry>[
     for (final conversation in conversations)
-      (time: conversation.startedAt ?? conversation.createdAt, conversation: conversation, recording: null),
+      (time: occurrence?.call(conversation) ?? conversation.occurredAt, conversation: conversation, recording: null),
     for (final recording in recordings) (time: recording.startedAt, conversation: null, recording: recording),
   ]..sort((a, b) => b.time.compareTo(a.time));
 }

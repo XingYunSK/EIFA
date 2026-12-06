@@ -20,11 +20,13 @@ import 'package:omi/ui/components/omi_icon_button.dart';
 /// Use [OmiBackButton.circled] when the header floats over content (conversation detail, app
 /// detail): same glyph, drawn in a 36pt circle.
 class OmiBackButton extends StatelessWidget {
-  const OmiBackButton({super.key, this.onPressed, this.color})
+  const OmiBackButton({super.key, this.onPressed, this.color, this.label})
       : circled = false,
         fillColor = null;
 
-  const OmiBackButton.circled({super.key, this.onPressed, this.color, this.fillColor}) : circled = true;
+  const OmiBackButton.circled({super.key, this.onPressed, this.color, this.fillColor})
+      : circled = true,
+        label = null;
 
   /// Overrides the default `Navigator.maybePop`. Use it to step back inside a multi-step flow.
   final VoidCallback? onPressed;
@@ -34,23 +36,36 @@ class OmiBackButton extends StatelessWidget {
 
   /// Circle colour for [OmiBackButton.circled].
   final Color? fillColor;
+  final String? label;
 
   final bool circled;
 
   @override
   Widget build(BuildContext context) {
-    final label = MaterialLocalizations.of(context).backButtonTooltip;
+    final tooltip = MaterialLocalizations.of(context).backButtonTooltip;
     void pressed() => onPressed != null ? onPressed!() : Navigator.maybePop(context);
     if (circled) {
       return OmiIconButton.filled(
         icon: const BackButtonIcon(),
-        label: label,
+        label: tooltip,
         onPressed: pressed,
         color: color,
         fillColor: fillColor,
       );
     }
-    return OmiIconButton(icon: const BackButtonIcon(), label: label, onPressed: pressed, color: color);
+    if (label case final text?) {
+      return TextButton.icon(
+        onPressed: pressed,
+        style: TextButton.styleFrom(
+          foregroundColor: color,
+          minimumSize: const Size(44, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+        ),
+        icon: const BackButtonIcon(),
+        label: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis),
+      );
+    }
+    return OmiIconButton(icon: const BackButtonIcon(), label: tooltip, onPressed: pressed, color: color);
   }
 }
 

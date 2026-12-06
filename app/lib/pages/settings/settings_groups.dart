@@ -18,6 +18,7 @@ import 'package:omi/pages/settings/settings_search_index.dart';
 import 'package:omi/providers/capture_provider.dart';
 import 'package:omi/providers/appearance_provider.dart';
 import 'package:omi/providers/device_provider.dart';
+import 'package:omi/services/es100/bridge.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/platform/platform_service.dart';
@@ -51,6 +52,19 @@ class SettingsTag extends StatelessWidget {
 
 /// The widget key of the row that opens [destination] on a group page (for UI harnesses).
 ValueKey<String> settingsRowKey(SettingsDestination destination) => ValueKey('settings_row_${destination.name}');
+
+String settingsTranscriptionLabel(BuildContext context, SharedPreferencesUtil prefs) {
+  if (prefs.useCustomStt) return SttProviderConfig.get(prefs.customSttConfig.provider).displayName;
+  if (prefs.transcriptionModel == 'parakeet') return SttProviderConfig.get(SttProvider.omiParakeet).displayName;
+  return context.l10n.transcriptionSourceOmi;
+}
+
+String settingsVoiceResponseLabel(BuildContext context, SharedPreferencesUtil prefs) =>
+    switch (prefs.voiceResponseMode) {
+      0 => context.l10n.voiceResponseOff,
+      2 => context.l10n.voiceResponseAlways,
+      _ => context.l10n.voiceResponseHeadphonesOnly,
+    };
 
 /// The shared page shell: back button, title, and grouped rows on the page colour.
 class _GroupPage extends StatelessWidget {
@@ -124,16 +138,18 @@ class _DeviceGroupPageState extends State<DeviceGroupPage> with _GroupRows {
       pageKey: 'settings_page_device',
       title: l10n.device,
       children: [
-        OmiSettingsGroup(
-          children: [
-            if (deviceConnected || rememberedDevice)
-              row(SettingsDestination.device, icon: FontAwesomeIcons.bluetooth, title: l10n.deviceSettings),
-            row(SettingsDestination.offlineSync, icon: FontAwesomeIcons.solidCloud, title: l10n.offlineSync),
-            if (PhoneCallsFeature.visible)
-              row(SettingsDestination.phoneCalls, icon: FontAwesomeIcons.phone, title: l10n.phoneCalls),
-            // Most-opened Settings item: people come here to fix microphone, Bluetooth and notifications.
-            row(SettingsDestination.permissions, icon: FontAwesomeIcons.shieldHalved, title: l10n.permissions),
-          ],
+        ValueListenableBuilder<String?>(
+          valueListenable: pairedEs100,
+          builder: (context, es100, _) => OmiSettingsGroup(
+            children: [
+              if (deviceConnected || rememberedDevice || (PlatformService.isIOS && es100 != null))
+                row(SettingsDestination.device, icon: FontAwesomeIcons.bluetooth, title: l10n.deviceSettings),
+              row(SettingsDestination.offlineSync, icon: FontAwesomeIcons.solidCloud, title: l10n.offlineSync),
+              if (PhoneCallsFeature.visible)
+                row(SettingsDestination.phoneCalls, icon: FontAwesomeIcons.phone, title: l10n.phoneCalls),
+              row(SettingsDestination.permissions, icon: FontAwesomeIcons.shieldHalved, title: l10n.permissions),
+            ],
+          ),
         ),
       ],
     );
@@ -154,22 +170,6 @@ class RecordingGroupPage extends StatefulWidget {
 
 class _RecordingGroupPageState extends State<RecordingGroupPage> with _GroupRows {
   final _prefs = SharedPreferencesUtil();
-
-  String _transcriptionValue() {
-    return _prefs.useCustomStt ? SttProviderConfig.get(_prefs.customSttConfig.provider).displayName : 'Omi';
-  }
-
-  String _voiceResponseModeLabel(int mode) {
-    switch (mode) {
-      case 0:
-        return context.l10n.voiceResponseOff;
-      case 2:
-        return context.l10n.voiceResponseAlways;
-      case 1:
-      default:
-        return context.l10n.voiceResponseHeadphonesOnly;
-    }
-  }
 
   Future<void> _setBackgroundMode(bool value) async {
     final accepted = await context.read<CaptureProvider>().setBackgroundModeEnabled(value);
@@ -201,7 +201,7 @@ class _RecordingGroupPageState extends State<RecordingGroupPage> with _GroupRows
               SettingsDestination.transcription,
               icon: FontAwesomeIcons.microphone,
               title: l10n.transcription,
-              value: _transcriptionValue(),
+              value: settingsTranscriptionLabel(context, _prefs),
             ),
             row(SettingsDestination.language, icon: FontAwesomeIcons.globe, title: l10n.language),
             row(SettingsDestination.customVocabulary, icon: FontAwesomeIcons.book, title: l10n.customVocabulary),
@@ -216,7 +216,7 @@ class _RecordingGroupPageState extends State<RecordingGroupPage> with _GroupRows
               key: const ValueKey('settings_row_voiceResponseMode'),
               leading: const FaIcon(FontAwesomeIcons.volumeHigh),
               title: l10n.voiceResponseMode,
-              value: _voiceResponseModeLabel(_prefs.voiceResponseMode),
+              value: settingsVoiceResponseLabel(context, _prefs),
               onTap: () => open(SettingsDestination.voice),
             ),
           ],
@@ -314,8 +314,7 @@ class _NotificationsDisplayGroupPageState extends State<NotificationsDisplayGrou
           children: [
             row(SettingsDestination.notifications, icon: FontAwesomeIcons.solidBell, title: l10n.notifications),
             row(SettingsDestination.conversationDisplay, icon: FontAwesomeIcons.list, title: l10n.conversationDisplay),
-            if (!PlatformService.isIOS)
-              OmiSettingsRow(
+            OmiSettingsRow(
               key: const ValueKey('settings_row_appearance'),
               leading: const FaIcon(FontAwesomeIcons.circleHalfStroke),
               title: l10n.appearance,

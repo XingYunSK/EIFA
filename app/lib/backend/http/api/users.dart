@@ -732,12 +732,15 @@ class DailySummarySettings {
   final bool enabled;
   final int hour; // Local hour (0-23)
 
-  DailySummarySettings({required this.enabled, required this.hour});
+  final bool? highlightEnabled;
+
+  DailySummarySettings({required this.enabled, required this.hour, this.highlightEnabled});
 
   factory DailySummarySettings.fromJson(Map<String, dynamic> json) {
     return DailySummarySettings(
       enabled: json['enabled'] ?? true,
       hour: json['hour'] ?? 22, // Default to 10 PM
+      highlightEnabled: json['highlight_enabled'] as bool?,
     );
   }
 }
@@ -752,13 +755,15 @@ Future<DailySummarySettings?> getDailySummarySettings() async {
   if (response == null) return null;
   Logger.debug('getDailySummarySettings response: ${response.body}');
   if (response.statusCode == 200) {
-    final data = wire.GeneratedDailySummarySettingsResponse.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
-    return DailySummarySettings(enabled: data.enabled, hour: data.hour);
+    final json = jsonDecode(response.body) as Map<String, dynamic>;
+    final data = wire.GeneratedDailySummarySettingsResponse.fromJson(json);
+    return DailySummarySettings(
+        enabled: data.enabled, hour: data.hour, highlightEnabled: json['highlight_enabled'] as bool?);
   }
   return null;
 }
 
-Future<bool> setDailySummarySettings({bool? enabled, int? hour}) async {
+Future<bool> setDailySummarySettings({bool? enabled, int? hour, bool? highlightEnabled}) async {
   Map<String, dynamic> body = {};
   if (enabled != null) {
     body['enabled'] = enabled;
@@ -766,6 +771,7 @@ Future<bool> setDailySummarySettings({bool? enabled, int? hour}) async {
   if (hour != null) {
     body['hour'] = hour;
   }
+  if (highlightEnabled != null) body['highlight_enabled'] = highlightEnabled;
 
   var response = await makeApiCall(
     url: '${Env.apiBaseUrl}v1/users/daily-summary-settings',
@@ -776,8 +782,9 @@ Future<bool> setDailySummarySettings({bool? enabled, int? hour}) async {
   if (response == null) return false;
   Logger.debug('setDailySummarySettings response: ${response.body}');
   if (response.statusCode != 200) return false;
-  final data = wire.GeneratedUserStatusResponse.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
-  return data.status == 'ok';
+  final json = jsonDecode(response.body) as Map<String, dynamic>;
+  final data = wire.GeneratedUserStatusResponse.fromJson(json);
+  return data.status == 'ok' && (highlightEnabled == null || json['highlight_enabled'] == highlightEnabled);
 }
 
 // Daily Summaries API

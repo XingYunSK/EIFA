@@ -75,6 +75,18 @@ class SharedPreferencesUtil {
 
   SharedPreferencesUtil._internal();
 
+  List<int>? getEs100ActivityGoals(String owner) {
+    final values = _preferences?.getStringList('es100.activityGoals.$owner')?.map(int.tryParse).toList();
+    if (values == null || values.length != 3 || values.any((value) => value == null || value <= 0)) return null;
+    return values.cast<int>();
+  }
+
+  Future<bool> saveEs100ActivityGoals(String owner, List<int> goals) async {
+    final preferences = _preferences;
+    if (owner != uid || preferences == null) return false;
+    return preferences.setStringList('es100.activityGoals.$owner', goals.map((goal) => '$goal').toList());
+  }
+
   String get deviceIdHash => getString('deviceIdHash');
   set deviceIdHash(String value) => _preferences?.setString('deviceIdHash', value);
 
@@ -666,9 +678,8 @@ class SharedPreferencesUtil {
 
   set batchModeEnabled(bool value) => saveBool('batchModeEnabled', value);
 
-  // Phone-mic batch capture marker. false = explicit Transcribe Later (files
-  // named audio_omibatchphone_...), true = automatic offline fallback (files
-  // named audio_omibatchphoneauto_...). Read natively as flutter.phoneBatchAuto.
+  // Whether phone-mic batch mode started as an offline fallback. This selects
+  // the user-facing explanation after capture while files remain held for review.
   bool get phoneBatchAuto => getBool('phoneBatchAuto');
 
   set phoneBatchAuto(bool value) => saveBool('phoneBatchAuto', value);

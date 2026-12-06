@@ -24,7 +24,7 @@ import 'package:omi/utils/logger.dart';
 /// re-emits its current state under it, so `running` reaches the new session even
 /// without a fresh `starting`. stop() always forwards to native (killing any
 /// orphaned session) and only runs local teardown once.
-class NativeMicRecorderService implements IMicRecorderService, PhoneMicFlutterApi {
+class NativeMicRecorderService implements IMicRecorderService, ConfirmedMicStop, PhoneMicFlutterApi {
   static const Duration _stallThreshold = Duration(seconds: 3);
   static const Duration _stallCheckInterval = Duration(seconds: 1);
   // Healthy-state cadence used only when [paceHealthyChecks] is set (iOS).
@@ -154,6 +154,17 @@ class NativeMicRecorderService implements IMicRecorderService, PhoneMicFlutterAp
         Logger.error('[NativeMic] native stop failed: $e');
       }
     }();
+    _completeStop();
+  }
+
+  @override
+  Future<void> stopAndWait() async {
+    final sessionId = _sessionId;
+    await _hostApi.stop();
+    if (sessionId == _sessionId) _completeStop();
+  }
+
+  void _completeStop() {
     // Local teardown (and onStop) run only once, on the transition out of an
     // active session — so a second stop() (or a stop() after a native idle) does
     // not double-fire callbacks.
@@ -253,14 +264,7 @@ class NativeMicRecorderService implements IMicRecorderService, PhoneMicFlutterAp
         break;
       case PhoneMicCaptureState.idle:
         // Native-side terminal stop without a Dart stop() call.
-        _sessionActive = false;
-        _interrupted = false;
-        _batchMode = false;
-        _cancelStallWatchdog();
-        _cancelBatchWatchdog();
-        final onStop = _onStop;
-        _clearCallbacks();
-        onStop?.call();
+        _completeStop();
         break;
     }
   }

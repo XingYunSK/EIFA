@@ -20,6 +20,7 @@ class ConversationDetailChip extends StatelessWidget {
     required this.label,
     this.color,
     this.startPadding = 13,
+    this.outlined = true,
   });
 
   final Widget icon;
@@ -30,17 +31,20 @@ class ConversationDetailChip extends StatelessWidget {
 
   /// Space before the glyph; less for a row of avatars, which fills its circle.
   final double startPadding;
+  final bool outlined;
 
   @override
   Widget build(BuildContext context) {
     final ink = color ?? ConversationDetailInk.words;
     return Container(
       constraints: const BoxConstraints(minHeight: 34),
-      padding: EdgeInsetsDirectional.fromSTEB(startPadding, 6, 13, 6),
-      decoration: BoxDecoration(
-        borderRadius: OmiRadius.pillAll,
-        border: Border.all(color: ConversationDetailInk.hairline),
-      ),
+      padding: outlined ? EdgeInsetsDirectional.fromSTEB(startPadding, 6, 13, 6) : EdgeInsets.zero,
+      decoration: outlined
+          ? BoxDecoration(
+              borderRadius: OmiRadius.pillAll,
+              border: Border.all(color: ConversationDetailInk.hairline),
+            )
+          : null,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -50,8 +54,8 @@ class ConversationDetailChip extends StatelessWidget {
             child: Text(
               label,
               style: OmiType.subhead.copyWith(color: ink, height: 1.2),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              maxLines: outlined ? 1 : null,
+              overflow: outlined ? TextOverflow.ellipsis : null,
             ),
           ),
         ],

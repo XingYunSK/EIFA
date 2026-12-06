@@ -121,7 +121,7 @@ enum PhoneMicLiveEnvironment {
                 let dir = UserDefaults.standard.string(forKey: "flutter.batchAudioDir")
                 return (dir?.isEmpty == false) ? dir : nil
             },
-            batchAutoMarker: { UserDefaults.standard.bool(forKey: "flutter.phoneBatchAuto") },
+            batchAutoMarker: { false },
             makeEncoder: { PhoneMicOpusEncoder() },
             makeWriter: { directory, audioQueue in
                 PhoneMicBatchAudioWriter(dir: directory, queue: audioQueue)

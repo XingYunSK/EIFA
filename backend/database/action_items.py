@@ -1339,7 +1339,7 @@ def delete_action_items_batch(uid: str, action_item_ids: List[str]) -> List[str]
     return list(action_item_ids)
 
 
-def delete_action_items_for_conversation(uid: str, conversation_id: str) -> int:
+def delete_action_items_for_conversation(uid: str, conversation_id: str, *, preserve_manual: bool = False) -> int:
     """
     Delete all action items for a specific conversation.
 
@@ -1362,6 +1362,8 @@ def delete_action_items_for_conversation(uid: str, conversation_id: str) -> int:
     removed_ids = []
 
     for doc in docs:
+        if preserve_manual and doc.to_dict().get('source') == 'manual':
+            continue
         batch.delete(doc.reference)
         removed_ids.append(doc.id)
         count += 1

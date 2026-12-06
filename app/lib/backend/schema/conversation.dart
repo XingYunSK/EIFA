@@ -113,13 +113,22 @@ enum ConversationSource {
 
 class ConversationExternalData {
   final String text;
+  final String? es100RecordingId;
+  final num? es100RecordingStartedAt;
 
-  ConversationExternalData({required this.text});
+  ConversationExternalData({required this.text, this.es100RecordingId, this.es100RecordingStartedAt});
 
-  factory ConversationExternalData.fromJson(Map<String, dynamic> json) =>
-      ConversationExternalData(text: json['text'] ?? '');
+  factory ConversationExternalData.fromJson(Map<String, dynamic> json) => ConversationExternalData(
+        text: json['text'] ?? '',
+        es100RecordingId: json['es100_recording_id'] as String?,
+        es100RecordingStartedAt: json['es100_recording_started_at'] as num?,
+      );
 
-  Map<String, dynamic> toJson() => {'text': text};
+  Map<String, dynamic> toJson() => {
+        'text': text,
+        if (es100RecordingId != null) 'es100_recording_id': es100RecordingId,
+        if (es100RecordingStartedAt != null) 'es100_recording_started_at': es100RecordingStartedAt,
+      };
 }
 
 // ignore: constant_identifier_names
@@ -372,6 +381,17 @@ class ServerConversation {
   final DateTime createdAt;
   final DateTime? startedAt;
   final DateTime? finishedAt;
+  final DateTime? recordedStart;
+  final DateTime? recordedEnd;
+
+  DateTime get occurredAt {
+    if (recordedStart case final start?) return start;
+    final origin = startedAt;
+    if (origin == null) return createdAt;
+    if (transcriptSegments.isEmpty) return origin;
+    final first = transcriptSegments.map((segment) => segment.start).reduce((a, b) => a < b ? a : b);
+    return origin.add(Duration(milliseconds: (first * 1000).round()));
+  }
 
   final Structured structured;
   final List<TranscriptSegment> transcriptSegments;
@@ -386,6 +406,11 @@ class ServerConversation {
   final String? language; // applies to friend/omi only
 
   final ConversationExternalData? externalIntegration;
+  String? get es100RecordingId => source == ConversationSource.es100 ? externalIntegration?.es100RecordingId : null;
+  DateTime? get es100RecordingStart {
+    final seconds = es100RecordingId == null ? null : externalIntegration?.es100RecordingStartedAt;
+    return seconds == null ? null : DateTime.fromMillisecondsSinceEpoch((seconds * 1000).round(), isUtc: true);
+  }
 
   /// Calendar event link - set when conversation overlaps with a Google Calendar event
   final CalendarEventLink? calendarEvent;
@@ -445,6 +470,8 @@ class ServerConversation {
     required this.structured,
     this.startedAt,
     this.finishedAt,
+    this.recordedStart,
+    this.recordedEnd,
     this.transcriptSegments = const [],
     this.appResults = const [],
     this.suggestedSummarizationApps = const [],
@@ -493,6 +520,8 @@ class ServerConversation {
         structured: structured,
         startedAt: startedAt,
         finishedAt: finishedAt,
+        recordedStart: recordedStart,
+        recordedEnd: recordedEnd,
         transcriptSegments: segments,
         appResults: appResults,
         suggestedSummarizationApps: suggestedSummarizationApps,
@@ -588,6 +617,8 @@ class ServerConversation {
       structured: structured ?? Structured.fromGenerated(generated.structured),
       startedAt: generated.startedAt,
       finishedAt: generated.finishedAt,
+      recordedStart: generated.recordedStart,
+      recordedEnd: generated.recordedEnd,
       transcriptSegments: generated.transcriptSegments.map(_transcriptSegmentFromGenerated).toList(),
       appResults: generated.appsResults.isNotEmpty
           ? generated.appsResults.map(AppResponse.fromGenerated).toList()
@@ -637,6 +668,8 @@ class ServerConversation {
       'structured': structured.toJson(),
       'started_at': startedAt?.toUtc().toIso8601String(),
       'finished_at': finishedAt?.toUtc().toIso8601String(),
+      'recorded_start': recordedStart?.toUtc().toIso8601String(),
+      'recorded_end': recordedEnd?.toUtc().toIso8601String(),
       'transcript_segments': transcriptSegments.map((segment) => segment.toJson()).toList(),
       'apps_results': appResults.map((result) => result.toGenerated().toJson()).toList(),
       'plugins_results': appResults.map((result) {
@@ -674,6 +707,8 @@ class ServerConversation {
       createdAt: createdAt,
       startedAt: startedAt,
       finishedAt: finishedAt,
+      recordedStart: recordedStart,
+      recordedEnd: recordedEnd,
       structured: structured.toGenerated(),
       transcriptSegments: transcriptSegments.map((segment) => segment.toGenerated()).toList(),
       appsResults: appResults.map((result) => result.toGenerated()).toList(),

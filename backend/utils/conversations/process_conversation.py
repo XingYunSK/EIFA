@@ -2002,13 +2002,17 @@ def _write_action_items(uid: str, conversation: Conversation, trigger: Optional[
     if not action_items_data:
         return
 
-    old_items = action_items_db.get_action_items_by_conversation(uid, conversation.id)
+    old_items = [
+        item
+        for item in action_items_db.get_action_items_by_conversation(uid, conversation.id)
+        if item.get('source') != 'manual'
+    ]
     # A task that survives re-extraction keeps its id and export marker (no re-send).
     identity = plan_replacement(conversation.id, action_items_data, old_items, trigger)
     old_ids = [item['id'] for item in old_items]
     if old_ids:
         delete_action_item_vectors_batch(uid, old_ids)
-    action_items_db.delete_action_items_for_conversation(uid, conversation.id)
+    action_items_db.delete_action_items_for_conversation(uid, conversation.id, preserve_manual=True)
     try:
         for item in old_items:
             # Replaced rows may own client reminders, cancelled only by the deletion data

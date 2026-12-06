@@ -3,6 +3,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 from datetime import datetime, timezone
 from importlib import import_module
 from zoneinfo import ZoneInfo
@@ -23,9 +24,10 @@ from models.app import App
 from models.calendar_context import CalendarMeetingContext
 from models.conversation import Conversation
 from models.conversation_photo import ConversationPhoto
-from models.structured import ActionItem, Event, Structured
+from models.structured import ActionItem, Event, NoteClaim, NoteEvidenceRef, Structured
 from models.structured_extraction import (
     AgentNotesSubmission,
+    ExtractedSection,
     OpenLoopAgentNotesSubmission,
     OpenLoopStructuredExtraction,
     RichStructuredExtraction,
@@ -422,12 +424,15 @@ def agentic_notes_payload(**kwargs: Any) -> Optional[dict[str, Any]]:
 
 def notes_mount() -> Mount:
     return Mount(
-        instructions=_conversation_notes_static_instructions('') + """
+        instructions=_conversation_notes_static_instructions('')
+        + """
 Calendar invitees are expected participants only. Screen-shown names are observed
 listing data only. Neither establishes attendance or binds an audio cluster to a
 person. Attribute speech only from the original speaker map or direct evidence.
 Do not infer attendance, absence, or a no-show from either listing.
-""" + '\n\n' + ACTION_ITEM_EXTRACTION_RULES,
+"""
+        + '\n\n'
+        + ACTION_ITEM_EXTRACTION_RULES,
         schema=StructuredExtraction,
         budget=Budget(turns=1, tool_calls=0, deadline_seconds=NOTES_LOOP_DEADLINE_SECONDS),
     )
@@ -543,6 +548,7 @@ def _get_shaped_conversation_notes(
             uid=uid,
             words=words,
             inputs=kwargs,
+            extracted_sections=validated_agent_output.sections,
         )
     # An agent may discover screen evidence before falling back. Use the final
     # identity authority for both the prompt and output repair.
@@ -581,7 +587,61 @@ def _get_shaped_conversation_notes(
     validated_output = output_schema.model_validate(result.value)
     capture_into_sink(validated_output, open_loop_out)
     structured = validated_output.to_structured()
-    return _finish_shaped_notes(structured, prefix, rich_mode, kwargs['tz'], uid=uid, words=words, inputs=kwargs)
+    return _finish_shaped_notes(
+        structured,
+        prefix,
+        rich_mode,
+        kwargs['tz'],
+        uid=uid,
+        words=words,
+        inputs=kwargs,
+        extracted_sections=validated_output.sections,
+    )
+
+
+def _attach_bullet_sources(
+    structured: Structured, extracted_sections: Sequence[ExtractedSection], transcript_ids: Iterable[str]
+) -> None:
+    """Attach sources only to intact bullets in a uniquely matched final section."""
+    valid_ids = set(transcript_ids)
+    if not valid_ids or not any(section.bullet_sources for section in extracted_sections):
+        return
+    claims = list(structured.note_claims or [])
+    final_headings = [section.heading.strip() for section in structured.sections]
+    for index, section in enumerate(structured.sections):
+        heading = final_headings[index]
+        if final_headings.count(heading) != 1:
+            continue
+        candidates = [candidate for candidate in extracted_sections if candidate.heading.strip() == heading]
+        if len(candidates) != 1:
+            continue
+        bullets = [
+            line.strip() for line in re.findall(r'^[ \t]*[-*+][ \t]+([^\n]+)$', section.body_markdown, re.MULTILINE)
+        ]
+        sources_by_bullet: dict[str, dict[str, None]] = {}
+        for source in candidates[0].bullet_sources:
+            bullet = source.text.strip()
+            if bullets.count(bullet) != 1:
+                continue
+            sources_by_bullet.setdefault(bullet, {}).update(
+                dict.fromkeys(ref for ref in source.source_segment_ids if ref in valid_ids)
+            )
+        for bullet, ids in sources_by_bullet.items():
+            if not ids:
+                continue
+            claims.append(
+                NoteClaim(
+                    target=f'/sections/{index}/body_markdown',
+                    text=bullet,
+                    evidence_ids=[f'speech:{ref}' for ref in ids],
+                    provenance='said',
+                    evidence_sources=[
+                        NoteEvidenceRef(id=f'speech:{ref}', source_kind='speech', source_ref=ref) for ref in ids
+                    ],
+                )
+            )
+    if claims:
+        structured.note_claims = claims
 
 
 def _finish_shaped_notes(
@@ -593,6 +653,7 @@ def _finish_shaped_notes(
     uid: Optional[str] = None,
     words: int = 0,
     inputs: Optional[dict] = None,
+    extracted_sections: Sequence[ExtractedSection] = (),
 ) -> Structured:
     structured = finish_notes_contract(
         structured, prefix=prefix, uid=uid, words=words, rich_mode=rich_mode, inputs=inputs or {}
@@ -610,6 +671,7 @@ def _finish_shaped_notes(
         event.duration = min(event.duration, 180)
         event.created = False
     structured.overview = render_sections_markdown(structured.sections) or structured.overview
+    _attach_bullet_sources(structured, extracted_sections, prefix.transcript_segment_ids)
     return structured
 
 

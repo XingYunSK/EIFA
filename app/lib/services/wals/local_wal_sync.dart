@@ -45,6 +45,7 @@ import 'package:omi/services/wals/wal_evidence_runs.dart';
 import 'package:omi/utils/debug_log_manager.dart';
 import 'package:omi/utils/logger.dart';
 import 'package:omi/utils/wal_file_manager.dart';
+import 'package:omi/utils/batch_recording.dart';
 
 import 'capture_committed_journal.dart';
 import 'package:omi/backend/schema/capture_committed_event.dart';
@@ -100,6 +101,8 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
   }
 
   final _indexInventory = WalIndexInventory();
+  final _deletingWals = Set<Wal>.identity();
+  int _activePhoneBatchStartMilliseconds = 0;
   late WalTrackedList _activeWals = _indexInventory.track([]);
   List<Wal> get _wals => _activeWals;
   set _wals(List<Wal> value) {
@@ -1521,7 +1524,7 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
   }
 
   @override
-  Future deleteWal(Wal wal) async {
+  Future<bool> deleteWal(Wal wal) async {
     final generation = _sessionGeneration;
     Wal? target;
     for (final candidate in _wals) {
@@ -1544,22 +1547,18 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
                       wal.filePath!.split('/').last),
         )
         .singleOrNull;
-    if (target == null) {
+    if (target == null || isActivePhoneBatchWal(target) || target.isSyncing ||
+        target.status == WalStatus.uploaded ||
+        !_deletingWals.add(target)) {
+      return false;
+    }
+    try {
+      if (!await _deleteWal(target, generation: generation)) return false;
+      return await _saveWalsToFile(generation);
+    } finally {
+      _deletingWals.remove(target);
       _notifyUpdated(generation);
-      return;
     }
-    // Re-checked here, at the moment of deletion: a caller's row can be stale
-    // by the time its confirmation resolves, and audio that is mid-upload is
-    // never deleted under a refusal label that belongs to another member.
-    if (target.isSyncing) {
-      Logger.debug('deleteWal skipped ${target.id}: still uploading');
-      _notifyUpdated(generation);
-      return;
-    }
-    if (await _deleteWal(target, generation: generation)) {
-      await _saveWalsToFile(generation);
-    }
-    _notifyUpdated(generation);
   }
 
   @override
@@ -1590,6 +1589,98 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
     return _wals
         .where((w) => w.storage == WalStorage.disk && w.timerStart >= sessionStartSeconds && w.timerStart <= now)
         .toList();
+  }
+
+  void beginPhoneBatchSession(int startMilliseconds) {
+    if (startMilliseconds <= 0 || _activePhoneBatchStartMilliseconds == startMilliseconds) return;
+    _activePhoneBatchStartMilliseconds = startMilliseconds;
+    heldRevision.value++;
+    _notifyUpdated(_sessionGeneration);
+  }
+
+  void endPhoneBatchSession() {
+    if (_activePhoneBatchStartMilliseconds == 0) return;
+    _activePhoneBatchStartMilliseconds = 0;
+    heldRevision.value++;
+    _notifyUpdated(_sessionGeneration);
+  }
+
+  bool isActivePhoneBatchWal(Wal wal) {
+    final start = _activePhoneBatchStartMilliseconds;
+    if (start == 0) return false;
+    final name = wal.filePath?.split('/').last;
+    final info = name == null ? null : BatchRecordingInfo.fromFileName(name);
+    return info != null && info.isPhoneMic && info.timerStartMilliseconds >= start;
+  }
+
+  Future<bool> _deletePhoneBatchWal(Wal wal) async {
+    final generation = _sessionGeneration;
+    if (wal.isSyncing || wal.status == WalStatus.uploaded || !_deletingWals.add(wal)) return false;
+    try {
+      if (!await _deleteWal(wal, generation: generation)) return false;
+      return await _saveWalsToFile(generation);
+    } finally {
+      _deletingWals.remove(wal);
+      _notifyUpdated(generation);
+    }
+  }
+
+  Future<bool> resolvePhoneBatchSession(
+      {required int startMilliseconds, required int endMilliseconds, required bool save}) async {
+    if (startMilliseconds <= 0 || endMilliseconds < startMilliseconds) return false;
+    await intakeNativeRecordings();
+    final candidates = _wals.where((wal) {
+      final name = wal.filePath?.split('/').last;
+      final info = name == null ? null : BatchRecordingInfo.fromFileName(name);
+      return info != null &&
+          info.isPhoneMic &&
+          wal.holdForUser &&
+          wal.storage == WalStorage.disk &&
+          info.timerStartMilliseconds >= startMilliseconds &&
+          info.timerStartMilliseconds <= endMilliseconds;
+    }).toList()
+      ..sort((a, b) => a.timerStart.compareTo(b.timerStart));
+
+    try {
+      if (candidates.isEmpty) return false;
+      if (save) {
+        if (candidates.any((wal) => wal.status != WalStatus.miss || wal.isSyncing)) return false;
+        for (final wal in candidates) {
+          wal.holdForUser = false;
+        }
+        if (candidates.isNotEmpty) {
+          final generation = _sessionGeneration;
+          heldRevision.value++;
+          try {
+            if (!await _saveWalsToFile(generation)) {
+              for (final wal in candidates) {
+                wal.holdForUser = true;
+              }
+              await _saveWalsToFile(generation);
+              return false;
+            }
+          } catch (_) {
+            for (final wal in candidates) {
+              wal.holdForUser = true;
+            }
+            await _saveWalsToFile(generation);
+            rethrow;
+          }
+          _notifyUpdated(generation);
+        }
+        endPhoneBatchSession();
+        await RecordingTransferCoordinator.instance.wake(WakeTrigger.userRetry);
+        return true;
+      }
+
+      var deletedAll = true;
+      for (final wal in candidates) {
+        if (!await _deletePhoneBatchWal(wal)) deletedAll = false;
+      }
+      return deletedAll;
+    } finally {
+      endPhoneBatchSession();
+    }
   }
 
   /// Mark a WAL as synced and persist the change to disk.
@@ -1992,6 +2083,9 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
     final initialNowSeconds = _now().millisecondsSinceEpoch ~/ 1000;
     var wals = _wals
         .where((wal) =>
+            !wal.isSyncing &&
+            !_deletingWals.contains(wal) &&
+            !isActivePhoneBatchWal(wal) &&
             isAutoUploadEligible(wal, nowSeconds: initialNowSeconds) &&
             (!liveCaptureOnly || isLiveCaptureWal(wal, initialNowSeconds)))
         .toList();
@@ -2055,6 +2149,9 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
       final groupKeys = recordingGroupKeys(_wals);
       final eligible = _wals
           .where((wal) =>
+              !wal.isSyncing &&
+              !_deletingWals.contains(wal) &&
+              !isActivePhoneBatchWal(wal) &&
               isAutoUploadEligible(wal, nowSeconds: batchNowSeconds) &&
               !attemptedWalIds.contains(walAttemptKey(wal)) &&
               (wal.status != WalStatus.uploadRejected || refusalRetries < walMaxRefusalRetriesPerDrain))
@@ -2112,17 +2209,6 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
           'batchesFailed': batchesFailed,
           'walsRemaining': wals.where((w) => w.status == WalStatus.miss).length,
         });
-        // Clear the transient syncing flag on WALs not yet uploaded. Do NOT
-        // touch status: any WAL already marked `uploaded` is safe on the
-        // server and the reconciler will finish it — reverting it here would
-        // cause a needless re-upload.
-        for (final w in wals) {
-          if (w.status != WalStatus.uploaded) {
-            w.isSyncing = false;
-            w.syncStartedAt = null;
-            w.syncEtaSeconds = null;
-          }
-        }
         await _saveWalsToFile(generation);
         _notifyUpdated(generation);
         break;
@@ -2130,6 +2216,7 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
       List<File> files = [];
       List<Wal> batchWals = [];
       for (final wal in batch) {
+        if (wal.isSyncing || _deletingWals.contains(wal)) continue;
         Logger.debug("sync id ${wal.id} ${wal.timerStart}");
         if (wal.filePath == null) {
           Logger.debug("file path is not found. wal id ${wal.id}");
@@ -2140,6 +2227,13 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
         }
 
         final fullPath = await Wal.getFilePath(wal.filePath);
+        if (!_isCurrent(generation)) return resp;
+        if (!_activeWals.containsIdentity(wal) ||
+            wal.isSyncing ||
+            _deletingWals.contains(wal) ||
+            !isAutoUploadEligible(wal, nowSeconds: batchNowSeconds)) {
+          continue;
+        }
         Logger.debug("sync wal: ${wal.id} file: $fullPath");
 
         try {
@@ -2206,7 +2300,7 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
           recordingSessionId: batchWals.first.recordingSessionId,
           audioStartSeconds: audioBounds.start,
           audioEndSeconds: audioBounds.end,
-          claimLiveCapture: claimLiveCapture,
+          claimLiveCapture: claimLiveCapture && batchWals.length == batch.length,
           geolocation: batchWals.first.geolocation,
           telemetrySource: _uploadTelemetrySource(batchWals),
         );
@@ -2411,7 +2505,13 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
 
   @override
   Future<SyncLocalFilesResponse?> syncWal({required Wal wal, IWalSyncProgressListener? progress}) async {
-    if (wal.isSyncing || wal.status == WalStatus.uploaded || wal.status == WalStatus.synced) return null;
+    if (isActivePhoneBatchWal(wal) ||
+        wal.isSyncing ||
+        _deletingWals.contains(wal) ||
+        wal.status == WalStatus.uploaded ||
+        wal.status == WalStatus.synced) {
+      return null;
+    }
     final held = wal.holdForUser;
     final generation = _sessionGeneration;
     wal.isSyncing = true;
@@ -2458,6 +2558,7 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
     } else {
       try {
         final fullPath = await Wal.getFilePath(wal.filePath);
+        if (!_isCurrent(generation) || !_activeWals.containsIdentity(walToSync)) return null;
         if (fullPath == null) {
           Logger.debug("could not construct file path for wal id ${wal.id}");
           wal.markCorrupted();

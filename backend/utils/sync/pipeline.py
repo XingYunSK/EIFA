@@ -21,9 +21,11 @@ import contextlib
 import hashlib
 import io
 import logging
+import math
 import os
 import shutil
 from utils.other.local_storage import local_storage_root_from_env
+from config.transcription_models import qwen_config, qwen_enabled
 from utils.other.owned_paths import owned_scratch_path
 import threading
 import time
@@ -190,6 +192,7 @@ from utils.stt.sync_speaker_evidence import collect_speaker_audio
 from utils.observability.speaker_identification import SYNC_SPEAKER_DECISIONS
 from utils.stt.vad import vad_is_empty
 from utils.sync.clock_run import SYNC_CLOCK_RUN_FIELD, clock_run_from_path, segment_name_prefix
+from utils.sync import es100_recording
 from utils.sync.capture_clock import (
     CaptureTimeWindowError,
     SyncCaptureTimeRejected,
@@ -960,7 +963,22 @@ def finalize_sync_job_failure_now(
 def _merge_and_cap_vad_segments(voice_segments: list) -> list:
     from utils.sync.vad_segments import merge_and_cap_vad_segments
 
-    return merge_and_cap_vad_segments(voice_segments, MAX_VAD_SEGMENT_SECONDS)
+    limit = MAX_VAD_SEGMENT_SECONDS
+    if _uses_local_qwen_audio():
+        config = qwen_config(require_key=False)
+        # The short endpoint receives base64 of a 16 kHz mono PCM16 WAV.
+        # Leave a second of headroom for the WAV header and slice rounding.
+        pcm_seconds = (config.short_max_encoded_bytes // 4 * 3) // 32000 - 1
+        limit = min(limit, int(config.short_max_seconds), pcm_seconds)
+    return merge_and_cap_vad_segments(voice_segments, limit)
+
+
+def _uses_local_qwen_audio() -> bool:
+    return (
+        os.getenv('OMI_ENV_STAGE') == 'local'
+        and local_storage_root_from_env() is not None
+        and qwen_enabled()
+    )
 
 
 @sync_phase('decode_vad')
@@ -973,6 +991,7 @@ def retrieve_vad_segments(
     segment_source_lock: threading.Lock | None = None,
     keep_short: bool = False,
     keep_full_recording: bool = False,
+    es100_origins: dict[str, es100_recording.Recording] | None = None,
 ):
     try:
         start_timestamp = get_timestamp_from_path(path)
@@ -998,6 +1017,7 @@ def retrieve_vad_segments(
     path_dir = '/'.join(path.split('/')[:-1])
     # An estimated-clock run follows the audio into every derived segment.
     clock_prefix = segment_name_prefix(path)
+    origin = es100_recording.from_wav_path(path, start_timestamp) if es100_origins is not None else None
 
     try:
         for i, segment in enumerate(segments):
@@ -1018,6 +1038,8 @@ def retrieve_vad_segments(
                     dup += 1
                     segment_path = f'{path_dir}/dup{dup}_{clock_prefix}{segment_timestamp}.wav'
                 segmented_paths.add(segment_path)
+                if origin is not None and es100_origins is not None:
+                    es100_origins[segment_path] = origin
             segment_aseg = aseg[segment['start'] * 1000 : segment['end'] * 1000]
             try:
                 segment_aseg.export(segment_path, format='wav')
@@ -1550,6 +1572,8 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
     redrive_mode: str | None = None,
     recording_session_id: str | None = None,
     capture_time_offset: float = 0.0,
+    es100_recording_id: str | None = None,
+    es100_recording_started_at: float | None = None,
 ):
     if cap_dispatch_lane not in LANES:
         raise ValueError('unknown cap dispatch lane')
@@ -1569,6 +1593,8 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
         'geolocation': geolocation,
         'source_position_map': source_position_map,
         'recording_session_id': recording_session_id,
+        es100_recording.FIELD: es100_recording_id,
+        es100_recording.START_FIELD: es100_recording_started_at,
         'lineage_binding': lineage_binding,
         'sync_lane': sync_lane,
         'origin': cap_dispatch_lane,
@@ -1677,7 +1703,8 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
         speech_offset = 0.0
         transcribe_segment = prerecorded
         local_harness_audio = os.getenv('OMI_ENV_STAGE') == 'local' and local_storage_root_from_env() is not None
-        if provider == 'qwen' and local_harness_audio:
+        local_qwen = provider == 'qwen' and local_harness_audio
+        if local_qwen:
             # Private harness storage is unreachable by Qwen file transcription.
             # Send the decoded WAV through Qwen's real short-audio endpoint.
             from utils.stt.qwen import byte_transcript, configuration
@@ -1685,6 +1712,35 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
             model = configuration().short_model
 
             def transcribe_local_segment(_url, *, return_language, language, **_kwargs):
+                hint = user_language or language
+                if empty_retried:
+                    pcm, _duration, spans = empty_recovery.inspect_strict(path)
+                    if not spans:
+                        # A validated no-speech result can settle an empty
+                        # response. Inspection failures still fail the job.
+                        return ([], hint or 'und') if return_language else []
+                    compact = bytearray()
+                    prior_end = 0
+                    for span in spans:
+                        start = max(prior_end, int((span['start'] - .2) * 16000))
+                        end = min(len(pcm) // 2, math.ceil((span['end'] + .2) * 16000))
+                        if end > start:
+                            compact.extend(pcm[2 * start : 2 * end])
+                            prior_end = end
+                    words, detected = byte_transcript(
+                        bytes(compact),
+                        encoding='pcm16',
+                        diarize=False,
+                        return_language=True,
+                        language=hint,
+                    )
+                    # Qwen short audio returns one transcript for the supplied
+                    # window. Anchor that text to the original speech envelope,
+                    # never to the shortened PCM's elapsed time.
+                    if len(words) != 1:
+                        raise TranscriptionFailure(TranscriptionOutcome.UPSTREAM_ERROR, provider=provider)
+                    words[0]['timestamp'] = [spans[0]['start'], spans[-1]['end']]
+                    return (words, detected) if return_language else words
                 with open(path, 'rb') as audio:
                     return byte_transcript(
                         audio.read(),
@@ -1692,7 +1748,7 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
                         return_language=return_language,
                         # The short ASR endpoint rejects system messages. Use
                         # the account language as its recognition hint.
-                        language=user_language or language,
+                        language=hint,
                     )
 
             transcribe_segment = transcribe_local_segment
@@ -1714,18 +1770,33 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
                 # Explicit request-boundary signal survives later cap denial,
                 # parse/ingest errors, and the bounded empty-result retry.
                 deferred_outcome['provider_called'] = True
-            words, detected_language = cap_recovery_provider.transcribe(
-                uid,
-                cap_recovery_checkpoint if cap_enforced() and cap_recovery else None,
-                transcribe_segment,
-                url,
-                speakers_count=3,
-                attempts=0,
-                return_language=True,
-                language=req_language,
-                keywords=vocabulary if vocabulary else None,
-                **recovery_dispatch,
-            )
+            try:
+                words, detected_language = cap_recovery_provider.transcribe(
+                    uid,
+                    cap_recovery_checkpoint if cap_enforced() and cap_recovery else None,
+                    transcribe_segment,
+                    url,
+                    speakers_count=3,
+                    attempts=0,
+                    return_language=True,
+                    language=req_language,
+                    keywords=vocabulary if vocabulary else None,
+                    **recovery_dispatch,
+                )
+            except TranscriptionFailure as error:
+                # Local Qwen reports an empty response as an exception, so it
+                # needs to enter the confirmation retry here.
+                if (
+                    not local_qwen
+                    or error.outcome != TranscriptionOutcome.EMPTY_UNEXPECTED
+                    or not error.retryable
+                    or empty_retried
+                    or cap_recovery_checkpoint is not None
+                ):
+                    raise
+                empty_retried = True
+                _log_empty_retry('started', raw_empty=True)
+                continue
             if cap_enforced():
                 allowance = funded_allowance(uid, lane=cap_dispatch_lane)
                 record_cap_audio(
@@ -1913,12 +1984,22 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
                     else {}
                 ),
                 **({'clock_run': clock_run} if clock_run else {}),
+                **({'recording_id': es100_recording_id} if es100_recording_id else {}),
             ),
             created_at=started_at,
             structured=build_deterministic_minimum_structured(create_memory, uid=uid),
             **create_memory.model_dump(),
         ).model_dump()
         incoming['data_protection_level'] = data_protection_level
+        if es100_recording_id:
+            incoming['external_data'] = {es100_recording.FIELD: es100_recording_id}
+            # Old ES100 rows used a timestamp anchor. Assignment may reuse it
+            # only after that row was verified against the original WAL.
+            incoming['_es100_legacy_chunk_id'] = chunk_identity(uid, source, client_device_id, is_locked, timestamp)
+            if es100_recording_started_at is not None:
+                incoming['external_data'][es100_recording.START_FIELD] = clamp_capture_time(
+                    es100_recording_started_at - capture_time_offset, now=stored_now
+                )
         if clock_run:
             incoming[SYNC_CLOCK_RUN_FIELD] = clock_run
         apply_capture_evidence_dark_write(incoming, source_position_map, transcript_segments)
@@ -2526,6 +2607,7 @@ async def _run_sync_vad_phase(
     segment_source_maps: dict | None = None,
     *,
     keep_full_recording: bool = False,
+    es100_origins: dict[str, es100_recording.Recording] | None = None,
 ) -> tuple[list[str], int]:
     """Finish all mutating VAD work before the coordinator advances or cleans up."""
     phase_started = time.monotonic()
@@ -2544,9 +2626,17 @@ async def _run_sync_vad_phase(
                     segment_source_maps=segment_source_maps,
                     segment_source_lock=segment_source_lock,
                     keep_full_recording=keep_full_recording,
+                    es100_origins=es100_origins,
                 )
             elif keep_full_recording:
-                retrieve_vad_segments(path, segmented_paths, local_errors, keep_full_recording=True)
+                retrieve_vad_segments(
+                    path,
+                    segmented_paths,
+                    local_errors,
+                    segment_source_lock=segment_source_lock,
+                    keep_full_recording=True,
+                    es100_origins=es100_origins,
+                )
             else:
                 retrieve_vad_segments(path, segmented_paths, local_errors)
         except Exception as error:
@@ -2996,6 +3086,7 @@ async def _run_full_pipeline_background_async(  # pyright: ignore[reportGeneralT
                     ),
                 },
             )
+            es100_origins: dict[str, es100_recording.Recording] = {}
             if source_frame_maps:
                 vad_errors, vad_ms = await _run_sync_vad_phase(
                     wav_paths,
@@ -3003,9 +3094,12 @@ async def _run_full_pipeline_background_async(  # pyright: ignore[reportGeneralT
                     source_frame_maps,
                     segment_source_maps,
                     keep_full_recording=source == ConversationSource.es100,
+                    es100_origins=es100_origins if source == ConversationSource.es100 else None,
                 )
             elif source == ConversationSource.es100:
-                vad_errors, vad_ms = await _run_sync_vad_phase(wav_paths, segmented_paths, keep_full_recording=True)
+                vad_errors, vad_ms = await _run_sync_vad_phase(
+                    wav_paths, segmented_paths, keep_full_recording=True, es100_origins=es100_origins
+                )
             else:
                 vad_errors, vad_ms = await _run_sync_vad_phase(wav_paths, segmented_paths)
             stage_timings['vad_ms'] = vad_ms
@@ -3349,6 +3443,7 @@ async def _run_full_pipeline_background_async(  # pyright: ignore[reportGeneralT
             def _process_one_segment(path: str):
                 segment_target = segment_targets.get(path, target_conversation_id)
                 segment_id = segment_ids_by_path.get(path)
+                origin = es100_origins.get(path)
                 if path in already_processed or (segment_id and segment_id in durable_processed_segment_ids):
                     # Release the assignment slot — later segments wait on it
                     assignment_turnstile.complete(path)
@@ -3379,6 +3474,11 @@ async def _run_full_pipeline_background_async(  # pyright: ignore[reportGeneralT
                     attempt_ref=attempt_ref,
                     source_position_map=segment_source_maps.get(path),
                     recording_session_id=recording_session_id,
+                    **(
+                        {'es100_recording_id': origin.id, 'es100_recording_started_at': origin.start}
+                        if origin is not None
+                        else {}
+                    ),
                     **(
                         {'lineage_binding': segment_binding_reasons.get(path), 'lineage_eligible': True}
                         if use_lineage

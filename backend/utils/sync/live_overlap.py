@@ -9,6 +9,7 @@ from utils.capture.identity import compatible_keys, same_explicit_key
 from utils.capture.shadow import compare
 
 from utils.sync.clock_run import SYNC_CLOCK_RUN_FIELD
+from utils.sync.es100_recording import from_row as es100_recording_id
 
 
 def live_overlap_enabled() -> bool:
@@ -19,9 +20,11 @@ def compatible_capture(left: dict, right: dict) -> bool:
     # Unknown is a partition, not a wildcard: wildcard equality is non-transitive.
     # An estimated-clock run (utils/sync/clock_run.py) is a partition too: its
     # times never prove adjacency to another run or to device-clocked audio.
-    return all(
-        left.get(key) == right.get(key) for key in ('source', 'client_device_id', SYNC_CLOCK_RUN_FIELD)
-    ) and bool(left.get('is_locked')) == bool(right.get('is_locked'))
+    return (
+        all(left.get(key) == right.get(key) for key in ('source', 'client_device_id', SYNC_CLOCK_RUN_FIELD))
+        and bool(left.get('is_locked')) == bool(right.get('is_locked'))
+        and es100_recording_id(left) == es100_recording_id(right)
+    )
 
 
 def _strict_overlap_seconds(row: dict, incoming: dict, *, require_device: bool = True) -> float:

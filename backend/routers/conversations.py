@@ -1,16 +1,21 @@
 from utils.generated_compute import require_generated_compute, generated_compute_allowed, generated_compute_scope
 import asyncio
+import base64
 import hashlib
+import hmac
+import json
+import math
 import os
 from contextlib import nullcontext
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, BackgroundTasks
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response, BackgroundTasks
 from typing import Annotated, Any, Dict, List, Literal, Optional
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import database.conversation_scan as conversation_scan_db
 import database.conversations as conversations_db
+import database.memories as memories_db
 import database.hidden_noise_counts as hidden_noise_counts_db
 import database._client as db_client_module
 import database.action_items as action_items_db
@@ -18,7 +23,7 @@ import database.redis_db as redis_db
 from database.account_deletion_marker import account_deletion_blocks_user_work
 import database.users as users_db
 from utils.agent_capabilities.errors import TRANSCRIPT_EDIT_HTTP_ERRORS
-from database import conversation_tombstones
+from database import conversation_tombstones, recording_sessions
 from database.legal_holds import destructive_operation_gate
 from utils.other.account_gate_http import account_gate_busy_http_exception
 from database.firestore_read_metrics import FirestoreReadSite
@@ -74,7 +79,7 @@ from utils.conversations.mcp_transcript_search import (
     merge_typesense_page_with_transcript_hits,
     search_transcript_conversation_ids,
 )
-from models.conversation_enums import ConversationStatus, ConversationVisibility
+from models.conversation_enums import ConversationSource, ConversationStatus, ConversationVisibility
 from models.conversation_photo import ConversationPhoto
 from models.geolocation import Geolocation
 from models.app import App
@@ -492,10 +497,34 @@ def process_in_progress_conversation(
     conversation = retrieve_in_progress_conversation(uid)
     if not conversation:
         raise HTTPException(status_code=404, detail="Conversation in progress not found")
+    return _process_live_conversation(uid, conversation, request)
 
+
+@router.post(
+    '/v1/conversations/phone-recordings/{session_id}/finish',
+    response_model=CreateConversationResponse,
+    tags=['conversations'],
+)
+def finish_phone_recording(
+    session_id: Annotated[str, Path(min_length=1, max_length=128, pattern=r'^[A-Za-z0-9_-]+$')],
+    uid: str = Depends(auth.with_rate_limit(auth.get_current_user_uid, "conversations:create")),
+):
+    binding = recording_sessions.get_recording_session(uid, session_id)
+    conversation_id = binding['conversation_id'] if binding else session_id
+    conversation = _get_valid_conversation_by_id(uid, conversation_id)
+    if not conversations_db.is_visible_conversation(conversation) or (
+        not binding and conversation.get('source') != ConversationSource.phone
+    ):
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    if conversation.get('status') != ConversationStatus.in_progress:
+        return CreateConversationResponse(conversation=deserialize_conversation(conversation), messages=[])
+    return _process_live_conversation(uid, conversation, None)
+
+
+def _process_live_conversation(uid: str, conversation: dict, request: Optional[ProcessConversationRequest]):
     if is_listen_finalization_dispatch_enabled() and not byok.has_byok_keys():
-        # Resolve Redis exactly once, then use the same transactional outbox as
-        # exact-ID finalization. A disconnected HTTP caller must not own the
+        # Use the same transactional outbox as exact-ID finalization.
+        # A disconnected HTTP caller must not own the
         # only processing attempt. BYOK retains its request-scoped credentials.
         return finalize_conversation(conversation['id'], request=request, uid=uid)
 
@@ -559,9 +588,7 @@ def process_in_progress_conversation(
     # this row on processing if it raised before the guard.
     client_projection = _echo_submitted_projection_if_bound(conversation, client_projection, bind_report)
 
-    current_in_progress_id = redis_db.get_in_progress_conversation_id(uid)
-    if current_in_progress_id == conversation.id:
-        redis_db.remove_in_progress_conversation_id(uid)
+    redis_db.remove_in_progress_conversation_id_if_matching(uid, conversation.id)
     # The user ended it (Wrap up, a pendant double-tap): its live episode ends now, not after processing.
     episode_finalize.close_now(uid, conversation.id, ProcessingTrigger.CLIENT_FINALIZE)
 
@@ -707,9 +734,7 @@ def finalize_conversation(
 
     conversation.status = ConversationStatus.processing
 
-    current_in_progress_id = redis_db.get_in_progress_conversation_id(uid)
-    if current_in_progress_id == conversation_id:
-        redis_db.remove_in_progress_conversation_id(uid)
+    redis_db.remove_in_progress_conversation_id_if_matching(uid, conversation_id)
     # The worker repeats this when it starts; closing here means the episode ends with the request.
     episode_finalize.close_now(uid, conversation_id, ProcessingTrigger.CLIENT_FINALIZE)
 
@@ -1032,6 +1057,11 @@ def get_conversations(
     return conversations
 
 
+@router.get('/v1/conversations/recordings-at', tags=['conversations'], response_model=List[str])
+def get_recordings_at(at: datetime = Query(...), uid: str = Depends(auth.get_current_user_uid)):
+    return conversations_db.get_recording_ids_at_time(uid, _ensure_aware(at))
+
+
 @router.get('/v1/conversations/hidden-noise-counts', tags=['conversations'], response_model=HiddenNoiseCountsResponse)
 def get_hidden_noise_counts(
     start_date: datetime = Query(..., description='Inclusive start instant; naive timestamps use UTC'),
@@ -1160,6 +1190,93 @@ def patch_conversation_title(conversation_id: str, title: str, uid: str = Depend
     _get_valid_conversation_by_id(uid, conversation_id)
     conversations_db.update_conversation_title(uid, conversation_id, title)
     return {'status': 'Ok', 'conversation': _get_valid_conversation_by_id(uid, conversation_id)}
+
+
+class WorkshopClipRequest(BaseModel):
+    account_id: str = Field(min_length=1, max_length=180)
+    segment_id: str | None = Field(default=None, min_length=1, max_length=200)
+    segment_ids: list[Annotated[str, Field(min_length=1, max_length=200)]] | None = Field(
+        default=None, min_length=2, max_length=8
+    )
+
+
+@router.post("/v1/conversations/{conversation_id}/workshop-clip", tags=['conversations'])
+def issue_workshop_clip(
+    conversation_id: str, body: WorkshopClipRequest, uid: str = Depends(auth.get_current_user_uid)
+):
+    secret = os.environ.get('HOLLAMUSE_OMI_CLIP_SIGNING_KEY')
+    if not secret:
+        raise HTTPException(status_code=503, detail="Workshop clip sharing is unavailable")
+    conversation = _get_valid_conversation_by_id(uid, conversation_id)
+    if not conversations_db.is_visible_conversation(conversation, include_discarded=False):
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    if (body.segment_id is None) == (body.segment_ids is None):
+        raise HTTPException(status_code=422, detail="Provide one transcript selection")
+    segment_ids = body.segment_ids if body.segment_ids is not None else [body.segment_id]
+    if len(set(segment_ids)) != len(segment_ids):
+        raise HTTPException(status_code=422, detail="Transcript segments must be distinct")
+    transcript = {s.get('id'): s for s in conversation.get('transcript_segments') or []}
+    clock_origin = conversation.get('started_at')
+    title = (conversation.get('structured') or {}).get('title', '')[:250]
+    sources = []
+    for segment_id in segment_ids:
+        segment = transcript.get(segment_id)
+        if not segment or not segment.get('text', '').strip():
+            raise HTTPException(status_code=404, detail="Transcript segment not found")
+        start, end = segment['start'], segment['end']
+        if not (math.isfinite(start) and math.isfinite(end) and 0 <= start < end):
+            raise HTTPException(status_code=409, detail="Transcript segment has no playable time range")
+        sources.append({
+            'system': 'omi',
+            'owner_id': uid,
+            'conversation_id': conversation_id,
+            'segment_id': segment_id,
+            'start_seconds': start,
+            'end_seconds': end,
+            'title': title,
+            'time': (clock_origin + timedelta(seconds=start)).isoformat() if clock_origin else '',
+            'excerpt': segment['text'].strip()[:8000],
+        })
+    sources.sort(key=lambda source: (source['start_seconds'], source['segment_id']))
+    envelope = {
+        'account_id': body.account_id,
+        'exp': int((datetime.now(timezone.utc) + timedelta(minutes=5)).timestamp()),
+        **({'type': 'omi-workshop-clip-v1', 'source': sources[0]} if body.segment_id is not None
+           else {'type': 'omi-workshop-clips-v2', 'sources': sources}),
+    }
+    payload = base64.urlsafe_b64encode(json.dumps(envelope, ensure_ascii=False, separators=(',', ':')).encode()).decode()
+    signature = hmac.new(secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
+    return {'proof': f'{payload}.{signature}'}
+
+
+class ConversationSceneUpdate(BaseModel):
+    label: str = Field(max_length=160)
+
+
+@router.get("/v1/conversations/{conversation_id}/scene", tags=['conversations'])
+def get_conversation_scene(conversation_id: str, uid: str = Depends(auth.get_current_user_uid)):
+    conversation = _get_valid_conversation_by_id(uid, conversation_id)
+    memory_ids = memories_db.get_memory_ids_for_conversation(uid, conversation_id)
+    memories = memories_db.get_memories_by_ids(uid, memory_ids[:30])
+    return {
+        'label': conversations_db.read_scene_label(uid, conversation),
+        'memories': [
+            {'id': memory['id'], 'content': memory['content']}
+            for memory in memories
+            if memory.get('id') and memory.get('content') and not memory.get('deleted') and not memory.get('is_locked')
+        ],
+    }
+
+
+@router.patch("/v1/conversations/{conversation_id}/scene", tags=['conversations'])
+def update_conversation_scene(
+    conversation_id: str, payload: ConversationSceneUpdate, uid: str = Depends(auth.get_current_user_uid)
+):
+    _get_valid_conversation_by_id(uid, conversation_id)
+    label = payload.label.strip() or None
+    if not conversations_db.update_scene_label(uid, conversation_id, label):
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    return {'label': label}
 
 
 @router.delete(

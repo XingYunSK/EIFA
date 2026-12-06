@@ -52,6 +52,7 @@ from utils.conversations.relevance_rules import deterministic_relevance
 from utils.batch_pipeline.live_projection import replace_record
 from utils.sync.capture_repeat_evidence import capture_covered_indices
 from utils.sync.clock_run import SYNC_CLOCK_RUN_FIELD
+from utils.sync.es100_recording import from_row as es100_recording_id
 from utils.sync.live_speech_dedupe import (
     MAX_LIVE_SEGMENTS,
     append_alignment_method,
@@ -119,6 +120,8 @@ def capture_mismatch(left: dict, right: dict, uid: str | None = None) -> str:
         fields.append('lock')
     if left.get(SYNC_CLOCK_RUN_FIELD) != right.get(SYNC_CLOCK_RUN_FIELD):
         fields.append('clock')
+    if es100_recording_id(left) != es100_recording_id(right):
+        fields.append('recording')
     if not assignment_keys_compatible(left, right, uid):
         fields.append('capture_key')
     return '_'.join(fields) or 'none'
@@ -278,6 +281,14 @@ def assign_in_transaction(
     # overwrite a tombstone. Redirects are server-authored, not user deletions.
     flatten = smart_merge_flatten_enabled()
 
+    legacy_chunk_id = incoming.pop('_es100_legacy_chunk_id', None)
+    if legacy_chunk_id and es100_recording_id(incoming):
+        legacy_chunk = load(legacy_chunk_id)
+        legacy_owner = legacy_chunk
+        if legacy_chunk and (redirect_id := legacy_chunk.get('sync_merged_into')):
+            legacy_owner = load(redirect_id)
+        if legacy_owner and es100_recording_id(legacy_owner) == es100_recording_id(incoming):
+            incoming['id'] = legacy_chunk_id
     own = load(incoming['id'])
     if tombstoned(incoming['id']):
         raise SyncAssignmentSuperseded('sync anchor was deleted')
@@ -847,6 +858,19 @@ def assign_in_transaction(
             finished_at=extent['finished_at'],
             transcript_segments=apply_manual_assignments(segments, receipt),
         )
+        if es100_recording_id(incoming):
+            external = dict(result.get('external_data') or {})
+            external.update(
+                {
+                    key: incoming['external_data'][key]
+                    for key in (
+                        'es100_recording_id',
+                        'es100_recording_started_at',
+                    )
+                    if key in incoming.get('external_data', {})
+                }
+            )
+            result['external_data'] = external
         if late_audio_intake_enabled():
             merged_span = recorded_span(capture_start, segments)
             proven_ends = [recorded_input_finish]

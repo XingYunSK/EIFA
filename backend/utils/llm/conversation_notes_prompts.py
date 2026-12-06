@@ -42,6 +42,9 @@ def conversation_notes_static_instructions(
 
 Create the canonical conversation note and return JSON matching the schema below.
 
+If the schema includes meeting_type, use investor only when the evidence identifies
+the meeting as a conversation with an investor. Omit the type when it is unclear.
+
 NOTE BODY — READABLE, GROUNDED RECAP
 {note_body_opening}
 - Use short, specific headings. Order topics so the note is easy to follow, without inventing links
@@ -90,12 +93,15 @@ FACTUAL FIDELITY
   Never invent IDs. Copy only the ID (for [s01234 0], use "s01234", not "s01234 0" or a range).
   Keep citations in that field, not in the prose. Check that the cited segments support each factual
   clause, and remove unsupported details before returning.
+- For each bullet backed by speech, add a bullet_sources entry with the exact bullet text
+  (without its list marker) and the smallest set of transcript IDs that support that bullet.
 
 OVERVIEW
 - Also emit a short compatibility overview. The server will project sections to markdown for legacy clients.
 
 ACTION ITEMS
 - Keep description timeless, specific, verb-led, and at most 15 words. Put timing only in due_at.
+- Give each action item its own source_segment_ids for the spoken request or commitment.
 - Set owner_name to the actual name when known and context to one line explaining why/detail.
 - LEAVE due_at EMPTY BY DEFAULT. Only set it when the speakers explicitly committed to a specific
   calendar date for completing the item. A date that was merely discussed, proposed, or floated is

@@ -35,6 +35,7 @@ import 'package:omi/widgets/extensions/string.dart';
 import 'package:omi/widgets/text_selection_controls.dart';
 import 'chart_message_widget.dart';
 import 'package:omi/widgets/components/memory_review_card.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'markdown_message_widget.dart';
 import 'message_action_bar.dart';
@@ -215,6 +216,7 @@ class AIMessage extends StatefulWidget {
   final Function(ServerConversation) updateConversation;
   final Function(int, {String? reason}) setMessageNps;
   final Future<ServerConversation?> Function(String id)? fetchConversation;
+  final bool standalone;
 
   /// The reply failed; a localized error with [onRetry] replaces the raw server text.
   final bool replyFailed;
@@ -239,6 +241,7 @@ class AIMessage extends StatefulWidget {
     this.replyFailed = false,
     this.replyFailure,
     this.onRetry,
+    this.standalone = false,
   });
 
   @override
@@ -246,17 +249,12 @@ class AIMessage extends StatefulWidget {
 }
 
 class _AIMessageState extends State<AIMessage> {
-  late List<bool> conversationDetailLoading;
-
-  @override
-  void initState() {
-    conversationDetailLoading = List.filled(widget.message.memories.length, false);
-    super.initState();
-  }
-
   @override
   Widget build(BuildContext context) {
-    if (widget.replyFailed) return ChatReplyError(failure: widget.replyFailure, onRetry: widget.onRetry);
+    if (widget.replyFailed) {
+      final error = ChatReplyError(failure: widget.replyFailure, onRetry: widget.onRetry);
+      return widget.standalone ? HmCard(margin: EdgeInsets.zero, child: error) : error;
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -273,6 +271,7 @@ class _AIMessageState extends State<AIMessage> {
           onAskOmi: widget.onAskOmi,
           showThinkingAfterText: widget.showThinkingAfterText,
           fetchConversation: widget.fetchConversation,
+          standalone: widget.standalone,
         ),
         if (!widget.showTypingIndicator && widget.message.memoryAction != null) ...[
           const SizedBox(height: 8),
@@ -304,6 +303,7 @@ Widget buildMessageWidget(
   Function(String)? onAskOmi,
   bool showThinkingAfterText = false,
   Future<ServerConversation?> Function(String id)? fetchConversation,
+  bool standalone = false,
 }) {
   final hasRenderableBlocks = ChatContentBlockList.hasRenderableBlocks(message);
   // A message whose text is only the fallback synthesized from its blocks has
@@ -341,6 +341,7 @@ Widget buildMessageWidget(
       date: message.createdAt,
       onAskOmi: onAskOmi,
       fetchConversation: fetchConversation,
+      standalone: standalone,
     );
   } else if (message.type == MessageType.daySummary) {
     messageWidget = DaySummaryWidget(
@@ -365,20 +366,59 @@ Widget buildMessageWidget(
       setMessageNps: sendMessageNps,
       createdAt: message.createdAt,
       onAskOmi: onAskOmi,
+      standalone: standalone,
     );
   }
 
+  final answer = standalone && messageWidget is! NormalMessageWidget && messageWidget is! MemoriesMessageWidget
+      ? HmCard(margin: EdgeInsets.zero, child: messageWidget)
+      : messageWidget;
   final appendBlocks = contentBlocks != null && !blocksReplaceBody;
   // Native content blocks. Both are additive chrome: an absent or malformed
   // block leaves the answer exactly as it renders today.
   final reviewCard = showTypingIndicator ? null : message.memoryReviewCard;
   // Follow-ups are transient composer suggestions, not part of each historical answer's chrome.
-  if (!appendBlocks && reviewCard == null) return messageWidget;
+  final clips = showTypingIndicator
+      ? const <ChatEvidenceReference>[]
+      : message.evidenceEnvelope?.references
+              .where((ref) =>
+                  ref.kind == ChatEvidenceReferenceKind.conversationSegment &&
+                  ref.state == ChatEvidenceReferenceState.available &&
+                  ref.conversationId != null &&
+                  ref.startMs != null &&
+                  ref.endMs != null &&
+                  ref.endMs! > ref.startMs!)
+              .toList() ??
+          const <ChatEvidenceReference>[];
+  if (!appendBlocks && reviewCard == null && clips.isEmpty) return answer;
   return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
+    crossAxisAlignment: standalone ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      messageWidget,
+      answer,
+      for (final clip in clips)
+        Builder(
+            builder: (context) => TextButton.icon(
+                  icon: const Icon(Icons.play_circle_outline_rounded),
+                  label: Text(context.l10n.quoteJumpToTime(OmiDuration.compact(clip.startMs! ~/ 1000, context.l10n))),
+                  onPressed: () async {
+                    final owner = SharedPreferencesUtil().uid;
+                    final conversation = await (fetchConversation ?? getConversationById)(clip.conversationId!);
+                    if (!context.mounted || SharedPreferencesUtil().uid != owner) return;
+                    if (conversation == null || conversation.isLocked || conversation.isHiddenFromDefaultList) {
+                      OmiFeedback.info(context, context.l10n.conversationNotFoundOrDeleted);
+                      return;
+                    }
+                    await routeToPage(
+                        context,
+                        ConversationDetailPage(
+                          conversation: conversation,
+                          initialSeekStart: clip.startMs! / 1000,
+                          initialSeekEnd: clip.endMs! / 1000,
+                          stopAtInitialSeekEnd: true,
+                        ));
+                  },
+                )),
       if (appendBlocks) ...[const SizedBox(height: 8), contentBlocks],
       if (reviewCard != null) ...[
         const SizedBox(height: 12),
@@ -521,6 +561,7 @@ class NormalMessageWidget extends StatefulWidget {
   final Function(int, {String? reason}) setMessageNps;
   final DateTime createdAt;
   final Function(String)? onAskOmi;
+  final bool standalone;
 
   const NormalMessageWidget({
     super.key,
@@ -532,6 +573,7 @@ class NormalMessageWidget extends StatefulWidget {
     this.showThinkingAfterText = false,
     this.thinkings = const [],
     this.onAskOmi,
+    this.standalone = false,
   });
 
   @override
@@ -576,7 +618,7 @@ class _NormalMessageWidgetState extends State<NormalMessageWidget> {
     String displayThinkingText = thinkingText ?? context.l10n.thinking;
 
     final working = widget.showTypingIndicator && widget.messageText.isEmpty;
-    return Column(
+    final answer = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -608,7 +650,7 @@ class _NormalMessageWidgetState extends State<NormalMessageWidget> {
         widget.messageText.isEmpty
             ? const SizedBox.shrink()
             : Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                padding: widget.standalone ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                 child: Builder(
                   builder: (context) {
                     String? selectedText;
@@ -626,7 +668,10 @@ class _NormalMessageWidgetState extends State<NormalMessageWidget> {
                       // collapses the message to ~1 word per line on iOS.
                       child: SizedBox(
                         width: double.infinity,
-                        child: getMarkdownWidget(context, widget.messageText, onAskOmi: widget.onAskOmi),
+                        child: getMarkdownWidget(context, widget.messageText,
+                            onAskOmi: widget.onAskOmi,
+                            standalone: widget.standalone,
+                            showTaskActions: widget.standalone && !widget.showTypingIndicator),
                       ),
                     );
                   },
@@ -644,6 +689,13 @@ class _NormalMessageWidgetState extends State<NormalMessageWidget> {
           )
         else if (widget.showTypingIndicator && widget.message.thinkings.any((t) => t.toLowerCase().contains('chart')))
           const _ChartShimmer(),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: widget.standalone ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        widget.standalone ? HmCard(margin: EdgeInsets.zero, child: answer) : answer,
         if (widget.messageText.isNotEmpty && !widget.showTypingIndicator)
           MessageActionBar(
             messageText: widget.messageText,
@@ -665,6 +717,7 @@ class MemoriesMessageWidget extends StatefulWidget {
   final DateTime date;
   final Function(String)? onAskOmi;
   final Future<ServerConversation?> Function(String id)? fetchConversation;
+  final bool standalone;
 
   const MemoriesMessageWidget({
     super.key,
@@ -677,6 +730,7 @@ class MemoriesMessageWidget extends StatefulWidget {
     required this.date,
     this.onAskOmi,
     this.fetchConversation,
+    this.standalone = false,
   });
 
   @override
@@ -684,13 +738,12 @@ class MemoriesMessageWidget extends StatefulWidget {
 }
 
 class _MemoriesMessageWidgetState extends State<MemoriesMessageWidget> {
-  late List<bool> conversationDetailLoading;
+  final _loadingCitations = <String>{};
   bool _showDots = true;
   Timer? _dotsTimer;
 
   @override
   void initState() {
-    conversationDetailLoading = List.filled(widget.messageMemories.length, false);
     if (widget.showTypingIndicator && widget.messageText == '…' && widget.message.thinkings.isEmpty) {
       _dotsTimer = Timer(const Duration(milliseconds: 500), () {
         if (mounted) {
@@ -720,7 +773,14 @@ class _MemoriesMessageWidgetState extends State<MemoriesMessageWidget> {
         thinkingText != null || (!_showDots && widget.showTypingIndicator && widget.messageText == '…');
     String displayThinkingText = thinkingText ?? context.l10n.thinking;
 
-    return Column(
+    final actions = widget.messageText.isNotEmpty && widget.messageText != '…' && !widget.showTypingIndicator
+        ? MessageActionBar(
+            messageText: widget.messageText,
+            setMessageNps: widget.setMessageNps,
+            currentNps: widget.message.rating,
+          )
+        : null;
+    final answer = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Padding(
@@ -767,16 +827,14 @@ class _MemoriesMessageWidgetState extends State<MemoriesMessageWidget> {
                             widget.onAskOmi?.call(text);
                           }, selectedText: selectedText);
                         },
-                        child: getMarkdownWidget(context, widget.messageText, onAskOmi: widget.onAskOmi),
+                        child: getMarkdownWidget(context, widget.messageText,
+                            onAskOmi: widget.onAskOmi,
+                            standalone: widget.standalone,
+                            showTaskActions: widget.standalone && !widget.showTypingIndicator),
                       );
                     },
                   ),
-        if (widget.messageText.isNotEmpty && widget.messageText != '…' && !widget.showTypingIndicator)
-          MessageActionBar(
-            messageText: widget.messageText,
-            setMessageNps: widget.setMessageNps,
-            currentNps: widget.message.rating,
-          ),
+        if (!widget.standalone && actions != null) actions,
         if (widget.message.chartData != null)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -784,47 +842,91 @@ class _MemoriesMessageWidgetState extends State<MemoriesMessageWidget> {
           )
         else if (widget.showTypingIndicator && widget.message.thinkings.any((t) => t.toLowerCase().contains('chart')))
           const _ChartShimmer(),
-        const SizedBox(height: 16),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: widget.standalone ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
+      children: [
+        widget.standalone ? HmCard(margin: EdgeInsets.zero, child: answer) : answer,
+        SizedBox(height: widget.standalone ? OmiSpacing.sm : OmiSpacing.md),
         Column(
           key: const ValueKey('chat-citation-list'),
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (var data in widget.messageMemories.indexed)
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(0.0, 4.0, 0.0, 4.0),
-                child: GestureDetector(
-                  key: ValueKey('chat-citation-${data.$2.id}'),
-                  onTap: () => _openCitedConversation(data.$1, data.$2),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12),
-                    width: double.maxFinite,
-                    decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: OmiRadius.lgAll),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${tryDecodeText(data.$2.structured.emoji)} ${presentableNoteTitle(data.$2.structured.title, const [])}',
-                            style: Theme.of(context).textTheme.bodyMedium,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+            for (final citation in widget.messageMemories)
+              if (widget.standalone)
+                _buildRecordingCitation(context, citation)
+              else
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(0.0, 4.0, 0.0, 4.0),
+                  child: GestureDetector(
+                    key: ValueKey('chat-citation-${citation.id}'),
+                    onTap: () => _openCitedConversation(citation),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12),
+                      width: double.maxFinite,
+                      decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: OmiRadius.lgAll),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${tryDecodeText(citation.structured.emoji)} ${presentableNoteTitle(citation.structured.title, const [])}',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        conversationDetailLoading[data.$1]
-                            ? OmiSpinner(size: OmiSpinnerSize.small, color: OmiColors.textSecondary)
-                            : FaIcon(FontAwesomeIcons.chevronRight, size: 16, color: OmiColors.textTertiary),
-                      ],
+                          const SizedBox(width: 8),
+                          _loadingCitations.contains(citation.id)
+                              ? OmiSpinner(size: OmiSpinnerSize.small, color: OmiColors.textSecondary)
+                              : FaIcon(FontAwesomeIcons.chevronRight, size: 16, color: OmiColors.textTertiary),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
           ],
         ),
+        if (widget.standalone && actions != null) actions,
       ],
     );
   }
 
-  Future<void> _openCitedConversation(int index, MessageConversation citation) async {
+  Widget _buildRecordingCitation(BuildContext context, MessageConversation citation) {
+    final loading = _loadingCitations.contains(citation.id);
+    final dates = OmiDateFormat.of(context);
+    final time = citation.createdAt.toLocal();
+    return HmCard(
+      key: ValueKey('chat-citation-${citation.id}'),
+      onTap: loading ? null : () => _openCitedConversation(citation),
+      padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.sm, vertical: OmiSpacing.sm),
+      child: Row(
+        children: [
+          HmIconBadge(icon: Icons.graphic_eq_rounded, color: HmColors.recordingPeak, roundedSquare: true, size: 32),
+          const SizedBox(width: OmiSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(presentableNoteTitle(citation.structured.title, const []),
+                    maxLines: 2, overflow: TextOverflow.ellipsis, style: HmType.cardTitle),
+                Text('${dates.dayHeader(time)} · ${dates.time(time)}', style: HmType.caption),
+              ],
+            ),
+          ),
+          const SizedBox(width: OmiSpacing.xs),
+          if (loading)
+            const OmiSpinner(size: OmiSpinnerSize.small)
+          else
+            const ExcludeSemantics(child: Icon(Icons.chevron_right_rounded, size: 16, color: HmColors.textTertiary)),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openCitedConversation(MessageConversation citation) async {
+    if (_loadingCitations.contains(citation.id)) return;
+    final owner = SharedPreferencesUtil().uid;
     final connectivityProvider = Provider.of<ConnectivityProvider>(context, listen: false);
     if (!connectivityProvider.isConnected) {
       OmiFeedback.error(context, context.l10n.pleaseCheckInternetConnection);
@@ -837,17 +939,17 @@ class _MemoriesMessageWidgetState extends State<MemoriesMessageWidget> {
       conversations: memProvider,
       conversationId: citation.id,
       fetchConversation: (id) async {
-        if (conversationDetailLoading[index]) return null;
-        setState(() => conversationDetailLoading[index] = true);
+        if (_loadingCitations.contains(id)) return null;
+        setState(() => _loadingCitations.add(id));
         try {
           return await fetch(id);
         } finally {
-          if (mounted) setState(() => conversationDetailLoading[index] = false);
+          if (mounted) setState(() => _loadingCitations.remove(id));
         }
       },
     );
 
-    if (!mounted) return;
+    if (!mounted || SharedPreferencesUtil().uid != owner) return;
     if (conversation == null) {
       OmiFeedback.info(context, context.l10n.conversationNotFoundOrDeleted);
       return;
@@ -864,17 +966,18 @@ class _MemoriesMessageWidgetState extends State<MemoriesMessageWidget> {
     context.read<ConversationDetailProvider>().updateConversation(conversation.id, date);
     await routeToPage(context, ConversationDetailPage(conversation: conversation));
 
+    if (!mounted || SharedPreferencesUtil().uid != owner) return;
     if (SharedPreferencesUtil().modifiedConversationDetails?.id == conversation.id) {
       final modifiedDetails = SharedPreferencesUtil().modifiedConversationDetails!;
       widget.updateConversation(modifiedDetails);
-      final copy = List<MessageConversation>.from(widget.messageMemories);
-      copy[index] = MessageConversation(
-        modifiedDetails.id,
-        modifiedDetails.createdAt,
-        MessageConversationStructured(modifiedDetails.structured.title, modifiedDetails.structured.emoji),
-      );
-      widget.messageMemories.clear();
-      widget.messageMemories.addAll(copy);
+      final index = widget.messageMemories.indexWhere((entry) => entry.id == modifiedDetails.id);
+      if (index >= 0) {
+        widget.messageMemories[index] = MessageConversation(
+          modifiedDetails.id,
+          modifiedDetails.createdAt,
+          MessageConversationStructured(modifiedDetails.structured.title, modifiedDetails.structured.emoji),
+        );
+      }
       SharedPreferencesUtil().modifiedConversationDetails = null;
       if (mounted) setState(() {});
     }

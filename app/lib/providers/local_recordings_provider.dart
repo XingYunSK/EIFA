@@ -159,7 +159,9 @@ class LocalRecordingsProvider extends ChangeNotifier {
 
   Future<LocalUploadOutcome> upload(LocalRecording rec) async {
     final wal = _rows[rec.fileName];
-    if (wal == null || wal.isSyncing || wal.status == WalStatus.uploaded) return LocalUploadOutcome.busy;
+    if (wal == null || _ledger.isActivePhoneBatchWal(wal) || wal.isSyncing || wal.status == WalStatus.uploaded) {
+      return LocalUploadOutcome.busy;
+    }
     final session = _ledger.sessionGeneration;
     try {
       final result = await _ledger.syncWal(wal: wal);
@@ -186,12 +188,18 @@ class LocalRecordingsProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> delete(LocalRecording rec) async {
+  Future<bool> delete(LocalRecording rec) async {
     final wal = _rows[rec.fileName];
-    if (wal == null) return;
-    if (isPlaying(rec)) await togglePlayback(rec);
-    await _ledger.deleteWal(wal);
-    await _readLedger();
+    if (wal == null || _ledger.isActivePhoneBatchWal(wal)) return false;
+    try {
+      if (isPlaying(rec)) await togglePlayback(rec);
+      final deleted = await _ledger.deleteWal(wal);
+      if (deleted) await _readLedger();
+      return deleted;
+    } catch (e) {
+      Logger.error('LocalRecordings: deletion failed: $e');
+      return false;
+    }
   }
 
   String? get currentPlayingId => _audio.currentPlayingId;
@@ -208,6 +216,11 @@ class LocalRecordingsProvider extends ChangeNotifier {
   bool canPlay(LocalRecording r) {
     final wal = _walFor(r);
     return wal != null && _audio.canPlayOrShare(wal);
+  }
+
+  bool isActivePhoneBatch(LocalRecording recording) {
+    final wal = _walFor(recording);
+    return wal != null && _ledger.isActivePhoneBatchWal(wal);
   }
 
   Future<void> togglePlayback(LocalRecording r) async {

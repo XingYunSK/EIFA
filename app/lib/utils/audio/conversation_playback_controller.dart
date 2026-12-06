@@ -56,6 +56,7 @@ class ConversationPlaybackController extends ChangeNotifier {
 
   bool get isPlaying => _isPlaying;
   bool get isLoaded => _isLoaded;
+  bool get isMapped => _mapped;
   bool get isFollowing => _isFollowing;
 
   /// Bumped on every explicit follow trigger (line tap, scrub, back-to-current)

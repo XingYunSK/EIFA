@@ -80,7 +80,6 @@ class LocalRecording {
 
   DateTime get startedAt => DateTime.fromMillisecondsSinceEpoch(timerStart * 1000);
 
-  /// True while uploading or processing — playback/delete stay allowed, but a
-  /// second upload must not start.
+  /// True while uploading or processing. Playback can still be available.
   bool get isBusy => state == LocalRecordingState.uploading || state == LocalRecordingState.processing;
 }

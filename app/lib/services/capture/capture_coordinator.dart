@@ -629,10 +629,11 @@ class StaleSystemSurfaceTarget {
 /// `finishCapture`: stop and process the phone conversation before a pendant
 /// it took over from resumes.
 class FinishRequested extends CaptureEvent {
-  const FinishRequested({this.target});
+  const FinishRequested({this.target, this.recordingSessionId});
 
   /// Set by a Live Activity tap; see [SystemSurfaceTarget].
   final SystemSurfaceTarget? target;
+  final String? recordingSessionId;
 }
 
 /// `pauseCapture`: pause whichever source currently owns capture.
@@ -1013,7 +1014,8 @@ class DeviceStopTelemetryStage extends CaptureStage {
 
 /// `forceProcessingCurrentConversation` plus the in-flight join.
 class ProcessConversationStage extends CaptureStage {
-  const ProcessConversationStage();
+  const ProcessConversationStage({this.recordingSessionId});
+  final String? recordingSessionId;
 }
 
 class SocketClosedStage extends CaptureStage {
@@ -1735,7 +1737,8 @@ CaptureTransition transitionCapture(CaptureCoordinatorState state, CaptureEvent 
     switch (event) {
       PhoneStartRequested() => _reducePhoneStart(state, event, env),
       PhoneStopRequested() => _reducePhoneStop(state, event),
-      FinishRequested() => _rejectStaleTarget(state, event.target, env) ?? _reduceFinish(state),
+      FinishRequested() =>
+        _rejectStaleTarget(state, event.target, env) ?? _reduceFinish(state, event.recordingSessionId),
       PauseCaptureRequested() => _rejectStaleTarget(state, event.target, env) ?? _reducePause(state, env),
       ResumeCaptureRequested() => _rejectStaleTarget(state, event.target, env) ?? _reduceResume(state, env),
       OfflineMuteToggled() => _reduceOfflineMuteToggle(state, env),
@@ -2062,7 +2065,7 @@ CaptureTransition _reducePhoneStop(CaptureCoordinatorState state, PhoneStopReque
   );
 }
 
-CaptureTransition _reduceFinish(CaptureCoordinatorState state) {
+CaptureTransition _reduceFinish(CaptureCoordinatorState state, String? recordingSessionId) {
   if (!state.phoneOwns) {
     final debt = state.pendantSuspension;
     if (!state.awaitingPhoneResume || debt?.reason != SuspendReason.phone) {
@@ -2133,7 +2136,7 @@ CaptureTransition _reduceFinish(CaptureCoordinatorState state) {
 
   if (pendantSuspension?.reason == SuspendReason.phone) {
     suspended.remove(pendantSuspension);
-    if (!wasBatch) effects.add(const RunStage(ProcessConversationStage()));
+    if (!wasBatch) effects.add(RunStage(ProcessConversationStage(recordingSessionId: recordingSessionId)));
     if (state.callActive) {
       // Same rule as a phone stop mid-call: the call keeps the channel, the
       // pendant's conversation already ended, so only its pre-handoff identity
@@ -2205,7 +2208,7 @@ CaptureTransition _reduceFinish(CaptureCoordinatorState state) {
     );
   }
 
-  if (!wasBatch) effects.add(const RunStage(ProcessConversationStage()));
+  if (!wasBatch) effects.add(RunStage(ProcessConversationStage(recordingSessionId: recordingSessionId)));
   if (state.callActive) {
     return CaptureTransition(
       state.copyWith(

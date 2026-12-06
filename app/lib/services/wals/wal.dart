@@ -716,13 +716,24 @@ class Wal {
 
   /// Daily recovery is independent of the transient network retry budget.
   /// Old indexes get a new seven-day window on their first recovery pass.
-  /// Refusals fixed by the bytes themselves (size, part count) never succeed on a resend.
-  bool refusalRetryDue(int nowSeconds) =>
-      status == WalStatus.uploadRejected &&
-      uploadRejectionReason != WalUploadRejection.tooLarge &&
-      uploadRejectionReason != WalUploadRejection.tooManyParts &&
-      (uploadRejectedAt == 0 || nowSeconds < uploadRejectedAt + 7 * 86400) &&
-      (uploadRefusalLastAttemptAt == 0 || nowSeconds >= uploadRefusalLastAttemptAt + 86400);
+  bool refusalRetryDue(int nowSeconds) {
+    if (status != WalStatus.uploadRejected ||
+        (uploadRejectedAt > 0 && nowSeconds >= uploadRejectedAt + 7 * 86400)) {
+      return false;
+    }
+    if (uploadRejectionReason == WalUploadRejection.tooLarge) {
+      // Local development raised the server limit for existing ES100 files.
+      // Recheck once, then keep the latest refusal if the server still rejects it.
+      return const String.fromEnvironment('OMI_APP_PROFILE') == 'local_dev' &&
+          deviceModel == 'ES100' &&
+          seconds <= const Duration(hours: 3).inSeconds &&
+          uploadRejectedAt > 0 &&
+          uploadRefusalLastAttemptAt == uploadRejectedAt &&
+          nowSeconds > uploadRejectedAt;
+    }
+    return uploadRejectionReason != WalUploadRejection.tooManyParts &&
+        (uploadRefusalLastAttemptAt == 0 || nowSeconds >= uploadRefusalLastAttemptAt + 86400);
+  }
 
   bool refusalReported(int nowSeconds) =>
       status == WalStatus.uploadRejected && uploadRejectedAt > 0 && nowSeconds >= uploadRejectedAt + 7 * 86400;

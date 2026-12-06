@@ -1,6 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:omi/backend/http/api/messages.dart';
+import 'package:omi/pages/chat/chat_route.dart';
+import 'package:omi/pages/chat/page.dart';
+import 'package:omi/pages/workshop/workshop_page.dart';
 
 import 'package:provider/provider.dart';
 
@@ -14,17 +18,21 @@ import 'package:omi/backend/schema/transcript_segment.dart';
 import 'package:omi/pages/capture/widgets/widgets.dart';
 import 'package:omi/pages/conversation_detail/conversation_detail_provider.dart';
 import 'package:omi/pages/conversation_detail/conversation_detail_meta.dart';
+import 'package:omi/pages/conversation_detail/recording_highlight.dart';
 import 'package:omi/pages/conversation_detail/widgets/earlier_voice_matches_sheet.dart';
 import 'package:omi/pages/conversation_detail/widgets/conversation_detail_chip.dart';
 import 'package:omi/pages/conversation_detail/widgets/edit_segment_sheet.dart';
 import 'package:omi/pages/conversation_detail/widgets/name_speaker_sheet.dart';
+import 'package:omi/pages/conversation_detail/widgets/recording_task.dart';
 import 'package:omi/pages/conversation_detail/widgets/speaker_labeling_session_bar.dart';
 import 'package:omi/pages/conversation_detail/widgets/speaker_quick_picker.dart';
 import 'package:omi/pages/conversation_detail/widgets/speaker_summary_action.dart';
 import 'package:omi/pages/conversation_detail/widgets/speaker_tag_outcome.dart';
+import 'package:omi/services/es100/health.dart';
 import 'package:omi/providers/connectivity_provider.dart';
 import 'package:omi/providers/people_provider.dart';
 import 'package:omi/ui/ui.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/utils/audio/conversation_playback_controller.dart';
 import 'package:omi/utils/constants.dart';
 import 'package:omi/utils/l10n_extensions.dart';
@@ -43,6 +51,9 @@ class TranscriptWidgets extends StatefulWidget {
   final VoidCallback? onTapWhenSearchEmpty;
   final Function(TranscriptSegment)? onSegmentTap;
   final ConversationPlaybackController? playbackController;
+  final List<Es100HealthSample> heartSamples;
+  final DateTime? recordingStartedAt;
+  final bool detailCardLayout;
 
   const TranscriptWidgets({
     super.key,
@@ -51,6 +62,9 @@ class TranscriptWidgets extends StatefulWidget {
     this.onTapWhenSearchEmpty,
     this.onSegmentTap,
     this.playbackController,
+    this.heartSamples = const [],
+    this.recordingStartedAt,
+    this.detailCardLayout = false,
   });
 
   @override
@@ -117,6 +131,33 @@ class _TranscriptWidgetsState extends State<TranscriptWidgets> with AutomaticKee
         return assigned;
       },
     );
+  }
+
+  Future<void> _selectedTask(ServerConversation conversation, List<TranscriptSegment> lines) => addRecordingTask(
+        context,
+        conversationId: conversation.id,
+        lines: lines,
+        initialDescription: lines.map((line) => line.text).join(' '),
+      );
+
+  void _askAboutLines(ServerConversation conversation, List<TranscriptSegment> lines) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    if (lines.length > 24) {
+      OmiFeedback.info(context, zh ? '一次最多提问 24 个片段' : 'Ask about up to 24 excerpts at a time');
+      return;
+    }
+    final headline = zh ? '请解释我在录音中选中的这些片段' : 'Explain these selected recording excerpts';
+    openChatSheet(
+        context,
+        ChatPage(
+          initialDraft: headline,
+          initialChatContext: ChatPageContext(
+            type: 'conversation',
+            id: conversation.id,
+            title: conversation.structured.title,
+            segmentIds: lines.map((line) => line.id).toList(growable: false),
+          ),
+        ));
   }
 
   /// Done: one summary update for the whole pass, then the outcome of the last tag.
@@ -411,6 +452,10 @@ class _TranscriptWidgetsState extends State<TranscriptWidgets> with AutomaticKee
             }
 
             final selection = _selection;
+            final selectedLines = selection == null
+                ? const <TranscriptSegment>[]
+                : segments.where((line) => selection.contains(line.id)).toList();
+            final zh = Localizations.localeOf(context).languageCode == 'zh';
             return Column(
               children: [
                 SpeakerSummaryAction(provider: provider),
@@ -423,6 +468,55 @@ class _TranscriptWidgetsState extends State<TranscriptWidgets> with AutomaticKee
                     onCancelSelection: () => setState(() => _selection = null),
                     onAssign: () => _assignSelection(provider),
                     onUndo: provider.canUndoSpeakerLabel ? () => _undoLabel(provider) : null,
+                  ),
+                if (Theme.of(context).platform == TargetPlatform.iOS && selectedLines.isNotEmpty)
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        TextButton(
+                          onPressed: () => OmiClipboard.copy(
+                            context,
+                            selectedLines.map((line) => line.text).join('\n'),
+                            what: context.l10n.transcript,
+                          ),
+                          child: Text(context.l10n.copy),
+                        ),
+                        TextButton(
+                          onPressed: () => _selectedTask(conversation, selectedLines),
+                          child: Text(zh ? '加入待办' : 'Add task'),
+                        ),
+                        TextButton(
+                          onPressed: () => _askAboutLines(conversation, selectedLines),
+                          child: Text(zh ? '提问' : 'Ask'),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            if (selectedLines.length > 8 ||
+                                selectedLines.any((line) =>
+                                    line.text.trim().isEmpty ||
+                                    !line.start.isFinite ||
+                                    !line.end.isFinite ||
+                                    line.start < 0 ||
+                                    line.end <= line.start)) {
+                              OmiFeedback.error(
+                                  context,
+                                  zh
+                                      ? '请选择 1 至 8 段有原文和时间的录音'
+                                      : 'Select 1–8 excerpts with text and a valid time range.');
+                              return;
+                            }
+                            openWorkshopRecording(
+                              context,
+                              conversation.id,
+                              selectedLines.map((line) => line.id).toList(growable: false),
+                              selectedLines.map((line) => line.text).join('\n\n'),
+                            );
+                          },
+                          child: Text(zh ? '成稿' : 'Write a draft'),
+                        ),
+                      ],
+                    ),
                   ),
                 ListenableBuilder(
                   listenable: _outcome,
@@ -458,6 +552,15 @@ class _TranscriptWidgetsState extends State<TranscriptWidgets> with AutomaticKee
         final conversation = provider.conversation;
         final segments = conversation.transcriptSegments;
         final photos = conversation.photos;
+        final heart = widget.heartSamples;
+        final origin = widget.recordingStartedAt;
+        final peak = heart.isEmpty ? null : heart.reduce((a, b) => b.value >= a.value ? b : a);
+        final featured = conversation.structured.isHighlight && peak != null && origin != null
+            ? selectRecordingHighlight(
+                conversation,
+                preferredOffset: peak.timestamp - origin.millisecondsSinceEpoch / 1000,
+              )
+            : null;
         // Review's "Who said this?" for this conversation sits above the lines it asks about.
         final reviewQuestion = context.watch<ReviewProvider?>()?.speakerQuestionIn(conversation.id);
         controller?.updateSegments(segments);
@@ -484,6 +587,11 @@ class _TranscriptWidgetsState extends State<TranscriptWidgets> with AutomaticKee
           onConfirmSpeakerLabel: (segment) => _confirmSpeakerLabel(provider, segment),
           onRejectSpeakerLabel: (segment) => _rejectSpeakerLabel(provider, segment),
           startedAt: conversation.startedAt ?? conversation.createdAt,
+          detailBuilder: _heartRateForSegment,
+          footerBuilder: featured == null
+              ? null
+              : (context, segment) => _highlightFooter(context, segment, conversation.id, featured),
+          detailCardLayout: widget.detailCardLayout,
           leadingItems: [
             if (segments.isNotEmpty)
               _TranscriptHeading(
@@ -516,6 +624,74 @@ class _TranscriptWidgetsState extends State<TranscriptWidgets> with AutomaticKee
           onToggleSegmentSelection: _toggleSelection,
         );
       },
+    );
+  }
+
+  Widget? _highlightFooter(
+    BuildContext context,
+    TranscriptSegment segment,
+    String conversationId,
+    ({TranscriptSegment segment, String reason}) featured,
+  ) {
+    if (segment.id != featured.segment.id) return null;
+    final reason = featured.reason.trim();
+    return Row(
+      children: [
+        const Icon(Icons.multiline_chart_rounded, size: 16, color: HmColors.success),
+        const SizedBox(width: OmiSpacing.xs),
+        Expanded(
+          child: Text(
+            reason.isEmpty ? context.l10n.highlights : '${context.l10n.highlights} · $reason',
+            style: HmType.secondary.copyWith(color: HmColors.success),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        RecordingDraftButton(
+          conversationId: conversationId,
+          segmentId: segment.id,
+          excerpt: segment.text,
+          buttonIcon: const Icon(Icons.auto_awesome_rounded, size: 16),
+          buttonStyle: TextButton.styleFrom(foregroundColor: HmColors.primary, padding: EdgeInsets.zero),
+        ),
+      ],
+    );
+  }
+
+  Widget? _heartRateForSegment(BuildContext context, TranscriptSegment segment) {
+    final startedAt = widget.recordingStartedAt;
+    if (startedAt == null ||
+        !segment.start.isFinite ||
+        !segment.end.isFinite ||
+        segment.start < 0 ||
+        segment.end < segment.start) {
+      return null;
+    }
+    final target = startedAt.millisecondsSinceEpoch / 1000 + segment.start;
+    Es100HealthSample? reading;
+    for (final sample in widget.heartSamples) {
+      if (sample.timestamp <= target && target - sample.timestamp < Duration.secondsPerMinute) reading = sample;
+    }
+    if (reading == null) return null;
+    return Semantics(
+      label: context.l10n.es100LatestHeartRate,
+      value: '${reading.value} BPM',
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.favorite, size: 14, color: HmColors.recordingPeak),
+          const SizedBox(width: 4),
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: '${reading.value} '),
+                const TextSpan(text: 'BPM'),
+              ],
+            ),
+            style: HmType.unit.copyWith(color: HmColors.recordingPeak),
+          ),
+        ],
+      ),
     );
   }
 }

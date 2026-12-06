@@ -26,7 +26,17 @@ except ModuleNotFoundError:
     from models.conversation_enums import CategoryEnum
 
     MeetingType = Literal[
-        'interview', 'intro', 'sales', 'customer', 'one_on_one', 'team_sync', 'planning', 'demo', 'social', 'other'
+        'interview',
+        'investor',
+        'intro',
+        'sales',
+        'customer',
+        'one_on_one',
+        'team_sync',
+        'planning',
+        'demo',
+        'social',
+        'other',
     ]
 
     _OMIT_WHEN_UNSET = ('meeting_type', 'participants', 'insights', 'note_claims', 'title_provenance', 'salience')

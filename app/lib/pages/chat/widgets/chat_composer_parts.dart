@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'package:omi/providers/message_provider.dart';
 import 'package:omi/services/chat_video_sampler.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 
@@ -136,11 +137,13 @@ class ChatComposerRoundButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.buttonKey,
+    this.standalone = false,
   });
 
   final Widget icon;
   final String label;
   final VoidCallback? onPressed;
+  final bool standalone;
 
   /// Key for the tappable widget itself (automation addresses it).
   final Key? buttonKey;
@@ -148,6 +151,8 @@ class ChatComposerRoundButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
+    final fill = standalone ? HmColors.primaryFill : OmiColors.accent;
+    final ink = standalone ? HmColors.primaryInk : OmiColors.onAccent;
     return Tooltip(
       message: label,
       excludeFromSemantics: true,
@@ -167,12 +172,12 @@ class ChatComposerRoundButton extends StatelessWidget {
                 height: 38,
                 width: 38,
                 decoration: BoxDecoration(
-                  color: enabled ? OmiColors.accent : OmiColors.surface3,
+                  color: enabled ? fill : OmiColors.surface3,
                   shape: BoxShape.circle,
                 ),
                 child: ExcludeSemantics(
                   child: IconTheme.merge(
-                    data: IconThemeData(size: 16, color: enabled ? OmiColors.onAccent : OmiColors.textDisabled),
+                    data: IconThemeData(size: 16, color: enabled ? ink : OmiColors.textDisabled),
                     child: Center(child: icon),
                   ),
                 ),

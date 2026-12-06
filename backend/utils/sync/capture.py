@@ -13,6 +13,7 @@ def chunk_identity(
     *,
     capture_partition: str | None = None,
     clock_run: str | None = None,
+    recording_id: str | None = None,
 ) -> str:
     # The same timestamp/provenance is the same input anchor across job retries.
     identity = [uid, source, device, bool(locked), float(timestamp)]
@@ -21,4 +22,6 @@ def chunk_identity(
     if clock_run is not None:
         # Two estimated runs can share an invented timestamp; never one anchor.
         identity.append(f'clock_run:{clock_run}')
+    if recording_id is not None:
+        identity.append(f'es100_recording:{recording_id}')
     return str(uuid5(NAMESPACE_URL, json.dumps(identity)))

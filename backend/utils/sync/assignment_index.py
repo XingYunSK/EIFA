@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from models.conversation_continuity import DEFAULT_GAP_SECONDS
 from utils.sync.clock_run import SYNC_CLOCK_RUN_FIELD
+from utils.sync.es100_recording import FIELD as ES100_RECORDING_FIELD, from_row as es100_recording_id
 
 if TYPE_CHECKING:
     from google.cloud.firestore_v1 import transaction as firestore_transaction
@@ -41,6 +42,8 @@ class AssignmentIndex:
     def write(self, result: dict, replaced: set[str]) -> None:
         keys = ('id', 'started_at', 'finished_at', 'source', 'client_device_id', 'is_locked')
         entry = {key: result.get(key) for key in keys}
+        if recording_id := es100_recording_id(result):
+            entry['external_data'] = {ES100_RECORDING_FIELD: recording_id}
         if result.get(SYNC_CLOCK_RUN_FIELD):
             # Only estimated-clock rows carry a run; absent equals device-clocked.
             entry[SYNC_CLOCK_RUN_FIELD] = result[SYNC_CLOCK_RUN_FIELD]

@@ -745,10 +745,24 @@ class PageContext(BaseModel):
     """
 
     type: Literal["conversation", "task", "memory", "recap"]
+    mode: Optional[Literal["memory", "personal_ip", "health"]] = None
     id: Optional[str] = None
     title: Optional[str] = None
     start_date: Optional[str] = None
     end_date: Optional[str] = None
+
+    segment_ids: List[str] = Field(default_factory=list, max_length=24)
+
+    @model_validator(mode='after')
+    def _validate_selected_segments(self) -> 'PageContext':
+        if self.segment_ids:
+            if self.type != 'conversation' or not self.id or '/' in self.id or len(self.id) > 256:
+                raise ValueError('segment_ids require a conversation ID')
+            if any(not value.strip() or len(value) > 256 for value in self.segment_ids):
+                raise ValueError('invalid segment ID')
+            if len(set(self.segment_ids)) != len(self.segment_ids):
+                raise ValueError('segment_ids cannot contain duplicates')
+        return self
 
     @staticmethod
     def _require_aware_iso(value: str, field_name: str) -> Optional[str]:

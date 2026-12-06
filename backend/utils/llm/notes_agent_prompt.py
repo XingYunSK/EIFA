@@ -18,17 +18,18 @@ from __future__ import annotations
 
 import json
 from copy import deepcopy
-from typing import Any, Mapping, Optional
+from typing import Any, Mapping, Optional, get_args
 
 from models.conversation_enums import CategoryEnum
+from models.structured import MeetingType
 from utils.llm.notes_agent_policy import lookup_efficiency_enabled
 from models.structured_extraction import SALIENCE_DESCRIPTION
 from utils.llm.conversation_notes_prompts import ACTION_ITEM_EXTRACTION_RULES
 from utils.llm.prompt_cache import EXPLICIT_CACHE_BREAKPOINT
 from utils.llm.shaped_agent import model_json
 
-PROMPT_VERSION = 'notes-agent-v8'
-LEGACY_PROMPT_VERSION = 'notes-agent-v7'
+PROMPT_VERSION = 'notes-agent-v9'
+LEGACY_PROMPT_VERSION = 'notes-agent-v8'
 SUBMIT = 'submit_notes'
 VIEW_SCREENSHOT = 'view_screenshot'
 OWNER_PROFILE_CHARACTERS = 1500
@@ -101,15 +102,21 @@ FORMAT
 - title: at most 70 characters and specific. Lead with the counterpart's name when known; never use the owner's
   own name. overview: one or two plain sentences.
 - emoji: exactly one emoji that represents the conversation.
+- Set meeting_type to the best supported type: interview, investor, intro, sales, customer, one_on_one, team_sync,
+  planning, demo, social, or other. Use investor only when the evidence identifies the meeting as a conversation
+  with an investor. Omit the type when unclear.
 - salience: "highlight" for any conversation the owner engages in with another person, with real back-and-forth,
   whatever the topic (including chores, errands and casual time at home), and for meetings, calls, plans, ideas
   or tasks. "background" is only for audio the owner is not engaged in: media/TV, ambient chatter, other people
   talking or an isolated passing remark. If owner engagement is uncertain, use "highlight".
 - When the transcript has `[segment-id k]` headers, cite the smallest sufficient exact ids in source_segment_ids
   (for `[s01234 0]` cite "s01234"). Never put ids in prose; never invent them.
+- For each bullet backed by speech, put its exact text without the list marker and its own source_segment_ids
+  in bullet_sources. Use only IDs that support that bullet.
 
 ACTION ITEMS
 - Only new, concrete commitments made in this conversation. Most meetings have zero to five.
+- Give each action item its own source_segment_ids for the spoken request or commitment.
 - The packet's task_intelligence_capture says how strict to be. When it is true (the owner reviews proposals),
   capture clear commitments and direct requests. When it is false, the items become tasks directly: apply the
   conservative filter and emit only explicit commitments the owner made, or nothing.
@@ -156,6 +163,10 @@ SUBMIT_SCHEMA = _fn(
         'overview': _STR,
         'emoji': {'type': 'string', 'description': 'An emoji to represent the conversation'},
         'category': {'type': 'string', 'enum': [item.value for item in CategoryEnum]},
+        'meeting_type': {
+            'type': 'string',
+            'enum': list(get_args(MeetingType)),
+        },
         'salience': {'type': 'string', 'enum': ['highlight', 'background'], 'description': SALIENCE_DESCRIPTION},
         'participants': {
             'type': 'array',
@@ -179,7 +190,19 @@ SUBMIT_SCHEMA = _fn(
             'type': 'array',
             'items': {
                 'type': 'object',
-                'properties': {'heading': _STR, 'body_markdown': _STR, 'source_segment_ids': _IDS},
+                'properties': {
+                    'heading': _STR,
+                    'body_markdown': _STR,
+                    'source_segment_ids': _IDS,
+                    'bullet_sources': {
+                        'type': 'array',
+                        'items': {
+                            'type': 'object',
+                            'properties': {'text': _STR, 'source_segment_ids': _IDS},
+                            'required': ['text', 'source_segment_ids'],
+                        },
+                    },
+                },
                 'required': ['heading', 'body_markdown'],
             },
         },

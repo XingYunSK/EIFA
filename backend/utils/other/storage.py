@@ -59,7 +59,7 @@ from database.audio_timeline import (
 from utils.observability.fallback import record_fallback
 from utils.other.audio_chunk_replay import RECONCILE_MAX_ATTEMPTS, reconcile_committed_prefix
 from utils.other.deferred_delete import DeferredDeleter
-from utils.other.local_storage import create_storage_client, iam_signing_kwargs, local_public_url
+from utils.other.local_storage import LocalBlob, create_storage_client, iam_signing_kwargs, local_public_url
 from database import users as users_db, conversation_tombstones
 import logging
 
@@ -2300,6 +2300,9 @@ def delete_speech_profile_blob(path: str) -> bool:
 
 
 def _get_signed_url(blob: Any, minutes: int) -> str:
+    if isinstance(blob, LocalBlob):
+        # Local URLs have no signature and their host follows the harness configuration.
+        return blob.generate_signed_url()
     bucket_name = getattr(getattr(blob, 'bucket', None), 'name', '')
     cache_key = (
         f'{bucket_name}/{blob.name}' if bucket_name and bucket_name == os.getenv('BUCKET_AUDIO_DERIVED') else blob.name

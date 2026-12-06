@@ -13,6 +13,7 @@ import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/pages/episodes/episode_presentation.dart';
 import 'package:omi/pages/episodes/live_episode_page.dart';
+import 'package:omi/pages/capture/phone_batch_finish.dart';
 import 'package:omi/pages/capture/widgets/widgets.dart';
 import 'package:omi/pages/conversations/capture_state_labels.dart';
 import 'package:omi/providers/capture_provider.dart';
@@ -193,8 +194,7 @@ class _ConversationCaptureWidgetState extends State<ConversationCaptureWidget> {
         margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
         width: double.maxFinite,
         padding: decorated ? (padding ?? const EdgeInsets.fromLTRB(18, 14, 12, 16)) : EdgeInsets.zero,
-        decoration:
-            decorated ? BoxDecoration(color: OmiColors.surface1, borderRadius: BorderRadius.circular(24)) : null,
+        decoration: decorated ? BoxDecoration(color: OmiColors.surface1, borderRadius: OmiRadius.xlAll) : null,
         child: child,
       );
 
@@ -414,7 +414,7 @@ class _ConversationCaptureWidgetState extends State<ConversationCaptureWidget> {
           label: l10n.stop,
           onTap: () async {
             try {
-              await provider.stopStreamRecording();
+              await finishPhoneBatchWithPrompt(context, provider);
             } catch (_) {
               if (mounted) AppSnackbar.showSnackbar(context.l10n.somethingWentWrong);
             }

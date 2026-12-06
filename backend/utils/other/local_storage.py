@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import shutil
+import tempfile
 import threading
 from pathlib import Path, PurePosixPath
 from typing import Any, Iterable
 from urllib.parse import quote
 from utils.other.owned_paths import owned_scratch_path
 
+import google_crc32c
 from google.cloud import storage
 from google.cloud.exceptions import NotFound
 from google.api_core.exceptions import PreconditionFailed
@@ -19,6 +22,7 @@ from google.oauth2 import service_account
 LOCAL_STORAGE_ROOT_ENV = 'OMI_LOCAL_STORAGE_ROOT'
 LOCAL_STORAGE_BASE_URL_ENV = 'OMI_LOCAL_STORAGE_BASE_URL'
 HARNESS_STATE_ROOT_ENV = 'OMI_HARNESS_STATE_ROOT'
+_local_copy_lock = threading.Lock()
 
 
 def _contained_path(root: Path, value: str, *, label: str) -> Path:
@@ -84,6 +88,14 @@ class LocalBlob:
     @property
     def size(self) -> int | None:
         return self.path.stat().st_size if self.path.is_file() else None
+
+    @property
+    def crc32c(self) -> str:
+        checksum = google_crc32c.Checksum()
+        with self.path.open('rb') as source:
+            for block in iter(lambda: source.read(256 * 1024), b''):
+                checksum.update(block)
+        return base64.b64encode(checksum.digest()).decode('ascii')
 
     @property
     def public_url(self) -> str:
@@ -197,10 +209,37 @@ class LocalBucket:
             blob.reload()
         return blobs
 
-    def copy_blob(self, blob: LocalBlob, destination_bucket: 'LocalBucket', new_name: str) -> LocalBlob:
+    def get_blob(self, name: str, *, retry=None) -> LocalBlob | None:
+        blob = self.blob(name)
+        try:
+            blob.reload()
+        except NotFound:
+            return None
+        return blob
+
+    def copy_blob(
+        self,
+        blob: LocalBlob,
+        destination_bucket: 'LocalBucket',
+        new_name: str,
+        *,
+        if_generation_match: int | None = None,
+        retry=None,
+    ) -> LocalBlob:
         destination = destination_bucket.blob(new_name)
         destination.path.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(blob.path, destination.path)
+        with tempfile.TemporaryDirectory(dir=destination_bucket.root) as temporary:
+            staged = Path(temporary) / 'copy'
+            shutil.copyfile(blob.path, staged)
+            with _local_copy_lock:
+                if if_generation_match == 0:
+                    try:
+                        os.link(staged, destination.path)
+                    except FileExistsError as error:
+                        raise PreconditionFailed('local storage create-only object exists') from error
+                else:
+                    destination._check_generation(if_generation_match)
+                    os.replace(staged, destination.path)
         return destination
 
 

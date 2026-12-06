@@ -11,6 +11,7 @@ import 'package:omi/ui/feedback/omi_dialogs.dart';
 import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/omi_tokens.dart';
 import 'package:omi/ui/components/omi_spinner.dart';
+import 'package:omi/ui/components/omi_nav_buttons.dart';
 import 'package:omi/ui/format/omi_date_format.dart';
 import 'package:omi/l10n/app_localizations.dart';
 import 'package:omi/utils/audio/wav_bytes.dart';
@@ -303,11 +304,10 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
     final request = ++batteryRequest;
     setState(() => batteryUnavailable = false);
     try {
-      final value = await es100Channel.invokeMethod<int>('battery').timeout(const Duration(seconds: 8));
+      final value = await readEs100Battery(widget.deviceId);
       if (!mounted || request != batteryRequest) return;
       setState(() {
         battery = value;
-        batteryUnavailable = value == null;
       });
     } on Object {
       if (mounted && request == batteryRequest) setState(() => batteryUnavailable = true);
@@ -354,12 +354,12 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
     final proposed = es100CaptureTime(session);
     if (proposed == null) throw StateError('无法确认这段录音的录制时间');
     final fileTime = _fileTime(proposed);
-    final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(title: const Text('确认录制时间'), content: Text('这段录音开始于 $fileTime？'), actions: [
-              TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('暂缓同步')),
-              TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('确认同步'))
-            ]));
+    final confirmed = await showOmiConfirm(
+      context,
+      title: '确认录制时间',
+      message: '这段录音开始于 $fileTime？',
+      confirmLabel: '确认同步',
+    );
     if (confirmed != true || !mounted || id != connectedId) return;
     final sync = context.read<SyncProvider>();
     final wal = await runEs100Operation(() async {
@@ -422,12 +422,12 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
           Container(
             width: 112,
             height: 112,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.white, HmColors.primarySoft],
+                colors: [HmColors.card, HmColors.primarySoft],
               ),
               boxShadow: HmColors.cardShadow,
             ),
@@ -476,7 +476,8 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
                         ),
                       ),
                     Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.sensors_rounded, size: 16, color: connected ? HmColors.success : HmColors.textTertiary),
+                      Icon(Icons.sensors_rounded,
+                          size: 16, color: connected ? HmColors.success : HmColors.textTertiary),
                       const SizedBox(width: 4),
                       Text(status, style: HmType.secondary),
                     ]),
@@ -484,7 +485,7 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
                 ),
                 if (device['firmware'] case final String version when version.isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  Text('固件 $version', style: HmType.caption),
+                  Text('${context.l10n.firmware} $version', style: HmType.caption),
                 ],
               ],
             ),
@@ -497,8 +498,7 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
   Widget _tile(String title, IconData icon, Color color, String? value, {String? method, VoidCallback? onTap}) {
     final error = method == null ? null : devicePreferences?.errors[method];
     final shown = error != null
-        ? deviceCommandError(
-            context.l10n, error, error is PlatformException && error.code == 'unsupported')
+        ? deviceCommandError(context.l10n, error, error is PlatformException && error.code == 'unsupported')
         : value ?? (loadingDevicePreferences ? context.l10n.loading : '--');
     return HmCard(
       margin: EdgeInsets.zero,
@@ -514,7 +514,7 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
               children: [
                 Text(title, style: HmType.cardTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 4),
-                Text(shown, style: HmType.caption.copyWith(fontSize: 13), maxLines: 2, overflow: TextOverflow.ellipsis),
+                Text(shown, style: HmType.secondary, maxLines: 2, overflow: TextOverflow.ellipsis),
               ],
             ),
           ),
@@ -541,158 +541,155 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
     final l10n = context.l10n;
     final connected = connectedId != null;
     final idle = connected && !busy && activeSession == null;
-    return HmLight(
-      child: Scaffold(
-        backgroundColor: HmColors.page,
-        body: HmBackground(
-          washHeight: 300,
-          child: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(OmiSpacing.md, 0, OmiSpacing.md, OmiSpacing.xxl),
-              children: [
-                Row(
-                  children: [
-                    HmCircleButton(
-                      icon: Icons.arrow_back_ios_new_rounded,
-                      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                      onTap: () => Navigator.of(context).maybePop(),
-                    ),
-                    Expanded(child: Text(l10n.device, textAlign: TextAlign.center, style: HmType.section)),
-                    HmCircleButton(
-                      icon: Icons.refresh_rounded,
-                      tooltip: l10n.refresh,
-                      onTap: idle ? () => unawaited(readDevicePreferences()) : null,
-                    ),
-                  ],
-                ),
-                _header(),
-                if (message != null)
-                  HmCard(
-                    color: HmColors.primarySoft,
-                    child: Row(children: [
-                      if (busy || connecting) ...[
-                        const OmiSpinner(size: OmiSpinnerSize.small),
-                        const SizedBox(width: OmiSpacing.sm),
-                      ],
-                      Expanded(child: Text(message!, style: HmType.secondary.copyWith(color: HmColors.text))),
-                    ]),
+    return Scaffold(
+      backgroundColor: HmColors.page,
+      body: HmBackground(
+        washHeight: 300,
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(OmiSpacing.md, 0, OmiSpacing.md, OmiSpacing.xxl),
+            children: [
+              Row(
+                children: [
+                  const OmiBackButton(),
+                  Expanded(child: Text(l10n.device, textAlign: TextAlign.center, style: HmType.section)),
+                  HmCircleButton(
+                    icon: Icons.refresh_rounded,
+                    tooltip: l10n.refresh,
+                    onTap: idle ? () => unawaited(readDevicePreferences()) : null,
                   ),
-                if (!connected && !busy && !connecting)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: OmiSpacing.md),
-                    child: HmPrimaryButton(label: l10n.captureBannerTryReconnect, onPressed: () => run(connect)),
-                  ),
-                if (connected) ...[
-                  _grid([
-                    _tile(l10n.es100SmsAlerts, Icons.sms_rounded, const Color(0xFFFF5A6E),
-                        preferenceSwitch(devicePreferences?.sms), method: 'notificationTypes'),
-                    _tile(l10n.es100Alarms, Icons.alarm_rounded, const Color(0xFFFFB020), alarmTimes, method: 'alarms'),
-                    _tile(l10n.es100CallAlerts, Icons.call_rounded, HmColors.steps,
-                        preferenceSwitch(devicePreferences?.incomingCalls), method: 'incomingCalls'),
-                    _tile(l10n.es100OtherAppAlerts, Icons.phone_iphone_rounded, HmColors.primary,
-                        preferenceSwitch(devicePreferences?.otherApps), method: 'notificationTypes'),
-                    _tile(
-                      l10n.es100DoNotDisturb,
-                      Icons.do_not_disturb_on_rounded,
-                      HmColors.sleep,
-                      dndError ?? dndSummary ?? (dndUnsupported ? null : '点按读取'),
-                      onTap: idle && !dndUnsupported ? readDoNotDisturb : null,
-                    ),
-                  ]),
-                  const HmSectionTitle('其他'),
-                  HmGroup(children: [
-                    HmRow(
-                      key: const Key('es100_screen_on_duration'),
-                      title: l10n.es100ScreenOnDuration,
-                      icon: Icons.light_mode_rounded,
-                      color: HmColors.bloodPressure,
-                      subtitle: screenDurationError,
-                      value: screenDuration == null ? null : l10n.secondsCount(screenDuration!),
-                      onTap: idle && !screenDurationUnsupported ? () => runDeviceSetting(editScreenDuration) : null,
-                    ),
-                    if (device['recording'] == true)
-                      HmRow(
-                        key: const Key('es100_recording_storage'),
-                        title: l10n.deviceStorageTitle,
-                        icon: Icons.sd_storage_rounded,
-                        color: HmColors.oxygen,
-                        subtitle: storageError ?? storageSummary,
-                        value: storageError == null && storageSummary == null ? l10n.refresh : null,
-                        onTap: idle && !storageUnsupported ? readStorage : null,
-                      ),
-                    if (device['recording'] == true)
-                      HmRow(
-                        title: activeSession == null ? '开始手环录音' : '结束手环录音',
-                        icon: activeSession == null ? Icons.fiber_manual_record_rounded : Icons.stop_rounded,
-                        color: HmColors.danger,
-                        onTap: busy
-                            ? null
-                            : () => run(() async {
-                                  final command = activeSession == null ? 'start' : 'stop';
-                                  final response = await runEs100Operation(() => es100Channel
-                                      .invokeMapMethod<String, dynamic>(command, {'id': widget.deviceId})
-                                      .timeout(const Duration(seconds: 12)));
-                                  if (command == 'start' && response?['result'] != 0) {
-                                    throw StateError('手环返回 ${response?['result']}');
-                                  }
-                                  if (mounted) {
-                                    setState(() {
-                                      activeSession = command == 'start' ? (response?['session'] as int?) : null;
-                                      if (response?['saved'] == 0) message = '手环未保存这段录音';
-                                    });
-                                  }
-                                }),
-                      ),
-                  ]),
                 ],
-                ValueListenableBuilder<Es100DirectorySnapshot?>(
-                  valueListenable: es100RecordingDirectory,
-                  builder: (context, snapshot, _) {
-                    final directory = snapshot != null &&
-                            snapshot.owner == SharedPreferencesUtil().uid &&
-                            snapshot.device == widget.deviceId
-                        ? snapshot
-                        : null;
-                    final canRead = idle && device['recording'] == true;
-                    final files = directory?.files.toList() ?? <Map>[];
-                    files.sort((a, b) => (b['session'] as int).compareTo(a['session'] as int));
-                    if (!connected && directory == null) return const SizedBox.shrink();
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const HmSectionTitle('手环录音'),
-                        HmGroup(children: [
-                          HmRow(
-                            title: directory == null ? '读取手环录音' : l10n.refresh,
-                            icon: Icons.graphic_eq_rounded,
-                            color: HmColors.primary,
-                            subtitle: directory == null ? null : '上次读取 ${_fileTime(directory.readAt)}',
-                            value: connected ? null : l10n.offline,
-                            onTap: canRead ? () => run(list, timeoutMessage: '手环没有返回录音列表。请结束录音后重试。') : null,
-                          ),
-                          if (directory != null && files.isEmpty) HmRow(title: l10n.noRecordings),
-                          if (directory != null)
-                            for (final file in files) _recordingRow(file, owner: directory.owner, canRead: canRead),
-                        ]),
-                      ],
-                    );
-                  },
-                ),
-                const SizedBox(height: OmiSpacing.xl),
+              ),
+              _header(),
+              if (message != null)
                 HmCard(
-                  key: const Key('es100_unpair'),
-                  onTap: busy ? null : unpair,
-                  semanticLabel: '解绑',
-                  child: const SizedBox(
-                    height: 24,
-                    child: Center(
-                      child: Text('解绑',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: HmColors.danger)),
+                  color: HmColors.primarySoft,
+                  child: Row(children: [
+                    if (busy || connecting) ...[
+                      const OmiSpinner(size: OmiSpinnerSize.small),
+                      const SizedBox(width: OmiSpacing.sm),
+                    ],
+                    Expanded(child: Text(message!, style: HmType.secondary.copyWith(color: HmColors.text))),
+                  ]),
+                ),
+              if (!connected && !busy && !connecting)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: OmiSpacing.md),
+                  child: HmPrimaryButton(label: l10n.captureBannerTryReconnect, onPressed: () => run(connect)),
+                ),
+              if (connected) ...[
+                _grid([
+                  _tile(l10n.es100SmsAlerts, Icons.sms_rounded, HmColors.danger,
+                      preferenceSwitch(devicePreferences?.sms),
+                      method: 'notificationTypes'),
+                  _tile(l10n.es100Alarms, Icons.alarm_rounded, HmColors.warning, alarmTimes, method: 'alarms'),
+                  _tile(l10n.es100CallAlerts, Icons.call_rounded, HmColors.steps,
+                      preferenceSwitch(devicePreferences?.incomingCalls),
+                      method: 'incomingCalls'),
+                  _tile(l10n.es100OtherAppAlerts, Icons.phone_iphone_rounded, HmColors.primary,
+                      preferenceSwitch(devicePreferences?.otherApps),
+                      method: 'notificationTypes'),
+                  _tile(
+                    l10n.es100DoNotDisturb,
+                    Icons.do_not_disturb_on_rounded,
+                    HmColors.sleep,
+                    dndError ?? dndSummary ?? (dndUnsupported ? null : '点按读取'),
+                    onTap: idle && !dndUnsupported ? readDoNotDisturb : null,
+                  ),
+                ]),
+                const HmSectionTitle('其他'),
+                HmGroup(children: [
+                  HmRow(
+                    key: const Key('es100_screen_on_duration'),
+                    title: l10n.es100ScreenOnDuration,
+                    icon: Icons.light_mode_rounded,
+                    color: HmColors.bloodPressure,
+                    subtitle: screenDurationError,
+                    value: screenDuration == null ? null : l10n.secondsCount(screenDuration!),
+                    onTap: idle && !screenDurationUnsupported ? () => runDeviceSetting(editScreenDuration) : null,
+                  ),
+                  if (device['recording'] == true)
+                    HmRow(
+                      key: const Key('es100_recording_storage'),
+                      title: l10n.deviceStorageTitle,
+                      icon: Icons.sd_storage_rounded,
+                      color: HmColors.oxygen,
+                      subtitle: storageError ?? storageSummary,
+                      value: storageError == null && storageSummary == null ? l10n.refresh : null,
+                      onTap: idle && !storageUnsupported ? readStorage : null,
                     ),
+                  if (device['recording'] == true)
+                    HmRow(
+                      title: activeSession == null ? '开始手环录音' : '结束手环录音',
+                      icon: activeSession == null ? Icons.fiber_manual_record_rounded : Icons.stop_rounded,
+                      color: HmColors.danger,
+                      onTap: busy
+                          ? null
+                          : () => run(() async {
+                                final command = activeSession == null ? 'start' : 'stop';
+                                final response = await runEs100Operation(() => es100Channel
+                                    .invokeMapMethod<String, dynamic>(
+                                        command, {'id': widget.deviceId}).timeout(const Duration(seconds: 12)));
+                                if (command == 'start' && response?['result'] != 0) {
+                                  throw StateError('手环返回 ${response?['result']}');
+                                }
+                                if (mounted) {
+                                  setState(() {
+                                    activeSession = command == 'start' ? (response?['session'] as int?) : null;
+                                    if (response?['saved'] == 0) message = '手环未保存这段录音';
+                                  });
+                                }
+                              }),
+                    ),
+                ]),
+              ],
+              ValueListenableBuilder<Es100DirectorySnapshot?>(
+                valueListenable: es100RecordingDirectory,
+                builder: (context, snapshot, _) {
+                  final directory = snapshot != null &&
+                          snapshot.owner == SharedPreferencesUtil().uid &&
+                          snapshot.device == widget.deviceId
+                      ? snapshot
+                      : null;
+                  final canRead = idle && device['recording'] == true;
+                  final files = directory?.files.toList() ?? <Map>[];
+                  files.sort((a, b) => (b['session'] as int).compareTo(a['session'] as int));
+                  if (!connected && directory == null) return const SizedBox.shrink();
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const HmSectionTitle('手环录音'),
+                      HmGroup(children: [
+                        HmRow(
+                          title: directory == null ? '读取手环录音' : l10n.refresh,
+                          icon: Icons.graphic_eq_rounded,
+                          color: HmColors.primary,
+                          subtitle: directory == null ? null : '上次读取 ${_fileTime(directory.readAt)}',
+                          value: connected ? null : l10n.offline,
+                          onTap: canRead ? () => run(list, timeoutMessage: '手环没有返回录音列表。请结束录音后重试。') : null,
+                        ),
+                        if (directory != null && files.isEmpty) HmRow(title: l10n.noRecordings),
+                        if (directory != null)
+                          for (final file in files) _recordingRow(file, owner: directory.owner, canRead: canRead),
+                      ]),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: OmiSpacing.xl),
+              HmCard(
+                key: const Key('es100_unpair'),
+                onTap: busy ? null : unpair,
+                semanticLabel: '解绑',
+                child: SizedBox(
+                  height: 24,
+                  child: Center(
+                    child: Text(context.l10n.unpair,
+                        style: OmiType.callout.copyWith(fontWeight: FontWeight.w600, color: HmColors.danger)),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

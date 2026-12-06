@@ -1,12 +1,17 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:omi/backend/http/api/conversations.dart';
+import 'package:omi/backend/preferences.dart';
 
+import 'package:omi/backend/schema/conversation.dart';
+import 'package:omi/pages/conversation_detail/page.dart';
 import 'package:omi/pages/es100/health_charts.dart';
 import 'package:omi/pages/es100/health_page.dart';
 import 'package:omi/services/es100/health.dart';
 import 'package:omi/ui/hm/hm_style.dart';
-import 'package:omi/ui/omi_tokens.dart';
+import 'package:omi/ui/ui.dart';
+import 'package:omi/utils/other/temp.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 
 /// Daily goals for the activity rings. The band reports no goals of its own.
@@ -14,12 +19,15 @@ const kHmStepGoal = 8000;
 const kHmCalorieGoal = 300;
 const kHmActiveMinuteGoal = 30;
 
+typedef Es100ActivityGoals = ({int steps, int calories, int minutes});
+const defaultEs100ActivityGoals = (steps: kHmStepGoal, calories: kHmCalorieGoal, minutes: kHmActiveMinuteGoal);
+
 /// A minute counts as active at brisk-walk cadence or an elevated heart rate. This is an estimate
 /// from the band's per-minute samples, not a reading the band reports.
 const _activeStepsPerMinute = 60;
 const _activeHeartRate = 100;
 
-enum HmHealthPage { sleep, heart, hrv, oxygen, bloodPressure, stress, mood }
+enum HmHealthPage { activity, sleep, heart, hrv, oxygen, bloodPressure, stress, mood }
 
 /// What one metric looks like on the dashboard and on its own page.
 typedef _MetricSpec = ({
@@ -33,10 +41,19 @@ typedef _MetricSpec = ({
 
 _MetricSpec _spec(BuildContext context, HmHealthPage page) {
   final l10n = context.l10n;
+  final chinese = Localizations.localeOf(context).languageCode == 'zh';
   return switch (page) {
+    HmHealthPage.activity => (
+        metric: Es100HealthMetric.steps,
+        title: l10n.activity,
+        unit: '',
+        icon: Icons.directions_run_rounded,
+        color: HmColors.steps,
+        style: HmTrendStyle.bars,
+      ),
     HmHealthPage.heart => (
         metric: Es100HealthMetric.heart,
-        title: '心率',
+        title: chinese ? '心率' : 'Heart rate',
         unit: 'BPM',
         icon: Icons.favorite_rounded,
         color: HmColors.heart,
@@ -44,7 +61,7 @@ _MetricSpec _spec(BuildContext context, HmHealthPage page) {
       ),
     HmHealthPage.hrv => (
         metric: Es100HealthMetric.hrv,
-        title: '心率变异性',
+        title: chinese ? '心率变异性' : 'Heart rate variability',
         unit: 'ms',
         icon: Icons.monitor_heart_rounded,
         color: HmColors.hrv,
@@ -98,7 +115,7 @@ String _clock(BuildContext context, int timestamp) => MaterialLocalizations.of(c
       alwaysUse24HourFormat: true,
     );
 
-String _moodLabel(BuildContext context, int? value) => switch (value) {
+String es100MoodLabel(BuildContext context, int? value) => switch (value) {
       1 => context.l10n.es100MoodLow,
       2 => context.l10n.es100MoodNeutral,
       3 => context.l10n.es100MoodPositive,
@@ -111,7 +128,7 @@ String _latest(BuildContext context, Es100HealthSnapshot? snapshot, Es100HealthM
   if (samples.isEmpty) return '--';
   final last = samples.last;
   return switch (metric) {
-    Es100HealthMetric.mood => _moodLabel(context, last.value),
+    Es100HealthMetric.mood => es100MoodLabel(context, last.value),
     Es100HealthMetric.bloodPressure => '${last.value}/${last.secondary ?? '--'}',
     _ => '${last.value}',
   };
@@ -120,24 +137,38 @@ String _latest(BuildContext context, Es100HealthSnapshot? snapshot, Es100HealthM
 int? _number(String? value) => value == null ? null : double.tryParse(value.split(' ').first)?.round();
 
 /// Minutes of the day with brisk-walk steps or an elevated heart rate.
-int _activeMinutes(Es100HealthSnapshot snapshot) {
-  final minutes = <int>{
-    for (final sample in snapshot.samplesFor(Es100HealthMetric.steps))
-      if (sample.value >= _activeStepsPerMinute) sample.timestamp ~/ 60,
-    for (final sample in snapshot.samplesFor(Es100HealthMetric.heart))
-      if (sample.value >= _activeHeartRate) sample.timestamp ~/ 60,
-  };
-  return minutes.length;
+int? hmEstimatedActiveMinutes(Es100HealthSnapshot snapshot) => hmActiveMinuteTimes(snapshot)?.length;
+
+/// Earliest qualifying sample in each active minute, in chronological order.
+List<int>? hmActiveMinuteTimes(Es100HealthSnapshot snapshot) {
+  if (snapshot.errors.containsKey(Es100HealthMetric.steps) || snapshot.errors.containsKey(Es100HealthMetric.heart)) {
+    return null;
+  }
+  final steps = snapshot.samplesFor(Es100HealthMetric.steps);
+  final heart = snapshot.samplesFor(Es100HealthMetric.heart);
+  if (steps.isEmpty && heart.isEmpty) return null;
+  final minutes = <int, int>{};
+  void addSamples(List<Es100HealthSample> samples, int threshold) {
+    for (final sample in samples) {
+      if (sample.value < threshold) continue;
+      final timestamp = sample.timestamp;
+      minutes.update(timestamp ~/ 60, (existing) => math.min(existing, timestamp), ifAbsent: () => timestamp);
+    }
+  }
+
+  addSamples(steps, _activeStepsPerMinute);
+  addSamples(heart, _activeHeartRate);
+  return minutes.values.toList()..sort();
 }
 
 /// Big number with a small unit after it: "6 小时 47 分钟".
 class HmValue extends StatelessWidget {
-  const HmValue(this.parts, {super.key, this.size = 30, this.color = HmColors.text});
+  const HmValue(this.parts, {super.key, this.size = 30, this.color});
 
   /// Alternating value / unit; an empty unit is skipped.
   final List<String> parts;
   final double size;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Text.rich(
@@ -147,7 +178,7 @@ class HmValue extends StatelessWidget {
               TextSpan(
                 text: index.isEven ? parts[index] : ' ${parts[index]} ',
                 style: index.isEven
-                    ? HmType.display.copyWith(fontSize: size, color: color, height: 1.1)
+                    ? HmType.display.copyWith(fontSize: size, color: color ?? HmColors.text, height: 1.1)
                     : HmType.unit.copyWith(fontSize: size * .42),
               ),
         ]),
@@ -156,41 +187,25 @@ class HmValue extends StatelessWidget {
       );
 }
 
-List<String> _duration(int minutes) => ['${minutes ~/ 60}', '小时', (minutes % 60).toString().padLeft(2, '0'), '分钟'];
+String _hmText(BuildContext context, String chinese, String english) =>
+    Localizations.localeOf(context).languageCode == 'zh' ? chinese : english;
 
-class _CardTitle extends StatelessWidget {
-  const _CardTitle({required this.icon, required this.color, required this.title, this.trailing});
-
-  final IconData icon;
-  final Color color;
-  final String title;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) => Row(
-        children: [
-          HmIconBadge(icon: icon, color: color, size: 30, solid: true),
-          const SizedBox(width: 10),
-          Expanded(child: Text(title, style: HmType.cardTitle)),
-          trailing ?? const Icon(Icons.chevron_right_rounded, size: 20, color: HmColors.textTertiary),
-        ],
-      );
-}
-
-/// The Health tab body: activity rings, sleep and heart cards, then a grid of the other readings.
+/// Continuous heart rate, sleep stages, activity rings and additional readings.
 class Es100HealthDashboard extends StatelessWidget {
   const Es100HealthDashboard({
     super.key,
     required this.snapshot,
     required this.day,
-    required this.loading,
+    required this.controller,
     required this.onOpen,
+    this.goals = defaultEs100ActivityGoals,
   });
 
   final Es100HealthSnapshot? snapshot;
   final DateTime day;
-  final bool loading;
+  final Es100HealthController controller;
   final ValueChanged<HmHealthPage> onOpen;
+  final Es100ActivityGoals goals;
 
   @override
   Widget build(BuildContext context) {
@@ -198,11 +213,22 @@ class Es100HealthDashboard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _ActivityCard(snapshot: snapshot),
-        const HmSectionTitle('核心数据'),
-        _SleepCard(snapshot: snapshot, onTap: () => onOpen(HmHealthPage.sleep)),
-        _HeartCard(snapshot: snapshot, window: window, onTap: () => onOpen(HmHealthPage.heart)),
-        const HmSectionTitle('更多'),
+        _HeartCard(
+          key: ValueKey((HmHealthPage.heart, day)),
+          snapshot: snapshot,
+          window: window,
+          controller: controller,
+          onTap: () => onOpen(HmHealthPage.heart),
+        ),
+        _SleepCard(
+            key: ValueKey((HmHealthPage.sleep, day)), snapshot: snapshot, onTap: () => onOpen(HmHealthPage.sleep)),
+        _ActivityCard(
+          key: ValueKey((HmHealthPage.activity, day)),
+          snapshot: snapshot,
+          goals: goals,
+          onTap: () => onOpen(HmHealthPage.activity),
+        ),
+        HmSectionTitle(_hmText(context, '更多健康数据', 'More health data')),
         LayoutBuilder(
           builder: (context, constraints) {
             final columns = constraints.maxWidth < 300 || MediaQuery.textScalerOf(context).scale(16) > 22 ? 1 : 2;
@@ -231,84 +257,142 @@ class Es100HealthDashboard extends StatelessWidget {
   }
 }
 
-class _ActivityCard extends StatelessWidget {
-  const _ActivityCard({required this.snapshot});
+class _ActivityCard extends StatefulWidget {
+  const _ActivityCard({super.key, required this.snapshot, required this.goals, this.onTap});
+  final Es100ActivityGoals goals;
 
   final Es100HealthSnapshot? snapshot;
+  final VoidCallback? onTap;
+
+  @override
+  State<_ActivityCard> createState() => _ActivityCardState();
+}
+
+class _ActivityCardState extends State<_ActivityCard> {
+  int? _highlightedIndex;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final chinese = Localizations.localeOf(context).languageCode == 'zh';
+    final snapshot = widget.snapshot;
+    final goals = widget.goals;
+    final numbers = MaterialLocalizations.of(context);
     final steps = _number(snapshot?.readings[Es100HealthMetric.steps]?.value);
     final calories = _number(snapshot?.readings[Es100HealthMetric.calories]?.value);
-    final active = snapshot == null ? null : _activeMinutes(snapshot!);
-    Widget legend(Color color, String title, int? value, int goal, String unit) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(children: [
-                Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-                const SizedBox(width: 6),
-                Flexible(child: Text(title, style: HmType.secondary.copyWith(fontSize: 13))),
-              ]),
-              Text.rich(
-                TextSpan(children: [
-                  TextSpan(
-                    text: value == null ? '--' : '$value',
-                    style: HmType.display.copyWith(fontSize: 24, height: 1.2),
-                  ),
-                  TextSpan(text: ' /$goal $unit', style: HmType.caption),
-                ]),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+    final active = snapshot == null ? null : hmEstimatedActiveMinutes(snapshot);
+    final minutesUnit = chinese ? '分钟' : 'min';
+    final title = chinese ? '活动三环' : 'Activity rings';
+    final metrics = [
+      (chinese ? '步数' : 'Steps', steps, goals.steps, '', HmColors.mint, HmColors.methodologyInk),
+      (
+        l10n.es100TodayCalories,
+        calories,
+        goals.calories,
+        chinese ? '千卡' : 'kcal',
+        HmColors.scheduleSelected,
+        HmColors.recordingPeak
+      ),
+      (
+        chinese ? '活动时长（估算）' : 'Estimated active minutes',
+        active,
+        goals.minutes,
+        minutesUnit,
+        HmColors.primaryFill,
+        HmColors.recordingLink
+      ),
+    ];
+    final rings = ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: 138,
+        child: CustomPaint(
+          painter: HmRingsPainter(
+            [for (final (_, value, goal, _, color, _) in metrics) (progress: (value ?? 0) / goal, color: color)],
+            highlightedIndex: _highlightedIndex,
+          ),
+          child: Center(
+            child: SizedBox(
+              width: 42,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(l10n.activity, style: HmType.caption.copyWith(fontSize: 11)),
+                    HmValue([active?.toString() ?? '—', chinese ? '分' : 'min'], size: 19),
+                  ],
+                ),
               ),
-            ],
+            ),
           ),
-        );
-    return HmCard(
-      semanticLabel: '活动',
-      padding: const EdgeInsets.all(OmiSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const _CardTitle(
-            icon: Icons.directions_run_rounded,
-            color: HmColors.steps,
-            title: '活动',
-            trailing: SizedBox.shrink(),
-          ),
-          const SizedBox(height: OmiSpacing.md),
-          Row(
-            children: [
-              Expanded(
-                flex: 5,
-                child: AspectRatio(
-                  aspectRatio: 1,
-                  child: ExcludeSemantics(
-                    child: CustomPaint(
-                      painter: HmRingsPainter([
-                        (progress: (steps ?? 0) / kHmStepGoal, color: HmColors.steps),
-                        (progress: (calories ?? 0) / kHmCalorieGoal, color: HmColors.calories),
-                        (progress: (active ?? 0) / kHmActiveMinuteGoal, color: HmColors.active),
-                      ]),
+        ),
+      ),
+    );
+    final legend = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (index, (label, value, goal, unit, _, ink)) in metrics.indexed)
+          Semantics(
+            button: true,
+            selected: index == _highlightedIndex,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => setState(() => _highlightedIndex = index == _highlightedIndex ? null : index),
+              child: Ink(
+                decoration: BoxDecoration(
+                  color: index == _highlightedIndex ? HmColors.track : Colors.transparent,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.xs, vertical: 4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(label, style: HmType.caption.copyWith(color: ink, fontWeight: FontWeight.w600)),
+                        Text.rich(TextSpan(children: [
+                          TextSpan(text: value == null ? '—' : numbers.formatDecimal(value), style: HmType.cardTitle),
+                          TextSpan(text: ' /${numbers.formatDecimal(goal)} $unit'.trimRight(), style: HmType.caption),
+                        ])),
+                      ],
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: OmiSpacing.lg),
-              Expanded(
-                flex: 6,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    legend(HmColors.steps, '步数', steps, kHmStepGoal, '步'),
-                    legend(HmColors.calories, l10n.es100TodayCalories, calories, kHmCalorieGoal, '千卡'),
-                    legend(HmColors.active, '活动时长（估算）', active, kHmActiveMinuteGoal, '分钟'),
-                  ],
+            ),
+          ),
+      ],
+    );
+    return HmCard(
+      padding: const EdgeInsets.all(OmiSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.directions_run_rounded, size: 18, color: HmColors.methodologyInk),
+              const SizedBox(width: OmiSpacing.xs),
+              Expanded(child: Text(title, style: HmType.cardTitle)),
+              if (widget.onTap case final open?)
+                TextButton.icon(
+                  onPressed: open,
+                  iconAlignment: IconAlignment.end,
+                  icon: const Icon(Icons.chevron_right_rounded, size: 16),
+                  label: Text(chinese ? '详单' : 'Details'),
+                  style: TextButton.styleFrom(foregroundColor: HmColors.recordingLink),
                 ),
-              ),
             ],
+          ),
+          const SizedBox(height: OmiSpacing.sm),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < 270 || MediaQuery.textScalerOf(context).scale(16) > 22) {
+                return Column(children: [rings, const SizedBox(height: OmiSpacing.sm), legend]);
+              }
+              return Row(children: [rings, const SizedBox(width: OmiSpacing.md), Expanded(child: legend)]);
+            },
           ),
         ],
       ),
@@ -316,116 +400,199 @@ class _ActivityCard extends StatelessWidget {
   }
 }
 
-class _SleepCard extends StatelessWidget {
-  const _SleepCard({required this.snapshot, required this.onTap});
+class _SleepCard extends StatefulWidget {
+  const _SleepCard({super.key, required this.snapshot, required this.onTap});
 
   final Es100HealthSnapshot? snapshot;
   final VoidCallback onTap;
 
   @override
+  State<_SleepCard> createState() => _SleepCardState();
+}
+
+class _SleepCardState extends State<_SleepCard> {
+  int? _selectedTime;
+
+  @override
   Widget build(BuildContext context) {
-    final minutes = _number(snapshot?.readings[Es100HealthMetric.sleep]?.value);
-    final segments = snapshot?.sleep ?? const <Es100SleepSegment>[];
-    final efficiency = _SleepSummary.of(segments)?.efficiency;
+    final minutes = _number(widget.snapshot?.readings[Es100HealthMetric.sleep]?.value);
+    final segments = widget.snapshot?.sleep ?? const <Es100SleepSegment>[];
+    final efficiency = hmSleepEfficiency(segments);
+    final l10n = context.l10n;
+    final chinese = Localizations.localeOf(context).languageCode == 'zh';
+    final start = segments.firstOrNull?.timestamp;
+    final end = start == null ? null : hmSleepEnd(segments);
+    final selectedTime = _selectedTime;
+    final selected = selectedTime == null
+        ? null
+        : segments.where((segment) {
+            final segmentEnd = segment.timestamp + segment.minutes * Duration.secondsPerMinute;
+            return selectedTime >= segment.timestamp && selectedTime < segmentEnd;
+          }).firstOrNull;
+    final selectedLabel = selected == null
+        ? null
+        : '${_clock(context, selected.timestamp)}–'
+            '${_clock(context, selected.timestamp + selected.minutes * Duration.secondsPerMinute)}'
+            ' · ${hmSleepLabel(hmSleepStage(selected.stage), chinese: chinese)}';
     return HmCard(
-      onTap: onTap,
-      semanticLabel: context.l10n.es100Sleep,
-      padding: const EdgeInsets.all(OmiSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(OmiSpacing.md, 0, OmiSpacing.md, OmiSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _CardTitle(icon: Icons.bedtime_rounded, color: HmColors.sleep, title: context.l10n.es100Sleep),
-          const SizedBox(height: OmiSpacing.md),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                flex: 5,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    HmValue(minutes == null ? const ['--', '小时', '--', '分钟'] : _duration(minutes), size: 28),
-                    const SizedBox(height: 6),
-                    Text(
-                      efficiency == null ? '睡眠效率 --' : '睡眠效率 $efficiency%',
-                      style: HmType.secondary.copyWith(color: HmColors.sleep, fontWeight: FontWeight.w600),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: OmiSpacing.sm),
-              Expanded(
-                flex: 6,
-                child: segments.isEmpty
-                    ? const _EmptyChart(height: 64)
-                    : HmChart(
-                        height: 64,
-                        painter: HmSleepPainter(segments),
-                        labels: [_clock(context, segments.first.timestamp), _clock(context, hmSleepEnd(segments))],
-                      ),
-              ),
-            ],
+          _HealthCardLink(
+            title: chinese ? '睡眠分期' : 'Sleep stages',
+            icon: Icons.bedtime_rounded,
+            color: HmColors.recordingLink,
+            onTap: widget.onTap,
+            detail: selectedLabel ?? (efficiency == null ? null : '${chinese ? '效率' : 'Efficiency'} $efficiency%'),
           ),
+          HmValue([minutes == null ? '—' : OmiDuration.compact(minutes * 60, l10n)], size: 28),
+          const SizedBox(height: OmiSpacing.sm),
+          if (start == null || end == null || end <= start)
+            const _EmptyChart(height: 64)
+          else
+            HmChart(
+              height: 64,
+              painter: HmSleepPainter(segments),
+              labels: [_clock(context, start), _clock(context, end)],
+              overlay: HmChartScrubber(
+                color: HmColors.recordingLink,
+                marker: selected == null ? null : (selectedTime! - start) / (end - start),
+                onSelect: (fraction) =>
+                    setState(() => _selectedTime = (start + (end - start) * fraction).floor().clamp(start, end - 1)),
+              ),
+            ),
         ],
       ),
     );
   }
 }
 
-class _HeartCard extends StatelessWidget {
-  const _HeartCard({required this.snapshot, required this.window, required this.onTap});
+class _HeartCard extends StatefulWidget {
+  const _HeartCard({
+    super.key,
+    required this.snapshot,
+    required this.window,
+    required this.controller,
+    required this.onTap,
+  });
 
   final Es100HealthSnapshot? snapshot;
   final ({int start, int end}) window;
+  final Es100HealthController controller;
   final VoidCallback onTap;
 
   @override
+  State<_HeartCard> createState() => _HeartCardState();
+}
+
+class _HeartCardState extends State<_HeartCard> {
+  int? _selectedTime;
+
+  @override
   Widget build(BuildContext context) {
-    final samples = snapshot?.samplesFor(Es100HealthMetric.heart) ?? const <Es100HealthSample>[];
+    final samples = widget.snapshot?.samplesFor(Es100HealthMetric.heart) ?? const <Es100HealthSample>[];
+    final selected = samples.where((sample) => sample.timestamp == _selectedTime).firstOrNull;
+    final reading = selected ?? samples.lastOrNull;
+    final window = widget.window;
+    final span = window.end - window.start;
+    final label = _hmText(context, '24 小时心率', '24-hour heart rate');
+    final detail = reading == null
+        ? null
+        : '${selected == null ? '${context.l10n.latest} ' : ''}${_clock(context, reading.timestamp)}';
     return HmCard(
-      onTap: onTap,
-      semanticLabel: '心率',
-      padding: const EdgeInsets.all(OmiSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(OmiSpacing.md, 0, OmiSpacing.md, OmiSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const _CardTitle(icon: Icons.favorite_rounded, color: HmColors.heart, title: '心率'),
-          const SizedBox(height: OmiSpacing.md),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          _HealthCardLink(
+            title: label,
+            icon: Icons.favorite_rounded,
+            color: HmColors.recordingPeak,
+            detail: detail,
+            onTap: widget.onTap,
+          ),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                flex: 4,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    HmValue([samples.isEmpty ? '--' : '${samples.last.value}', 'BPM'], size: 30),
-                    const SizedBox(height: 6),
-                    Text(samples.isEmpty ? ' ' : _clock(context, samples.last.timestamp), style: HmType.caption),
-                  ],
+              HmValue([reading?.value.toString() ?? '—', 'BPM'], size: 30),
+              if (selected != null)
+                _SampleRecordingAction(
+                  key: ValueKey(selected.timestamp),
+                  timestamp: selected.timestamp,
+                  controller: widget.controller,
+                  compact: true,
                 ),
-              ),
-              const SizedBox(width: OmiSpacing.sm),
-              Expanded(
-                flex: 6,
-                child: HmChart(
-                  height: 56,
-                  painter: HmTrendPainter(
-                    samples: samples,
-                    color: HmColors.heart,
-                    start: window.start,
-                    end: window.end,
-                    gridLines: 2,
-                  ),
-                  labels: const ['00:00', '12:00', '24:00'],
-                ),
-              ),
             ],
           ),
+          const SizedBox(height: OmiSpacing.sm),
+          if (samples.isEmpty)
+            const _EmptyChart(height: 78)
+          else
+            HmChart(
+              height: 78,
+              painter: HmTrendPainter(
+                samples: samples,
+                color: HmColors.scheduleSelected,
+                start: window.start,
+                end: window.end,
+                gridLines: 2,
+              ),
+              labels: [
+                _clock(context, window.start),
+                _clock(context, window.start + span ~/ 2),
+                _clock(context, window.end - 1),
+              ],
+              overlay: HmChartScrubber(
+                color: HmColors.recordingPeak,
+                marker: selected == null ? null : (selected.timestamp - window.start) / span,
+                onSelect: (fraction) {
+                  final time = window.start + span * fraction;
+                  final nearest = samples.reduce(
+                    (left, right) => (left.timestamp - time).abs() <= (right.timestamp - time).abs() ? left : right,
+                  );
+                  if (_selectedTime != nearest.timestamp) setState(() => _selectedTime = nearest.timestamp);
+                },
+              ),
+            ),
         ],
       ),
     );
   }
+}
+
+class _HealthCardLink extends StatelessWidget {
+  const _HealthCardLink(
+      {required this.title, required this.icon, required this.color, required this.onTap, this.detail});
+
+  final String title;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+  final String? detail;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: HmCard.radius,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Row(
+              spacing: OmiSpacing.xs,
+              children: [
+                Icon(icon, size: 17, color: color),
+                Expanded(child: Text(title, style: HmType.cardTitle.copyWith(fontSize: 15))),
+                if (detail case final value?)
+                  Flexible(child: Text(value, textAlign: TextAlign.end, style: HmType.caption)),
+                const Icon(Icons.chevron_right_rounded, size: 16, color: HmColors.textTertiary),
+              ],
+            ),
+          ),
+        ),
+      );
 }
 
 class _MetricTile extends StatelessWidget {
@@ -507,9 +674,8 @@ class _SleepSummary {
       .where((segment) => hmSleepStage(segment.stage) == stage)
       .fold(0, (sum, segment) => sum + segment.minutes);
 
-  int get asleepMinutes => HmSleepStage.values
-      .where((stage) => stage != HmSleepStage.awake)
-      .fold(0, (sum, stage) => sum + minutesIn(stage));
+  int get asleepMinutes =>
+      HmSleepStage.values.where((stage) => stage != HmSleepStage.awake).fold(0, (sum, stage) => sum + minutesIn(stage));
 
   int get stagedMinutes => HmSleepStage.values.fold(0, (sum, stage) => sum + minutesIn(stage));
 
@@ -527,64 +693,77 @@ class Es100HealthDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final spec = _spec(context, page);
     final locale = MaterialLocalizations.of(context);
-    return HmLight(
-      child: Scaffold(
-        backgroundColor: HmColors.page,
-        body: HmBackground(
-          child: SafeArea(
-            child: ListenableBuilder(
-              listenable: controller,
-              builder: (context, _) {
-                final snapshot = controller.record?.data;
-                return RefreshIndicator(
-                  color: HmColors.primary,
-                  onRefresh: controller.refresh,
-                  child: ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.only(bottom: OmiSpacing.xxl),
-                    children: [
-                      Row(
-                        children: [
-                          HmCircleButton(
-                            icon: Icons.arrow_back_ios_new_rounded,
-                            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                            onTap: () => Navigator.of(context).maybePop(),
-                          ),
-                          Expanded(
-                            child: Column(
-                              children: [
-                                Semantics(header: true, child: Text(spec.title, style: HmType.section)),
-                                Text(locale.formatFullDate(controller.day), style: HmType.caption),
-                              ],
-                            ),
-                          ),
-                          HmCircleButton(
-                            icon: Icons.calendar_month_rounded,
-                            tooltip: context.l10n.date,
-                            onTap: () => controller.chooseDate(context),
-                          ),
-                        ],
-                      ),
-                      if (controller.loading)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: OmiSpacing.lg, vertical: OmiSpacing.xxs),
-                          child: LinearProgressIndicator(
-                            minHeight: 3,
-                            color: HmColors.primary,
-                            backgroundColor: HmColors.primarySoft,
+    return Scaffold(
+      backgroundColor: HmColors.page,
+      body: HmBackground(
+        child: SafeArea(
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) {
+              final snapshot = controller.record?.data;
+              return RefreshIndicator(
+                color: HmColors.primary,
+                onRefresh: controller.refresh,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.only(bottom: OmiSpacing.xxl),
+                  children: [
+                    Row(
+                      children: [
+                        const OmiBackButton(),
+                        Expanded(
+                          child: Column(
+                            children: [
+                              Semantics(header: true, child: Text(spec.title, style: HmType.section)),
+                              Text(locale.formatFullDate(controller.day), style: HmType.caption),
+                            ],
                           ),
                         ),
+                        HmCircleButton(
+                          icon: Icons.calendar_month_rounded,
+                          tooltip: context.l10n.date,
+                          onTap: () => controller.chooseDate(context),
+                        ),
+                      ],
+                    ),
+                    if (controller.error != null ||
+                        (snapshot?.errors.containsKey(spec.metric) ?? false) ||
+                        (page == HmHealthPage.activity &&
+                            (snapshot?.errors.containsKey(Es100HealthMetric.calories) ?? false)))
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.sm, OmiSpacing.md, 0),
-                        child: page == HmHealthPage.sleep
-                            ? _SleepDetail(snapshot: snapshot)
-                            : _MetricDetail(snapshot: snapshot, spec: spec, window: hmDayWindow(controller.day)),
+                        padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
+                        child: HmCard(
+                          child: OmiErrorState(message: context.l10n.failedTryAgain, onRetry: controller.refresh),
+                        ),
                       ),
-                    ],
-                  ),
-                );
-              },
-            ),
+                    if (controller.loading)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.lg, vertical: OmiSpacing.xxs),
+                        child: LinearProgressIndicator(
+                          minHeight: 3,
+                          color: HmColors.primary,
+                          backgroundColor: HmColors.primarySoft,
+                        ),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.sm, OmiSpacing.md, 0),
+                      child: switch (page) {
+                        HmHealthPage.activity =>
+                          _ActivityCard(key: ValueKey(controller.day), snapshot: snapshot, goals: controller.goals),
+                        HmHealthPage.sleep => _SleepDetail(snapshot: snapshot),
+                        _ => _MetricDetail(
+                            key: ValueKey(controller.day),
+                            snapshot: snapshot,
+                            spec: spec,
+                            window: hmDayWindow(controller.day),
+                            controller: controller,
+                          ),
+                      },
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
         ),
       ),
@@ -593,24 +772,18 @@ class Es100HealthDetailPage extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.title, required this.value, this.note, this.noteColor});
+  const _Stat({required this.title, required this.value});
 
   final String title;
   final List<String> value;
-  final String? note;
-  final Color? noteColor;
 
   @override
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: HmType.secondary.copyWith(fontSize: 13)),
+          Text(title, style: HmType.secondary),
           const SizedBox(height: 2),
           HmValue(value, size: 24),
-          if (note != null) ...[
-            const SizedBox(height: 4),
-            Text(note!, style: HmType.caption.copyWith(color: noteColor ?? HmColors.textTertiary)),
-          ],
         ],
       );
 }
@@ -631,15 +804,15 @@ class _SleepDetailState extends State<_SleepDetail> {
   @override
   Widget build(BuildContext context) {
     final summary = _SleepSummary.of(widget.snapshot?.sleep ?? const []);
-    String hm(int minutes) => '${minutes ~/ 60}h ${(minutes % 60).toString().padLeft(2, '0')}m';
-    List<String> hmParts(int? minutes) => minutes == null
-        ? const ['--', 'h', '--', 'm']
-        : [(minutes ~/ 60).toString().padLeft(2, '0'), 'h', (minutes % 60).toString().padLeft(2, '0'), 'm'];
+    final l10n = context.l10n;
+    final chinese = Localizations.localeOf(context).languageCode == 'zh';
+    String hm(int minutes) => OmiDuration.compact(minutes * 60, l10n);
+    List<String> hmParts(int? minutes) => [minutes == null ? '--' : OmiDuration.compact(minutes * 60, l10n)];
     final awake = summary?.minutesIn(HmSleepStage.awake);
     final overlays = <(Es100HealthMetric?, String, Color)>[
-      (null, '阶段', HmColors.sleep),
-      (Es100HealthMetric.heart, '心率', HmColors.heart),
-      (Es100HealthMetric.hrv, '心率变异性', HmColors.hrv),
+      (null, chinese ? '阶段' : 'Stages', HmColors.sleep),
+      (Es100HealthMetric.heart, chinese ? '心率' : 'Heart rate', HmColors.heart),
+      (Es100HealthMetric.hrv, chinese ? '心率变异性' : 'Heart rate variability', HmColors.hrv),
       (Es100HealthMetric.oxygen, context.l10n.es100BloodOxygen, HmColors.oxygen),
     ];
     final overlay = overlays.firstWhere((entry) => entry.$1 == _overlay);
@@ -651,15 +824,16 @@ class _SleepDetailState extends State<_SleepDetail> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('睡眠时长', style: HmType.secondary),
+              Text(context.l10n.es100Sleep, style: HmType.secondary),
               HmValue(hmParts(summary?.asleepMinutes), size: 44, color: HmColors.sleep),
               const SizedBox(height: OmiSpacing.lg),
               Row(
                 children: [
-                  Expanded(child: _Stat(title: '卧床时间', value: hmParts(summary?.inBedMinutes))),
+                  Expanded(
+                      child: _Stat(title: chinese ? '卧床时间' : 'Time in bed', value: hmParts(summary?.inBedMinutes))),
                   Expanded(
                     child: _Stat(
-                      title: '睡眠效率',
+                      title: chinese ? '睡眠效率' : 'Sleep efficiency',
                       value: [summary?.efficiency?.toString() ?? '--', '%'],
                     ),
                   ),
@@ -670,15 +844,13 @@ class _SleepDetailState extends State<_SleepDetail> {
                 children: [
                   Expanded(
                     child: _Stat(
-                      title: '入睡 – 醒来',
+                      title: chinese ? '入睡 – 醒来' : 'Bedtime – wake time',
                       value: [
-                        summary == null
-                            ? '--'
-                            : '${_clock(context, summary.start)}–${_clock(context, summary.end)}',
+                        summary == null ? '--' : '${_clock(context, summary.start)}–${_clock(context, summary.end)}',
                       ],
                     ),
                   ),
-                  Expanded(child: _Stat(title: '清醒', value: hmParts(awake))),
+                  Expanded(child: _Stat(title: chinese ? '清醒' : 'Awake', value: hmParts(awake))),
                 ],
               ),
             ],
@@ -689,7 +861,6 @@ class _SleepDetailState extends State<_SleepDetail> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('睡眠阶段', style: HmType.cardTitle),
               const SizedBox(height: OmiSpacing.md),
               if (summary == null)
                 const _EmptyChart(height: 160)
@@ -743,7 +914,8 @@ class _SleepDetailState extends State<_SleepDetail> {
                           ),
                         ),
                         const SizedBox(width: 4),
-                        Text(hmSleepLabel(stage), style: HmType.caption.copyWith(color: HmColors.textSecondary)),
+                        Text(hmSleepLabel(stage, chinese: chinese),
+                            style: HmType.caption.copyWith(color: HmColors.textSecondary)),
                       ]),
                   ],
                 ),
@@ -763,8 +935,7 @@ class _SleepDetailState extends State<_SleepDetail> {
                       backgroundColor: HmColors.track,
                       side: BorderSide.none,
                       shape: const StadiumBorder(),
-                      labelStyle: TextStyle(
-                        fontSize: 13,
+                      labelStyle: HmType.secondary.copyWith(
                         fontWeight: FontWeight.w600,
                         color: _overlay == metric ? Colors.white : HmColors.textSecondary,
                       ),
@@ -774,7 +945,7 @@ class _SleepDetailState extends State<_SleepDetail> {
             ],
           ),
         ),
-        const HmSectionTitle('睡眠比例'),
+        HmSectionTitle(chinese ? '睡眠比例' : 'Sleep stages'),
         HmCard(
           padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.lg, vertical: OmiSpacing.sm),
           child: Column(
@@ -823,7 +994,9 @@ class _StageShare extends StatelessWidget {
                 size: 32,
               ),
               const SizedBox(width: OmiSpacing.sm),
-              Expanded(child: Text(hmSleepLabel(stage), style: HmType.body)),
+              Expanded(
+                  child: Text(hmSleepLabel(stage, chinese: Localizations.localeOf(context).languageCode == 'zh'),
+                      style: HmType.body)),
               Text(minutes == null ? '--' : format(minutes!), style: HmType.cardTitle),
               const SizedBox(width: OmiSpacing.xs),
               SizedBox(
@@ -852,22 +1025,142 @@ class _StageShare extends StatelessWidget {
   }
 }
 
-class _MetricDetail extends StatelessWidget {
-  const _MetricDetail({required this.snapshot, required this.spec, required this.window});
+class _MetricDetail extends StatefulWidget {
+  const _MetricDetail({
+    super.key,
+    required this.snapshot,
+    required this.spec,
+    required this.window,
+    required this.controller,
+  });
 
   final Es100HealthSnapshot? snapshot;
   final _MetricSpec spec;
   final ({int start, int end}) window;
+  final Es100HealthController controller;
+
+  @override
+  State<_MetricDetail> createState() => _MetricDetailState();
+}
+
+class _SampleRecordingAction extends StatefulWidget {
+  const _SampleRecordingAction({super.key, required this.timestamp, required this.controller, this.compact = false});
+
+  final int timestamp;
+  final Es100HealthController controller;
+  final bool compact;
+
+  @override
+  State<_SampleRecordingAction> createState() => _SampleRecordingActionState();
+}
+
+class _SampleRecordingActionState extends State<_SampleRecordingAction> {
+  bool _findingRecordings = false;
+
+  Future<void> _openRelatedRecordings() async {
+    setState(() => _findingRecordings = true);
+    final owner = SharedPreferencesUtil().uid;
+    final sampleTime = DateTime.fromMillisecondsSinceEpoch(widget.timestamp * 1000);
+    final chinese = Localizations.localeOf(context).languageCode == 'zh';
+    try {
+      final ids = await getRecordingIdsAt(sampleTime);
+      if (!mounted || SharedPreferencesUtil().uid != owner) return;
+      final recordings = <ServerConversation>[];
+      for (final id in ids) {
+        final result = await getConversationByIdResult(id);
+        if (!mounted || SharedPreferencesUtil().uid != owner) return;
+        if (!result.ok) throw StateError('Unable to open recording');
+        final item = result.item;
+        if (item != null && !item.isLocked && !item.isHiddenFromDefaultList) recordings.add(item);
+      }
+      if (recordings.isEmpty) {
+        OmiFeedback.info(context, chinese ? '这个时间没有关联录音' : 'No recording at this time');
+        return;
+      }
+      final recording = recordings.length == 1
+          ? recordings.single
+          : await showOmiSheet<ServerConversation>(
+              context: context,
+              builder: (sheetContext) => SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final item in recordings)
+                      HmRow(
+                        title: item.structured.title,
+                        icon: Icons.graphic_eq_rounded,
+                        onTap: () => Navigator.of(sheetContext).pop(item),
+                      ),
+                  ],
+                ),
+              ),
+            );
+      if (!mounted || recording == null || SharedPreferencesUtil().uid != owner) return;
+      final origin = recording.startedAt;
+      final offset = origin == null ? null : sampleTime.difference(origin).inMilliseconds / 1000;
+      await routeToPage(
+        context,
+        ConversationDetailPage(
+          conversation: recording,
+          health: widget.controller,
+          initialSeekStart: recording.hasAudio() && offset != null && offset >= 0 ? offset : null,
+        ),
+      );
+    } catch (_) {
+      if (mounted && SharedPreferencesUtil().uid == owner) OmiFeedback.error(context, context.l10n.failedTryAgain);
+    } finally {
+      if (mounted) setState(() => _findingRecordings = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => TextButton.icon(
+        onPressed: _findingRecordings ? null : _openRelatedRecordings,
+        style: TextButton.styleFrom(foregroundColor: HmColors.recordingLink, minimumSize: const Size(44, 44)),
+        icon: _findingRecordings
+            ? const OmiSpinner(size: OmiSpinnerSize.small)
+            : Icon(widget.compact ? Icons.north_east_rounded : Icons.graphic_eq_rounded, size: 16),
+        label: Text(widget.compact
+            ? _hmText(context, '查找原声', 'Find audio')
+            : _hmText(context, '查找此时的录音', 'Find recordings at this time')),
+      );
+}
+
+class _MetricDetailState extends State<_MetricDetail> {
+  int? _selectedTimestamp;
 
   @override
   Widget build(BuildContext context) {
-    final samples = snapshot?.samplesFor(spec.metric) ?? const <Es100HealthSample>[];
+    final chinese = Localizations.localeOf(context).languageCode == 'zh';
+    final spec = widget.spec;
+    final window = widget.window;
+    final snapshot = widget.snapshot;
+    final samples = (snapshot?.samplesFor(spec.metric) ?? const <Es100HealthSample>[])
+        .where((sample) => sample.timestamp >= window.start && sample.timestamp <= window.end)
+        .toList();
+    final selected = samples.where((sample) => sample.timestamp == _selectedTimestamp).firstOrNull;
+
+    String displaySample(Es100HealthSample sample) => switch (spec.metric) {
+          Es100HealthMetric.mood => es100MoodLabel(context, sample.value),
+          Es100HealthMetric.bloodPressure => '${sample.value}/${sample.secondary ?? '--'} ${spec.unit}',
+          _ => '${sample.value} ${spec.unit}'.trim(),
+        };
+
+    void selectAt(double x, double width) {
+      if (width <= 0) return;
+      final timestamp = window.start + (window.end - window.start) * (x / width).clamp(0, 1);
+      final nearest = samples.reduce(
+        (left, right) => (left.timestamp - timestamp).abs() <= (right.timestamp - timestamp).abs() ? left : right,
+      );
+      if (nearest.timestamp != _selectedTimestamp) setState(() => _selectedTimestamp = nearest.timestamp);
+    }
+
     final values = samples.map((sample) => sample.value).toList();
     final mood = spec.metric == Es100HealthMetric.mood;
     String stat(int Function(List<int>) pick) {
       if (values.isEmpty) return '--';
       final value = pick(values);
-      return mood ? _moodLabel(context, value) : '$value';
+      return mood ? es100MoodLabel(context, value) : '$value';
     }
 
     final latest = samples.isEmpty ? null : samples.last;
@@ -879,7 +1172,7 @@ class _MetricDetail extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('最近一次', style: HmType.secondary),
+              Text(context.l10n.latest, style: HmType.secondary),
               HmValue([_latest(context, snapshot, spec.metric), spec.unit], size: 44, color: spec.color),
               if (latest != null) Text(_clock(context, latest.timestamp), style: HmType.caption),
               const SizedBox(height: OmiSpacing.lg),
@@ -888,24 +1181,30 @@ class _MetricDetail extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _Stat(
-                        title: '平均',
+                        title: chinese ? '平均' : 'Average',
                         value: [
                           if (values.isEmpty)
                             '--'
                           else if (mood)
-                            _moodLabel(context, (values.reduce((a, b) => a + b) / values.length).round())
+                            es100MoodLabel(context, (values.reduce((a, b) => a + b) / values.length).round())
                           else
                             '${(values.reduce((a, b) => a + b) / values.length).round()}',
                           mood ? '' : spec.unit,
                         ],
                       ),
                     ),
-                    Expanded(child: _Stat(title: '最高', value: [stat((v) => v.reduce(math.max)), mood ? '' : spec.unit])),
-                    Expanded(child: _Stat(title: '最低', value: [stat((v) => v.reduce(math.min)), mood ? '' : spec.unit])),
+                    Expanded(
+                        child: _Stat(
+                            title: chinese ? '最高' : 'High',
+                            value: [stat((v) => v.reduce(math.max)), mood ? '' : spec.unit])),
+                    Expanded(
+                        child: _Stat(
+                            title: chinese ? '最低' : 'Low',
+                            value: [stat((v) => v.reduce(math.min)), mood ? '' : spec.unit])),
                   ],
                 )
               else
-                _Stat(title: '测量次数', value: ['${samples.length}', '次']),
+                _Stat(title: chinese ? '测量次数' : 'Readings', value: ['${samples.length}', chinese ? '次' : '']),
             ],
           ),
         ),
@@ -914,7 +1213,6 @@ class _MetricDetail extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('全天趋势', style: HmType.cardTitle),
               const SizedBox(height: OmiSpacing.md),
               if (samples.isEmpty)
                 const _EmptyChart(height: 180)
@@ -932,23 +1230,56 @@ class _MetricDetail extends StatelessWidget {
                     unit: spec.unit == '%' ? '%' : '',
                   ),
                   labels: const ['00:00', '06:00', '12:00', '18:00', '24:00'],
+                  overlay: LayoutBuilder(builder: (context, constraints) {
+                    return GestureDetector(
+                      excludeFromSemantics: true,
+                      behavior: HitTestBehavior.opaque,
+                      onTapUp: (event) => selectAt(event.localPosition.dx, constraints.maxWidth),
+                      onHorizontalDragStart: (event) => selectAt(event.localPosition.dx, constraints.maxWidth),
+                      onHorizontalDragUpdate: (event) => selectAt(event.localPosition.dx, constraints.maxWidth),
+                      child: selected == null
+                          ? null
+                          : Align(
+                              alignment: Alignment(
+                                ((selected.timestamp - window.start) / (window.end - window.start)) * 2 - 1,
+                                0,
+                              ),
+                              child: ColoredBox(color: spec.color, child: const SizedBox(width: 2, height: 180)),
+                            ),
+                    );
+                  }),
+                ),
+              if (selected != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: OmiSpacing.sm),
+                  child: Text.rich(
+                    TextSpan(children: [
+                      TextSpan(text: _clock(context, selected.timestamp)),
+                      const TextSpan(text: ' · '),
+                      TextSpan(text: displaySample(selected)),
+                    ]),
+                    style: HmType.body,
+                  ),
+                ),
+              if (selected != null)
+                _SampleRecordingAction(
+                  key: ValueKey(selected.timestamp),
+                  timestamp: selected.timestamp,
+                  controller: widget.controller,
                 ),
             ],
           ),
         ),
         if (samples.isNotEmpty) ...[
-          HmSectionTitle('记录（${samples.length}）'),
+          HmSectionTitle(chinese ? '记录（${samples.length}）' : 'Readings (${samples.length})'),
           HmGroup(
             children: [
               for (final sample in samples.reversed.take(20))
                 HmRow(
                   title: _clock(context, sample.timestamp),
-                  value: switch (spec.metric) {
-                    Es100HealthMetric.mood => _moodLabel(context, sample.value),
-                    Es100HealthMetric.bloodPressure => '${sample.value}/${sample.secondary ?? '--'} ${spec.unit}',
-                    _ => '${sample.value} ${spec.unit}'.trim(),
-                  },
+                  value: displaySample(sample),
                   valueColor: HmColors.text,
+                  onTap: () => setState(() => _selectedTimestamp = sample.timestamp),
                 ),
             ],
           ),

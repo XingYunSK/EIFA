@@ -42,6 +42,7 @@ class ChatReplyReadAloud {
   final String Function() _playbackId;
 
   bool _active = false;
+  final Set<Object> _visibleChats = {};
   int _generation = 0;
   int _claimedGeneration = -1;
   String? _ownedPlaybackId;
@@ -56,6 +57,16 @@ class ChatReplyReadAloud {
       _generation++;
       unawaited(_cancelOwned());
     }
+  }
+
+  void setChatVisible(Object chat, bool visible) {
+    if (visible) {
+      _visibleChats.add(chat);
+    } else {
+      _visibleChats.remove(chat);
+    }
+    final shouldBeActive = _visibleChats.isNotEmpty;
+    if (active != shouldBeActive) active = shouldBeActive;
   }
 
   void newQuery() {

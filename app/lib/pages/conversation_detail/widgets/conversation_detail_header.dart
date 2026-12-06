@@ -9,6 +9,7 @@ import 'package:omi/backend/schema/conversation.dart';
 import 'package:omi/backend/schema/folder.dart';
 import 'package:omi/pages/conversation_detail/conversation_detail_meta.dart';
 import 'package:omi/pages/conversation_detail/conversation_detail_provider.dart';
+import 'package:omi/pages/conversation_detail/recording_meeting_type.dart';
 import 'package:omi/pages/conversation_detail/share.dart';
 import 'package:omi/pages/conversation_detail/widgets.dart';
 import 'package:omi/pages/conversation_detail/widgets/calendar_event_sheets.dart';
@@ -23,6 +24,7 @@ import 'package:omi/utils/conversations/conversation_title.dart';
 import 'package:omi/utils/folders/folder_icon_mapper.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/ui/ui.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
 
 /// The conversation page's header (v3), shared by both tabs so switching between Summary and
@@ -42,12 +44,20 @@ class ConversationDetailHeader extends StatelessWidget {
     final provider = context.watch<ConversationDetailProvider>();
     final conversation = provider.conversationOrNull;
     if (conversation == null) return const SizedBox.shrink();
+    final ios = Theme.of(context).platform == TargetPlatform.iOS;
+    final meeting =
+        ios && !conversation.isLocked ? recordingMeetingType(context, conversation.structured.meetingType) : null;
     final recordings = CaptureGroupPresentation.recordings(conversation);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xxs, OmiSpacing.md, OmiSpacing.sm),
+      padding: EdgeInsets.fromLTRB(OmiSpacing.md, ios ? OmiSpacing.sm : OmiSpacing.xxs, OmiSpacing.md, OmiSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (meeting != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: OmiSpacing.xs),
+              child: Text(meeting, style: HmType.secondary.copyWith(fontWeight: FontWeight.w600)),
+            ),
           _titleRow(context, provider, conversation),
           const SizedBox(height: 14),
           Consumer<FolderProvider>(
@@ -55,13 +65,16 @@ class ConversationDetailHeader extends StatelessWidget {
               final folderId = conversation.folderId;
               final folder = folderId == null ? null : folderProvider.getFolderById(folderId);
               final people = _people(context, conversation);
-              final peopleLabel = ConversationDetailMeta.peopleLabel(
-                people.named,
-                people.unnamed,
-                uncounted: people.uncounted,
-                summary: (first, others) => context.l10n.participantsSummary(first, others),
-                uncountedSummary: context.l10n.participantsSummaryUncounted,
-              );
+              final showNamedParticipants = ios && people.named.isNotEmpty && people.unnamed == 0 && !people.uncounted;
+              final peopleLabel = showNamedParticipants
+                  ? people.named.join(' · ')
+                  : ConversationDetailMeta.peopleLabel(
+                      people.named,
+                      people.unnamed,
+                      uncounted: people.uncounted,
+                      summary: (first, others) => context.l10n.participantsSummary(first, others),
+                      uncountedSummary: context.l10n.participantsSummaryUncounted,
+                    );
               return Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -105,7 +118,9 @@ class ConversationDetailHeader extends StatelessWidget {
   }
 
   Widget _titleRow(BuildContext context, ConversationDetailProvider provider, ServerConversation conversation) {
-    final titleStyle = OmiType.title1.copyWith(height: 1.15, letterSpacing: -0.4);
+    final ios = Theme.of(context).platform == TargetPlatform.iOS;
+    final titleStyle =
+        (ios ? HmType.pageTitle : OmiType.title1).copyWith(height: ios ? 1.25 : 1.15, letterSpacing: -0.4);
     if (conversation.discarded) return Text(context.l10n.discardedConversation, style: titleStyle);
     return ConversationTitleField(
       focusNode: provider.titleFocusNode,
@@ -121,8 +136,12 @@ class ConversationDetailHeader extends StatelessWidget {
   /// linked calendar event shows its logo and opens the event.
   Widget _whenChip(BuildContext context, ServerConversation conversation) {
     final dates = OmiDateFormat.of(context);
-    final start = conversation.startedAt ?? conversation.createdAt;
-    final duration = conversationDurationLabel(conversation, context.l10n);
+    final ios = Theme.of(context).platform == TargetPlatform.iOS;
+    final start = conversation.occurredAt;
+    final seconds = conversation.getDurationInSeconds();
+    final duration = ios && seconds > 0
+        ? OmiDuration.long(seconds, context.l10n)
+        : conversationDurationLabel(conversation, context.l10n);
     final label = ['${dates.dayHeader(start)} ${dates.time(start)}', if (duration.isNotEmpty) duration].join(' · ');
     final calendarEvent = conversation.calendarEvent;
     final chip = ConversationDetailChip(
@@ -134,6 +153,8 @@ class ConversationDetailHeader extends StatelessWidget {
               child: Image.asset('assets/integration_app_logos/google-calendar.png', width: 15, height: 15),
             ),
       label: label,
+      outlined: !ios,
+      color: ios ? HmColors.textSecondary : null,
     );
     if (calendarEvent == null) return Semantics(label: label, excludeSemantics: true, child: chip);
     return Semantics(
@@ -171,11 +192,14 @@ class ConversationDetailHeader extends StatelessWidget {
 
   /// Who spoke: their avatars, overlapping, then "You + 1 other".
   Widget _peopleChip(BuildContext context, ServerConversation conversation, String label, List<String> avatars) {
+    final ios = Theme.of(context).platform == TargetPlatform.iOS;
     final chip = ConversationDetailChip(
       key: const Key('conversation_people'),
-      icon: _PeopleAvatars(avatars),
+      icon: ios ? const Icon(Icons.account_circle_outlined) : _PeopleAvatars(avatars),
       label: label,
       startPadding: 6,
+      outlined: !ios,
+      color: ios ? HmColors.textSecondary : null,
     );
     final calendarEvent = conversation.calendarEvent;
     if (calendarEvent == null) return Semantics(label: label, excludeSemantics: true, child: chip);

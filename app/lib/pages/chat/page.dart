@@ -2,6 +2,7 @@ import 'package:omi/pages/chat/widgets/chat_budget_pause.dart';
 import 'dart:async';
 
 import 'package:omi/utils/platform/platform_manager.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -48,6 +49,8 @@ import 'package:omi/pages/chat/widgets/chat_composer_parts.dart';
 import 'package:omi/pages/chat/widgets/chat_chrome.dart';
 import 'package:omi/pages/chat/widgets/chat_entrance.dart';
 import 'package:omi/pages/chat/widgets/chat_followup_chip.dart';
+import 'package:omi/pages/chat/widgets/chat_recording_picker.dart';
+import 'package:omi/pages/settings/settings_drawer.dart';
 import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 
@@ -58,7 +61,11 @@ class ChatPage extends StatefulWidget {
   final bool autoStartVoice;
   final ChatPageContext? initialChatContext;
   final bool standalone;
+  final String? standaloneTitle;
+  final bool visible;
   final VoidCallback? onOpenRecordings;
+  final VoidCallback? onOpenProfile;
+  final Future<bool> Function(BuildContext context, String text)? onSaveGeneratedDraft;
 
   const ChatPage({
     super.key,
@@ -68,7 +75,11 @@ class ChatPage extends StatefulWidget {
     this.autoStartVoice = false,
     this.initialChatContext,
     this.standalone = false,
+    this.standaloneTitle,
+    this.visible = true,
     this.onOpenRecordings,
+    this.onOpenProfile,
+    this.onSaveGeneratedDraft,
   });
 
   @override
@@ -108,6 +119,8 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
   String? _selectedContext;
   bool _quotaSheetShown = false;
   ChatPageContext? _chatScope;
+  ServerMessage? _generatedDraftReply;
+  bool _savingGeneratedDraft = false;
   Timer? _draftSaveTimer;
 
   @override
@@ -138,7 +151,7 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
       if (!mounted) return;
       var provider = context.read<MessageProvider>();
       _messageProvider = provider;
-      provider.readAloud.active = true;
+      _updateReadAloudVisibility();
       // Listen for quota exceeded from any send path (text or voice)
       provider.addListener(_onMessageProviderChanged);
       _observeMessagesForAutoScroll(provider);
@@ -194,10 +207,37 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
     super.initState();
   }
 
+  @override
+  void didUpdateWidget(covariant ChatPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.visible != widget.visible) {
+      _updateReadAloudVisibility();
+      if (!widget.visible) {
+        textFieldFocusNode.unfocus();
+      } else if (_chatScrollMode == ChatScrollMode.followingBottom) {
+        _schedulePostFrameModeAwareScroll();
+      }
+      if (widget.visible) {
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          if (mounted && widget.visible) _onMessageProviderChanged();
+        });
+      }
+    }
+  }
+
+  bool get _canPresentChatUi => mounted && widget.visible && ModalRoute.of(context)?.isCurrent != false;
+
+  void _updateReadAloudVisibility() {
+    _messageProvider?.readAloud.setChatVisible(
+      this,
+      widget.visible && WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
+    );
+  }
+
   void _onMessageProviderChanged() {
     final provider = context.read<MessageProvider>();
     _observeMessagesForAutoScroll(provider);
-    if (mounted && provider.isChatQuotaExceeded && !_quotaSheetShown) {
+    if (_canPresentChatUi && provider.isChatQuotaExceeded && !_quotaSheetShown) {
       _quotaSheetShown = true;
       if (provider.chatAtCap == null) _showPlansSheetOnQuotaExceeded();
     } else if (!provider.isChatQuotaExceeded) {
@@ -233,21 +273,19 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    final readAloud = _messageProvider?.readAloud;
-    if (readAloud == null) return;
-    readAloud.active = state == AppLifecycleState.resumed;
+    _updateReadAloudVisibility();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _messageProvider?.readAloud.active = false;
+    _messageProvider?.readAloud.setChatVisible(this, false);
     _messageProvider?.removeListener(_onMessageProviderChanged);
     _cancelOwnedLifecycleTimers();
     _latestJumpIdleTimer?.cancel();
     _cancelPendingScrolls();
+    if (_draftSaveTimer?.isActive ?? false) _persistDraft();
     _draftSaveTimer?.cancel();
-    _persistDraft();
     textController.dispose();
     scrollController.dispose();
     textFieldFocusNode.dispose();
@@ -337,26 +375,60 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
                   padding: const EdgeInsets.fromLTRB(OmiSpacing.xs, OmiSpacing.xxs, OmiSpacing.sm, 0),
                   child: Row(
                     children: [
-                      HmCircleButton(
-                        icon: Icons.history_rounded,
-                        tooltip: context.l10n.pastChats,
-                        onTap: provider.canSwitchChat ? () => _openPastChats(provider) : null,
+                      if (widget.standaloneTitle != null)
+                        OmiBackButton(label: context.l10n.back, color: HmColors.recordingLink),
+                      OmiIconButton(
+                        icon: const Icon(Icons.history_rounded),
+                        label: context.l10n.pastChats,
+                        color: HmColors.recordingLink,
+                        onPressed: provider.canSwitchChat ? () => _openPastChats(provider) : null,
                       ),
                       const SizedBox(width: OmiSpacing.xxs),
                       Expanded(
                         child: Semantics(
                           header: true,
-                          child: Text(context.l10n.askOmi, style: HmType.section, overflow: TextOverflow.ellipsis),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              ClipOval(
+                                child: Image.asset(
+                                  'assets/images/hollamuse-ask-orb.jpg',
+                                  width: 28,
+                                  height: 28,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              const SizedBox(width: OmiSpacing.xs),
+                              Flexible(
+                                child: Text(
+                                  widget.standaloneTitle ?? 'Hollamuse',
+                                  style: HmType.section,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      HmCircleButton(
-                        icon: Icons.add_rounded,
-                        tooltip: context.l10n.newChat,
-                        onTap: provider.canSwitchChat
+                      OmiIconButton(
+                        icon: const Icon(Icons.add_rounded),
+                        label: context.l10n.newChat,
+                        color: HmColors.recordingLink,
+                        onPressed: provider.canSwitchChat
                             ? () {
                                 if (provider.startFreshChat()) _resetStandaloneDraft();
                               }
                             : null,
+                      ),
+                      OmiIconButton(
+                        icon: const Icon(Icons.account_circle_outlined),
+                        label: context.l10n.profile,
+                        color: HmColors.recordingLink,
+                        onPressed: widget.onOpenProfile ??
+                            () => routeToPage(
+                                  context,
+                                  const SettingsDrawer(standalone: true),
+                                ),
                       ),
                     ],
                   ),
@@ -367,68 +439,68 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
             appBar = ChatHeader(provider: provider);
           }
           final scaffold = Scaffold(
-              key: scaffoldKey,
-              backgroundColor: Colors.transparent,
-              appBar: appBar,
-              endDrawer: ChatAppsDrawer(
-                onSelectApp: (id) => _handleAppSelection(id, context.read<AppProvider>()),
-                onEnableApps: _navigateToChatAppsPage,
-                onDisableApp: _disableChatApp,
-                onClearChat: _showClearChatDialog,
-              ),
-              onEndDrawerChanged: (isOpened) {
-                if (isOpened) {
-                  // Unfocus text field when drawer opens
-                  textFieldFocusNode.unfocus();
-                }
+            key: scaffoldKey,
+            backgroundColor: Colors.transparent,
+            appBar: appBar,
+            endDrawer: ChatAppsDrawer(
+              onSelectApp: (id) => _handleAppSelection(id, context.read<AppProvider>()),
+              onEnableApps: _navigateToChatAppsPage,
+              onDisableApp: _disableChatApp,
+              onClearChat: _showClearChatDialog,
+            ),
+            onEndDrawerChanged: (isOpened) {
+              if (isOpened) {
+                // Unfocus text field when drawer opens
+                textFieldFocusNode.unfocus();
+              }
+            },
+            body: GestureDetector(
+              onTap: () {
+                // Hide keyboard when tapping outside textfield
+                FocusScope.of(context).unfocus();
               },
-              body: GestureDetector(
-                onTap: () {
-                  // Hide keyboard when tapping outside textfield
-                  FocusScope.of(context).unfocus();
-                },
-                child: Column(
-                  children: [
-                    if (provider.historyProblem != null)
-                      OmiErrorState(message: context.l10n.somethingWentWrong, onRetry: provider.refreshMessages),
-                    if (provider.hasOlderMessages)
-                      TextButton(
-                        key: const Key('chat_load_older'),
-                        onPressed: provider.loadingOlderMessages || !provider.canSwitchChat
-                            ? null
-                            : () => _loadOlderMessages(provider),
-                        child: provider.loadingOlderMessages
-                            ? const OmiSpinner(size: OmiSpinnerSize.small)
-                            : Text(context.l10n.showMore),
-                      ),
-                    // Messages area - takes up remaining space
-                    Expanded(
-                      child: provider.isLoadingMessages && !provider.hasCachedMessages
-                          ? OmiLoadingState(label: provider.firstTimeLoadingText)
-                          : provider.isClearingChat
-                              ? OmiLoadingState(label: context.l10n.deletingMessages)
-                              : (provider.messages.isEmpty)
-                                  ? ChatGreeting(
-                                      isConnected: connectivityProvider.isConnected,
-                                      name: prefs.givenName,
-                                      standalone: widget.standalone,
-                                      onOpenRecordings: widget.onOpenRecordings,
-                                      onStarter: widget.standalone
-                                          ? (prompt) {
-                                              if (provider.canSwitchChat && !provider.isUploadingFiles) {
-                                                _sendMessageUtil(prompt);
-                                              }
-                                            }
-                                          : null,
-                                    )
-                                  : _buildTranscript(provider),
+              child: Column(
+                children: [
+                  if (provider.historyProblem != null)
+                    OmiErrorState(message: context.l10n.somethingWentWrong, onRetry: provider.refreshMessages),
+                  if (provider.hasOlderMessages)
+                    TextButton(
+                      key: const Key('chat_load_older'),
+                      onPressed: provider.loadingOlderMessages || !provider.canSwitchChat
+                          ? null
+                          : () => _loadOlderMessages(provider),
+                      child: provider.loadingOlderMessages
+                          ? const OmiSpinner(size: OmiSpinnerSize.small)
+                          : Text(context.l10n.showMore),
                     ),
-                    const ChatBudgetPause(),
-                    _buildComposer(context, provider, connectivityProvider),
-                  ],
-                ),
+                  // Messages area - takes up remaining space
+                  Expanded(
+                    child: provider.isLoadingMessages && !provider.hasCachedMessages
+                        ? OmiLoadingState(label: provider.firstTimeLoadingText)
+                        : provider.isClearingChat
+                            ? OmiLoadingState(label: context.l10n.deletingMessages)
+                            : (provider.messages.isEmpty)
+                                ? ChatGreeting(
+                                    isConnected: connectivityProvider.isConnected,
+                                    name: prefs.givenName,
+                                    standalone: widget.standalone,
+                                    onOpenRecordings: widget.onOpenRecordings,
+                                    onStarter: widget.standalone
+                                        ? (prompt) {
+                                            if (provider.canSwitchChat && !provider.isUploadingFiles) {
+                                              _sendMessageUtil(prompt);
+                                            }
+                                          }
+                                        : null,
+                                  )
+                                : _buildTranscript(provider),
+                  ),
+                  const ChatBudgetPause(),
+                  _buildComposer(context, provider, connectivityProvider),
+                ],
               ),
-            );
+            ),
+          );
           if (widget.standalone) return HmBackground(washHeight: 420, child: scaffold);
           return AnimatedContainer(
             duration: const Duration(milliseconds: 260),
@@ -516,6 +588,7 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
                           }
                           return _ChatMessageSlot(
                             key: messageKeys[chatIndex],
+                            standalone: widget.standalone,
                             index: chatIndex,
                             sendMessage: _sendMessageUtil,
                             onAskOmi: (text) {
@@ -549,7 +622,7 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
     if (provider.chatAtCap != null) return const SizedBox.shrink();
     return Consumer<VoiceRecorderProvider>(
       builder: (context, voiceRecorderProvider, child) {
-        final voiceActive = voiceRecorderProvider.isActive;
+        final voiceActive = widget.visible && voiceRecorderProvider.isActive;
         final recording = voiceRecorderProvider.state == VoiceRecorderState.recording;
         final latest = provider.messages.isEmpty ? null : provider.messages.last;
         final followUp = latest != null &&
@@ -567,23 +640,66 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
             // Selected images display above the composer
             const ChatSelectedFilesStrip(),
             if (!connectivityProvider.isConnected) const _OfflineHint(),
+            if (widget.onSaveGeneratedDraft != null &&
+                latest != null &&
+                latest.id == _generatedDraftReply?.id &&
+                !provider.chatMutationInProgress)
+              TextButton.icon(
+                icon: const Icon(Icons.save_outlined),
+                label: Text(Localizations.localeOf(context).languageCode == 'zh' ? '将回复存为草稿' : 'Save reply as draft'),
+                onPressed: _savingGeneratedDraft
+                    ? null
+                    : () async {
+                        setState(() => _savingGeneratedDraft = true);
+                        try {
+                          final saved = await widget.onSaveGeneratedDraft!(context, latest.text);
+                          if (mounted && saved && _generatedDraftReply?.id == latest.id) {
+                            setState(() => _generatedDraftReply = null);
+                          }
+                        } finally {
+                          if (mounted) setState(() => _savingGeneratedDraft = false);
+                        }
+                      },
+              ),
             // Scope chip (#4515) — clears an active conversation scope (Ask about this)
             Builder(
               builder: (context) {
                 final scope = _chatScope;
                 final hasConversation = scope?.type == 'conversation' && (scope?.id?.isNotEmpty ?? false);
-                if (!hasConversation) return const SizedBox.shrink();
+                final showModes = !widget.standalone &&
+                    defaultTargetPlatform == TargetPlatform.iOS &&
+                    (scope == null || scope.title == null);
+                if (!hasConversation && !showModes && scope?.title == null) return const SizedBox.shrink();
                 final l10n = context.l10n;
+                final zh = Localizations.localeOf(context).languageCode == 'zh';
+                final modes = {
+                  ChatRequestMode.memory: zh ? '全量记忆' : 'All memories',
+                  ChatRequestMode.personalIp: zh ? 'IP 选题' : 'Content ideas',
+                  ChatRequestMode.health: zh ? '健康数据' : 'Health data',
+                };
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
-                        _ComposerChip(
-                          label: l10n.chatScopeAbout(scope!.title ?? l10n.conversationTab),
-                          onRemove: () => setState(() => _chatScope = null),
-                        ),
+                        if (hasConversation || scope?.title != null)
+                          _ComposerChip(
+                            label: l10n.chatScopeAbout(scope!.title ?? l10n.conversationTab),
+                            onRemove: () => setState(() => _chatScope = null),
+                          ),
+                        if (showModes)
+                          for (final entry in modes.entries)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(end: OmiSpacing.xs),
+                              child: ChoiceChip(
+                                label: Text(entry.value),
+                                selected: scope?.mode == entry.key,
+                                onSelected: (selected) => setState(
+                                  () => _chatScope = selected ? ChatPageContext(type: 'recap', mode: entry.key) : null,
+                                ),
+                              ),
+                            ),
                       ],
                     ),
                   ),
@@ -622,15 +738,15 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
               bottom: true,
               maintainBottomViewPadding: false,
               child: Container(
-                margin: EdgeInsets.fromLTRB(
-                    widget.standalone ? OmiSpacing.md : 10, provider.selectedFiles.isNotEmpty ? 0 : 8,
-                    widget.standalone ? OmiSpacing.md : 10, 10),
+                margin: EdgeInsets.fromLTRB(widget.standalone ? OmiSpacing.md : 10,
+                    provider.selectedFiles.isNotEmpty ? 0 : 8, widget.standalone ? OmiSpacing.md : 10, 10),
                 padding: const EdgeInsets.fromLTRB(16, 8, 6, 4),
                 decoration: widget.standalone
-                    ? const BoxDecoration(
+                    ? BoxDecoration(
                         color: HmColors.card,
-                        borderRadius: BorderRadius.all(Radius.circular(28)),
-                        boxShadow: [BoxShadow(color: Color(0x1A1B3A66), blurRadius: 24, offset: Offset(0, 8))],
+                        borderRadius: const BorderRadius.all(Radius.circular(28)),
+                        border: Border.all(color: HmColors.divider),
+                        boxShadow: HmColors.cardShadow,
                       )
                     : BoxDecoration(
                         color: OmiColors.surface1,
@@ -652,9 +768,10 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
                         padding: const EdgeInsets.only(right: 10, top: 4),
                         child: VoiceRecorderWidget(
                           onTranscriptReady: (transcript, autoSend) {
+                            if (!mounted) return;
                             textController.text = transcript;
                             voiceRecorderProvider.close();
-                            context.read<MessageProvider>().setNextMessageOriginIsVoice(true);
+                            this.context.read<MessageProvider>().setNextMessageOriginIsVoice(true);
                             if (autoSend && transcript.trim().isNotEmpty) {
                               _sendMessageUtil(transcript.trim());
                             }
@@ -680,7 +797,11 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
                           obscureText: false,
                           textAlign: TextAlign.start,
                           decoration: InputDecoration(
-                            hintText: context.l10n.askAnything,
+                            hintText: widget.standalone
+                                ? (Localizations.localeOf(context).languageCode == 'zh'
+                                    ? '结合录音、心率与图谱随便问问'
+                                    : 'Ask about recordings, heart rate, or your memories')
+                                : context.l10n.askAnything,
                             hintStyle: OmiType.callout.copyWith(color: OmiColors.textTertiary),
                             border: InputBorder.none,
                             focusedBorder: InputBorder.none,
@@ -697,27 +818,37 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
                       ),
                     Row(
                       children: [
-                        Transform.translate(
-                          // The 36pt circle sits on the card's inner margin, not the 44pt target's.
-                          offset: const Offset(-10, 0),
-                          child: voiceActive
-                              ? ChatComposerSideButton(
-                                  key: const ValueKey('omi.chat.voice.discard'),
-                                  icon: const Icon(Icons.close),
-                                  label: context.l10n.chatDiscardRecording,
-                                  onPressed: () {
-                                    OmiHaptics.light();
-                                    voiceRecorderProvider.discardRecording();
-                                  },
-                                )
-                              : _buildAttachButton(context, provider),
-                        ),
+                        if (voiceActive || !widget.standalone)
+                          Transform.translate(
+                            // Line up the circle with the text inset, inside its 44pt target.
+                            offset: const Offset(-10, 0),
+                            child: voiceActive
+                                ? ChatComposerSideButton(
+                                    key: const ValueKey('omi.chat.voice.discard'),
+                                    icon: const Icon(Icons.close),
+                                    label: context.l10n.chatDiscardRecording,
+                                    onPressed: () {
+                                      OmiHaptics.light();
+                                      voiceRecorderProvider.discardRecording();
+                                    },
+                                  )
+                                : _buildAttachButton(),
+                          ),
                         if (!voiceActive)
-                          Transform.translate(offset: const Offset(-10, 0), child: _buildAppChip(context, provider)),
+                          Flexible(
+                            child: widget.standalone
+                                ? _buildScopeMenu(context)
+                                : Transform.translate(
+                                    offset: const Offset(-10, 0),
+                                    child: _buildAppChip(context, provider),
+                                  ),
+                          ),
                         const Spacer(),
+                        if (widget.standalone && !voiceActive) _buildAttachButton(),
                         // Stop fills the draft; Send transcribes and sends.
                         if (recording)
                           ChatComposerRoundButton(
+                            standalone: widget.standalone,
                             buttonKey: const ValueKey('omi.chat.voice.transcribe'),
                             icon: const Icon(Icons.stop),
                             label: context.l10n.stopRecording,
@@ -728,6 +859,7 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
                           ),
                         if (recording)
                           ChatComposerRoundButton(
+                            standalone: widget.standalone,
                             buttonKey: const ValueKey('omi.chat.voice.send'),
                             icon: const FaIcon(FontAwesomeIcons.arrowUp),
                             label: context.l10n.chatSendMessage,
@@ -746,6 +878,7 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
                               // While Omi answers, the empty composer offers Stop.
                               if (value.text.isEmpty && provider.canStopReply) {
                                 return ChatComposerRoundButton(
+                                  standalone: widget.standalone,
                                   buttonKey: const ValueKey('omi.chat.stop'),
                                   icon: const Icon(Icons.stop),
                                   label: context.l10n.stop,
@@ -757,6 +890,7 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
                               }
                               if (value.text.isEmpty) {
                                 return ChatComposerRoundButton(
+                                  standalone: widget.standalone,
                                   icon: const FaIcon(FontAwesomeIcons.microphone),
                                   label: context.l10n.startVoiceRecording,
                                   onPressed: () {
@@ -773,6 +907,7 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
                               }
                               final canSend = !provider.isUploadingFiles && connectivityProvider.isConnected;
                               return ChatComposerRoundButton(
+                                standalone: widget.standalone,
                                 buttonKey: const ValueKey('omi.chat.send'),
                                 icon: const FaIcon(FontAwesomeIcons.arrowUp),
                                 label: context.l10n.chatSendMessage,
@@ -799,32 +934,57 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
     );
   }
 
-  Widget _buildAttachButton(BuildContext context, MessageProvider provider) {
+  Future<void> _pickRecording() async {
+    if (!mounted) return;
+    final owner = SharedPreferencesUtil().uid;
+    final recording = await showOmiSheet<ServerConversation>(
+      context: context,
+      title: context.l10n.recordings,
+      builder: (_) => const ChatRecordingPicker(),
+    );
+    if (!mounted || recording == null || owner != SharedPreferencesUtil().uid) return;
+    final title = recording.structured.title.trim();
+    setState(() => _chatScope = ChatPageContext(
+          type: 'conversation',
+          id: recording.id,
+          title: title.isEmpty ? context.l10n.untitledConversation : title,
+        ));
+  }
+
+  Widget _buildAttachButton() {
+    void pickFile(void Function(MessageProvider) pick) {
+      if (!mounted) return;
+      OmiHaptics.selection();
+      final messages = context.read<MessageProvider>();
+      if (messages.selectedFiles.length >= 4) {
+        OmiFeedback.info(context, context.l10n.maxFilesLimit);
+        return;
+      }
+      pick(messages);
+    }
+
     return PullDownButton(
       itemBuilder: (context) => [
+        if (defaultTargetPlatform == TargetPlatform.iOS)
+          PullDownMenuItem(
+            title: context.l10n.recordings,
+            iconWidget: const Icon(Icons.graphic_eq_rounded, size: 16),
+            onTap: _pickRecording,
+          ),
         PullDownMenuItem(
           title: context.l10n.takePhoto,
           iconWidget: const FaIcon(FontAwesomeIcons.camera, size: 16),
-          onTap: () {
-            OmiHaptics.selection();
-            if (mounted) this.context.read<MessageProvider>().captureImage();
-          },
+          onTap: () => pickFile((messages) => messages.captureImage()),
         ),
         PullDownMenuItem(
           title: context.l10n.photoLibrary,
           iconWidget: const FaIcon(FontAwesomeIcons.images, size: 16),
-          onTap: () {
-            OmiHaptics.selection();
-            if (mounted) this.context.read<MessageProvider>().selectImage();
-          },
+          onTap: () => pickFile((messages) => messages.selectImage()),
         ),
         PullDownMenuItem(
           title: context.l10n.chooseFile,
           iconWidget: const FaIcon(FontAwesomeIcons.folder, size: 16),
-          onTap: () {
-            OmiHaptics.selection();
-            if (mounted) this.context.read<MessageProvider>().selectFile();
-          },
+          onTap: () => pickFile((messages) => messages.selectFile()),
         ),
       ],
       position: PullDownMenuPosition.automatic,
@@ -833,10 +993,6 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
         label: context.l10n.chatAddAttachment,
         onPressed: () async {
           OmiHaptics.light();
-          if (provider.selectedFiles.length > 3) {
-            OmiFeedback.info(context, context.l10n.maxFilesLimit);
-            return;
-          }
           if (textFieldFocusNode.hasFocus) {
             FocusScope.of(context).unfocus();
             await Future.delayed(const Duration(milliseconds: 280));
@@ -856,18 +1012,49 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
         return ChatAppChip(
           name: selectedApp != null ? selectedApp.getName() : context.l10n.omiAppName,
           avatar: selectedApp != null ? ChatAppAvatar(app: selectedApp) : const ChatOmiAvatar(),
-          onPressed: () {
-            OmiHaptics.selection();
-            // Dismiss the keyboard before opening the drawer, once the scaffold has settled.
-            FocusScope.of(context).unfocus();
-            WidgetsBinding.instance.addPostFrameCallback((_) => scaffoldKey.currentState?.openEndDrawer());
-          },
+          onPressed: _openChatAppsDrawer,
         );
       },
     );
   }
 
+  void _openChatAppsDrawer() {
+    OmiHaptics.selection();
+    FocusScope.of(context).unfocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) => scaffoldKey.currentState?.openEndDrawer());
+  }
+
+  Widget _buildScopeMenu(BuildContext context) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final modes = {
+      ChatRequestMode.memory: zh ? '全量记忆' : 'All memories',
+      ChatRequestMode.personalIp: zh ? 'IP 选题' : 'Content ideas',
+      ChatRequestMode.health: zh ? '健康数据' : 'Health data',
+    };
+    final scope = _chatScope;
+    final activeMode = scope?.mode ?? (scope?.title == null ? ChatRequestMode.memory : null);
+    return PullDownButton(
+      itemBuilder: (context) => [
+        for (final entry in modes.entries)
+          PullDownMenuItem.selectable(
+            title: entry.value,
+            selected: activeMode == entry.key,
+            onTap: () => setState(() => _chatScope = ChatPageContext(type: 'recap', mode: entry.key)),
+          ),
+        PullDownMenuItem(title: zh ? '切换助手' : 'Switch assistant', onTap: _openChatAppsDrawer),
+      ],
+      buttonBuilder: (context, showMenu) => ChatAppChip(
+        name: modes[activeMode] ?? (zh ? '关联上下文' : 'Attached context'),
+        avatar: ClipOval(
+          child: Image.asset('assets/images/hollamuse-ask-orb.jpg', width: 22, height: 22, fit: BoxFit.cover),
+        ),
+        onPressed: showMenu,
+      ),
+    );
+  }
+
   _sendMessageUtil(String text) async {
+    final scope = _chatScope;
     var provider = context.read<MessageProvider>();
     // A new message while Omi is still answering stops that reply first. The
     // earlier message stays in the thread, so the next reply sees both.
@@ -910,12 +1097,13 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
     provider.beginChatTurn();
     provider.addMessageLocally(text);
     textController.clear();
+    // Clearing the composer for this send must not erase the recoverable draft.
+    _draftSaveTimer?.cancel();
 
     _resumeFollowingAndScroll(delayMs: 300, animated: true);
 
     final turn = ++_sendTurn;
-    final messageCountBeforeReply = provider.messages.length;
-    await provider.sendMessageStreamToServer(text, context: _chatScope);
+    final reply = await provider.sendMessageStreamToServer(text, context: scope);
 
     // Plans sheet is shown reactively via _onMessageProviderChanged listener
 
@@ -927,8 +1115,9 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
     // reply that arrived and did not fail. A failed reply, a quota refusal (no
     // reply at all) or an interrupted send keeps the draft so the text
     // survives a kill and is restored on reopen.
-    final reply = provider.messages.length > messageCountBeforeReply ? provider.messages.last : null;
-    final accepted = reply != null && !provider.isReplyFailed(reply) && !provider.isChatQuotaExceeded;
+    final accepted = reply != null;
+    _offerGeneratedDraft(reply);
+    if (_draftSaveTimer?.isActive ?? false) _persistDraft();
     _draftSaveTimer?.cancel();
     // Never clobber a newer draft the user typed while this reply streamed:
     // the persisted copy is only replaced when it still holds this send's
@@ -947,22 +1136,42 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
     if (provider.chatMutationInProgress || provider.isClearingChat || provider.isSwitchingChatApp) return;
     provider.setSendingMessage(true);
     _resumeFollowingAndScroll(animated: true);
-    await provider.retryFailedReply(failed);
+    final turn = ++_sendTurn;
+    final reply = await provider.retryFailedReply(failed);
+    if (turn == _sendTurn) _offerGeneratedDraft(reply);
+  }
+
+  void _offerGeneratedDraft(ServerMessage? reply) {
+    if (mounted && widget.onSaveGeneratedDraft != null && reply != null && reply.text.trim().isNotEmpty) {
+      setState(() => _generatedDraftReply = reply);
+    }
   }
 
   Future<void> _showPlansSheetOnQuotaExceeded() async {
-    if (!mounted) return;
+    if (!_canPresentChatUi) return;
     final usage = context.read<UsageProvider>();
     // Refresh subscription data so the plans sheet is up-to-date
     usage.fetchSubscription();
-    if (await PaywallRouter.openVariant(context, source: 'chat_quota_exceeded')) return;
-    if (!mounted) return;
+    if (await PaywallRouter.openVariant(
+      context,
+      source: 'chat_quota_exceeded',
+      canPresent: () => _canPresentChatUi,
+    )) {
+      return;
+    }
+    if (!mounted || !_canPresentChatUi) {
+      _quotaSheetShown = false;
+      return;
+    }
     PlatformManager.instance.analytics.paywallOpened(
       'chat_quota_exceeded',
       currentPlan: usage.subscription?.subscription.plan.wireName ?? 'unknown',
     );
     final title = await plansSheetTitle(context);
-    if (!mounted) return;
+    if (!mounted || !_canPresentChatUi) {
+      _quotaSheetShown = false;
+      return;
+    }
     showOmiSheet<void>(
       context: context,
       title: title,
@@ -1538,6 +1747,7 @@ class _ChatMessageSlot extends StatelessWidget {
   const _ChatMessageSlot({
     super.key,
     required this.index,
+    required this.standalone,
     required this.sendMessage,
     required this.onAskOmi,
     required this.updateConversation,
@@ -1545,6 +1755,7 @@ class _ChatMessageSlot extends StatelessWidget {
   });
 
   final int index;
+  final bool standalone;
   final Function(String) sendMessage;
   final Function(String)? onAskOmi;
   final Function(ServerConversation) updateConversation;
@@ -1562,6 +1773,7 @@ class _ChatMessageSlot extends StatelessWidget {
     final last = index == provider.messages.length - 1;
     final messageBody = message.sender == MessageSender.ai
         ? AIMessage(
+            standalone: standalone,
             showTypingIndicator: provider.showTypingIndicator && last,
             showThinkingAfterText: provider.agentThinkingAfterText,
             message: message,
@@ -1575,7 +1787,28 @@ class _ChatMessageSlot extends StatelessWidget {
             replyFailure: provider.replyFailure(message),
             onRetry: provider.canRetryReply(message) ? () => onRetry(message) : null,
           )
-        : HumanMessage(message: message, onAskOmi: onAskOmi);
+        : HumanMessage(message: message, onAskOmi: onAskOmi, standalone: standalone);
+    final sender = provider.messageSenderApp(message.appId);
+    final content = standalone && message.sender == MessageSender.ai
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                spacing: OmiSpacing.xs,
+                children: [
+                  Text(
+                    sender?.getName() ?? 'Hollamuse Advisor',
+                    style: HmType.caption.copyWith(color: HmColors.methodologyInk, fontWeight: FontWeight.w600),
+                  ),
+                  if (!message.isEmpty)
+                    Text('· ${OmiDateFormat.of(context).time(message.createdAt.toLocal())}', style: HmType.caption),
+                ],
+              ),
+              const SizedBox(height: OmiSpacing.sm),
+              messageBody,
+            ],
+          )
+        : messageBody;
     return VisibilityDetector(
       key: _chatMessageVisibilityKey(message),
       onVisibilityChanged: (info) {
@@ -1586,7 +1819,7 @@ class _ChatMessageSlot extends StatelessWidget {
       child: Padding(
         key: _chatMessageRowKey(message),
         padding: EdgeInsets.only(bottom: index == 0 ? 16 : 0, top: last ? 8 : 16),
-        child: messageBody,
+        child: content,
       ),
     );
   }

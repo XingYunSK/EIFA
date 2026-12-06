@@ -24,7 +24,7 @@ class MicArbiter {
 /// Decorator gating an [IMicRecorderService] behind a shared [MicArbiter].
 /// Contention throws a [StateError], mirroring [MicRecorderService]'s existing
 /// "Recorder is recording" throw — but consistently across both stacks.
-class ArbitratedMic implements IMicRecorderService {
+class ArbitratedMic implements IMicRecorderService, ConfirmedMicStop {
   final IMicRecorderService _inner;
   final MicArbiter _arbiter;
   final String _owner;
@@ -96,6 +96,16 @@ class ArbitratedMic implements IMicRecorderService {
   void stop() {
     _inner.stop();
     _arbiter.release(_owner);
+  }
+
+  @override
+  Future<void> stopAndWait() async {
+    final inner = _inner;
+    if (inner is ConfirmedMicStop) {
+      await (inner as ConfirmedMicStop).stopAndWait();
+    } else {
+      stop();
+    }
   }
 
   @override

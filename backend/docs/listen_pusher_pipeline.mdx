@@ -353,6 +353,9 @@ DashScope cannot fetch the harness's private LAN storage URLs. Cloud storage
 deployments continue to use signed URLs for this path.
 The harness also reads the decoded recording directly when speaker matching
 or private-cloud chunk storage needs the WAV bytes.
+Local Qwen sync retries a retryable empty transcription once for the same
+audio interval. A second empty response retains the provider failure outcome
+and the interval remains eligible for recovery.
 
 Retained server-only `open_loop_extractions` never reach the conversation
 write codec as encoded blobs. When the row's protection level is unchanged,
@@ -8520,7 +8523,9 @@ content-revision transaction. Sync enrichment enrolls the durable enrichment
 outbox, waits 600 seconds after the last content append or smart merge, and
 rechecks the current row before any full notes/title/memory/task work. The
 shared outbox remains production/emulator-only; dev hosts keep local eager
-processing rather than writing the production outbox. The first pending instant bounds the wait to 3600 seconds even with continuous
+processing rather than writing the production outbox. The local dev harness
+also processes sync inline because it does not run an enrichment queue worker.
+The first pending instant bounds the wait to 3600 seconds even with continuous
 uploads. The existing rule-discard, live-in-progress, deletion, lease, account
 and revision fences still apply. Cheap server-minimum titles and episode
 attachment stay at intake.

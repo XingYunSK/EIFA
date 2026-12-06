@@ -29,6 +29,7 @@ import 'package:omi/utils/constants.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:provider/provider.dart';
 import 'package:omi/ui/ui.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 
 part 'transcript_playback_scroll.dart';
 part 'transcript_rows_viewport.dart';
@@ -37,6 +38,8 @@ part 'transcript_rows_viewport.dart';
 final List<Color> _speakerColors = speakerColors;
 
 typedef TranscriptSegmentBuilder = Widget Function(BuildContext context, TranscriptSegment segment, int index);
+typedef TranscriptSegmentDetailBuilder = Widget? Function(BuildContext context, TranscriptSegment segment);
+typedef TranscriptSegmentFooterBuilder = Widget? Function(BuildContext context, TranscriptSegment segment);
 
 class TranscriptWidget extends StatefulWidget {
   final List<TranscriptSegment> segments;
@@ -63,6 +66,9 @@ class TranscriptWidget extends StatefulWidget {
   final List<Widget> leadingItems;
   final List<String> leadingItemIds;
   final TranscriptSegmentBuilder? segmentBuilder;
+  final TranscriptSegmentDetailBuilder? detailBuilder;
+  final TranscriptSegmentFooterBuilder? footerBuilder;
+  final bool detailCardLayout;
 
   /// Counts render objects inspected by scroll geometry reporting in tests.
   @visibleForTesting
@@ -129,6 +135,9 @@ class TranscriptWidget extends StatefulWidget {
     this.leadingItems = const [],
     this.leadingItemIds = const [],
     this.segmentBuilder,
+    this.detailBuilder,
+    this.footerBuilder,
+    this.detailCardLayout = false,
     this.onScrollGeometryProbe,
     this.onScrollRevealProbe,
     this.onConfirmSpeakerLabel,
@@ -1281,9 +1290,16 @@ class _TranscriptWidgetState extends State<TranscriptWidget> {
         reject != null &&
         !isTagging &&
         askSegmentIds.contains(data.id);
+    final detail = widget.detailBuilder?.call(context, data);
+    final footer = widget.footerBuilder?.call(context, data);
     final isOmi = data.speakerId == omiSpeakerId && !data.isUser;
     final unnamed = !data.isUser && !isOmi && (person == null || person.name.trim().isEmpty);
-    final labelColor = data.isUser ? OmiColors.textPrimary : OmiColors.textTertiary;
+    final labelColor = widget.detailCardLayout
+        ? HmColors.text
+        : data.isUser
+            ? OmiColors.textPrimary
+            : OmiColors.textTertiary;
+    final transcriptTextColor = widget.detailCardLayout ? HmColors.text : OmiColors.textPrimary;
     final label = OmiType.footnote.copyWith(color: labelColor, fontWeight: FontWeight.w600, height: 1.3);
     final seek = widget.onSegmentTap;
     void play() {
@@ -1298,22 +1314,37 @@ class _TranscriptWidgetState extends State<TranscriptWidget> {
             ? OmiDuration.offset(data.start)
             : OmiDateFormat.of(context).time(startedAt.add(Duration(milliseconds: (data.start * 1000).round())));
 
-    final who = !startsTurn
+    final showSpeakerHeader = widget.detailCardLayout || startsTurn || detail != null;
+    final speakerName = names.forSegment(data, person: person);
+    final who = !showSpeakerHeader
         ? isTagging
             ? const Row(children: [OmiSpinner(size: OmiSpinnerSize.small)])
             : const SizedBox.shrink()
         : Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
+            crossAxisAlignment: widget.detailCardLayout ? CrossAxisAlignment.center : CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
+              if (widget.detailCardLayout) ...[
+                Container(
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: HmColors.recordingSelection, shape: BoxShape.circle),
+                  child: Text(
+                    speakerName.characters.isEmpty ? '•' : speakerName.characters.first.toUpperCase(),
+                    style: HmType.cardTitle.copyWith(color: HmColors.text),
+                  ),
+                ),
+                const SizedBox(width: OmiSpacing.sm),
+              ],
               Flexible(
                 child: _speakerTarget(
                   data,
                   Text(
-                    names.forSegment(data, person: person),
+                    speakerName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: label.copyWith(
+                    style: (widget.detailCardLayout ? HmType.cardTitle : label).copyWith(
                       decoration: unnamed ? TextDecoration.underline : null,
                       decorationStyle: TextDecorationStyle.dotted,
                       decorationColor: labelColor,
@@ -1329,12 +1360,15 @@ class _TranscriptWidgetState extends State<TranscriptWidget> {
                 const SizedBox(width: 8),
                 Text(
                   time,
-                  style: label.copyWith(
-                    fontWeight: FontWeight.w400,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+                  style: widget.detailCardLayout
+                      ? HmType.secondary
+                      : label.copyWith(
+                          fontWeight: FontWeight.w400,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                 ),
               ],
+              if (detail != null) ...[const SizedBox(width: 8), detail],
               if (isTagging) ...[const SizedBox(width: 6), const OmiSpinner(size: OmiSpinnerSize.small)],
             ],
           );
@@ -1348,7 +1382,7 @@ class _TranscriptWidgetState extends State<TranscriptWidget> {
           segmentIdx,
           data.isUser,
           style: OmiType.body.copyWith(
-            color: data.isUser || isCurrent ? OmiColors.textPrimary : OmiColors.textPrimary.withValues(alpha: 0.8),
+            color: data.isUser || isCurrent ? transcriptTextColor : transcriptTextColor.withValues(alpha: 0.8),
             letterSpacing: 0.0,
             height: 1.5,
           ),
@@ -1359,7 +1393,9 @@ class _TranscriptWidgetState extends State<TranscriptWidget> {
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 _getDecodedText(translation.text),
-                style: OmiType.subhead.copyWith(color: OmiColors.textSecondary, fontStyle: FontStyle.italic),
+                style: widget.detailCardLayout
+                    ? HmType.secondary.copyWith(fontStyle: FontStyle.italic)
+                    : OmiType.subhead.copyWith(color: OmiColors.textSecondary, fontStyle: FontStyle.italic),
                 textAlign: TextAlign.left,
               ),
             ),
@@ -1386,22 +1422,39 @@ class _TranscriptWidgetState extends State<TranscriptWidget> {
             ),
           );
 
-    // 8 above and below, plus the list's 4 between segments: the design's 20 between lines.
-    Widget line = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (startsTurn || isTagging) ...[who, const SizedBox(height: 3)],
-          words,
-          if (asksToConfirm)
-            Padding(
-              padding: const EdgeInsets.only(top: OmiSpacing.xxs),
-              child: SpeakerLikelyConfirm(name: person.name, onYes: () => confirm(data), onNot: () => reject(data)),
-            ),
+    final rowContent = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (showSpeakerHeader || isTagging) ...[who, const SizedBox(height: OmiSpacing.sm)],
+        words,
+        if (asksToConfirm)
+          Padding(
+            padding: const EdgeInsets.only(top: OmiSpacing.xxs),
+            child: SpeakerLikelyConfirm(name: person.name, onYes: () => confirm(data), onNot: () => reject(data)),
+          ),
+        if (footer != null) ...[
+          const SizedBox(height: OmiSpacing.md),
+          Divider(height: 1, color: HmColors.divider),
+          Padding(padding: const EdgeInsets.only(top: OmiSpacing.xs), child: footer),
         ],
-      ),
+      ],
     );
+    // The iOS recording reader uses a separate card per spoken segment, matching the reference
+    // screen while preserving the same name, seek, edit, selection, and playback actions.
+    Widget line = widget.detailCardLayout
+        ? Padding(
+            padding: const EdgeInsets.symmetric(vertical: OmiSpacing.xs),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: HmColors.card,
+                borderRadius: HmCard.radius,
+                border: Border.all(color: isCurrent ? HmColors.recordingLink : HmColors.divider),
+                boxShadow: HmColors.cardShadow,
+              ),
+              child: Padding(padding: const EdgeInsets.all(OmiSpacing.md), child: rowContent),
+            ),
+          )
+        : Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: rowContent);
     if (selected != null && toggle != null) {
       final isSelected = selected.contains(data.id);
       // The line's own targets (the name, the words) stand down: a tap anywhere toggles the check.
@@ -1442,7 +1495,7 @@ class _TranscriptWidgetState extends State<TranscriptWidget> {
         ),
       );
     }
-    if (isCurrent) {
+    if (isCurrent && !widget.detailCardLayout) {
       line = Semantics(
         selected: true,
         child: DecoratedBox(
@@ -1450,6 +1503,8 @@ class _TranscriptWidgetState extends State<TranscriptWidget> {
           child: KeyedSubtree(key: ValueKey('transcript_current_${data.id}'), child: line),
         ),
       );
+    } else if (isCurrent) {
+      line = Semantics(selected: true, child: line);
     }
     return Container(
       key: _segmentKeys[data.id],

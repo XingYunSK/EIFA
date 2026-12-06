@@ -6,7 +6,17 @@ from pydantic.json_schema import SkipJsonSchema
 from pydantic import BaseModel, Field, field_validator, model_serializer, model_validator
 
 MeetingType = Literal[
-    'interview', 'intro', 'sales', 'customer', 'one_on_one', 'team_sync', 'planning', 'demo', 'social', 'other'
+    'interview',
+    'investor',
+    'intro',
+    'sales',
+    'customer',
+    'one_on_one',
+    'team_sync',
+    'planning',
+    'demo',
+    'social',
+    'other',
 ]
 
 # Optional structured fields added for rich meeting notes are serialized only

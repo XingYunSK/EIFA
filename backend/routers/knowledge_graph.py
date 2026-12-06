@@ -1,5 +1,7 @@
 from utils.generated_compute import generated_compute_allowed, require_generated_compute, generated_compute_configured
 import importlib
+import logging
+import os
 import sys
 from enum import Enum
 
@@ -18,6 +20,7 @@ from utils.other import endpoints as auth
 from utils.subscription import is_trial_paywalled
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 Payload = Dict[str, Any]
 MemoryPayloads = List[Payload]
 RebuildKnowledgeGraph = Callable[[str, MemoryPayloads, str], Payload]
@@ -40,6 +43,30 @@ def _run_rebuild_knowledge_graph(uid: str, memories: MemoryPayloads, user_name: 
         RebuildKnowledgeGraph, getattr(_knowledge_graph_llm_module(), "rebuild_knowledge_graph")
     )
     return rebuild_knowledge_graph(uid, memories, user_name)
+
+
+def _run_canonical_graph_enrichment(uid: str) -> Payload:
+    """Fill missing graph assertions for one bounded page of canonical memories.
+
+    Canonical graph state is derived from memory items, so the legacy rebuild
+    worker cannot be used once an account has a canonical state head.  This
+    worker uses the same fenced apply ledger as normal promotion and leaves
+    existing assertions untouched.
+    """
+    from scripts.enrich_historical_memory_graph import run_enrichment
+
+    report = run_enrichment(
+        uid=uid,
+        firestore_project=(os.getenv("OMI_CUSTOMER_DATA_PROJECT") or os.getenv("GOOGLE_CLOUD_PROJECT") or ""),
+        limit=1,
+        apply=True,
+        confirm_uid=uid,
+        structured_only=False,
+        apply_limit=1,
+        db_client=get_firestore_client(),
+    )
+    logger.info("canonical_graph_enrichment uid=%s outcomes=%s", uid, report.get("outcomes", {}))
+    return report
 
 
 class LegacyGraphMutation(str, Enum):
@@ -139,6 +166,11 @@ class RebuildResponse(BaseModel):
     edges_count: int
 
 
+class CanonicalGraphEnrichmentResponse(BaseModel):
+    status: str
+    outcomes: Dict[str, int]
+
+
 class DeleteKnowledgeGraphResponse(BaseModel):
     status: str
 
@@ -215,6 +247,42 @@ def get_knowledge_graph(uid: str = Depends(auth.get_current_user_uid)):
     )
 
 
+class KnowledgeMemoryEvidence(BaseModel):
+    conversation_id: str
+    segment_ids: List[str] = Field(default_factory=list)
+
+
+class KnowledgeMemorySource(BaseModel):
+    id: str
+    content: str
+    evidence: List[KnowledgeMemoryEvidence]
+
+
+@router.get('/v1/knowledge-graph/memory-source/{memory_id}', tags=['knowledge_graph'],
+            response_model=KnowledgeMemorySource)
+def get_knowledge_memory_source(memory_id: str, uid: str = Depends(auth.get_current_user_uid)):
+    memory = MemoryService(db_client=get_firestore_client()).fetch(uid, memory_id)
+    sources: dict[str, list[str]] = {}
+    for evidence in memory.evidence:
+        if evidence.source_type != 'conversation' or evidence.redaction_status != 'active' or not evidence.source_id:
+            continue
+        segment_ids = sources.setdefault(evidence.source_id, [])
+        for quote in evidence.quote_refs:
+            segment_id = quote.get('segment_id')
+            if isinstance(segment_id, str) and segment_id and segment_id not in segment_ids:
+                segment_ids.append(segment_id)
+    if not memory.evidence and memory.conversation_id:
+        sources[memory.conversation_id] = []
+    return KnowledgeMemorySource(
+        id=memory.id,
+        content=memory.content,
+        evidence=[
+            KnowledgeMemoryEvidence(conversation_id=conversation_id, segment_ids=segment_ids)
+            for conversation_id, segment_ids in sources.items()
+        ],
+    )
+
+
 @router.get(
     '/v1/knowledge-graph/canonical',
     tags=['knowledge_graph'],
@@ -282,6 +350,31 @@ def rebuild_graph(
     # bails on the re-checked gate, would leave them with nothing.
     background_tasks.add_task(_rebuild_graph_task, uid, user_name)
     return RebuildResponse(status="rebuilding", nodes_count=0, edges_count=0)
+
+
+@router.post(
+    '/v1/knowledge-graph/enrich',
+    tags=['knowledge_graph'],
+    response_model=CanonicalGraphEnrichmentResponse,
+)
+async def enrich_canonical_knowledge_graph(
+    uid: str = Depends(with_rate_limit(auth.get_current_user_uid, "knowledge_graph:rebuild")),
+):
+    """Add one missing canonical graph assertion through the fenced memory ledger."""
+    require_generated_compute(uid, 'knowledge_graph')
+    graph_state = canonical_graph_service.probe_canonical_graph_state(uid)
+    if graph_state is canonical_graph_service.CanonicalGraphState.UNESTABLISHED:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail='canonical_graph_not_established')
+    if graph_state is canonical_graph_service.CanonicalGraphState.INDETERMINATE:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=CANONICAL_GRAPH_STATE_UNVERIFIED,
+        )
+    report = await run_blocking(db_executor, _run_canonical_graph_enrichment, uid)
+    outcomes = report.get("outcomes")
+    if not isinstance(outcomes, dict):
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail='canonical_graph_enrichment_invalid_result')
+    return CanonicalGraphEnrichmentResponse(status="completed", outcomes=outcomes)
 
 
 @router.post(

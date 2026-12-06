@@ -90,6 +90,7 @@ def implementation_digest(feature: str) -> str:
         'llm/working_observations.py',
         'llm/conversation_processing.py',
         'llm/conversation_notes_prompts.py',
+        'llm/notes_agent_prompt.py',
         'llm/notes_packet.py',
         'llm/action_item_v2.py',
         'llm/notes_output.py',

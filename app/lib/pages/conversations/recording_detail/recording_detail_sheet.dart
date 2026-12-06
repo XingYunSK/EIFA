@@ -178,11 +178,15 @@ class _RecordingDetailSheetState extends State<_RecordingDetailSheet> {
                   ),
                   const SizedBox(height: 32),
                   OmiButton.secondary(
-                    label: rec.isBusy ? l10n.syncStatusUploaded : l10n.processNow,
+                    label: rec.isBusy
+                        ? l10n.syncStatusUploaded
+                        : provider.isActivePhoneBatch(rec)
+                            ? (Localizations.localeOf(context).languageCode == 'zh' ? '结束录音后可处理' : 'Available after finishing')
+                            : l10n.processNow,
                     icon: Icons.cloud_upload_outlined,
-                    isLoading: rec.isBusy,
+                  isLoading: rec.isBusy,
                     expand: true,
-                    onPressed: rec.isBusy ? null : () => _handleTranscribe(provider, rec),
+                  onPressed: rec.isBusy || provider.isActivePhoneBatch(rec) ? null : () => _handleTranscribe(provider, rec),
                   ),
                   const SizedBox(height: OmiSpacing.lg),
                 ],
@@ -271,7 +275,8 @@ class _RecordingDetailSheetState extends State<_RecordingDetailSheet> {
       itemBuilder: (_) => [
         _menuItem('share', Icons.ios_share_rounded, context.l10n.shareRecording, Colors.white),
         _menuItem('info', Icons.info_outline_rounded, context.l10n.recordingInfo, Colors.white),
-        if (!rec.isBusy) _menuItem('delete', Icons.delete_outline_rounded, context.l10n.delete, OmiColors.danger),
+        if (!rec.isBusy && !provider.isActivePhoneBatch(rec))
+          _menuItem('delete', Icons.delete_outline_rounded, context.l10n.delete, OmiColors.danger),
       ],
     );
   }
@@ -309,7 +314,6 @@ class _RecordingDetailSheetState extends State<_RecordingDetailSheet> {
   }
 
   void _confirmDelete(BuildContext context, LocalRecordingsProvider provider, LocalRecording rec) async {
-    final navigator = Navigator.of(context);
     // The local file may be the only copy: always confirm, never "Don't ask again" (§4).
     final confirmed = await showOmiConfirm(
       context,
@@ -318,9 +322,14 @@ class _RecordingDetailSheetState extends State<_RecordingDetailSheet> {
       confirmLabel: context.l10n.delete,
       destructive: true,
     );
-    if (confirmed) {
-      navigator.pop();
-      provider.delete(rec);
+    if (!confirmed || !context.mounted) return;
+    final route = ModalRoute.of(context);
+    final deleted = await provider.delete(rec);
+    if (!context.mounted) return;
+    if (deleted) {
+      if (route?.isCurrent == true) Navigator.of(context).pop();
+    } else {
+      OmiFeedback.error(context, context.l10n.anErrorOccurredTryAgain);
     }
   }
 

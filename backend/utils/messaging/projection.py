@@ -57,10 +57,13 @@ class SurfaceRuntime:
 surface_runtime: ContextVar[SurfaceRuntime | None] = ContextVar('messaging_surface', default=None)
 
 
-def project_runtime_tools(runtime, core, device, entitled, device_names):
+def project_runtime_tools(runtime, core, device, entitled, device_names, *, allowed_names=None):
+    surface_tools = (*runtime.tools, *device)
+    if allowed_names is not None:
+        surface_tools = tuple(tool for tool in surface_tools if tool.name in allowed_names)
     return ToolProjection.build(
         core,
-        (*runtime.tools, *device),
+        surface_tools,
         entitled,
         device_names=device_names,
         live_devices=runtime.surface == 'app',

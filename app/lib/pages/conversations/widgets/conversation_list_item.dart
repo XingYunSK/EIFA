@@ -3,6 +3,7 @@ import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
 
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
@@ -14,6 +15,12 @@ import 'package:omi/pages/episodes/episode_page.dart';
 import 'package:omi/providers/episode_provider.dart';
 import 'package:omi/pages/conversation_detail/conversation_detail_provider.dart';
 import 'package:omi/pages/conversation_detail/page.dart';
+import 'package:omi/pages/conversation_detail/recording_highlight.dart';
+import 'package:omi/pages/conversation_detail/recording_meeting_type.dart';
+import 'package:omi/pages/es100/health_cards.dart';
+import 'package:omi/pages/es100/health_charts.dart';
+import 'package:omi/pages/es100/health_page.dart';
+import 'package:omi/services/es100/health.dart';
 import 'package:omi/widgets/conversation_bottom_bar.dart' show ConversationTab;
 import 'package:omi/pages/conversations/conversation_action_analytics.dart';
 import 'package:omi/pages/conversations/conversation_actions.dart';
@@ -106,6 +113,9 @@ class ConversationListItem extends StatefulWidget {
   /// Closed episode projection, drawn by the same conversation row widget.
   final Episode? homeEpisode;
   final bool openEpisodeFromSearch;
+  final bool showSummary;
+  final List<ServerConversation> es100Chapters;
+  final Es100HealthController? health;
 
   const ConversationListItem({
     super.key,
@@ -120,6 +130,9 @@ class ConversationListItem extends StatefulWidget {
     this.fillingSeconds,
     this.homeEpisode,
     this.openEpisodeFromSearch = true,
+    this.showSummary = false,
+    this.es100Chapters = const [],
+    this.health,
   });
 
   @override
@@ -130,9 +143,14 @@ class _ConversationListItemState extends State<ConversationListItem> {
   Timer? _conversationNewStatusResetTimer;
   bool isNew = false;
   bool _reprocessing = false;
+  Future<ServerConversation?>? _highlightDetail;
 
   int _visualSignature(ServerConversation conversation) => Object.hashAll([
         conversation.structured.title,
+        if (widget.showSummary) conversation.structured.overview,
+        if (widget.showSummary && conversation.structured.isHighlight)
+          selectRecordingHighlight(conversation)?.segment.text,
+        if (widget.showSummary) Object.hashAll(conversation.structured.participants.map((person) => person.name)),
         conversation.structured.emoji,
         conversation.structured.category,
         conversation.status,
@@ -140,7 +158,7 @@ class _ConversationListItemState extends State<ConversationListItem> {
         conversation.starred,
         conversation.folderId,
         conversation.visibility,
-        conversation.startedAt,
+        conversation.occurredAt,
         conversation.finishedAt,
         conversation.photos.length,
         conversation.transcriptSegments.length,
@@ -151,18 +169,40 @@ class _ConversationListItemState extends State<ConversationListItem> {
         conversation.processingDeferred,
         widget.fillingSeconds,
         widget.homeEpisode?.members.length,
+        widget.es100Chapters.length,
       ]);
 
   @override
   void initState() {
     super.initState();
     _offerAtCapIfLocked();
+    _loadHighlightDetail();
   }
 
   @override
   void didUpdateWidget(covariant ConversationListItem oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!oldWidget.conversation.isLocked) _offerAtCapIfLocked();
+    if (oldWidget.showSummary != widget.showSummary ||
+        oldWidget.conversation.id != widget.conversation.id ||
+        oldWidget.conversation.status != widget.conversation.status ||
+        oldWidget.conversation.isLocked != widget.conversation.isLocked ||
+        oldWidget.conversation.discarded != widget.conversation.discarded ||
+        oldWidget.conversation.transcriptSegments.isEmpty != widget.conversation.transcriptSegments.isEmpty ||
+        oldWidget.conversation.structured.isHighlight != widget.conversation.structured.isHighlight) {
+      _loadHighlightDetail();
+    }
+  }
+
+  void _loadHighlightDetail() {
+    final conversation = widget.conversation;
+    _highlightDetail = widget.showSummary &&
+            !conversation.isLocked &&
+            !conversation.discarded &&
+            conversation.structured.isHighlight &&
+            conversation.transcriptSegments.isEmpty
+        ? getConversationById(conversation.id)
+        : null;
   }
 
   /// The free allowance locked a conversation the reader can see: the cap offer, once.
@@ -303,6 +343,8 @@ class _ConversationListItemState extends State<ConversationListItem> {
         initialTab: seek != null ? ConversationTab.transcript : null,
         initialSeekStart: seek?.start,
         initialSeekEnd: seek?.end,
+        health: widget.health,
+        es100Chapters: widget.es100Chapters,
       ),
     );
     var result = await resultFuture;
@@ -468,7 +510,8 @@ class _ConversationListItemState extends State<ConversationListItem> {
                             borderRadius: OmiRadius.xlAll,
                             boxShadow: PlatformService.isIOS && !isSelected ? HmColors.cardShadow : null,
                             border: isSelected
-                                ? Border.all(color: PlatformService.isIOS ? HmColors.primary : OmiColors.accent, width: 2)
+                                ? Border.all(
+                                    color: PlatformService.isIOS ? HmColors.primary : OmiColors.accent, width: 2)
                                 : (isSelectionMode && !isEligible)
                                     ? Border.all(color: OmiColors.border, width: 1)
                                     : null,
@@ -495,17 +538,20 @@ class _ConversationListItemState extends State<ConversationListItem> {
   /// A row inside a [LockedConversationRun] takes its outer spacing from the run.
   EdgeInsets get _cardPadding {
     if (widget.inLockedRun || widget.embedded) return EdgeInsets.zero;
+    if (widget.showSummary) return const EdgeInsets.only(top: OmiSpacing.sm, bottom: OmiSpacing.xs);
     final side = widget.isFromOnboarding ? 0.0 : 16.0;
     return EdgeInsets.only(top: 8, left: side, right: side);
   }
 
-  static TextStyle get _metaStyle => TextStyle(color: OmiColors.textTertiary, fontSize: 14);
+  static TextStyle get _metaStyle => OmiType.footnote.copyWith(color: OmiColors.textTertiary);
   static const _metaSeparator = ' • ';
 
   Widget _buildCardContent(BuildContext context, Future<void> Function() onTap) {
     final content = Padding(
       padding: const EdgeInsetsDirectional.symmetric(horizontal: 14, vertical: 14),
-      child: _buildMobileLayout(context),
+      child: widget.showSummary && !widget.conversation.isLocked && !widget.conversation.discarded
+          ? _buildTimelineCard(context)
+          : _buildMobileLayout(context),
     );
     // A run frosts its rows together under one action.
     if (!widget.conversation.isLocked || widget.inLockedRun) return content;
@@ -517,13 +563,166 @@ class _ConversationListItemState extends State<ConversationListItem> {
     );
   }
 
+  Widget _buildTimelineCard(BuildContext context) {
+    final conversation = widget.conversation;
+    final notes = conversation.structured;
+    final health = widget.health;
+    final heart = health?.samplesDuring(conversation, Es100HealthMetric.heart) ?? const <Es100HealthSample>[];
+    final peak = heart.isEmpty ? null : heart.reduce((a, b) => a.value >= b.value ? a : b);
+    final latestHeart = heart.lastOrNull;
+    final mood = health?.samplesDuring(conversation, Es100HealthMetric.mood).lastOrNull;
+    final origin = conversation.startedAt;
+    final color = notes.isHighlight || conversation.starred ? HmColors.warning : HmColors.steps;
+    final location = conversation.geolocation?.address?.decodeString.trim();
+    final participants = notes.participants.map((person) => person.name).whereType<String>().toSet().join(' · ');
+    final meeting = recordingMeetingType(context, notes.meetingType);
+    final start = conversation.es100RecordingStart ?? conversation.occurredAt;
+    final end = widget.es100Chapters.lastOrNull?.finishedAt ?? conversation.finishedAt;
+    final seconds = end?.difference(start).inSeconds ?? conversation.getDurationInSeconds();
+    final duration = seconds > 0 ? OmiDuration.compact(seconds, context.l10n) : '';
+    final overview = notes.overview.trim();
+    String? highlightFor(ServerConversation source) => notes.isHighlight
+        ? selectRecordingHighlight(source,
+                preferredOffset:
+                    peak == null || origin == null ? null : peak.timestamp - origin.millisecondsSinceEpoch / 1000)
+            ?.segment
+            .text
+            .trim()
+        : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: Text(conversationRowTitle(context, conversation), style: HmType.cardTitle)),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: OmiSpacing.sm),
+              child: Icon(
+                conversation.starred ? Icons.star_rounded : Icons.star_outline_rounded,
+                color: conversation.starred ? HmColors.warning : HmColors.textTertiary,
+                semanticLabel: conversation.starred ? context.l10n.starred : null,
+              ),
+            ),
+          ],
+        ),
+        if (latestHeart != null || mood != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: OmiSpacing.sm),
+            child: Row(
+              children: [
+                Expanded(
+                    child: Wrap(
+                  spacing: OmiSpacing.sm,
+                  runSpacing: OmiSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (latestHeart != null)
+                      Semantics(
+                        label: context.l10n.es100LatestHeartRate,
+                        value: '${latestHeart.value}',
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.favorite_rounded, size: 12, color: color),
+                            const SizedBox(width: OmiSpacing.xxs),
+                            Text('${latestHeart.value}', style: HmType.caption.copyWith(color: color)),
+                          ],
+                        ),
+                      ),
+                    if (mood != null)
+                      DecoratedBox(
+                        decoration:
+                            BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: OmiRadius.pillAll),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.sm, vertical: OmiSpacing.xxs),
+                          child: Text(es100MoodLabel(context, mood.value),
+                              style: HmType.caption.copyWith(color: HmColors.text)),
+                        ),
+                      ),
+                  ],
+                )),
+                if (heart.length > 1)
+                  ExcludeSemantics(
+                    child: CustomPaint(
+                      size: const Size(54, 20),
+                      painter: HmTrendPainter(
+                        samples: heart,
+                        color: color,
+                        start: heart.first.timestamp,
+                        end: heart.last.timestamp,
+                        gapSeconds: Duration.secondsPerMinute,
+                        drawBaseline: false,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.only(top: OmiSpacing.xs),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  [
+                    if (meeting != null) meeting,
+                    if (location != null && location.isNotEmpty) location,
+                    if (participants.isNotEmpty) participants,
+                    if (widget.es100Chapters.length > 1) context.l10n.episodePartsCount(widget.es100Chapters.length),
+                  ].join(' · '),
+                  style: HmType.caption,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (duration.isNotEmpty) Text(duration, style: HmType.caption),
+            ],
+          ),
+        ),
+        if (overview.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: OmiSpacing.xs),
+            child: MarkdownBody(
+              data: overview.characters.take(160).toString(),
+              styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
+                p: HmType.secondary,
+                h1: HmType.secondary,
+                h2: HmType.secondary,
+                h3: HmType.secondary,
+              ),
+            ),
+          ),
+        if (_highlightDetail case final detail?)
+          FutureBuilder<ServerConversation?>(
+            key: ValueKey(conversation.id),
+            future: detail,
+            builder: (context, snapshot) {
+              final source = snapshot.data;
+              return _highlightQuote(source == null ? null : highlightFor(source));
+            },
+          )
+        else
+          _highlightQuote(highlightFor(conversation)),
+      ],
+    );
+  }
+
+  Widget _highlightQuote(String? highlight) {
+    if (highlight == null || highlight.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: OmiSpacing.xs),
+      child: Text('“$highlight”', style: HmType.caption, maxLines: 2, overflow: TextOverflow.ellipsis),
+    );
+  }
+
   /// Time and length, with the New badge beside them (hub audit #16) and the star.
   Widget _buildMetaRow(BuildContext context) {
     final duration = _getConversationDuration(context);
     return Row(
       children: [
         Text(
-          OmiDateFormat.of(context).time(widget.conversation.startedAt ?? widget.conversation.createdAt),
+          OmiDateFormat.of(context).time(widget.conversation.occurredAt),
           style: _metaStyle,
           maxLines: 1,
         ),
@@ -579,6 +778,11 @@ class _ConversationListItemState extends State<ConversationListItem> {
     final discarded = widget.conversation.discarded && !widget.conversation.isFoldedNoise;
     final discardedSnippet =
         discarded || widget.conversation.processingDeferred ? conversationSnippet(widget.conversation) : '';
+    final showSummary = widget.showSummary && !widget.conversation.isLocked && !discarded;
+    final summary = showSummary ? widget.conversation.structured.overview.trim() : '';
+    final participants = showSummary
+        ? widget.conversation.structured.participants.map((person) => person.name).whereType<String>().toSet()
+        : const <String>{};
     return Stack(
       children: [
         Column(
@@ -596,7 +800,7 @@ class _ConversationListItemState extends State<ConversationListItem> {
                     alignment: Alignment.center,
                     child: Text(
                       widget.conversation.structured.getEmoji(),
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+                      style: OmiType.title3.copyWith(fontWeight: FontWeight.w500),
                     ),
                   ),
                 if (!discarded) const SizedBox(width: 12),
@@ -621,6 +825,17 @@ class _ConversationListItemState extends State<ConversationListItem> {
                       ],
                       const SizedBox(height: 3),
                       _buildMetaRow(context),
+                      if (participants.isNotEmpty)
+                        Text(participants.join(' · '), style: _metaStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      if (summary.isNotEmpty) ...[
+                        const SizedBox(height: OmiSpacing.xs),
+                        Text(
+                          summary,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: OmiType.footnote.copyWith(color: OmiColors.textSecondary),
+                        ),
+                      ],
                       if (widget.conversation.processingDeferred) const ProcessingDeferredMarker(),
                       OnDeviceProvenanceChip(conversationId: widget.conversation.id),
                       if (widget.conversation.showsSummaryRetry) ...[
@@ -942,7 +1157,7 @@ class _MergingIndicatorState extends State<MergingIndicator> with SingleTickerPr
           const SizedBox(width: 8),
           Text(
             context.l10n.mergingStatus,
-            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+            style: OmiType.footnote.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
           ),
         ],
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:omi/backend/schema/transcript_segment.dart';
 import 'package:omi/ui/ui.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 
 /// Quiet provenance for one summary section: a heading-row control that lists the section's
@@ -10,6 +11,9 @@ class ConversationSectionSourcesButton extends StatelessWidget {
   final List<String> sourceIDs;
   final List<TranscriptSegment> transcriptSegments;
   final ValueChanged<String> onOpenSource;
+  final DateTime? recordingStart;
+  final bool showTime;
+  final bool textButton;
 
   const ConversationSectionSourcesButton({
     super.key,
@@ -17,6 +21,9 @@ class ConversationSectionSourcesButton extends StatelessWidget {
     required this.sourceIDs,
     required this.transcriptSegments,
     required this.onOpenSource,
+    this.recordingStart,
+    this.showTime = false,
+    this.textButton = false,
   });
 
   /// The cited segments that exist in the loaded transcript, deduplicated in citation order.
@@ -27,7 +34,8 @@ class ConversationSectionSourcesButton extends StatelessWidget {
         .where((id) => id.isNotEmpty)
         .map((id) => segments[id])
         .whereType<TranscriptSegment>()
-        .where((segment) => segment.start.isFinite && segment.start >= 0)
+        .where((segment) =>
+            segment.start.isFinite && segment.start >= 0 && segment.end.isFinite && segment.end > segment.start)
         .toList();
   }
 
@@ -35,12 +43,12 @@ class ConversationSectionSourcesButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final sources = resolve(sourceIDs, transcriptSegments);
     if (sources.isEmpty) return const SizedBox.shrink();
-    return OmiIconButton(
-      key: const ValueKey('section-sources'),
-      icon: const Icon(Icons.graphic_eq_rounded, size: 18),
-      label: context.l10n.quoteShowSources,
-      color: OmiColors.textTertiary,
-      onPressed: () => showOmiSheet<void>(
+    void open() {
+      if (textButton && sources.length == 1) {
+        onOpenSource(sources.single.id);
+        return;
+      }
+      showOmiSheet<void>(
         context: context,
         title: heading.trim().isEmpty ? null : heading.trim(),
         builder: (sheetContext) => _SectionSourcesList(
@@ -50,7 +58,29 @@ class ConversationSectionSourcesButton extends StatelessWidget {
             onOpenSource(id);
           },
         ),
-      ),
+      );
+    }
+
+    if (textButton) {
+      final zh = Localizations.localeOf(context).languageCode == 'zh';
+      final start = sources.first.start;
+      final time = recordingStart == null
+          ? OmiDuration.offset(start)
+          : OmiDateFormat.of(context)
+              .time(recordingStart!.toLocal().add(Duration(milliseconds: (start * 1000).round())));
+      final label = zh ? '听原声' : 'Play original';
+      return TextButton(
+        onPressed: open,
+        child: Text(showTime && sources.length == 1 ? '$label $time ↗' : label,
+            style: HmType.secondary.copyWith(color: HmColors.recordingLink, fontWeight: FontWeight.w600)),
+      );
+    }
+    return OmiIconButton(
+      key: const ValueKey('section-sources'),
+      icon: const Icon(Icons.graphic_eq_rounded, size: 18),
+      label: context.l10n.quoteShowSources,
+      color: OmiColors.textTertiary,
+      onPressed: open,
     );
   }
 }

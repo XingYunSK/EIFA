@@ -25,6 +25,7 @@ from database import redis_db
 from database.fsr_read_cache import forget_request_reads, memo
 from config.stt_cap_dispatch import offline_admission_enabled as enabled
 from utils.sync.files import get_timestamp_from_path
+from utils.sync import es100_recording
 from utils.executors import db_executor, storage_executor, run_blocking
 from database._client import get_data_plane_firestore_client as get_firestore_client
 from database.legal_holds import external_write_fence
@@ -63,6 +64,8 @@ def capture_identity(path: str, metadata: dict[str, Any]) -> str:
     }
     if metadata.get('origin') == 'live':
         partition.update({key: metadata.get(key) for key in ('origin', 'recording_session_id', 'channel')})
+    if metadata.get(es100_recording.FIELD):
+        partition[es100_recording.FIELD] = metadata[es100_recording.FIELD]
     digest = hashlib.sha256(json.dumps(partition, sort_keys=True).encode())
     with open(path, 'rb') as source:
         while chunk := source.read(AUDIO_CHUNK_BYTES):
@@ -582,12 +585,15 @@ async def hold_capture_if_exhausted(
         admission['reason'] = allowance.reason
     for path in paths:
         receipt: dict = {}
+        timestamp = get_timestamp_from_path(path)
+        origin = es100_recording.from_wav_path(path, timestamp) if source == ConversationSource.es100 else None
         await _hold_capture(
             uid,
             path,
             {
                 **context,
-                'timestamp': get_timestamp_from_path(path),
+                'timestamp': timestamp,
+                **({es100_recording.FIELD: origin.id, es100_recording.START_FIELD: origin.start} if origin else {}),
                 'source': getattr(source, 'value', source),
                 'origin': 'sync',
                 'full_capture': True,
