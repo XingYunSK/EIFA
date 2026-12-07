@@ -4,6 +4,7 @@ import 'package:omi/backend/http/api_result.dart';
 import 'dart:async';
 
 import 'package:omi/services/onboarding_sync_runtime.dart';
+import 'package:omi/services/wals/recording_transfer_coordinator.dart';
 import 'onboarding_step_telemetry.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:flutter/foundation.dart';
@@ -611,7 +612,14 @@ class _OnboardingWrapperState extends State<OnboardingWrapper> with TickerProvid
       AiConsentWidget(
         onAgree: () async {
           if (!mounted) return;
-          SharedPreferencesUtil().aiConsentGiven = true;
+          final prefs = SharedPreferencesUtil();
+          final owner = FirebaseAuth.instance.currentUser?.uid;
+          if (owner == null || !await prefs.recordAiConsent(owner)) {
+            if (context.mounted) OmiFeedback.error(context, context.l10n.failedTryAgain);
+            return;
+          }
+          if (!context.mounted || FirebaseAuth.instance.currentUser?.uid != owner) return;
+          unawaited(RecordingTransferCoordinator.instance.wake(WakeTrigger.userRetry));
           PlatformManager.instance.analytics.onboardingStepCompleted('AI Consent');
           // If the server says this user already completed onboarding, jump
           // straight to home — their first-time onboarding ran in a previous

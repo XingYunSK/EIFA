@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import 'package:omi/backend/preferences.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/backend/schema/geolocation.dart';
 import 'package:omi/backend/schema/message_event.dart';
@@ -218,7 +219,15 @@ class TranscriptSegmentSocketService implements IPureSocketListener {
     _listeners.remove(context.hashCode);
   }
 
+  String? _consentedOwner;
+
+  bool get _maySend =>
+      !AppBrand.chinaRelease ||
+      (SharedPreferencesUtil().allowsAiProcessing && SharedPreferencesUtil().uid == _consentedOwner);
+
   Future start() async {
+    _consentedOwner ??= SharedPreferencesUtil().uid;
+    if (!_maySend) return;
     bool ok = await _socket.connect();
     if (!ok) {
       Logger.debug("Can not connect to websocket");
@@ -250,6 +259,7 @@ class TranscriptSegmentSocketService implements IPureSocketListener {
   }
 
   Future send(dynamic message) async {
+    if (!_maySend) return;
     final List<int>? audioFrame = message is List<int> ? message : null;
     final connectedOnEntry = audioFrame != null && _socket.status == PureSocketStatus.connected;
     _socket.send(message);
@@ -262,6 +272,7 @@ class TranscriptSegmentSocketService implements IPureSocketListener {
   /// S1 optional source unit. WebSocket ordering binds this control record to
   /// exactly the next binary frame; the server verifies its byte digest.
   void sendEvidenceFrame(WalFrame frame) {
+    if (!_maySend) return;
     final root = frame.captureRoot;
     final ordinal = frame.sourceFramePosition;
     final epoch = frame.sourceClockEpoch;
@@ -285,7 +296,7 @@ class TranscriptSegmentSocketService implements IPureSocketListener {
   }
 
   Future sendText(String message) async {
-    _socket.send(message);
+    if (_maySend) _socket.send(message);
     return;
   }
 

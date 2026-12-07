@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import 'package:omi/backend/http/api/users.dart';
+import 'package:omi/branding/app_brand.dart';
+import 'package:omi/services/auth_service.dart';
 import 'package:omi/core/app_shell.dart';
 import 'package:omi/pages/settings/data_export.dart';
 import 'package:omi/pages/settings/widgets/leave_flow_widgets.dart';
@@ -327,6 +329,8 @@ class _DeleteConfirmStepState extends State<_DeleteConfirmStep> {
     final details = _flow.detailsText;
 
     try {
+      if (AppBrand.chinaRelease) await AuthService.instance.revokeAppleAuthorizationForDeletion();
+      if (!mounted) return;
       final ok = await deleteAccount(reason: _flow.reason, reasonDetails: details);
       if (!mounted) return;
       if (!ok) {

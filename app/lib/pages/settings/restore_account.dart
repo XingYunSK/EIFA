@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:omi/backend/http/api/account_deletion.dart';
 import 'package:omi/backend/http/api_result.dart';
+import 'package:omi/branding/app_brand.dart';
+import 'package:omi/services/auth_service.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/auth/finish_account_deletion.dart';
@@ -38,6 +40,10 @@ class _RestoreAccountState extends State<RestoreAccount> {
       _restoring = restoring;
     });
     try {
+      if (AppBrand.chinaRelease && !restoring && widget.finish == null) {
+        await AuthService.instance.revokeAppleAuthorizationForDeletion();
+        if (!mounted) return;
+      }
       final result = restoring
           ? await (widget.restore ?? const AccountDeletionApi().restore)()
           : await (widget.finish ?? const AccountDeletionApi().finishDeleting)();

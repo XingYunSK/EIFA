@@ -23,7 +23,12 @@ class Es100AutomaticSync {
   String? _recordingDevice;
   int _recordingRevision = 0;
 
-  bool get _active => !_disposed && _foreground && owner.isNotEmpty && SharedPreferencesUtil().uid == owner;
+  bool get _active =>
+      !_disposed &&
+      _foreground &&
+      owner.isNotEmpty &&
+      SharedPreferencesUtil().uid == owner &&
+      SharedPreferencesUtil().allowsAiProcessing;
 
   Future<void> start({required bool foreground}) async {
     _events = es100Events.listen(_onEvent);

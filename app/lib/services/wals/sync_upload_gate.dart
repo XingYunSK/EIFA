@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:omi/backend/http/api/conversations.dart';
 import 'package:omi/backend/http/api/users.dart';
 import 'package:omi/backend/http/shared.dart';
+import 'package:omi/backend/preferences.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/backend/schema/geolocation.dart';
 import 'package:omi/services/account_cutover/account_cutover_runtime.dart';
 import 'package:omi/services/telemetry/client_telemetry.dart';
@@ -116,6 +118,7 @@ class SyncUploadGate {
   /// Reconciles a previously confirmed fair-use restriction with the server.
   /// Returns whether uploads are currently allowed after all cooldowns.
   Future<bool> prepareToUpload() async {
+    if (!SharedPreferencesUtil().allowsAiProcessing) return false;
     if (_limiter.hasPersistedFairUseState) {
       await reconcileFairUseStatus();
     }
@@ -167,8 +170,13 @@ class SyncUploadGate {
     Geolocation? geolocation,
     String telemetrySource = 'unknown',
   }) async {
+    final prefs = SharedPreferencesUtil();
+    final owner = prefs.uid;
     await _uploadMutex.acquire();
     try {
+      if (AppBrand.chinaRelease && (!prefs.allowsAiProcessing || prefs.uid != owner)) {
+        throw const SyncAiConsentRequiredException();
+      }
       if (!AccountCutoverRuntime.instance.allowsOfflineQueueUpload) {
         throw const SyncOfflineQueueQuarantinedException();
       }
@@ -195,6 +203,9 @@ class SyncUploadGate {
       final attemptId = _attemptIdFactory();
       final startedAt = _clock();
       final totalBytes = await RecordingUploadTelemetry.totalBytes(files);
+      if (AppBrand.chinaRelease && (!prefs.allowsAiProcessing || prefs.uid != owner)) {
+        throw const SyncAiConsentRequiredException();
+      }
       _emitTelemetry(
         RecordingUploadTelemetry.startedEvent,
         RecordingUploadTelemetry.startedPayload(
@@ -526,8 +537,16 @@ class RecordingUploadTelemetry {
       };
 }
 
-/// Raised when the server cutover control quarantines legacy offline uploads.
-class SyncOfflineQueueQuarantinedException implements Exception {
+/// The upload can be retried without consuming the recording retry budget.
+sealed class SyncOfflineQueueDeferredException implements Exception {
+  const SyncOfflineQueueDeferredException();
+}
+
+class SyncAiConsentRequiredException extends SyncOfflineQueueDeferredException {
+  const SyncAiConsentRequiredException();
+}
+
+class SyncOfflineQueueQuarantinedException extends SyncOfflineQueueDeferredException {
   const SyncOfflineQueueQuarantinedException();
 
   @override

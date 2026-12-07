@@ -269,6 +269,24 @@ class AuthService {
     return digest.toString();
   }
 
+  /// Obtain a fresh code for the signed-in Apple account before deleting it.
+  Future<void> revokeAppleAuthorizationForDeletion() async {
+    final auth = FirebaseAuth.instance;
+    final user = auth.currentUser;
+    if (user == null) throw StateError('Account deletion requires an authenticated user');
+    final apple = user.providerData.where((provider) => provider.providerId == 'apple.com').firstOrNull;
+    if (apple == null) return;
+
+    final credential = await SignInWithApple.getAppleIDCredential(scopes: []);
+    if (auth.currentUser?.uid != user.uid ||
+        credential.userIdentifier != apple.uid ||
+        credential.authorizationCode.isEmpty) {
+      throw StateError('Apple authorization belongs to a different account');
+    }
+    await auth.revokeTokenWithAuthorizationCode(credential.authorizationCode);
+    if (auth.currentUser?.uid != user.uid) throw StateError('Account changed during deletion');
+  }
+
   Future<UserCredential?> signInWithAppleMobile() async {
     try {
       // Sign out the current user first

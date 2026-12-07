@@ -1,7 +1,7 @@
 /* Hollamuse system permission explanations (Simplified Chinese). */
 "NSBluetoothAlwaysUsageDescription" = "Hollamuse 使用蓝牙连接录音设备，将设备录音传到手机，并读取设备电量等状态。";
 "NSBluetoothPeripheralUsageDescription" = "Hollamuse 使用蓝牙连接录音设备，将设备录音传到手机，并读取设备电量等状态。";
-"NSMicrophoneUsageDescription" = "Hollamuse 使用麦克风录制对话、采集声音样本和接收语音输入，以便转录和整理内容。";
+"NSMicrophoneUsageDescription" = "Hollamuse 使用麦克风录制对话、采集声音样本和接收聊天语音。经你同意，录音可用于转写和生成摘要。";
 "NSSpeechRecognitionUsageDescription" = "Hollamuse 使用语音识别在设备上将语音转为文字。";
 "NSCalendarsUsageDescription" = "Hollamuse 需要访问日历，以便查看和编辑你选择的日程。";
 "NSCalendarsFullAccessUsageDescription" = "Hollamuse 需要访问日历，以便查看和编辑你选择的日程。";

@@ -75,7 +75,12 @@ class _MobileAppState extends State<MobileApp> {
                 Navigator.of(context).pushAndRemoveUntil(omiPageRoute(builder: (_) => const AppShell()), (_) => false),
             onRestored: () {
               unawaited(AccountCutoverRuntime.instance.refresh());
-              Navigator.of(context).pushAndRemoveUntil(omiPageRoute(builder: (_) => const AppShell()), (_) => false);
+              Navigator.of(context).pushAndRemoveUntil(
+                omiPageRoute(
+                    builder: (_) =>
+                        SharedPreferencesUtil().aiConsentGiven ? const AppShell() : const OnboardingWrapper()),
+                (_) => false,
+              );
             },
             productBuilder: (context) => AccountCutoverBlockingGate(
               unavailableBuilder: localDev ? _localDevConnectionEntry : null,

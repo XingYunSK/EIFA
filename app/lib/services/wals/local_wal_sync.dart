@@ -1547,7 +1547,9 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
                       wal.filePath!.split('/').last),
         )
         .singleOrNull;
-    if (target == null || isActivePhoneBatchWal(target) || target.isSyncing ||
+    if (target == null ||
+        isActivePhoneBatchWal(target) ||
+        target.isSyncing ||
         target.status == WalStatus.uploaded ||
         !_deletingWals.add(target)) {
       return false;
@@ -2357,11 +2359,15 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
         await _saveWalsToFile(generation);
         _notifyUpdated(generation);
         break;
-      } on SyncOfflineQueueQuarantinedException {
-        // Cutover fence: leave WALs retryable and skip quietly until control allows drain.
-        DebugLogManager.logEvent('local_upload_cutover_quarantined', {
-          'batchWalIds': batchWals.map((w) => w.id).toList(),
-        });
+      } on SyncOfflineQueueDeferredException catch (error) {
+        // Leave WALs retryable until the upload gate admits them.
+        DebugLogManager.logEvent(
+            error is SyncAiConsentRequiredException
+                ? 'local_upload_consent_required'
+                : 'local_upload_cutover_quarantined',
+            {
+              'batchWalIds': batchWals.map((w) => w.id).toList(),
+            });
         for (final wal in batchWals) {
           wal.isSyncing = false;
           wal.syncStartedAt = null;
@@ -2658,8 +2664,11 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
       _notifyUpdated(generation);
       if (walToSync.holdForUser) rethrow;
       return resp;
-    } on SyncOfflineQueueQuarantinedException {
-      DebugLogManager.logEvent('single_wal_cutover_quarantined', {'walId': wal.id});
+    } on SyncOfflineQueueDeferredException catch (error) {
+      DebugLogManager.logEvent(
+        error is SyncAiConsentRequiredException ? 'single_wal_consent_required' : 'single_wal_cutover_quarantined',
+        {'walId': wal.id},
+      );
       walToSync.isSyncing = false;
       walToSync.syncStartedAt = null;
       walToSync.syncEtaSeconds = null;

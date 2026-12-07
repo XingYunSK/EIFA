@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:http/http.dart' as http;
 
+import 'package:omi/backend/preferences.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/backend/http/shared.dart';
 import 'package:omi/backend/schema/gen/messages_wire.g.dart' as wire;
 import 'package:omi/backend/schema/message.dart';
@@ -282,6 +284,9 @@ Stream<ServerMessageChunk> sendMessageStreamServer(
   ApiStreamingSeams? seams,
   Future<void>? cancelSignal,
 }) async* {
+  final prefs = SharedPreferencesUtil();
+  final owner = prefs.uid;
+  if (!prefs.allowsAiProcessing) throw StateError('AI consent required');
   var url = '${Env.apiBaseUrl}v2/messages?app_id=$appId';
   if (appId == null || appId.isEmpty || appId == 'null' || appId == 'no_selected') {
     url = '${Env.apiBaseUrl}v2/messages';
@@ -307,6 +312,9 @@ Stream<ServerMessageChunk> sendMessageStreamServer(
     if (context != null) 'context': context.toJson(),
   };
 
+  if (AppBrand.chinaRelease && (!prefs.allowsAiProcessing || prefs.uid != owner)) {
+    throw StateError('AI consent required');
+  }
   await for (var line in makeStreamingApiCall(
     url: url,
     headers: const {'X-Omi-Chat-Failure-Protocol': '1'},
@@ -355,6 +363,7 @@ Future<ServerMessage> getInitialAppMessage(String? appId) {
 
 Stream<ServerMessageChunk> sendVoiceMessageStreamServer(List<File> files,
     {String? language, ApiStreamingSeams? seams, Future<void>? abort}) async* {
+  if (!SharedPreferencesUtil().allowsAiProcessing) throw StateError('AI consent required');
   var messageId = "1000"; // Default new message
 
   await for (var line in makeMultipartStreamingApiCall(
@@ -523,6 +532,7 @@ Future<String> transcribeVoiceMessage(List<File> audioFiles, {String? language})
   final transcripts = <String>[];
 
   for (final file in audioFiles) {
+    if (!SharedPreferencesUtil().allowsAiProcessing) throw StateError('AI consent required');
     final http.Response response;
     try {
       response = await makeMultipartApiCallUnpooled(

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart' show MethodChannel, PlatformException;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/backend/preferences_quarantine.dart';
 import 'package:omi/backend/schema/app.dart';
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
@@ -934,9 +935,24 @@ class SharedPreferencesUtil {
 
   set permissionsCompleted(bool value) => saveBool('permissionsCompleted', value);
 
-  bool get aiConsentGiven => getBool('aiConsentGiven');
+  String _aiConsentKey(String owner) =>
+      AppBrand.chinaRelease ? 'hollamuseAiConsent:$owner:${AppBrand.aiConsentVersion}' : 'aiConsentGiven';
 
-  set aiConsentGiven(bool value) => saveBool('aiConsentGiven', value);
+  bool get aiConsentGiven {
+    final owner = uid;
+    if (AppBrand.chinaRelease && (owner.isEmpty || AppBrand.aiConsentVersion.isEmpty)) return false;
+    return getBool(_aiConsentKey(owner));
+  }
+
+  bool get allowsAiProcessing => !AppBrand.chinaRelease || aiConsentGiven;
+
+  Future<bool> recordAiConsent(String owner) async {
+    if (AppBrand.chinaRelease && (owner.isEmpty || uid != owner || AppBrand.aiConsentVersion.isEmpty)) return false;
+    final key = _aiConsentKey(owner);
+    final saved = await saveBool(key, true);
+    if (!saved) await _preferences?.remove(key);
+    return saved;
+  }
 
   String gptCompletionCache(String key) => getString('gptCompletionCache:$key');
 

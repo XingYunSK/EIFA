@@ -178,7 +178,7 @@ class LocalRecordingsProvider extends ChangeNotifier {
         SyncRateLimitKind.backendCapacity => LocalUploadOutcome.backendBusy,
         SyncRateLimitKind.edgeThrottle => LocalUploadOutcome.busy,
       };
-    } on SyncOfflineQueueQuarantinedException {
+    } on SyncOfflineQueueDeferredException {
       return LocalUploadOutcome.backendBusy;
     } catch (e) {
       Logger.error('LocalRecordings: manual sync failed: $e');
