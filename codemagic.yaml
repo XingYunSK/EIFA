@@ -398,6 +398,57 @@ workflows:
   # PRODUCTION RELEASE WORKFLOWS (Triggered by tags)
   # ============================================
 
+  hollamuse-cn-ios-testflight:
+    name: Hollamuse China iOS TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    integrations:
+      app_store_connect: hollamuse
+    environment:
+      ios_signing:
+        provisioning_profiles:
+          - hollamuse_cn_app
+          - hollamuse_cn_widget
+          - hollamuse_cn_watch
+        certificates:
+          - hollamuse_cn_distribution
+      groups:
+        - hollamuse_cn_ios
+      flutter: 3.44.5
+      xcode: 27.0
+      cocoapods: 1.16.2
+    working_directory: app
+    scripts:
+      - name: Prepare Hollamuse release
+        script: |
+          set -euo pipefail
+          bash scripts/install_release_firebase_config.sh
+          python3 scripts/prepare_hollamuse_cn_ios.py
+          plutil -lint ios/Config/Prod/GoogleService-Info.plist
+      - name: Build signed IPA
+        script: |
+          set -euo pipefail
+          brew install opus
+          brew install opus-tools
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+          flutter gen-l10n
+          (cd ios && pod install)
+          xcode-project use-profiles
+          flutter build ipa --flavor prod --release \
+            --build-name="$HOLLAMUSE_BUILD_VERSION" --build-number="${HOLLAMUSE_BUILD_NUMBER:?Set a new build number}" \
+            --dart-define-from-file=.hollamuse-cn-defines.json \
+            --export-options-plist="$HOME/export_options.plist"
+          python3 scripts/verify_hollamuse_cn_ipa.py build/ios/ipa/*.ipa
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
+
   ios-prod-testflight:
     name: Release iOS to Testflight
     instance_type: mac_mini_m2

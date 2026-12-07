@@ -1,5 +1,8 @@
 APP_BUNDLE_IDENTIFIER=com.friend-app-with-wearable.ios12
 AUTH_CALLBACK_SCHEME=omi
+OMI_APP_GROUP=group.com.friend-app-with-wearable.ios12
+OMI_RELEASE_ENTITLEMENTS=Runner/RunnerRelease-prod.entitlements
+HOLLAMUSE_RELEASE_IDENTITY=upstream
 
 // Swift autolinks the GeoToolbox/AppIntents overlay strongly in the iOS 27 SDK.
 // The Siri entities are availability guarded, so the loader must allow their overlay to be absent.

@@ -81,6 +81,9 @@ final class QuickActionsIconPatcher: NSObject {
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  static let sharedAppGroup = Bundle.main.object(forInfoDictionaryKey: "OmiAppGroup") as? String
+    ?? "group.com.friend-app-with-wearable.ios12"
+
   private var liveActivityManager: Any?
   private static let unusedForegroundTaskRefreshIdentifier = "com.pravera.flutter_foreground_task.refresh"
   private var methodChannel: FlutterMethodChannel?
@@ -540,7 +543,7 @@ final class QuickActionsIconPatcher: NSObject {
     // so the WidgetKit extension can read it.
     let batteryWidgetChannel = FlutterMethodChannel(name: "com.omi.battery_widget", binaryMessenger: messenger)
     batteryWidgetChannel.setMethodCallHandler { (call, result) in
-      let defaults = UserDefaults(suiteName: "group.com.friend-app-with-wearable.ios12")
+      let defaults = UserDefaults(suiteName: AppDelegate.sharedAppGroup)
       guard let args = call.arguments as? [String: Any] else {
         result(FlutterMethodNotImplemented)
         return

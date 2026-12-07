@@ -125,13 +125,13 @@ List<String> getConversationAudioUrls({
 }
 
 Future<Map<String, String>> getAudioHeaders() async {
-  return await buildHeaders(requireAuthCheck: true);
+  return await buildHeaders(requireAuthCheck: true, url: Env.apiBaseUrl);
 }
 
 /// Pre-cache audio files for a conversation.
 Future<void> precacheConversationAudio(String conversationId) async {
   try {
-    final headers = await buildHeaders(requireAuthCheck: true);
+    final headers = await buildHeaders(requireAuthCheck: true, url: Env.apiBaseUrl);
     await makeApiCall(
       url: '${Env.apiBaseUrl}v1/sync/audio/$conversationId/precache',
       headers: headers,

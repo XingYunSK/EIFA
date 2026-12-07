@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/env/env.dart';
 import 'package:omi/env/environment_profile.dart';
 
@@ -26,7 +27,7 @@ final class BackendUrlOverride {
   }
 
   static bool restore(String persistedUrl, {bool runtimeAllowed = !kReleaseMode}) {
-    if (!runtimeAllowed) {
+    if (AppBrand.chinaRelease || !runtimeAllowed) {
       Env.clearApiBaseUrlOverride();
       return false;
     }

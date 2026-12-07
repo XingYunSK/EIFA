@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/backend/http/api/action_items.dart' as action_items_api;
 import 'package:omi/backend/http/api/memories.dart' as memories_api;
 import 'package:omi/backend/http/api/conversations.dart';
@@ -85,9 +86,9 @@ class HomeDeepLink {
   /// `https://h.omi.me/items?conversation=a&task=b&memory=c` is a list of up to [maxListItems]
   /// items in URL order; it routes to `/items?…` with only the recognised pairs kept.
   static String? itemRouteFromAppLink(Uri uri, {String? shareBase}) {
-    final hosts = {'h.omi.me', Uri.tryParse(shareBaseUrl(shareBase))?.host};
+    final hosts = {if (!AppBrand.chinaRelease) 'h.omi.me', Uri.tryParse(shareBaseUrl(shareBase))?.host};
     if (!hosts.contains(uri.host.toLowerCase())) return null;
-    if (uri.scheme != 'https' && uri.scheme != 'omi') return null;
+    if (uri.scheme != 'https' && uri.scheme != (AppBrand.chinaRelease ? 'hollamuse' : 'omi')) return null;
     final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
     if (segments.length == 1 && segments[0] == 'items') {
       final items = parseItemList(uri.query);

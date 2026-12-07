@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/pages/onboarding/widgets/onboarding_card.dart';
 import 'package:omi/providers/auth_provider.dart';
 import 'package:omi/ui/ui.dart';
@@ -86,7 +87,7 @@ class _AuthComponentState extends State<AuthComponent> {
               ],
 
               // Google sign in button
-              if (!provider.isLocalDevProfile)
+              if (!AppBrand.chinaRelease && !provider.isLocalDevProfile)
                 SizedBox(
                   width: double.infinity,
                   height: 56,

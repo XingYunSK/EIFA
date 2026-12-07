@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/flavors.dart';
 
 import 'environment_profile.dart';
@@ -141,7 +142,7 @@ abstract class Env {
 
   static int get firebaseAuthEmulatorPort => int.tryParse(_firebaseAuthEmulatorPort) ?? 9099;
 
-  static String get authCallbackScheme => profile.authCallbackScheme;
+  static String get authCallbackScheme => AppBrand.chinaRelease ? 'hollamuse' : profile.authCallbackScheme;
 
   static String get authRedirectUri => '$authCallbackScheme://auth/callback';
 
@@ -168,9 +169,11 @@ abstract class Env {
 
   static void validateFirebaseProject({required String projectId, AppEnvironmentProfile? configuredProfile}) {
     final effectiveProfile = configuredProfile ?? profile;
-    if (projectId != effectiveProfile.firebaseProjectId) {
+    const hollamuseProject = String.fromEnvironment('HOLLAMUSE_FIREBASE_PROJECT_ID');
+    final expectedProject = AppBrand.chinaRelease ? hollamuseProject : effectiveProfile.firebaseProjectId;
+    if (expectedProject.isEmpty || projectId != expectedProject) {
       throw StateError(
-        'Mobile profile ${effectiveProfile.name} requires Firebase project ${effectiveProfile.firebaseProjectId}, '
+        'Mobile profile ${effectiveProfile.name} requires Firebase project $expectedProject, '
         'but the app was initialized with $projectId.',
       );
     }
@@ -186,7 +189,15 @@ abstract class Env {
   }) {
     final effectiveProfile = configuredProfile ?? (productionFamily ? AppEnvironmentProfile.production : profile);
     final normalized = (configuredApiBaseUrl ?? apiBaseUrl ?? '').trim().replaceFirst(RegExp(r'/+$'), '');
-    final expected = effectiveProfile.defaultApiBaseUrl.replaceFirst(RegExp(r'/+$'), '');
+    final expectedUrl = AppBrand.chinaRelease ? _apiBaseUrlFromDefine : effectiveProfile.defaultApiBaseUrl;
+    final expected = expectedUrl.replaceFirst(RegExp(r'/+$'), '');
+
+    if (AppBrand.chinaRelease &&
+        (!productionFamily ||
+            effectiveProfile != AppEnvironmentProfile.production ||
+            !isHollamuseApiAuthority(Uri.tryParse(expectedUrl)))) {
+      throw StateError('Hollamuse iOS requires the production flavor and a configured HTTPS backend.');
+    }
 
     if (effectiveProfile == AppEnvironmentProfile.localDev) {
       if (!_isLocalDevelopmentApi(normalized)) {
@@ -210,8 +221,30 @@ abstract class Env {
     }
 
     if (normalized != expected) {
-      throw StateError('Profile ${effectiveProfile.name} requires API_BASE_URL=${effectiveProfile.defaultApiBaseUrl}');
+      throw StateError('Profile ${effectiveProfile.name} requires API_BASE_URL=$expectedUrl');
     }
+  }
+
+  /// The mainland build trusts only its compile-time API authority for account credentials.
+  static bool isHollamuseApiAuthority(Uri? target) {
+    final configured = Uri.tryParse(_apiBaseUrlFromDefine);
+    if (configured == null ||
+        configured.scheme != 'https' ||
+        !configured.host.contains('.') ||
+        configured.hasPort ||
+        configured.userInfo.isNotEmpty ||
+        configured.hasQuery ||
+        configured.hasFragment ||
+        (configured.path.isNotEmpty && configured.path != '/') ||
+        const ['omi.me', 'omiapi.com']
+            .any((domain) => configured.host == domain || configured.host.endsWith('.$domain'))) {
+      return false;
+    }
+    return target != null &&
+        (target.scheme == 'https' || target.scheme == 'wss') &&
+        target.host == configured.host &&
+        target.port == configured.port &&
+        target.userInfo.isEmpty;
   }
 
   static void requireProductionRouting() => validateStartupRouting(productionFamily: true);

@@ -1,3 +1,4 @@
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/services/on_device/on_device_background.dart';
 import 'package:omi/services/onboarding_sync_runtime.dart';
 import 'package:omi/env/physical_qualification.dart';
@@ -127,7 +128,13 @@ FirebaseOptions _firebaseOptionsForFlavor() => Env.profile == AppEnvironmentProf
 ///
 /// See [ensureFirebaseApp] for why `Firebase.apps.isEmpty` was never a valid
 /// guard and why `[core/duplicate-app]` must not kill startup.
-Future<FirebaseApp> _ensureFirebaseApp() {
+Future<FirebaseApp> _ensureFirebaseApp() async {
+  if (AppBrand.chinaRelease) {
+    final app = await Firebase.initializeApp();
+    Env.validateFirebaseProject(projectId: app.options.projectId);
+    return app;
+  }
+
   final options = _firebaseOptionsForFlavor();
   return ensureFirebaseApp<FirebaseApp>(
     existingApp: () => Firebase.apps.isEmpty ? null : Firebase.app(),

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart';
 
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/backend/http/api_result.dart';
 import 'package:omi/backend/http/api_edge_throttle_telemetry.dart';
 import 'package:omi/backend/http/clock_skew_detector.dart';
@@ -221,7 +222,7 @@ Future<Map<String, String>> buildHeaders({
   // Treat the override as a hard boundary for every header source, including
   // multipart/custom callers. Official Omi destinations remain explicitly
   // trusted while an override is active.
-  if (Env.hasApiBaseUrlOverride && (url == null || !shouldAttachOmiCredentials(url))) {
+  if ((AppBrand.chinaRelease || Env.hasApiBaseUrlOverride) && (url == null || !shouldAttachOmiCredentials(url))) {
     headers.removeWhere(
         (name, _) => name.toLowerCase() == 'authorization' || name.toLowerCase() == 'x-account-generation');
   }
@@ -265,6 +266,7 @@ String normalizeOmiApiUrlForHostMatch(String url) {
 }
 
 bool _isRequiredAuthCheck(String url) {
+  if (AppBrand.chinaRelease) return shouldAttachOmiCredentials(url);
   if (shouldAttachOmiCredentials(url)) return true;
   // A runtime override is a separate trust boundary. Never send the user's
   // Omi credential to it, even when it happens to share a path with the
@@ -289,6 +291,7 @@ bool _isRequiredAuthCheck(String url) {
 bool shouldAttachOmiCredentials(String url) {
   final uri = Uri.tryParse(url);
   if (uri == null || uri.host.isEmpty) return false;
+  if (AppBrand.chinaRelease) return Env.isHollamuseApiAuthority(uri);
   if (Env.debugTrustedFixtureAuthority(uri)) return true;
   if (!{'https', 'wss'}.contains(uri.scheme.toLowerCase())) return false;
   return {'api.omi.me', 'api.omiapi.com'}.contains(uri.host.toLowerCase());
@@ -300,6 +303,7 @@ bool shouldAttachOmiCredentials(String url) {
 @visibleForTesting
 bool shouldHonorRequestedOmiAuth({required bool requested, required bool customBackendActive, String? url}) {
   if (!requested) return false;
+  if (AppBrand.chinaRelease) return url != null && shouldAttachOmiCredentials(url);
   if (!customBackendActive) return true;
   return url != null && shouldAttachOmiCredentials(url);
 }

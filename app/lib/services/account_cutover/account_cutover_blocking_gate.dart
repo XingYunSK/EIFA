@@ -10,6 +10,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/services/account_cutover/account_cutover_gate.dart';
 import 'package:omi/services/account_cutover/account_cutover_runtime.dart';
 import 'package:omi/utils/l10n_extensions.dart';
@@ -25,7 +26,10 @@ class AccountCutoverBlockingGate extends StatefulWidget {
   /// Legacy child slot; still only mounted while product traffic is allowed.
   final Widget? child;
 
-  static final Uri _appStoreUrl = Uri.parse('https://apps.apple.com/app/id6502156163');
+  static final Uri _appStoreUrl = Uri.https(
+    'apps.apple.com',
+    AppBrand.chinaRelease ? '/cn/app/id${AppBrand.appStoreId}' : '/app/id6502156163',
+  );
   static final Uri _playStoreUrl = Uri.parse('https://play.google.com/store/apps/details?id=com.friend.ios');
 
   @override
