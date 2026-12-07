@@ -13133,7 +13133,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get firstCaptureDescription => 'Choose how you want to capture your first conversation.';
 
   @override
-  String get firstCaptureOmi => 'I Have an Hollamuse';
+  String get firstCaptureOmi => 'I Have a Hollamuse Device';
 
   @override
   String get firstCapturePhone => 'This Phone';

@@ -82,7 +82,20 @@ class _DeviceAnimationWidgetState extends State<DeviceAnimationWidget> with Tick
     final double imageHeight = (MediaQuery.sizeOf(context).height <= 700 ? 130 : 160) * widget.sizeMultiplier;
     final double imageWidth = (MediaQuery.sizeOf(context).height <= 700 ? 130 : 160) * widget.sizeMultiplier;
 
-    // Special handling for Omi device with connection indicator
+    if (widget.deviceType == null && (widget.deviceName?.isEmpty ?? true)) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(imageWidth / 2),
+        child: Image.asset(
+          'assets/images/hollamuse-es100-hero.jpg',
+          height: imageHeight,
+          width: imageWidth,
+          fit: BoxFit.cover,
+          cacheWidth: (imageWidth * pixelRatio).round(),
+        ),
+      );
+    }
+
+    // Special handling for the legacy pendant with connection indicator.
     if ((widget.deviceType == DeviceType.omi || widget.deviceName == 'Omi') && !widget.isConnected) {
       return Stack(
         alignment: Alignment.center,

@@ -9184,7 +9184,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backgroundModeUnavailable =>
-      'Background Mode is not available because no compatible device is connected. Connect an Hollamuse, OpenGlass, or Friend Pendant device to use this feature.';
+      'Background Mode is not available because no compatible device is connected. Connect a Hollamuse, OpenGlass, or Friend Pendant device to use this feature.';
 
   @override
   String get regenerateRecap => 'Regenerate Recap';
@@ -13867,7 +13867,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String connectAgentActiveBody(String name) {
-    return '$name holds an Hollamuse key. Revoke it to cut off access. You can connect again anytime.';
+    return '$name holds a Hollamuse key. Revoke it to cut off access. You can connect again anytime.';
   }
 
   @override

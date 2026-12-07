@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
-import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/pages/capture/connect.dart';
 import 'package:omi/pages/shop/omi_shop.dart';
 import 'package:omi/providers/onboarding_provider.dart';
@@ -122,10 +121,9 @@ class _OnboardingCompleteScreenState extends State<OnboardingCompleteScreen> {
     return ColoredBox(
         color: OmiColors.surface0,
         child: FirstCaptureLayout(content: [
-          Assets.images.omiWithRopeNoPadding.image(
-            height: 180,
-            fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) => Icon(Icons.bluetooth, size: 64, color: OmiColors.textPrimary),
+          ClipRRect(
+            borderRadius: OmiRadius.lgAll,
+            child: Image.asset('assets/images/hollamuse-es100-hero.jpg', height: 180, width: 180, fit: BoxFit.cover),
           ),
           const SizedBox(height: OmiSpacing.lg),
           Text(context.l10n.firstCaptureConnectTitle, style: OmiType.title1, textAlign: TextAlign.center),

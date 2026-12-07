@@ -17094,7 +17094,7 @@ abstract class AppLocalizations {
   /// Warning shown in Background Mode sheet when no device with a native BLE audio route is connected
   ///
   /// In en, this message translates to:
-  /// **'Background Mode is not available because no compatible device is connected. Connect an Hollamuse, OpenGlass, or Friend Pendant device to use this feature.'**
+  /// **'Background Mode is not available because no compatible device is connected. Connect a Hollamuse, OpenGlass, or Friend Pendant device to use this feature.'**
   String get backgroundModeUnavailable;
 
   /// No description provided for @regenerateRecap.
@@ -24612,7 +24612,7 @@ abstract class AppLocalizations {
   /// Explains an agent's active key and how to remove it
   ///
   /// In en, this message translates to:
-  /// **'{name} holds an Hollamuse key. Revoke it to cut off access. You can connect again anytime.'**
+  /// **'{name} holds a Hollamuse key. Revoke it to cut off access. You can connect again anytime.'**
   String connectAgentActiveBody(String name);
 
   /// Confirm dialog title before deleting an agent's Omi key
