@@ -9,6 +9,7 @@ import 'package:omi/pages/conversation_detail/page.dart';
 import 'package:omi/pages/es100/health_charts.dart';
 import 'package:omi/pages/es100/health_page.dart';
 import 'package:omi/services/es100/health.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/other/temp.dart';
@@ -27,7 +28,29 @@ const defaultEs100ActivityGoals = (steps: kHmStepGoal, calories: kHmCalorieGoal,
 const _activeStepsPerMinute = 60;
 const _activeHeartRate = 100;
 
-enum HmHealthPage { activity, sleep, heart, hrv, oxygen, bloodPressure, stress, mood }
+enum HmHealthPage {
+  activity,
+  sleep,
+  heart,
+  hrv,
+  oxygen,
+  bloodPressure,
+  stress,
+  mood;
+
+  bool get enabled => switch (this) {
+        activity => Es100HealthMetric.steps.enabled || Es100HealthMetric.calories.enabled,
+        sleep => Es100HealthMetric.sleep.enabled,
+        heart => Es100HealthMetric.heart.enabled,
+        hrv => Es100HealthMetric.hrv.enabled,
+        oxygen => Es100HealthMetric.oxygen.enabled,
+        bloodPressure => Es100HealthMetric.bloodPressure.enabled,
+        stress => Es100HealthMetric.stress.enabled,
+        mood => Es100HealthMetric.mood.enabled,
+      };
+}
+
+bool get es100ActiveMinutesEnabled => Es100HealthMetric.steps.enabled && Es100HealthMetric.heart.enabled;
 
 /// What one metric looks like on the dashboard and on its own page.
 typedef _MetricSpec = ({
@@ -141,6 +164,7 @@ int? hmEstimatedActiveMinutes(Es100HealthSnapshot snapshot) => hmActiveMinuteTim
 
 /// Earliest qualifying sample in each active minute, in chronological order.
 List<int>? hmActiveMinuteTimes(Es100HealthSnapshot snapshot) {
+  if (!es100ActiveMinutesEnabled) return null;
   if (snapshot.errors.containsKey(Es100HealthMetric.steps) || snapshot.errors.containsKey(Es100HealthMetric.heart)) {
     return null;
   }
@@ -210,48 +234,53 @@ class Es100HealthDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final window = hmDayWindow(day);
+    final otherMetrics = const [
+      HmHealthPage.hrv,
+      HmHealthPage.oxygen,
+      HmHealthPage.bloodPressure,
+      HmHealthPage.stress,
+      HmHealthPage.mood,
+    ].where((metric) => metric.enabled);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _HeartCard(
-          key: ValueKey((HmHealthPage.heart, day)),
-          snapshot: snapshot,
-          window: window,
-          controller: controller,
-          onTap: () => onOpen(HmHealthPage.heart),
-        ),
-        _SleepCard(
-            key: ValueKey((HmHealthPage.sleep, day)), snapshot: snapshot, onTap: () => onOpen(HmHealthPage.sleep)),
-        _ActivityCard(
-          key: ValueKey((HmHealthPage.activity, day)),
-          snapshot: snapshot,
-          goals: goals,
-          onTap: () => onOpen(HmHealthPage.activity),
-        ),
-        HmSectionTitle(_hmText(context, '更多健康数据', 'More health data')),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final columns = constraints.maxWidth < 300 || MediaQuery.textScalerOf(context).scale(16) > 22 ? 1 : 2;
-            const gap = OmiSpacing.sm;
-            final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
-            return Wrap(
-              spacing: gap,
-              children: [
-                for (final page in const [
-                  HmHealthPage.hrv,
-                  HmHealthPage.oxygen,
-                  HmHealthPage.bloodPressure,
-                  HmHealthPage.stress,
-                  HmHealthPage.mood,
-                ])
-                  SizedBox(
-                    width: width,
-                    child: _MetricTile(snapshot: snapshot, page: page, window: window, onTap: () => onOpen(page)),
-                  ),
-              ],
-            );
-          },
-        ),
+        if (HmHealthPage.heart.enabled)
+          _HeartCard(
+            key: ValueKey((HmHealthPage.heart, day)),
+            snapshot: snapshot,
+            window: window,
+            controller: controller,
+            onTap: () => onOpen(HmHealthPage.heart),
+          ),
+        if (HmHealthPage.sleep.enabled)
+          _SleepCard(
+              key: ValueKey((HmHealthPage.sleep, day)), snapshot: snapshot, onTap: () => onOpen(HmHealthPage.sleep)),
+        if (HmHealthPage.activity.enabled)
+          _ActivityCard(
+            key: ValueKey((HmHealthPage.activity, day)),
+            snapshot: snapshot,
+            goals: goals,
+            onTap: () => onOpen(HmHealthPage.activity),
+          ),
+        if (otherMetrics.isNotEmpty) HmSectionTitle(_hmText(context, '更多健康数据', 'More health data')),
+        if (otherMetrics.isNotEmpty)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = constraints.maxWidth < 300 || MediaQuery.textScalerOf(context).scale(16) > 22 ? 1 : 2;
+              const gap = OmiSpacing.sm;
+              final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+              return Wrap(
+                spacing: gap,
+                children: [
+                  for (final page in otherMetrics)
+                    SizedBox(
+                      width: width,
+                      child: _MetricTile(snapshot: snapshot, page: page, window: window, onTap: () => onOpen(page)),
+                    ),
+                ],
+              );
+            },
+          ),
       ],
     );
   }
@@ -282,25 +311,28 @@ class _ActivityCardState extends State<_ActivityCard> {
     final calories = _number(snapshot?.readings[Es100HealthMetric.calories]?.value);
     final active = snapshot == null ? null : hmEstimatedActiveMinutes(snapshot);
     final minutesUnit = chinese ? '分钟' : 'min';
-    final title = chinese ? '活动三环' : 'Activity rings';
+    final title = AppBrand.chinaRelease ? l10n.activity : (chinese ? '活动三环' : 'Activity rings');
     final metrics = [
-      (chinese ? '步数' : 'Steps', steps, goals.steps, '', HmColors.mint, HmColors.methodologyInk),
-      (
-        l10n.es100TodayCalories,
-        calories,
-        goals.calories,
-        chinese ? '千卡' : 'kcal',
-        HmColors.scheduleSelected,
-        HmColors.recordingPeak
-      ),
-      (
-        chinese ? '活动时长（估算）' : 'Estimated active minutes',
-        active,
-        goals.minutes,
-        minutesUnit,
-        HmColors.primaryFill,
-        HmColors.recordingLink
-      ),
+      if (Es100HealthMetric.steps.enabled)
+        (chinese ? '步数' : 'Steps', steps, goals.steps, '', HmColors.mint, HmColors.methodologyInk),
+      if (Es100HealthMetric.calories.enabled)
+        (
+          l10n.es100TodayCalories,
+          calories,
+          goals.calories,
+          chinese ? '千卡' : 'kcal',
+          HmColors.scheduleSelected,
+          HmColors.recordingPeak
+        ),
+      if (es100ActiveMinutesEnabled)
+        (
+          chinese ? '活动时长（估算）' : 'Estimated active minutes',
+          active,
+          goals.minutes,
+          minutesUnit,
+          HmColors.primaryFill,
+          HmColors.recordingLink
+        ),
     ];
     final rings = ExcludeSemantics(
       child: SizedBox.square(
@@ -319,7 +351,8 @@ class _ActivityCardState extends State<_ActivityCard> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(l10n.activity, style: HmType.caption.copyWith(fontSize: 11)),
-                    HmValue([active?.toString() ?? '—', chinese ? '分' : 'min'], size: 19),
+                    if (es100ActiveMinutesEnabled)
+                      HmValue([active?.toString() ?? '—', chinese ? '分' : 'min'], size: 19),
                   ],
                 ),
               ),
@@ -691,6 +724,9 @@ class Es100HealthDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!page.enabled) {
+      return Scaffold(appBar: AppBar(leading: const OmiBackButton()));
+    }
     final spec = _spec(context, page);
     final locale = MaterialLocalizations.of(context);
     return Scaffold(

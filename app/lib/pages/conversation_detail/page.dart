@@ -271,7 +271,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
   Es100HealthController? _ownedHealth;
 
   Es100HealthController? get _recordingHealth {
-    if (defaultTargetPlatform != TargetPlatform.iOS) return null;
+    if (defaultTargetPlatform != TargetPlatform.iOS || !Es100HealthMetric.anyEnabled) return null;
     return widget.health ?? (_ownedHealth ??= Es100HealthController());
   }
 

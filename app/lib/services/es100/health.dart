@@ -1,6 +1,24 @@
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/services/es100/bridge.dart';
 
-enum Es100HealthMetric { heart, oxygen, bloodPressure, stress, mood, hrv, steps, calories, sleep }
+enum Es100HealthMetric {
+  heart,
+  oxygen,
+  bloodPressure,
+  stress,
+  mood,
+  hrv,
+  steps,
+  calories,
+  sleep;
+
+  static final _enabled = AppBrand.chinaRelease
+      ? const String.fromEnvironment('HOLLAMUSE_ES100_HEALTH_METRICS').split(',').toSet()
+      : values.map((metric) => metric.name).toSet();
+
+  bool get enabled => _enabled.contains(name);
+  static bool get anyEnabled => values.any((metric) => metric.enabled);
+}
 
 typedef Es100HealthReading = ({String value, int? timestamp});
 typedef Es100HealthSample = ({int timestamp, int value, int? secondary});
@@ -28,8 +46,9 @@ Future<Es100HealthSnapshot> readEs100Health(
   Future<void> Function()? beforeRead,
 }) =>
     runEs100Operation(() async {
-      if (beforeRead != null) await beforeRead();
       final result = Es100HealthSnapshot();
+      if (!Es100HealthMetric.anyEnabled) return result;
+      if (beforeRead != null) await beforeRead();
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
       final selected = day == null ? today : DateTime(day.year, day.month, day.day);
@@ -44,17 +63,19 @@ Future<Es100HealthSnapshot> readEs100Health(
       }
 
       Future<void> read(Set<Es100HealthMetric> metrics, Future<void> Function() operation) async {
-        if (!isCurrent()) return;
+        final enabled = metrics.where((metric) => metric.enabled).toList();
+        if (enabled.isEmpty || !isCurrent()) return;
         try {
           await operation();
         } on Exception catch (error) {
-          for (final metric in metrics) {
+          for (final metric in enabled) {
             result.errors[metric] = error;
           }
         }
       }
 
       void record(Es100HealthMetric metric, String value, [int? timestamp]) {
+        if (!metric.enabled) return;
         final previous = result.readings[metric]?.timestamp;
         if (previous != null && (timestamp == null || previous > timestamp)) return;
         result.readings[metric] = (value: value, timestamp: timestamp);
@@ -62,11 +83,12 @@ Future<Es100HealthSnapshot> readEs100Health(
       }
 
       void sample(Es100HealthMetric metric, int timestamp, int value, String label, [int? secondary]) {
+        if (!metric.enabled) return;
         result._recordSample(metric, timestamp, value, secondary);
         record(metric, label, timestamp);
       }
 
-      final activityMetrics = {Es100HealthMetric.calories};
+      final activityMetrics = {Es100HealthMetric.calories, Es100HealthMetric.heart};
       if (selected == today) {
         await read(activityMetrics, () async {
           final summary = await call<Map<Object?, Object?>>('healthActivity');
@@ -117,7 +139,7 @@ Future<Es100HealthSnapshot> readEs100Health(
             }
             if (mood is int && mood >= 1 && mood <= 3) sample(Es100HealthMetric.mood, timestamp, mood, '$mood');
             if (hrv is int && hrv > 0) sample(Es100HealthMetric.hrv, timestamp, hrv, '$hrv');
-            if (step is int && step > 0) {
+            if (Es100HealthMetric.steps.enabled && step is int && step > 0) {
               final minute = timestamp ~/ 60;
               steps[minute] = step;
               result._recordSample(Es100HealthMetric.steps, minute * 60, step);
@@ -161,8 +183,7 @@ Future<Es100HealthSnapshot> readEs100Health(
             if (stage == 8) {
               sleepEnds.update(dayKey, (previous) => time > previous ? time : previous, ifAbsent: () => time);
             } else if (minutes > 0 && stage >= 1 && stage <= 5) {
-              (days[dayKey] ??= {})
-                  .putIfAbsent((time, stage), () => (timestamp: time, minutes: minutes, stage: stage));
+              (days[dayKey] ??= {}).putIfAbsent((time, stage), () => (timestamp: time, minutes: minutes, stage: stage));
             }
           }
         }

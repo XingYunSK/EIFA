@@ -31,6 +31,7 @@ import 'package:omi/pages/action_items/widgets/task_selection_action_bar.dart';
 import 'package:omi/pages/conversations/widgets/merge_action_bar.dart';
 import 'package:omi/pages/home/home_content.dart';
 import 'package:omi/pages/es100/health_page.dart';
+import 'package:omi/services/es100/health.dart';
 import 'package:omi/pages/workshop/workshop_library.dart';
 import 'package:omi/pages/workshop/workshop_page.dart';
 import 'package:omi/pages/home/widgets/home_tab_switcher.dart';
@@ -189,7 +190,8 @@ enum _IosHomeTab { today, workshop, chat }
 
 class _HomePageState extends State<HomePage> with WidgetsBindingObserver, TickerProviderStateMixin {
   Es100AutomaticSync? _es100Sync;
-  final Es100HealthController? _todayHealth = Platform.isIOS ? Es100HealthController() : null;
+  final Es100HealthController? _todayHealth =
+      Platform.isIOS && Es100HealthMetric.anyEnabled ? Es100HealthController() : null;
   _IosHomeTab _iosTab = _IosHomeTab.today;
   bool _openedWorkshop = false;
   bool _openedChat = false;

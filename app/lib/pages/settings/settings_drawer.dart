@@ -8,6 +8,8 @@ import 'package:omi/backend/preferences.dart';
 import 'package:omi/branding/app_brand.dart';
 import 'package:omi/pages/es100/device_page.dart';
 import 'package:omi/pages/es100/health_page.dart';
+import 'package:omi/pages/es100/health_cards.dart';
+import 'package:omi/services/es100/health.dart';
 import 'package:omi/pages/settings/settings_destinations.dart';
 import 'package:omi/pages/settings/settings_groups.dart';
 import 'package:omi/providers/usage_provider.dart';
@@ -441,7 +443,7 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
               icon: Icons.psychology_rounded,
               color: HmColors.methodologyInk,
               title: l10n.memories),
-          if (health != null)
+          if (health != null && HmHealthPage.activity.enabled)
             ListenableBuilder(
               listenable: health,
               builder: (context, _) {
@@ -453,9 +455,11 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
                   roundedIcon: true,
                   iconSize: 28,
                   title: chinese ? '每日健康目标' : 'Daily activity goals',
-                  subtitle: chinese
-                      ? '${goals.steps} 步 · ${goals.calories} 千卡 · ${goals.minutes} 分钟'
-                      : '${goals.steps} steps · ${goals.calories} kcal · ${goals.minutes} min',
+                  subtitle: [
+                    if (Es100HealthMetric.steps.enabled) chinese ? '${goals.steps} 步' : '${goals.steps} steps',
+                    if (Es100HealthMetric.calories.enabled) chinese ? '${goals.calories} 千卡' : '${goals.calories} kcal',
+                    if (es100ActiveMinutesEnabled) chinese ? '${goals.minutes} 分钟' : '${goals.minutes} min',
+                  ].join(' · '),
                   onTap: () => editEs100ActivityGoals(context, health),
                 );
               },

@@ -267,7 +267,7 @@ class TodayHealthOverview extends StatelessWidget {
               ),
             ],
           ),
-          if (heart.isNotEmpty || recordings.isNotEmpty) ...[
+          if (Es100HealthMetric.heart.enabled && (heart.isNotEmpty || recordings.isNotEmpty)) ...[
             if (heart.isEmpty) Text(chinese ? '暂无心率采样' : 'No heart rate samples', style: HmType.caption),
             const SizedBox(height: OmiSpacing.sm),
             HmChart(

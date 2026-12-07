@@ -19,6 +19,7 @@ import 'package:omi/pages/home/device.dart';
 import 'package:omi/pages/settings/apple_health_detail_page.dart';
 import 'package:omi/services/es100/bridge.dart';
 import 'package:omi/services/es100/health.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/conversations/capture_groups.dart';
@@ -29,6 +30,7 @@ import 'package:omi/utils/other/temp.dart';
 Future<void> editEs100ActivityGoals(BuildContext context, Es100HealthController health) async {
   final chinese = Localizations.localeOf(context).languageCode == 'zh';
   final labels = chinese ? ['步数', '消耗（千卡）', '活动分钟'] : ['Steps', 'Calories (kcal)', 'Active minutes'];
+  final enabled = [Es100HealthMetric.steps.enabled, Es100HealthMetric.calories.enabled, es100ActiveMinutesEnabled];
   final current = health.goals;
   final values = [current.steps, current.calories, current.minutes];
   final form = GlobalKey<FormState>();
@@ -43,16 +45,17 @@ Future<void> editEs100ActivityGoals(BuildContext context, Es100HealthController 
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final (index, label) in labels.indexed)
-              TextFormField(
-                initialValue: '${values[index]}',
-                decoration: InputDecoration(labelText: label),
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
-                validator: (value) => (int.tryParse(value ?? '') ?? 0) > 0
-                    ? null
-                    : (chinese ? '请输入大于 0 的数字' : 'Enter a number greater than 0'),
-                onSaved: (value) => values[index] = int.parse(value!),
-              ),
+              if (enabled[index])
+                TextFormField(
+                  initialValue: '${values[index]}',
+                  decoration: InputDecoration(labelText: label),
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+                  validator: (value) => (int.tryParse(value ?? '') ?? 0) > 0
+                      ? null
+                      : (chinese ? '请输入大于 0 的数字' : 'Enter a number greater than 0'),
+                  onSaved: (value) => values[index] = int.parse(value!),
+                ),
             const SizedBox(height: OmiSpacing.md),
             OmiButton(
               label: context.l10n.save,
@@ -209,7 +212,13 @@ class Es100HealthController extends ChangeNotifier {
   Future<void> refreshDay(DateTime date) {
     final day = DateUtils.dateOnly(date);
     final id = _device;
-    if (_disposed || id == null || !connected || _owner != SharedPreferencesUtil().uid) return Future.value();
+    if (!Es100HealthMetric.anyEnabled ||
+        _disposed ||
+        id == null ||
+        !connected ||
+        _owner != SharedPreferencesUtil().uid) {
+      return Future.value();
+    }
     if (_pending[day] case final pending?) return pending;
     final revision = _requestRevision;
     bool current() => !_disposed && revision == _requestRevision && _owner == SharedPreferencesUtil().uid && connected;
@@ -356,7 +365,7 @@ class _Es100HealthPageState extends State<Es100HealthPage> {
     final activityMinutes = hmEstimatedActiveMinutes(snapshot);
     final data = [
       for (final entry in readings.entries)
-        if (snapshot.readings[entry.key] case final reading?) '${entry.value} ${reading.value}',
+        if (snapshot.readings[entry.key] case final reading? when entry.key.enabled) '${entry.value} ${reading.value}',
       if (mood != null) '${chinese ? '设备记录的情绪' : 'Device-reported mood'} ${es100MoodLabel(context, mood.value)}',
       if (sleepEfficiency != null) '${chinese ? '睡眠效率' : 'Sleep efficiency'} $sleepEfficiency%',
       if (activityMinutes != null) chinese ? '估算活动分钟 $activityMinutes' : 'Estimated active minutes $activityMinutes',
@@ -448,12 +457,10 @@ class _Es100HealthPageState extends State<Es100HealthPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          if (!hasDevice || (!_health.connected && record == null))
+                          if (Es100HealthMetric.anyEnabled && (!hasDevice || (!_health.connected && record == null)))
                             HmConnectCard(
                               title: hasDevice ? context.l10n.deviceDisconnectedTitle('ES100') : l10n.connectDevice,
-                              subtitle: chinese
-                                  ? '连接 ES100 手环后查看活动、睡眠和心率'
-                                  : 'Connect your ES100 band to view activity, sleep, and heart rate.',
+                              subtitle: chinese ? '连接 ES100 手环后查看健康数据' : 'Connect your ES100 band to view health data.',
                               onTap: () => routeToPage(context, const ConnectedDevice()),
                             ),
                           if (_health.error != null || (record?.data.errors.isNotEmpty ?? false))
@@ -477,11 +484,12 @@ class _Es100HealthPageState extends State<Es100HealthPage> {
                           ),
                           const SizedBox(height: OmiSpacing.xs),
                           HmGroup(children: [
-                            HmRow(
-                              title: chinese ? '编辑活动目标' : 'Edit activity goals',
-                              icon: Icons.flag_outlined,
-                              onTap: _editGoals,
-                            ),
+                            if (HmHealthPage.activity.enabled)
+                              HmRow(
+                                title: chinese ? '编辑活动目标' : 'Edit activity goals',
+                                icon: Icons.flag_outlined,
+                                onTap: _editGoals,
+                              ),
                             HmRow(
                               title: 'Apple Health',
                               icon: Icons.favorite_rounded,
@@ -749,22 +757,24 @@ class _HealthHero extends StatelessWidget {
     final updatedAt = readAt;
     final timestamp = updatedAt == null ? null : formatter.time(updatedAt);
     final gauges = [
-      _HealthGauge(label: chinese ? '今日状态' : 'Daily readiness', color: HmColors.mint),
-      _HealthGauge(
-        label: chinese ? '活动（估算）' : 'Activity (est.)',
-        color: HmColors.scheduleSelected,
-        value: activityMinutes,
-        unit: chinese ? '/ ${controller.goals.minutes} 分钟' : '/ ${controller.goals.minutes} min',
-        progress: activityMinutes == null ? null : activityMinutes! / controller.goals.minutes,
-        onTap: () => onOpen(HmHealthPage.activity),
-      ),
-      _HealthGauge(
-        label: l10n.es100Stress,
-        color: HmColors.primaryFill,
-        value: stress,
-        progress: stress == null ? null : stress! / 100,
-        onTap: () => onOpen(HmHealthPage.stress),
-      ),
+      if (!AppBrand.chinaRelease) _HealthGauge(label: chinese ? '今日状态' : 'Daily readiness', color: HmColors.mint),
+      if (es100ActiveMinutesEnabled)
+        _HealthGauge(
+          label: chinese ? '活动（估算）' : 'Activity (est.)',
+          color: HmColors.scheduleSelected,
+          value: activityMinutes,
+          unit: chinese ? '/ ${controller.goals.minutes} 分钟' : '/ ${controller.goals.minutes} min',
+          progress: activityMinutes == null ? null : activityMinutes! / controller.goals.minutes,
+          onTap: () => onOpen(HmHealthPage.activity),
+        ),
+      if (Es100HealthMetric.stress.enabled)
+        _HealthGauge(
+          label: l10n.es100Stress,
+          color: HmColors.primaryFill,
+          value: stress,
+          progress: stress == null ? null : stress! / 100,
+          onTap: () => onOpen(HmHealthPage.stress),
+        ),
     ];
 
     return Stack(
@@ -873,15 +883,16 @@ class _HealthHero extends StatelessWidget {
                 },
               ),
               const SizedBox(height: OmiSpacing.sm),
-              LayoutBuilder(builder: (context, constraints) {
-                const gap = OmiSpacing.sm;
-                final largeText = MediaQuery.textScalerOf(context).scale(14) > 21;
-                return constraints.maxWidth < 280 || largeText
-                    ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: gap, children: gauges)
-                    : Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: gap, children: [
-                        for (final gauge in gauges) Expanded(child: gauge),
-                      ]);
-              }),
+              if (gauges.isNotEmpty)
+                LayoutBuilder(builder: (context, constraints) {
+                  const gap = OmiSpacing.sm;
+                  final largeText = MediaQuery.textScalerOf(context).scale(14) > 21;
+                  return constraints.maxWidth < 280 || largeText
+                      ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: gap, children: gauges)
+                      : Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: gap, children: [
+                          for (final gauge in gauges) Expanded(child: gauge),
+                        ]);
+                }),
               if (onAsk != null) ...[
                 const SizedBox(height: OmiSpacing.sm),
                 HmCard(
