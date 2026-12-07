@@ -100,6 +100,9 @@ def prepare(app_dir):
         'OMI_SHARE_BASE_URL': share_url,
         **consent,
     }
+    for key in ('HOLLAMUSE_HELP_URL', 'HOLLAMUSE_SHOP_URL', 'HOLLAMUSE_DEVELOPER_DOCS_URL'):
+        if os.environ.get(key, '').strip():
+            defines[key], _ = release_url(key)
     config = app_dir / 'ios' / 'Config' / 'Prod'
     config.mkdir(parents=True, exist_ok=True)
     (config / 'GoogleService-Info.plist').write_bytes(plist_bytes)

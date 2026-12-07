@@ -4,6 +4,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/pages/apps/providers/add_app_provider.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/app_localizations_helper.dart';
@@ -33,13 +34,14 @@ class ActionFieldsWidget extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(context.l10n.scopes, style: OmiType.callout.copyWith(color: OmiColors.textSecondary)),
-                      OmiIconButton(
-                        icon: FaIcon(FontAwesomeIcons.solidCircleQuestion, color: OmiColors.textTertiary, size: 18),
-                        label: context.l10n.docs,
-                        onPressed: () {
-                          launchUrl(Uri.parse('https://docs.omi.me/doc/developer/apps/Integrations'));
-                        },
-                      ),
+                      if (AppBrand.developerDocsUrl.isNotEmpty)
+                        OmiIconButton(
+                          icon: FaIcon(FontAwesomeIcons.solidCircleQuestion, color: OmiColors.textTertiary, size: 18),
+                          label: context.l10n.docs,
+                          onPressed: () {
+                            launchUrl(Uri.parse(AppBrand.developerDocsUrl));
+                          },
+                        ),
                     ],
                   ),
                 ),

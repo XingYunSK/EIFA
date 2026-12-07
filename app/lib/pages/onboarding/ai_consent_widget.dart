@@ -56,19 +56,21 @@ class _AiConsentWidgetState extends State<AiConsentWidget> {
           Semantics(header: true, child: Text(context.l10n.dataAndPrivacy, style: OmiType.title1)),
           const SizedBox(height: OmiSpacing.md),
           Text(disclosure, style: OmiType.subhead.copyWith(height: 1.5)),
-          const SizedBox(height: OmiSpacing.md),
-          RichText(
-            text: TextSpan(
-              style: OmiType.footnote.copyWith(color: OmiColors.textSecondary, height: 1.4),
-              children: [
-                TextSpan(text: context.l10n.yourDataIsProtected),
-                TextSpan(text: context.l10n.privacyPolicy, style: linkStyle, recognizer: _privacyRecognizer),
-                TextSpan(text: context.l10n.and),
-                TextSpan(text: context.l10n.termsOfService, style: linkStyle, recognizer: _termsRecognizer),
-                const TextSpan(text: '.'),
-              ],
+          if (AppBrand.privacyUrl.isNotEmpty && AppBrand.termsUrl.isNotEmpty) ...[
+            const SizedBox(height: OmiSpacing.md),
+            RichText(
+              text: TextSpan(
+                style: OmiType.footnote.copyWith(color: OmiColors.textSecondary, height: 1.4),
+                children: [
+                  TextSpan(text: context.l10n.yourDataIsProtected),
+                  TextSpan(text: context.l10n.privacyPolicy, style: linkStyle, recognizer: _privacyRecognizer),
+                  TextSpan(text: context.l10n.and),
+                  TextSpan(text: context.l10n.termsOfService, style: linkStyle, recognizer: _termsRecognizer),
+                  const TextSpan(text: '.'),
+                ],
+              ),
             ),
-          ),
+          ],
         ],
         footer: [
           const SizedBox(height: OmiSpacing.xl),

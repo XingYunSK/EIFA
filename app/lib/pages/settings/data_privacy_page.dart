@@ -100,21 +100,22 @@ class _DataPrivacyPageState extends State<DataPrivacyPage> {
                 style: OmiType.subhead.copyWith(color: OmiColors.textSecondary, height: 1.5),
                 children: [
                   TextSpan(text: '${context.l10n.dataEncryptedBanner} '),
-                  TextSpan(
-                    text: context.l10n.learnMore,
-                    style: TextStyle(
-                      color: OmiColors.textPrimary,
-                      decoration: TextDecoration.underline,
-                      decorationColor: OmiColors.textPrimary,
+                  if (AppBrand.privacyUrl.isNotEmpty)
+                    TextSpan(
+                      text: context.l10n.learnMore,
+                      style: TextStyle(
+                        color: OmiColors.textPrimary,
+                        decoration: TextDecoration.underline,
+                        decorationColor: OmiColors.textPrimary,
+                      ),
+                      recognizer: TapGestureRecognizer()
+                        ..onTap = () async {
+                          final url = Uri.parse(AppBrand.privacyUrl);
+                          if (await canLaunchUrl(url)) {
+                            await launchUrl(url, mode: LaunchMode.externalApplication);
+                          }
+                        },
                     ),
-                    recognizer: TapGestureRecognizer()
-                      ..onTap = () async {
-                        final url = Uri.parse(AppBrand.privacyUrl);
-                        if (await canLaunchUrl(url)) {
-                          await launchUrl(url, mode: LaunchMode.externalApplication);
-                        }
-                      },
-                  ),
                 ],
               ),
             ),
@@ -196,9 +197,9 @@ class _DataPrivacyPageState extends State<DataPrivacyPage> {
                             const SizedBox(height: OmiSpacing.xs),
                             Text(
                               _searchHintSupported
-                                  ? '${context.l10n.siriShortcutsSetupHint('Ask Omi', 'Question for Omi')}'
-                                      '${context.l10n.siriShortcutsSearchHint('Search Omi')}'
-                                  : context.l10n.siriShortcutsSetupHint('Ask Omi', 'Question for Omi'),
+                                  ? '${context.l10n.siriShortcutsSetupHint('Ask Hollamuse', 'Question for Hollamuse')}'
+                                      '${context.l10n.siriShortcutsSearchHint('Search Hollamuse')}'
+                                  : context.l10n.siriShortcutsSetupHint('Ask Hollamuse', 'Question for Hollamuse'),
                               style: OmiType.body.copyWith(color: OmiColors.textSecondary),
                             ),
                             const SizedBox(height: OmiSpacing.md),

@@ -291,7 +291,7 @@ class _OmiGlassOtaUpdateState extends State<OmiGlassOtaUpdate> {
     OmiFeedback.info(context, context.l10n.otaUpdateCancelled);
   }
 
-  String get _deviceName => widget.device?.name ?? 'OmiGlass';
+  String get _deviceName => widget.device?.name ?? 'OpenGlass';
 
   /// Human, localized text for the current state; device status codes map to causes, never raw
   /// exceptions (onboarding-home #18).

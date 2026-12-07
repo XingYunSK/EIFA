@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/l10n/app_localizations.dart';
 import 'package:omi/l10n/app_localizations_en.dart';
 import 'package:omi/ui/components/omi_spinner.dart';
@@ -20,8 +21,6 @@ class StartupConfigurationError implements Exception {
   @override
   String toString() => '$cause';
 }
-
-const String kStartupSupportEmail = 'team@basedhardware.com';
 
 /// Minimum touch target (the design system's 44pt, without importing its widgets).
 const double _kTapTarget = 44;
@@ -56,11 +55,7 @@ class StartupFailureApp extends StatelessWidget {
 
   bool get _isConfiguration => error is StartupConfigurationError;
 
-  static Uri _supportUri(AppLocalizations l10n) => Uri(
-        scheme: 'mailto',
-        path: kStartupSupportEmail,
-        query: 'subject=${Uri.encodeComponent(l10n.startupFailedTitle)}',
-      );
+  static final _supportUri = Uri.parse(AppBrand.supportUrl.isEmpty ? AppBrand.website : AppBrand.supportUrl);
 
   static AppLocalizations _strings() {
     try {
@@ -117,7 +112,7 @@ class StartupFailureApp extends StatelessWidget {
                             foregroundColor: OmiColors.textPrimary,
                             minimumSize: const Size.fromHeight(_kTapTarget),
                           ),
-                          onPressed: () => launchUrl(_supportUri(l10n)),
+                          onPressed: () => launchUrl(_supportUri, mode: LaunchMode.externalApplication),
                           child: Text(l10n.contactSupportAction, style: OmiType.headline),
                         ),
                         const SizedBox(height: OmiSpacing.md),

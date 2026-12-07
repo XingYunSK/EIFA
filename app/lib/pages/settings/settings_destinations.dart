@@ -143,7 +143,7 @@ Future<void> openSettingsDestination(BuildContext context, SettingsDestination d
       PlatformManager.instance.analytics.whatsNewOpened();
       await ChangelogSheet.showWithLoading(context, () => getAppChangelogs(limit: 5));
     case SettingsDestination.referral:
-      await routeToPage(context, const ReferralPage());
+      if (!AppBrand.chinaRelease) await routeToPage(context, const ReferralPage());
     case SettingsDestination.signOut:
       await confirmAndSignOut(context);
   }
@@ -152,6 +152,7 @@ Future<void> openSettingsDestination(BuildContext context, SettingsDestination d
 /// Connect an Agent: ChatGPT in one tap, and agents with their own computer through a prompt that
 /// carries a one-time key link.
 Future<void> openConnectAgent(BuildContext context) async {
+  if (AppBrand.chinaRelease) return;
   PlatformManager.instance.analytics.settingsPageOpened(pageName: 'connect_agent');
   await routeToPage(context, const ConnectAgentPage());
 }

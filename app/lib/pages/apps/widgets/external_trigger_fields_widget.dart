@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/pages/apps/providers/add_app_provider.dart';
 import 'package:omi/pages/apps/widgets/action_fields_widget.dart';
 import 'package:omi/pages/apps/widgets/app_form_fields.dart';
@@ -13,7 +14,7 @@ import 'package:omi/utils/other/validators.dart';
 class ExternalTriggerFieldsWidget extends StatelessWidget {
   const ExternalTriggerFieldsWidget({super.key});
 
-  static const _docsUrl = 'https://docs.omi.me/doc/developer/apps/Integrations';
+  static const _docsUrl = AppBrand.developerDocsUrl;
 
   void _pickTriggerEvent(BuildContext context, AddAppProvider provider) {
     final events = provider.getTriggerEvents();

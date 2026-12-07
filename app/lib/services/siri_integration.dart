@@ -1056,7 +1056,7 @@ class SiriIntegration extends SiriEventsApi {
     final capture = _testListeningCapture ??
         (() {
           final context = globalNavigatorKey.currentContext;
-          if (context == null) throw StateError('Omi is not ready');
+          if (context == null) throw StateError('Hollamuse is not ready');
           final provider = context.read<CaptureProvider>();
           final device = context.read<DeviceProvider>();
           return (
@@ -1077,11 +1077,11 @@ class SiriIntegration extends SiriEventsApi {
           (capture.deviceBatchRecording() || (capture.source() != null && capture.source() != 'phone'))) {
         throw PlatformException(
           code: 'device_already_listening',
-          message: 'Omi is already listening from your device.',
+          message: 'Hollamuse is already listening from your device.',
         );
       }
       if ((capture.source() == 'phone' || capture.phoneBatchRecording()) && capture.phonePaused()) {
-        throw PlatformException(code: 'capture_paused', message: 'Omi is paused. Open Omi to resume.');
+        throw PlatformException(code: 'capture_paused', message: 'Hollamuse is paused. Open Hollamuse to resume.');
       }
       if (capture.source() == 'phone' || capture.phoneBatchRecording()) return;
       try {
@@ -1090,14 +1090,15 @@ class SiriIntegration extends SiriEventsApi {
         if (_testListeningCapture == null) {
           final status = await Permission.microphone.status;
           if (status.isDenied || status.isPermanentlyDenied || status.isRestricted) {
-            throw PlatformException(code: 'mic_permission_denied', message: 'Allow microphone access in Omi first.');
+            throw PlatformException(
+                code: 'mic_permission_denied', message: 'Allow microphone access in Hollamuse first.');
           }
         }
         rethrow;
       }
     } else {
       if (capture.source() != 'phone' && !capture.phoneBatchRecording()) {
-        throw PlatformException(code: 'nothing_to_stop', message: "Omi isn't listening right now.");
+        throw PlatformException(code: 'nothing_to_stop', message: "Hollamuse isn't listening right now.");
       }
       if (!await capture.stop()) throw StateError('Phone conversation capture did not stop');
     }

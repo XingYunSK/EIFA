@@ -48,8 +48,8 @@ void main() {
   group('Chat apps page', () {
     testWidgets('Pro, nothing connected: header, three rows, what Omi does', (tester) async {
       await pumpPage(tester);
-      expect(find.text('Chat with Omi where you already chat'), findsOneWidget);
-      expect(find.text('INCLUDED WITH OMI PRO'), findsOneWidget);
+      expect(find.text('Chat with Hollamuse where you already chat'), findsOneWidget);
+      expect(find.text('INCLUDED WITH Hollamuse Pro'), findsOneWidget);
       expect(find.text('Telegram'), findsOneWidget);
       expect(find.text('iMessage'), findsOneWidget);
       expect(find.text('WhatsApp'), findsOneWidget);
@@ -82,7 +82,7 @@ void main() {
         ..links = [linkJson(id: linkIdIMessage, channel: 'imessage', externalId: '+15550100')];
       await pumpPage(tester, backend: backend, plan: PlanType.basic);
       expect(find.byKey(const ValueKey('chat_apps_pro_card')), findsOneWidget);
-      expect(find.text('Chat apps are part of Omi Pro'), findsOneWidget);
+      expect(find.text('Chat apps are part of Hollamuse Pro'), findsOneWidget);
       expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget); // Telegram is locked.
       expect(find.text('Connected as +15550100'), findsOneWidget);
       expect(find.text('Connect'), findsNothing);
@@ -178,15 +178,16 @@ void main() {
       expect(find.text('Notify Me'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('chat_apps_row_whatsapp')));
       await settle(tester);
-      expect(find.text('Text Omi to connect'), findsOneWidget);
-      expect(find.textContaining('Hi Omi, link code 9F2C4A7B'), findsOneWidget);
+      expect(find.text('Text Hollamuse to connect'), findsOneWidget);
+      expect(find.textContaining('Hi Hollamuse, link code 9F2C4A7B'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('chat_apps_open_messages')));
       await settle(tester);
       expect(launched.single.host, 'wa.me');
       expect(launched.single.path, '/15550100200');
       expect(launched.single.toString(), contains('link%20code%209F2C4A7B'));
-      expect(find.text('Send the message in WhatsApp. This screen updates as soon as Omi gets it.'), findsOneWidget);
+      expect(
+          find.text('Send the message in WhatsApp. This screen updates as soon as Hollamuse gets it.'), findsOneWidget);
       expect(find.text('Open WhatsApp'), findsOneWidget);
 
       backend.links = [linkJson(id: linkIdIMessage, channel: 'whatsapp', externalId: 'wa:+15550100')];
@@ -207,8 +208,8 @@ void main() {
       final backend = await pumpPage(tester);
       await tester.tap(find.byKey(const ValueKey('chat_apps_row_imessage')));
       await settle(tester);
-      expect(find.text('Text Omi to connect'), findsOneWidget);
-      expect(find.textContaining('Hi Omi, link code 9F2C4A7B'), findsOneWidget);
+      expect(find.text('Text Hollamuse to connect'), findsOneWidget);
+      expect(find.textContaining('Hi Hollamuse, link code 9F2C4A7B'), findsOneWidget);
       expect(find.text('The code works once and expires in 10 minutes.'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('chat_apps_open_messages')));
@@ -261,7 +262,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('chat_apps_new_code')));
       await settle(tester);
       expect(backend.count('POST', 'v1/messaging/link-proofs'), 2);
-      expect(find.text('Text Omi to connect'), findsOneWidget);
+      expect(find.text('Text Hollamuse to connect'), findsOneWidget);
     });
 
     testWidgets('Add Omi to Contacts opens the contact form with the number', (tester) async {
@@ -272,7 +273,7 @@ void main() {
       await settle(tester);
       await tester.tap(find.byKey(const ValueKey('chat_apps_add_contact')));
       await settle(tester);
-      expect(added, ['Omi +15550100100']);
+      expect(added, ['Hollamuse +15550100100']);
     });
   });
 
@@ -308,7 +309,7 @@ void main() {
       expect(find.text('Connect'), findsNWidgets(2));
       await tester.tap(find.byKey(const ValueKey('chat_apps_row_imessage')));
       await settle(tester);
-      expect(find.text('Text Omi to connect'), findsOneWidget);
+      expect(find.text('Text Hollamuse to connect'), findsOneWidget);
     });
 
     testWidgets('paid_plan keeps the Pro lock even if the plan has not loaded', (tester) async {
@@ -330,7 +331,7 @@ void main() {
             'imessage': availabilityJson(reason: 'channel_plan'),
           },
           plan: PlanType.plus);
-      expect(find.text('Available on Omi Pro'), findsOneWidget);
+      expect(find.text('Available on Hollamuse Pro'), findsOneWidget);
       expect(find.text('Upgrade'), findsOneWidget);
       expect(row(tester, 'imessage').onTap, isNotNull);
       expect(find.text('Connect'), findsOneWidget);
@@ -401,7 +402,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('chat_apps_row_imessage')));
       await settle(tester);
       await tester.pumpAndSettle();
-      expect(find.text('Text Omi to connect'), findsNothing);
+      expect(find.text('Text Hollamuse to connect'), findsNothing);
       expect(find.byKey(const ValueKey('chat_apps_problem_failed')), findsNothing);
       expect(find.text("You're on the waitlist. We'll let you know when there's room."), findsOneWidget);
       expect(find.text("You're on the waitlist"), findsOneWidget);

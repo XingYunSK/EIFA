@@ -221,12 +221,13 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
               title: l10n.integrations,
               tag: SettingsTag(l10n.beta, OmiColors.warning),
             ),
-            _row(
-              SettingsDestination.connectAgent,
-              key: 'settings_row_connect_agent',
-              icon: FontAwesomeIcons.terminal,
-              title: l10n.connectAnAgent,
-            ),
+            if (!AppBrand.chinaRelease)
+              _row(
+                SettingsDestination.connectAgent,
+                key: 'settings_row_connect_agent',
+                icon: FontAwesomeIcons.terminal,
+                title: l10n.connectAnAgent,
+              ),
             _row(
               SettingsDestination.privacyGroup,
               key: 'settings_group_privacy',
@@ -475,11 +476,12 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
               color: HmColors.primary,
               title: l10n.integrations,
               trailing: SettingsTag(l10n.beta, HmColors.warning)),
-          _hmRow(SettingsDestination.connectAgent,
-              key: 'settings_row_connect_agent',
-              icon: Icons.terminal_rounded,
-              color: HmColors.text,
-              title: l10n.connectAnAgent),
+          if (!AppBrand.chinaRelease)
+            _hmRow(SettingsDestination.connectAgent,
+                key: 'settings_row_connect_agent',
+                icon: Icons.terminal_rounded,
+                color: HmColors.text,
+                title: l10n.connectAnAgent),
           _hmRow(SettingsDestination.privacyGroup,
               key: 'settings_group_privacy',
               icon: Icons.shield_rounded,

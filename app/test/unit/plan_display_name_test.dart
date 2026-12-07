@@ -28,9 +28,9 @@ void main() {
     test('falls back to the known product name when the backend does not list the tier', () {
       expect(planDisplayName(PlanType.plus, const [], l10n), 'Plus');
       expect(planDisplayName(PlanType.operator, const [], l10n), 'Operator');
-      expect(planDisplayName(PlanType.unlimitedV2, const [], l10n), 'Omi Pro');
+      expect(planDisplayName(PlanType.unlimitedV2, const [], l10n), 'Hollamuse Pro');
       expect(planDisplayName(PlanType.unlimitedV2, [SubscriptionPlan(id: 'unlimited_v2', title: 'Unlimited')], l10n),
-          'Omi Pro');
+          'Hollamuse Pro');
       expect(planDisplayName(PlanType.unlimited, const [], l10n), 'Neo');
     });
 

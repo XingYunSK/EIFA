@@ -16,13 +16,13 @@ void main() {
 
   tearDown(AnalyticsManager.resetForTesting);
 
-  test('Get Omi action emits purchase intent and opens the store', () async {
+  test('Hollamuse device action emits purchase intent and opens the store', () async {
     final analytics = _TestAnalyticsAdapter();
     AnalyticsManager.configure(analytics);
     await AnalyticsManager.init();
     Uri? launchedUrl;
 
-    await openOmiStore(
+    await openHollamuseStore(
       launcher: (url) async {
         launchedUrl = url;
         return true;
@@ -31,7 +31,7 @@ void main() {
     await AnalyticsManager.flushPending(force: true);
 
     expect(analytics.events, ['Get Omi Device Clicked']);
-    expect(launchedUrl, Uri.parse('https://www.omi.me/?_ref=omi_connect_device'));
+    expect(launchedUrl, Uri.parse('https://www.hollamuse.com/'));
   });
 }
 

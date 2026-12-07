@@ -1,3 +1,4 @@
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/env/physical_qualification.dart';
 import 'dart:io';
 
@@ -11,7 +12,7 @@ class PlatformService {
   static bool get isMobile => isAndroid || isIOS;
   static bool get isApple => isIOS;
   static bool get isAnalyticsSupported => !PhysicalQualification.enabled && !(kIsWeb);
-  static bool get isIntercomSupported => !PhysicalQualification.enabled;
+  static bool get isIntercomSupported => !AppBrand.chinaRelease && !PhysicalQualification.enabled;
   static bool get isCrashlyticsSupported => !PhysicalQualification.enabled;
 
   /// iOS reports `Version 18.2 (Build 22C150)` (NSProcessInfo's version

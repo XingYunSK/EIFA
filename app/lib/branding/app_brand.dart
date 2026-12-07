@@ -19,16 +19,11 @@ abstract final class AppBrand {
   // to the upstream project's customer service.
   static const supportUrl = String.fromEnvironment('HOLLAMUSE_SUPPORT_URL');
   static const helpUrl = String.fromEnvironment('HOLLAMUSE_HELP_URL');
+  static const developerDocsUrl = String.fromEnvironment('HOLLAMUSE_DEVELOPER_DOCS_URL');
   static const shopUrl = String.fromEnvironment('HOLLAMUSE_SHOP_URL');
 
-  // These documents describe the current upstream service. Replace them with
-  // reviewed Hollamuse documents before distributing an independently operated app.
-  static const privacyUrl = String.fromEnvironment(
-    'HOLLAMUSE_PRIVACY_URL',
-    defaultValue: 'https://www.omi.me/pages/privacy',
-  );
-  static const termsUrl = String.fromEnvironment(
-    'HOLLAMUSE_TERMS_URL',
-    defaultValue: 'https://www.omi.me/pages/terms-of-service',
-  );
+  static const deviceStoreUrl = shopUrl == '' ? website : shopUrl;
+
+  static const privacyUrl = String.fromEnvironment('HOLLAMUSE_PRIVACY_URL');
+  static const termsUrl = String.fromEnvironment('HOLLAMUSE_TERMS_URL');
 }

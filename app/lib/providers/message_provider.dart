@@ -871,7 +871,7 @@ class MessageProvider extends ChangeNotifier with ChatHistoryState {
             final l10n = globalNavigatorKey.currentContext?.l10n;
             message.text = chatAtCap?.title ??
                 l10n?.chatQuotaExceededReply ??
-                "You've hit your monthly limit. Upgrade to keep chatting with Omi without restrictions.";
+                "You've hit your monthly limit. Upgrade to keep chatting with Hollamuse without restrictions.";
             stopPlayback(VoiceReplyPlaybackInterruptSource.quotaError);
             notifyListeners();
             setShowTypingIndicator(false);
@@ -1057,7 +1057,7 @@ class MessageProvider extends ChangeNotifier with ChatHistoryState {
               final l10n = globalNavigatorKey.currentContext?.l10n;
               message.text = chatAtCap?.title ??
                   l10n?.chatQuotaExceededReply ??
-                  "You've hit your monthly limit. Upgrade to keep chatting with Omi without restrictions.";
+                  "You've hit your monthly limit. Upgrade to keep chatting with Hollamuse without restrictions.";
               _logChatFailure(ChatStreamFailureClass.quota, stage: 'stream');
               completeChat(ProductOutcome.failure, failure: ProductFailure.quota);
               notifyListeners();

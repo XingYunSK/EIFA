@@ -79,7 +79,7 @@ class StackedChatAppLogos extends StatelessWidget {
   }
 }
 
-/// The Omi mark: a ring in the primary text colour.
+/// The Hollamuse mark in the primary text color.
 class OmiRingMark extends StatelessWidget {
   const OmiRingMark({super.key, this.size = 28});
 
@@ -88,19 +88,12 @@ class OmiRingMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ExcludeSemantics(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: OmiColors.textPrimary, width: size / 9),
-        ),
-      ),
+      child: Image.asset('assets/images/herologo.png', width: size, height: size, color: OmiColors.textPrimary),
     );
   }
 }
 
-/// An outlined capsule label ("INCLUDED WITH OMI PRO").
+/// An outlined capsule label ("INCLUDED WITH HOLLAMUSE PRO").
 class ChatAppsOutlineTag extends StatelessWidget {
   const ChatAppsOutlineTag(this.label, {super.key});
 
@@ -129,7 +122,7 @@ class ChatAppsOutlineTag extends StatelessWidget {
   }
 }
 
-/// A filled capsule label ("NEW", "OMI PRO") in the accent colours.
+/// A filled capsule label ("NEW", "HOLLAMUSE PRO") in the accent colours.
 class ChatAppsFilledTag extends StatelessWidget {
   const ChatAppsFilledTag(this.label, {super.key});
 

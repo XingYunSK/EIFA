@@ -158,7 +158,7 @@
     "@editPerson": {
         "description": "Title for edit person dialog"
     },
-    "createPersonHint": "Направи нову особу и обучи Omi да препознаје њихов глас!",
+    "createPersonHint": "Направи нову особу и обучи Hollamuse да препознаје њихов глас!",
     "@createPersonHint": {
         "description": "Hint text for creating a person"
     },
@@ -350,7 +350,7 @@
     "@noMessagesYet": {
         "description": "Empty chat state message"
     },
-    "deletingMessages": "Брисање твоих порука из Omi-јеве меморије…",
+    "deletingMessages": "Брисање твоих порука из Hollamuse-јеве меморије…",
     "@deletingMessages": {
         "description": "Loading text when clearing chat"
     },
@@ -549,7 +549,7 @@
     "offlineSync": "Синхронизовање без интернета",
     "autoSync": "Аутоматска синхронизација",
     "autoSyncDescription": "Аутоматски синхронизуј офлајн снимке када се уређај повеже",
-    "omiButtonActions": "Радње Omi дугмета",
+    "omiButtonActions": "Радње Hollamuse дугмета",
     "@offlineSync": {
         "description": "Page title for offline sync"
     },
@@ -573,7 +573,7 @@
     "@developerSettings": {
         "description": "Title for developer settings page"
     },
-    "getOmiForMac": "Преузмите Omi за Mac",
+    "getOmiForMac": "Преузмите Hollamuse за Mac",
     "@getOmiForMac": {
         "description": "Mac app download link"
     },
@@ -681,7 +681,7 @@
     "@unpairAndForget": {
         "description": "Unpair and forget device button"
     },
-    "deviceDisconnectedMessage": "Ваш Omi је прекинут 😔",
+    "deviceDisconnectedMessage": "Ваш Hollamuse је прекинут 😔",
     "@deviceDisconnectedMessage": {
         "description": "Message shown when device is disconnected"
     },
@@ -701,7 +701,7 @@
     "@deviceNotConnected": {
         "description": "Device not connected header"
     },
-    "connectDeviceMessage": "Повежи свој Omi уређај да приступиш\nподешавањима уређаја и прилагођавању",
+    "connectDeviceMessage": "Повежи свој Hollamuse уређај да приступиш\nподешавањима уређаја и прилагођавању",
     "@connectDeviceMessage": {
         "description": "Message encouraging user to connect device"
     },
@@ -833,7 +833,7 @@
     "@conversationTimeout": {
         "description": "Conversation timeout feature name"
     },
-    "conversationTimeoutConfig": "Колико дуго Omi чека у тишини пре него што заврши разговор",
+    "conversationTimeoutConfig": "Колико дуго Hollamuse чека у тишини пре него што заврши разговор",
     "@conversationTimeoutConfig": {
         "description": "Conversation timeout configuration subtitle"
     },
@@ -865,7 +865,7 @@
     "@docs": {
         "description": "Documentation button text"
     },
-    "yourOmiInsights": "Твоји Omi увиди",
+    "yourOmiInsights": "Твоји Hollamuse увиди",
     "@yourOmiInsights": {
         "description": "Usage page title"
     },
@@ -889,7 +889,7 @@
     "@noActivityYet": {
         "description": "Empty state title"
     },
-    "startConversationToSeeInsights": "Почни разговор са Omi\nда видиш своје увиде у употреби овде.",
+    "startConversationToSeeInsights": "Почни разговор са Hollamuse\nда видиш своје увиде у употреби овде.",
     "@startConversationToSeeInsights": {
         "description": "Empty state description"
     },
@@ -897,7 +897,7 @@
     "@listening": {
         "description": "Listening stat title"
     },
-    "listeningSubtitle": "Укупно време Omi је активно слушао.",
+    "listeningSubtitle": "Укупно време Hollamuse је активно слушао.",
     "@listeningSubtitle": {
         "description": "Listening stat subtitle"
     },
@@ -917,7 +917,7 @@
     "@remembering": {
         "description": "Remembering stat title"
     },
-    "unlimitedPlan": "Omi Pro",
+    "unlimitedPlan": "Hollamuse Pro",
     "@unlimitedPlan": {
         "description": "Unlimited plan name"
     },
@@ -957,7 +957,7 @@
     "@upgrade": {
         "description": "Upgrade button"
     },
-    "upgradeToUnlimited": "Напредуј на Omi Pro",
+    "upgradeToUnlimited": "Напредуј на Hollamuse Pro",
     "@upgradeToUnlimited": {
         "description": "Message shown on locked memory items"
     },
@@ -971,23 +971,23 @@
             }
         }
     },
-    "shareStatsMessage": "Делим своје Omi статистике! (omi.me - твој алати-укључени AI асистент)",
+    "shareStatsMessage": "Делим своје Hollamuse статистике! (hollamuse.com - твој алати-укључени AI асистент)",
     "@shareStatsMessage": {
         "description": "Share stats base message"
     },
-    "sharePeriodToday": "Данас, Omi има:",
+    "sharePeriodToday": "Данас, Hollamuse има:",
     "@sharePeriodToday": {
         "description": "Share stats period: Today"
     },
-    "sharePeriodMonth": "Овог месеца, Omi има:",
+    "sharePeriodMonth": "Овог месеца, Hollamuse има:",
     "@sharePeriodMonth": {
         "description": "Share stats period: Month"
     },
-    "sharePeriodYear": "Ове године, Omi има:",
+    "sharePeriodYear": "Ове године, Hollamuse има:",
     "@sharePeriodYear": {
         "description": "Share stats period: Year"
     },
-    "sharePeriodAllTime": "До сада, Omi има:",
+    "sharePeriodAllTime": "До сада, Hollamuse има:",
     "@sharePeriodAllTime": {
         "description": "Share stats period: All Time"
     },
@@ -1034,7 +1034,7 @@
     "debugLogs": "Дебаг логови",
     "debugLogsAutoDelete": "Аутоматски бриши после 3 дана.",
     "noLogFilesFound": "Нема пронађених лог датотека.",
-    "omiDebugLog": "Omi дебаг лог",
+    "omiDebugLog": "Hollamuse дебаг лог",
     "logShared": "Лог дељен",
     "selectLogFile": "Изабери лог датотеку",
     "shareLogs": "Дели логове",
@@ -1042,7 +1042,7 @@
     "exportStarted": "Извоз почет. Ово може потрајати неколико секунди…",
     "exportAllData": "Извези све податке",
     "exportDataDesc": "Извези разговоре у JSON датотеку",
-    "exportedConversations": "Извезени разговори из Omi",
+    "exportedConversations": "Извезени разговори из Hollamuse",
     "exportShared": "Извоз дељен",
     "deleteKnowledgeGraphTitle": "Обриши граф знања?",
     "knowledgeGraphDeleted": "Граф знања обрисан",
@@ -1139,7 +1139,7 @@
     "customVocabularyTitle": "Прилагођени вокабулар",
     "addWords": "Додај речи",
     "addWordsDesc": "Имена, термини или необични речи",
-    "vocabularyHint": "Omi, Callie, OpenAI",
+    "vocabularyHint": "Hollamuse, Callie, OpenAI",
     "connect": "Повежи",
     "comingSoon": "Скоро доступно",
     "integrationsFooter": "Повежи своје апликације да видиш податке и метрике у разговору.",
@@ -1185,7 +1185,7 @@
             }
         }
     },
-    "authAccessMessage": "Требаћеш да овластиш Omi да приступи твоим {appName} подацима. Ово ће отворити твој прегледач за аутентификацију.",
+    "authAccessMessage": "Требаћеш да овластиш Hollamuse да приступи твоим {appName} подацима. Ово ће отворити твој прегледач за аутентификацију.",
     "@authAccessMessage": {
         "placeholders": {
             "appName": {
@@ -1221,7 +1221,7 @@
     "permissionRevokedMessage": "Да ли желите да избришемо све ваше постојеће снимке?",
     "yes": "Да",
     "editName": "Уреди име",
-    "howShouldOmiCallYou": "Како да те Omi зове?",
+    "howShouldOmiCallYou": "Како да те Hollamuse зове?",
     "enterYourName": "Унеси своје име",
     "nameCannotBeEmpty": "Име не може бити празно",
     "nameUpdatedSuccessfully": "Име је успешно ажурирано!",
@@ -1275,7 +1275,7 @@
         }
     },
     "tellUsPrimaryLanguage": "Реци нам свој примарни језик",
-    "languageForTranscription": "Omi користи овај језик за транскрипцију, резимее и успомене.",
+    "languageForTranscription": "Hollamuse користи овај језик за транскрипцију, резимее и успомене.",
     "singleLanguageModeInfo": "Режим једног језика је омогућен. Превођење је онемогућено за већу тачност.",
     "searchLanguageHint": "Претражи језик по имену или коду",
     "noLanguagesFound": "Нису пронађени језици",
@@ -1405,7 +1405,7 @@
             }
         }
     },
-    "authorizeOmiForTasks": "Требаћете да аутентификујете Omi да креира задатке у вашем {appName} налогу. Ово ће отворити браузер за аутентификацију.",
+    "authorizeOmiForTasks": "Требаћете да аутентификујете Hollamuse да креира задатке у вашем {appName} налогу. Ово ће отворити браузер за аутентификацију.",
     "@authorizeOmiForTasks": {
         "placeholders": {
             "appName": {
@@ -1436,9 +1436,9 @@
     "importConfiguration": "Увоз конфигурације",
     "exportConfiguration": "Извоз конфигурације",
     "bringYourOwn": "Донесите своју",
-    "payYourSttProvider": "Бесплатно у апликацији Omi. Плаћате директно свом добављачу транскрипције.",
+    "payYourSttProvider": "Бесплатно у апликацији Hollamuse. Плаћате директно свом добављачу транскрипције.",
     "freeMinutesMonth": "300 слободних минута/месец укључено. Неограничено са ",
-    "omiUnlimited": "Omi Unlimited",
+    "omiUnlimited": "Hollamuse Unlimited",
     "hostRequired": "Хост је обавезан",
     "validPortRequired": "Важећи порт је обавезан",
     "validWebsocketUrlRequired": "Важећи WebSocket URL је обавезан (wss://)",
@@ -1496,7 +1496,7 @@
     "logs": "Дневници",
     "logsCopied": "Дневници су копирани",
     "noLogsYet": "Још нема евиденција. Снимите нешто да видите захтеве вашем добављачу транскрипције.",
-    "deviceUsesCodec": "{device} снима у формату који овај добављач не може да чита ({reason}), па ће уместо тога бити коришћена Omi транскрипција.",
+    "deviceUsesCodec": "{device} снима у формату који овај добављач не може да чита ({reason}), па ће уместо тога бити коришћена Hollamuse транскрипција.",
     "@deviceUsesCodec": {
         "description": "Warning about device codec compatibility",
         "placeholders": {
@@ -1508,7 +1508,7 @@
             }
         }
     },
-    "omiTranscription": "Omi препознавање говора",
+    "omiTranscription": "Hollamuse препознавање говора",
     "instantSpeakerLabels": "Тренутне ознаке говорника",
     "languageTranslation": "Превод на 100+ језика",
     "autoLanguageDetection": "Аутоматска детекција језика",
@@ -1586,7 +1586,7 @@
     "@enableBluetooth": {
         "description": "Title for dialog prompting user to enable Bluetooth"
     },
-    "bluetoothNeeded": "Omi треба Bluetooth да би се повезао на вашу носиву. Омогућите Bluetooth и покушајте поново.",
+    "bluetoothNeeded": "Hollamuse треба Bluetooth да би се повезао на вашу носиву. Омогућите Bluetooth и покушајте поново.",
     "@bluetoothNeeded": {
         "description": "Explanation text for why Bluetooth is required"
     },
@@ -1606,7 +1606,7 @@
     "@backgroundActivity": {
         "description": "Title for background activity permission"
     },
-    "backgroundActivityDesc": "Да Omi настави да снима када је екран искључен или промените апликацију.",
+    "backgroundActivityDesc": "Да Hollamuse настави да снима када је екран искључен или промените апликацију.",
     "@backgroundActivityDesc": {
         "description": "Description for background activity permission"
     },
@@ -1614,7 +1614,7 @@
     "@locationAccess": {
         "description": "Title for location access permission"
     },
-    "locationAccessDesc": "Да би Omi могао да забележи где су се ваши разговори одвијали.",
+    "locationAccessDesc": "Да би Hollamuse могао да забележи где су се ваши разговори одвијали.",
     "@locationAccessDesc": {
         "description": "Description for location access permission"
     },
@@ -1622,7 +1622,7 @@
     "@notifications": {
         "description": "AppBar title for notifications settings page"
     },
-    "notificationsDesc": "Да би вам Omi могао да шаље сажетке разговора, подсетнике за задатке и одговоре из ваших апликација.",
+    "notificationsDesc": "Да би вам Hollamuse могао да шаље сажетке разговора, подсетнике за задатке и одговоре из ваших апликација.",
     "@notificationsDesc": {
         "description": "Description for notifications permission"
     },
@@ -1645,7 +1645,7 @@
     "@backgroundLocationDeniedDesc": {
         "description": "Instructions to grant background location permission"
     },
-    "lovingOmi": "Волиш ли Omi?",
+    "lovingOmi": "Волиш ли Hollamuse?",
     "@lovingOmi": {
         "description": "Title for the app review prompt"
     },
@@ -1653,7 +1653,7 @@
     "@maybeLater": {
         "description": "Button text to defer action"
     },
-    "speechProfileIntro": "Omi треба да научи твоје циљеве и твој глас. Касније ћеш моћи да га мењаш.",
+    "speechProfileIntro": "Hollamuse треба да научи твоје циљеве и твој глас. Касније ћеш моћи да га мењаш.",
     "@speechProfileIntro": {
         "description": "Introduction text for speech profile setup"
     },
@@ -1718,7 +1718,7 @@
     "@tryAgain": {
         "description": "Button text to retry an action"
     },
-    "connectOmiOmiGlass": "Повежи Omi / OmiGlass",
+    "connectOmiOmiGlass": "Повежи Hollamuse / OpenGlass",
     "@connectOmiOmiGlass": {
         "description": "Button text to connect specific device models"
     },
@@ -1769,7 +1769,7 @@
     "@omiYourAiCompanion": {
         "description": "App title or branding on onboarding screen"
     },
-    "captureEveryMoment": "Omi бележи ваше разговоре и уместо вас\nпише резиме и задатке.",
+    "captureEveryMoment": "Hollamuse бележи ваше разговоре и уместо вас\nпише резиме и задатке.",
     "@captureEveryMoment": {
         "description": "App value proposition or description"
     },
@@ -1785,7 +1785,7 @@
     "@microphonePermission": {
         "description": "Title for microphone permission section"
     },
-    "permissionGrantedNow": "Дозвола је додељена! Сада:\n\nОтвори Omi апликацију на часовнику и нажми на \"Настави\" испод",
+    "permissionGrantedNow": "Дозвола је додељена! Сада:\n\nОтвори Hollamuse апликацију на часовнику и нажми на \"Настави\" испод",
     "@permissionGrantedNow": {
         "description": "Instructions after permission is granted"
     },
@@ -1801,7 +1801,7 @@
     "@needHelp": {
         "description": "Link to help dialog"
     },
-    "troubleshootingSteps": "Отклањање проблема:\n\n1. Уверите се да је Omi инсталиран на часовнику\n2. Отвори Omi апликацију на часовнику\n3. Потражи поп-ап дозволе\n4. Нажми \"Дозволи\" када је упитан\n5. Апликација на часовнику ће се затворити - поново је отвори\n6. Врати се и нажми \"Настави\" на iPhone-у",
+    "troubleshootingSteps": "Отклањање проблема:\n\n1. Уверите се да је Hollamuse инсталиран на часовнику\n2. Отвори Hollamuse апликацију на часовнику\n3. Потражи поп-ап дозволе\n4. Нажми \"Дозволи\" када је упитан\n5. Апликација на часовнику ће се затворити - поново је отвори\n6. Врати се и нажми \"Настави\" на iPhone-у",
     "@troubleshootingSteps": {
         "description": "Troubleshooting instructions for watch setup"
     },
@@ -1838,7 +1838,7 @@
     "@selectPrimaryLanguage": {
         "description": "Title for language selection dialog"
     },
-    "languageBenefits": "Omi користи овај језик за транскрипцију, резимее и успомене.",
+    "languageBenefits": "Hollamuse користи овај језик за транскрипцију, резимее и успомене.",
     "@languageBenefits": {
         "description": "Explanation of why language selection matters"
     },
@@ -2027,7 +2027,7 @@
     "@addFirstMemory": {
         "description": "Button to add first memory"
     },
-    "clearMemoryTitle": "Очисти Omi-јево сећање",
+    "clearMemoryTitle": "Очисти Hollamuse-јево сећање",
     "@clearMemoryTitle": {
         "description": "Dialog title for clearing memory"
     },
@@ -2039,7 +2039,7 @@
     "@clearMemoryButton": {
         "description": "Button text to confirm clearing all memories"
     },
-    "memoryClearedSuccess": "Omi-јево сећање о теби је очишћено",
+    "memoryClearedSuccess": "Hollamuse-јево сећање о теби је очишћено",
     "@memoryClearedSuccess": {
         "description": "Snackbar success message"
     },
@@ -2236,7 +2236,7 @@
     "@translationNotice": {
         "description": "Title for dialog explaining that conversations are translated"
     },
-    "translationNoticeMessage": "Omi преводи разговоре на твој примарни језик. Ажурирај га у било које време у Подешавањима → Профили.",
+    "translationNoticeMessage": "Hollamuse преводи разговоре на твој примарни језик. Ажурирај га у било које време у Подешавањима → Профили.",
     "@translationNoticeMessage": {
         "description": "Message explaining how translation works and where to change language settings"
     },
@@ -2485,7 +2485,7 @@
     "@privacyPolicyTitle": {
         "description": "Title for privacy policy page"
     },
-    "omiSttProvider": "Omi",
+    "omiSttProvider": "Hollamuse",
     "@omiSttProvider": {
         "description": "Label for default Omi STT provider"
     },
@@ -2506,7 +2506,7 @@
     "@createKeyToGetStarted": {
         "description": "Hint to create first API key"
     },
-    "setWhenConversationsAutoEnd": "Колико дуго Omi чека у тишини пре него што заврши разговор",
+    "setWhenConversationsAutoEnd": "Колико дуго Hollamuse чека у тишини пре него што заврши разговор",
     "@setWhenConversationsAutoEnd": {
         "description": "Description for conversation timeout setting"
     },
@@ -2752,7 +2752,7 @@
     "@checksForAudioFiles": {
         "description": "Step 1: Checking for audio files"
     },
-    "omiSyncsAudioFiles": "Omi затим синхронизује звучне датотеке са сервером",
+    "omiSyncsAudioFiles": "Hollamuse затим синхронизује звучне датотеке са сервером",
     "@omiSyncsAudioFiles": {
         "description": "Step 2: Syncing audio files"
     },
@@ -2764,7 +2764,7 @@
     "@youreAllSet": {
         "description": "Completion message when onboarding is finished"
     },
-    "startUsingOmi": "Почни користити Omi",
+    "startUsingOmi": "Почни користити Hollamuse",
     "@startUsingOmi": {
         "description": "Button to complete onboarding and start using the app"
     },
@@ -2881,7 +2881,7 @@
     "@showAll": {
         "description": "Button text to show all items"
     },
-    "noTasksForToday": "Нема задатака за данас.\nПитај Omi за више задатака или направи ручно.",
+    "noTasksForToday": "Нема задатака за данас.\nПитај Hollamuse за више задатака или направи ручно.",
     "@noTasksForToday": {
         "description": "Message shown when there are no tasks due today"
     },
@@ -3076,7 +3076,7 @@
     "@createNewApp": {
         "description": "Title for the create new app page"
     },
-    "buildSubmitCustomOmiApp": "Направи и пошаљи своју прилагођену Omi апликацију",
+    "buildSubmitCustomOmiApp": "Направи и пошаљи своју прилагођену Hollamuse апликацију",
     "@buildSubmitCustomOmiApp": {
         "description": "Subtitle describing the purpose of the create app page"
     },
@@ -3136,7 +3136,7 @@
     "@makeMyAppPublic": {
         "description": "Checkbox label for making app publicly available"
     },
-    "submitAppTermsAgreement": "Слањем ове апликације, слажем се са Omi AI условима коришћења и политиком приватности",
+    "submitAppTermsAgreement": "Слањем ове апликације, слажем се са Hollamuse AI условима коришћења и политиком приватности",
     "@submitAppTermsAgreement": {
         "description": "Terms and conditions agreement checkbox text"
     },
@@ -3192,7 +3192,7 @@
     "@dataAccessNotice": {
         "description": "Dialog title warning about app data access"
     },
-    "dataAccessWarning": "Ова апликација ће приступити твоим подаципма. Omi AI није одговоран за начин на који твоји подаци буду коришћени, модификовани или обрисани од стране ове апликације",
+    "dataAccessWarning": "Ова апликација ће приступити твоим подаципма. Hollamuse AI није одговоран за начин на који твоји подаци буду коришћени, модификовани или обрисани од стране ове апликације",
     "@dataAccessWarning": {
         "description": "Warning message about app data access in confirmation dialog"
     },
@@ -3652,11 +3652,11 @@
     "@pro": {
         "description": "Badge label for pro/unlimited users"
     },
-    "upgradeToPro": "Напредуј на Omi Pro",
+    "upgradeToPro": "Напредуј на Hollamuse Pro",
     "@upgradeToPro": {
         "description": "Subscription banner button text"
     },
-    "getOmiDevice": "Добави Omi уређај",
+    "getOmiDevice": "Добави Hollamuse уређај",
     "@getOmiDevice": {
         "description": "Widget title for device promotion"
     },
@@ -3743,7 +3743,7 @@
     "@makeAllMemoriesPublic": {
         "description": "Action to make all memories public"
     },
-    "permanentlyRemoveAllMemories": "Трајно уклони све меморије из Omi",
+    "permanentlyRemoveAllMemories": "Трајно уклони све меморије из Hollamuse",
     "@permanentlyRemoveAllMemories": {
         "description": "Description for deleting all memories"
     },
@@ -3755,7 +3755,7 @@
     "@allMemoriesAreNowPublic": {
         "description": "Success message after making all memories public"
     },
-    "clearOmisMemory": "Очисти Omi-јеву меморију",
+    "clearOmisMemory": "Очисти Hollamuse-јеву меморију",
     "@clearOmisMemory": {
         "description": "Confirmation dialog title for clearing all memories"
     },
@@ -3768,11 +3768,11 @@
             }
         }
     },
-    "omisMemoryCleared": "Omi-јева меморија о теби је очишћена",
+    "omisMemoryCleared": "Hollamuse-јева меморија о теби је очишћена",
     "@omisMemoryCleared": {
         "description": "Success message after clearing all memories"
     },
-    "welcomeToOmi": "Добродошли у Omi",
+    "welcomeToOmi": "Добродошли у Hollamuse",
     "@welcomeToOmi": {
         "description": "Welcome message on auth screen"
     },
@@ -3831,7 +3831,7 @@
     "tryDifferentSearchTerm": "Покушајте други термин претраге",
     "pleaseEnterYourName": "Молимо унесите своје име",
     "nameMustBeAtLeast2Characters": "Име мора имати најмање 2 карактера",
-    "tellUsHowYouWouldLikeToBeAddressed": "Скажите нам како бисте желели да будете названи. Ово помаже да персонализујемо ваше Omi искуство.",
+    "tellUsHowYouWouldLikeToBeAddressed": "Скажите нам како бисте желели да будете названи. Ово помаже да персонализујемо ваше Hollamuse искуство.",
     "charactersCount": "{count} карактера",
     "@charactersCount": {
         "placeholders": {
@@ -3842,13 +3842,13 @@
     },
     "microphoneAccess": "Приступ микрофону",
     "recordAudioConversations": "Снимајте аудио разговоре",
-    "microphoneAccessDescription": "Omi треба приступ микрофону да би снимио ваше разговоре и пружио транскрипције.",
+    "microphoneAccessDescription": "Hollamuse треба приступ микрофону да би снимио ваше разговоре и пружио транскрипције.",
     "screenRecording": "Снимање екрана",
     "captureSystemAudioFromMeetings": "Хватајте системски звук са састанака",
-    "screenRecordingDescription": "Omi треба дозвола за снимање екрана да би хватио системски звук са ваших веб-базираних састанака.",
+    "screenRecordingDescription": "Hollamuse треба дозвола за снимање екрана да би хватио системски звук са ваших веб-базираних састанака.",
     "accessibility": "Приступачност",
     "detectBrowserBasedMeetings": "Откријте веб-базиране састанке",
-    "accessibilityDescription": "Omi треба дозвола за приступачност да би открио када се прикључите Zoom, Meet или Teams sastancima у вашем прегледачу.",
+    "accessibilityDescription": "Hollamuse треба дозвола за приступачност да би открио када се прикључите Zoom, Meet или Teams sastancima у вашем прегледачу.",
     "pleaseWait": "Молимо чекајте…",
     "joinTheCommunity": "Придружите се заједници!",
     "loadingProfile": "Учитавање профила…",
@@ -3859,12 +3859,12 @@
     "setYourName": "Поставите своје име",
     "changeYourName": "Промените своје име",
     "voiceAndPeople": "Глас и људи",
-    "teachOmiYourVoice": "Научите Omi вашем гласу",
-    "tellOmiWhoSaidIt": "Скажите Omi ко је то рекао 🗣️",
+    "teachOmiYourVoice": "Научите Hollamuse вашем гласу",
+    "tellOmiWhoSaidIt": "Скажите Hollamuse ко је то рекао 🗣️",
     "payment": "Плаћање",
     "addOrChangeYourPaymentMethod": "Додајте или промените своју методу плаћања",
     "preferences": "Преференце",
-    "helpImproveOmiBySharing": "Помогните да се Omi побољша дељењем анонимизованих аналитичких podataka",
+    "helpImproveOmiBySharing": "Помогните да се Hollamuse побољша дељењем анонимизованих аналитичких podataka",
     "deleteAccount": "Обришите налог",
     "deleteYourAccountAndAllData": "Обришите свој налог и све podatke",
     "clearLogs": "Очистите дневнике",
@@ -3872,7 +3872,7 @@
     "exportConversations": "Извезите разговоре",
     "exportAllConversationsToJson": "Извезите све своје разговоре у JSON датотеку.",
     "conversationsExportStarted": "Извоз разговора почео. Ово може потрајати неколико секунди, молимо чекајте.",
-    "mcpDescription": "Повежите Omi са другим апликацијама да читате, претражите и управљате својим успоменама и разговорима. Направите кључ да почнете.",
+    "mcpDescription": "Повежите Hollamuse са другим апликацијама да читате, претражите и управљате својим успоменама и разговорима. Направите кључ да почнете.",
     "apiKeys": "API кључеви",
     "errorLabel": "Грешка: {error}",
     "@errorLabel": {
@@ -3890,7 +3890,7 @@
     "triggersWhenAudioBytesReceived": "Активира се када се примају аудио бајтови.",
     "everyXSeconds": "Свих x секунди",
     "triggersWhenDaySummaryGenerated": "Активира се када се генерише дневни резиме.",
-    "tryLatestExperimentalFeatures": "Пробајте најновије експерименталне функције од Omi тима.",
+    "tryLatestExperimentalFeatures": "Пробајте најновије експерименталне функције од Hollamuse тима.",
     "transcriptionServiceDiagnosticStatus": "Статус дијагнозе услуге транскрипције",
     "enableDetailedDiagnosticMessages": "Омогућите детаљне дијагностичке поруке од услуге транскрипције",
     "autoCreateAndTagNewSpeakers": "Аутоматски направите и означите нове говорнике",
@@ -3926,7 +3926,7 @@
             }
         }
     },
-    "letOmiChooseAutomatically": "Дозволи Omi да аутоматски изабере најбољу апликацију",
+    "letOmiChooseAutomatically": "Дозволи Hollamuse да аутоматски изабере најбољу апликацију",
     "deleteConversationConfirmation": "Обрисати овај разговор? Ово не може бити опозвано.",
     "conversationDeleted": "Разговор обрисан",
     "generatingLink": "Генерисање веће…",
@@ -4065,7 +4065,7 @@
             }
         }
     },
-    "translatedByOmi": "преведено од стране Omi",
+    "translatedByOmi": "преведено од стране Hollamuse",
     "@translatedByOmi": {
         "description": "Credit line for translations"
     },
@@ -4181,7 +4181,7 @@
     "@customVocabularyHeader": {
         "description": "Custom vocabulary section header"
     },
-    "addWordsDescription": "Додајте речи које Omi требо да препозна при транскрипцији.",
+    "addWordsDescription": "Додајте речи које Hollamuse требо да препозна при транскрипцији.",
     "@addWordsDescription": {
         "description": "Custom vocabulary description"
     },
@@ -4234,7 +4234,7 @@
     "exportConversationsDescription": "Извезите разговоре у JSON",
     "exportingConversations": "Извоз разговора…",
     "deleteKnowledgeGraphQuestion": "Обришите граф знања?",
-    "connectOmiWithAI": "Повежите Omi са AI асистентима",
+    "connectOmiWithAI": "Повежите Hollamuse са AI асистентима",
     "noAPIKeys": "Нема API кључева. Направите један да почнете.",
     "autoCreateWhenDetected": "Аутоматски направи када је име открито",
     "trackPersonalGoals": "Пратите личне циљеве на почетној страни",
@@ -4254,7 +4254,7 @@
     "@holdOnPreparingForm": {
         "description": "Loading message while preparing form"
     },
-    "bySubmittingYouAgreeToOmi": "Слањем се слажете са Omi ",
+    "bySubmittingYouAgreeToOmi": "Слањем се слажете са Hollamuse ",
     "@bySubmittingYouAgreeToOmi": {
         "description": "Text before Terms & Privacy Policy link"
     },
@@ -4462,7 +4462,7 @@
     "@issueActivatingApp": {
         "description": "Dialog description for activation error"
     },
-    "dataAccessNoticeDescription": "Ова апликација ће приступити вашим подацима. Omi AI није одговоран за то како ваши подаци буду коришћени, измењени или избрисани од стране ове апликације",
+    "dataAccessNoticeDescription": "Ова апликација ће приступити вашим подацима. Hollamuse AI није одговоран за то како ваши подаци буду коришћени, измењени или избрисани од стране ове апликације",
     "@dataAccessNoticeDescription": {
         "description": "Description for data access notice dialog"
     },
@@ -4594,15 +4594,15 @@
             }
         }
     },
-    "omiApiKeys": "Omi API кључеви",
+    "omiApiKeys": "Hollamuse API кључеви",
     "@omiApiKeys": {
         "description": "Dialog title for API keys info"
     },
-    "apiKeysDescription": "API кључеви се користе за аутентификацију када ваша апликација комуницира са Omi серверу. Дозвољавају вашој апликацији да прави успомене и безбедно приступа другим Omi услугама.",
+    "apiKeysDescription": "API кључеви се користе за аутентификацију када ваша апликација комуницира са Hollamuse серверу. Дозвољавају вашој апликацији да прави успомене и безбедно приступа другим Hollamuse услугама.",
     "@apiKeysDescription": {
         "description": "Description of what API keys are used for"
     },
-    "aboutOmiApiKeys": "О Omi API кључевима",
+    "aboutOmiApiKeys": "О Hollamuse API кључевима",
     "@aboutOmiApiKeys": {
         "description": "Tooltip for API keys info button"
     },
@@ -4933,7 +4933,7 @@
             }
         }
     },
-    "omiTraining": "Omi обука",
+    "omiTraining": "Hollamuse обука",
     "@omiTraining": {
         "description": "Title for the Omi Training page/section"
     },
@@ -4941,7 +4941,7 @@
     "@trainingDataProgram": {
         "description": "Label for training data program"
     },
-    "getOmiUnlimitedFree": "Добијте Omi Pro бесплатно доприносећи своје податке за обуку AI модела.",
+    "getOmiUnlimitedFree": "Добијте Hollamuse Pro бесплатно доприносећи своје податке за обуку AI модела.",
     "@getOmiUnlimitedFree": {
         "description": "Description for getting Omi Unlimited free by contributing data"
     },
@@ -4949,7 +4949,7 @@
     "@trainingDataBullets": {
         "description": "Bullet points explaining training data program benefits"
     },
-    "learnMoreAtOmiTraining": "Сазнајте више на omi.me/training",
+    "learnMoreAtOmiTraining": "Сазнајте више на hollamuse.com",
     "@learnMoreAtOmiTraining": {
         "description": "Link text to learn more about training"
     },
@@ -5096,7 +5096,7 @@
     "@unlimitedConversations": {
         "description": "Feature: unlimited conversations"
     },
-    "askOmiAnything": "Питај Omi било шта о својој животу",
+    "askOmiAnything": "Питај Hollamuse било шта о својој животу",
     "@askOmiAnything": {
         "description": "Feature: ask Omi anything"
     },
@@ -5309,7 +5309,7 @@
     "@minutes": {
         "description": "Unit label for minutes"
     },
-    "omiHas": "Omi има:",
+    "omiHas": "Hollamuse има:",
     "@omiHas": {
         "description": "Fallback text for share stats when period is unknown"
     },
@@ -5799,7 +5799,7 @@
     "@enableApps": {
         "description": "Menu item text to navigate to apps page and enable more chat apps"
     },
-    "omiAppName": "Omi",
+    "omiAppName": "Hollamuse",
     "@omiAppName": {
         "description": "The Omi app/assistant name shown in chat app selection"
     },
@@ -5831,19 +5831,19 @@
     "@checkingAppleWatch": {
         "description": "Loading text while checking Apple Watch status"
     },
-    "installOmiOnAppleWatch": "Инсталирај Omi на твој\nApple Watch",
+    "installOmiOnAppleWatch": "Инсталирај Hollamuse на твој\nApple Watch",
     "@installOmiOnAppleWatch": {
         "description": "Title prompting user to install Omi on Apple Watch"
     },
-    "installOmiOnAppleWatchDescription": "Да користиш Apple Watch са Omi, прво мораш да инсталираш Omi апликацију на твом часовнику.",
+    "installOmiOnAppleWatchDescription": "Да користиш Apple Watch са Hollamuse, прво мораш да инсталираш Hollamuse апликацију на твом часовнику.",
     "@installOmiOnAppleWatchDescription": {
         "description": "Description explaining need to install Omi app on watch"
     },
-    "openOmiOnAppleWatch": "Отвори Omi на твој\nApple Watch",
+    "openOmiOnAppleWatch": "Отвори Hollamuse на твој\nApple Watch",
     "@openOmiOnAppleWatch": {
         "description": "Title prompting user to open Omi on Apple Watch"
     },
-    "openOmiOnAppleWatchDescription": "Omi апликација је инсталирана на твом Apple Watch. Отвори је и гаски Почни да почнеш.",
+    "openOmiOnAppleWatchDescription": "Hollamuse апликација је инсталирана на твом Apple Watch. Отвори је и гаски Почни да почнеш.",
     "@openOmiOnAppleWatchDescription": {
         "description": "Description explaining Omi is installed and user should open it"
     },
@@ -5855,7 +5855,7 @@
     "@iveInstalledAndOpenedTheApp": {
         "description": "Button text confirming user has installed and opened the app"
     },
-    "unableToOpenWatchApp": "Не могу да отворим Apple Watch апликацију. Молим вас, ручно отворите Watch апликацију на вашем Apple Watch и инсталирајте Omi из одељка \"Доступне апликације\".",
+    "unableToOpenWatchApp": "Не могу да отворим Apple Watch апликацију. Молим вас, ручно отворите Watch апликацију на вашем Apple Watch и инсталирајте Hollamuse из одељка \"Доступне апликације\".",
     "@unableToOpenWatchApp": {
         "description": "Error message when Watch app cannot be opened automatically"
     },
@@ -5863,7 +5863,7 @@
     "@appleWatchConnectedSuccessfully": {
         "description": "Success message when Apple Watch connects"
     },
-    "appleWatchNotReachable": "Apple Watch је и даље недостижан. Молим вас, пажите да је Omi апликација отворена на твом часовнику.",
+    "appleWatchNotReachable": "Apple Watch је и даље недостижан. Молим вас, пажите да је Hollamuse апликација отворена на твом часовнику.",
     "@appleWatchNotReachable": {
         "description": "Error message when Apple Watch is not reachable"
     },
@@ -5977,7 +5977,7 @@
     "@noSummary": {
         "description": "Message when no summary is available"
     },
-    "updateOmiFirmware": "Ажурирај Omi firmware",
+    "updateOmiFirmware": "Ажурирај Hollamuse firmware",
     "@updateOmiFirmware": {
         "description": "Button text to update Omi device firmware"
     },
@@ -5989,7 +5989,7 @@
     "@welcomeBackSimple": {
         "description": "Simple welcome message without user name"
     },
-    "addVocabularyDescription": "Додај речи које Omi треба да препозна durante транскрипције.",
+    "addVocabularyDescription": "Додај речи које Hollamuse треба да препозна durante транскрипције.",
     "@addVocabularyDescription": {
         "description": "Description for custom vocabulary section"
     },
@@ -6222,7 +6222,7 @@
     "@wrappedNoDataAvailable": {
         "description": "Shown when wrapped result is null"
     },
-    "wrappedOmiLifeRecap": "Omi животни преглед",
+    "wrappedOmiLifeRecap": "Hollamuse животни преглед",
     "@wrappedOmiLifeRecap": {
         "description": "Subtitle on the intro card"
     },
@@ -6230,7 +6230,7 @@
     "@wrappedSwipeUpToBegin": {
         "description": "Instruction text on intro card"
     },
-    "wrappedShareText": "Мој 2025, запамћен од Omi ✨ omi.me/wrapped",
+    "wrappedShareText": "Мој 2025, запамћен од Hollamuse ✨ hollamuse.com",
     "@wrappedShareText": {
         "description": "Text shared when sharing wrapped images"
     },
@@ -6258,7 +6258,7 @@
     "@wrappedMy2025": {
         "description": "Title text for shareable image"
     },
-    "wrappedRememberedByOmi": "запамћено од Omi",
+    "wrappedRememberedByOmi": "запамћено од Hollamuse",
     "@wrappedRememberedByOmi": {
         "description": "Subtitle text for shareable image"
     },
@@ -6542,7 +6542,7 @@
     "@notificationFrequency": {
         "description": "Section header for notification frequency settings"
     },
-    "controlNotificationFrequency": "Контролишите колико често Omi шаље активна обавештења.",
+    "controlNotificationFrequency": "Контролишите колико често Hollamuse шаље активна обавештења.",
     "@controlNotificationFrequency": {
         "description": "Description for notification frequency control"
     },
@@ -6574,7 +6574,7 @@
     "@dailyScoreExplanation": {
         "description": "Explanation of how daily score is calculated"
     },
-    "notificationFrequencyDescription": "Контролишите колико често Omi шаље активна обавештења и подсетнике.",
+    "notificationFrequencyDescription": "Контролишите колико често Hollamuse шаље активна обавештења и подсетнике.",
     "@notificationFrequencyDescription": {
         "description": "Description text for notification frequency section"
     },
@@ -6844,7 +6844,7 @@
     "@noRecordings": {
         "description": "Empty state title when there are no recordings"
     },
-    "audioFromOmiWillAppearHere": "Аудио са вашег Omi уређаја ће се појавити овде",
+    "audioFromOmiWillAppearHere": "Аудио са вашег Hollamuse уређаја ће се појавити овде",
     "@audioFromOmiWillAppearHere": {
         "description": "Empty state description for recordings"
     },
@@ -7024,7 +7024,7 @@
     "@batteryUsageHigher": {
         "description": "Warning about battery usage"
     },
-    "considerOmiCloud": "Размотрите коришћење Omi Cloud за боље перформансе.",
+    "considerOmiCloud": "Размотрите коришћење Hollamuse Cloud за боље перформансе.",
     "@considerOmiCloud": {
         "description": "Suggestion to use cloud transcription"
     },
@@ -7251,7 +7251,7 @@
             }
         }
     },
-    "omiTranscriptionOptimized": "Omi транскрипција уживо направљена је за разговоре у реалном времену и означава ко је шта рекао.",
+    "omiTranscriptionOptimized": "Hollamuse транскрипција уживо направљена је за разговоре у реалном времену и означава ко је шта рекао.",
     "@omiTranscriptionOptimized": {
         "description": "Description of Omi transcription features"
     },
@@ -7373,7 +7373,7 @@
     "@writeReviewOptional": {
         "description": "Hint text for review input field"
     },
-    "setupQuestionsIntro": "Помогните нам да побољшамо Omi одговарањем на неколико питања. 🫶 💜",
+    "setupQuestionsIntro": "Помогните нам да побољшамо Hollamuse одговарањем на неколико питања. 🫶 💜",
     "@setupQuestionsIntro": {
         "description": "Intro text for setup questions page"
     },
@@ -7381,7 +7381,7 @@
     "@setupQuestionProfession": {
         "description": "Question about profession"
     },
-    "setupQuestionUsage": "2. Где планирате да користите своју Omi?",
+    "setupQuestionUsage": "2. Где планирате да користите своју Hollamuse?",
     "@setupQuestionUsage": {
         "description": "Question about Omi usage location"
     },
@@ -8027,8 +8027,8 @@
         "description": "Title for low battery notification"
     },
     "lowBatteryAlertBody": "Батерија вам је на {level}%. Време је за пуњење! 🔋",
-    "batteryFullyChargedTitle": "Omi је потпуно напуњен",
-    "batteryFullyChargedBody": "Ваш Omi уређај је потпуно напуњен. Можете га искључити!",
+    "batteryFullyChargedTitle": "Hollamuse је потпуно напуњен",
+    "batteryFullyChargedBody": "Ваш Hollamuse уређај је потпуно напуњен. Можете га искључити!",
     "@lowBatteryAlertBody": {
         "description": "Body text for low battery notification",
         "placeholders": {
@@ -8037,11 +8037,11 @@
             }
         }
     },
-    "deviceDisconnectedNotificationTitle": "Ваш Omi уређај је одсоединут",
+    "deviceDisconnectedNotificationTitle": "Ваш Hollamuse уређај је одсоединут",
     "@deviceDisconnectedNotificationTitle": {
         "description": "Title for device disconnected notification"
     },
-    "deviceDisconnectedNotificationBody": "Поново се повезујте да бисте наставили да користите Omi.",
+    "deviceDisconnectedNotificationBody": "Поново се повезујте да бисте наставили да користите Hollamuse.",
     "@deviceDisconnectedNotificationBody": {
         "description": "Body text for device disconnected notification"
     },
@@ -8049,7 +8049,7 @@
     "@firmwareUpdateAvailable": {
         "description": "Title for firmware update available dialog"
     },
-    "firmwareUpdateAvailableDescription": "Ново ажурирање фирмвера ({version}) је доступно за ваш Omi уређај. Да ли желите да ажурирате сада?",
+    "firmwareUpdateAvailableDescription": "Ново ажурирање фирмвера ({version}) је доступно за ваш Hollamuse уређај. Да ли желите да ажурирате сада?",
     "@firmwareUpdateAvailableDescription": {
         "description": "Description for firmware update dialog with version parameter",
         "placeholders": {
@@ -8104,7 +8104,7 @@
     "@almostDone": {
         "description": "Migration is almost complete"
     },
-    "omiSays": "Omi каже",
+    "omiSays": "Hollamuse каже",
     "@omiSays": {
         "description": "Notification title for omi app messages"
     },
@@ -8443,7 +8443,7 @@
     "@nextButton": {
         "description": "Button text to proceed to next step"
     },
-    "connectOmiDevice": "Повежи Omi уређај",
+    "connectOmiDevice": "Повежи Hollamuse уређај",
     "@connectOmiDevice": {
         "description": "Button text to connect Omi device"
     },
@@ -8484,7 +8484,7 @@
     "@transcriptionJsonPlaceholder": {
         "description": "JSON configuration placeholder hint text in transcription settings"
     },
-    "transcriptionSourceOmi": "Omi",
+    "transcriptionSourceOmi": "Hollamuse",
     "@transcriptionSourceOmi": {
         "description": "Tab title for Omi transcription source option"
     },
@@ -8526,7 +8526,7 @@
             }
         }
     },
-    "actionItemReminderTitle": "Omi подсетник",
+    "actionItemReminderTitle": "Hollamuse подсетник",
     "@actionItemReminderTitle": {
         "description": "Title for action item reminder notifications"
     },
@@ -8570,7 +8570,7 @@
     "@onboardingComplete": {
         "description": "Onboarding step title for completion"
     },
-    "onboardingWelcomeToOmi": "Добро дошли у Omi",
+    "onboardingWelcomeToOmi": "Добро дошли у Hollamuse",
     "@onboardingWelcomeToOmi": {
         "description": "Onboarding step description for sign in"
     },
@@ -9343,7 +9343,7 @@
     "pairNewDevice": "Упари нов уређај",
     "dontSeeYourDevice": "Не видиш свој уређај?",
     "reportAnIssue": "Пријави проблем",
-    "pairingTitleOmi": "Укључи Omi",
+    "pairingTitleOmi": "Укључи Hollamuse",
     "@pairingTitleOmi": {
         "description": "Pairing title for Omi device"
     },
@@ -9351,7 +9351,7 @@
     "@pairingDescOmi": {
         "description": "Pairing description for Omi device"
     },
-    "pairingTitleOmiDevkit": "Постави Omi DevKit у режим паривања",
+    "pairingTitleOmiDevkit": "Постави Hollamuse DevKit у режим паривања",
     "@pairingTitleOmiDevkit": {
         "description": "Pairing title for Omi DevKit"
     },
@@ -9359,7 +9359,7 @@
     "@pairingDescOmiDevkit": {
         "description": "Pairing description for Omi DevKit"
     },
-    "pairingTitleOmiGlass": "Укључи Omi Glass",
+    "pairingTitleOmiGlass": "Укључи OpenGlass",
     "@pairingTitleOmiGlass": {
         "description": "Pairing title for Omi Glass"
     },
@@ -9411,7 +9411,7 @@
     "@pairingTitleAppleWatch": {
         "description": "Pairing title for Apple Watch"
     },
-    "pairingDescAppleWatch": "Инсталирај и отвори Omi апликацију на Apple Watch, затим притисни \"Повежи\" у апликацији.",
+    "pairingDescAppleWatch": "Инсталирај и отвори Hollamuse апликацију на Apple Watch, затим притисни \"Повежи\" у апликацији.",
     "@pairingDescAppleWatch": {
         "description": "Pairing description for Apple Watch"
     },
@@ -9505,7 +9505,7 @@
     "@onboardingWhatIKnowAboutYouTitle": {
         "description": "Title for onboarding step that previews the memory graph"
     },
-    "onboardingWhatIKnowAboutYouDescription": "Ова мапа се ажурира док Omi учи из твојих разговора.",
+    "onboardingWhatIKnowAboutYouDescription": "Ова мапа се ажурира док Hollamuse учи из твојих разговора.",
     "@onboardingWhatIKnowAboutYouDescription": {
         "description": "Description for onboarding memory graph preview step"
     },
@@ -9559,7 +9559,7 @@
         "description": "Confirmation dialog message for cleaning today task deadlines"
     },
     "tasksOverdue": "Просрочени",
-    "phoneCallsWithOmi": "Телефонски позиви са Omi",
+    "phoneCallsWithOmi": "Телефонски позиви са Hollamuse",
     "phoneCallsSubtitle": "Направи позиве са трансцирпцијом у реално време",
     "phoneSetupStep1Title": "Потврди твој телефонски број",
     "phoneSetupStep1Subtitle": "Позваћемо те да потврдимо да је твој",
@@ -9664,11 +9664,11 @@
     "@showTasksOnHomepage": {
         "description": "Description for show tasks toggle in developer settings"
     },
-    "phoneCallsUnlimitedOnly": "Телефонски позиви преко Omi",
+    "phoneCallsUnlimitedOnly": "Телефонски позиви преко Hollamuse",
     "@phoneCallsUnlimitedOnly": {
         "description": "Title for the phone calls upsell sheet shown to non-unlimited users"
     },
-    "phoneCallsUpsellSubtitle": "Направи позиве преко Omi и добиј трансцирпцију у реално време, аутоматске резиме и више. Доступно искључиво за Unlimited план кориснике.",
+    "phoneCallsUpsellSubtitle": "Направи позиве преко Hollamuse и добиј трансцирпцију у реално време, аутоматске резиме и више. Доступно искључиво за Unlimited план кориснике.",
     "@phoneCallsUpsellSubtitle": {
         "description": "Subtitle explaining phone calls feature on upsell sheet"
     },
@@ -9785,7 +9785,7 @@
     "fairUse3Day": "3-дневно кољење",
     "fairUseWeekly": "Недељно кољење",
     "fairUseAboutTitle": "О честитој употреби",
-    "fairUseAboutBody": "Omi је направљен за личне разговоре, састанке и живе интеракције. Употреба се мери временом у којем говорите, а не временом повезивања. Ако је ваша употреба знатно већа од уобичајене личне употребе, прво ћете добити упозорење. Настављена интензивна употреба може успорити или ограничити транскрипцију.",
+    "fairUseAboutBody": "Hollamuse је направљен за личне разговоре, састанке и живе интеракције. Употреба се мери временом у којем говорите, а не временом повезивања. Ако је ваша употреба знатно већа од уобичајене личне употребе, прво ћете добити упозорење. Настављена интензивна употреба може успорити или ограничити транскрипцију.",
     "fairUseCaseRefCopied": "{caseRef} копиран",
     "@fairUseCaseRefCopied": {
         "description": "Snackbar message when case reference is copied to clipboard",
@@ -9827,7 +9827,7 @@
         }
     },
     "improveConnectionTitle": "Побољшај повезивање",
-    "improveConnectionContent": "Побољшали смо како Omi остаје повезан са твојим уређајем. Да би активирао ово, молимо отиди на страницу Информације о уређају, притисни \"Одвежи уређај\" и затим поново упари твој уређај.",
+    "improveConnectionContent": "Побољшали смо како Hollamuse остаје повезан са твојим уређајем. Да би активирао ово, молимо отиди на страницу Информације о уређају, притисни \"Одвежи уређај\" и затим поново упари твој уређај.",
     "improveConnectionAction": "Разумем",
     "clockSkewWarning": "Сат твог уређаја је разликован за ~{minutes} мин. Провери подешавања датума и времена.",
     "@clockSkewWarning": {
@@ -9837,7 +9837,7 @@
             }
         }
     },
-    "omisStorage": "Omi складиште",
+    "omisStorage": "Hollamuse складиште",
     "@omisStorage": {
         "description": "Label for device storage tier in sync pipeline"
     },
@@ -9890,7 +9890,7 @@
     "@cancelSyncQuestion": {
         "description": "Title for cancel sync confirmation dialog"
     },
-    "phoneStorageDesc": "Када се Omi поново повезује, снимци се аутоматски преносе на твој телефон као привремена складишна подручја пре слања.",
+    "phoneStorageDesc": "Када се Hollamuse поново повезује, снимци се аутоматски преносе на твој телефон као привремена складишна подручја пре слања.",
     "@phoneStorageDesc": {
         "description": "Description of phone storage in sync info sheet"
     },
@@ -9926,11 +9926,11 @@
     "@permissionEnable": {
         "description": "Action text to enable a permission"
     },
-    "permissionsPageDescription": "Omi користи ове дозволе да се повеже са уређајем, снима звук, ради у позадини, шаље подсетнике и бележи где су се разговори одвијали.",
+    "permissionsPageDescription": "Hollamuse користи ове дозволе да се повеже са уређајем, снима звук, ради у позадини, шаље подсетнике и бележи где су се разговори одвијали.",
     "@permissionsPageDescription": {
         "description": "Description text shown at the bottom of the permissions page"
     },
-    "permissionsRequiredDescription": "Omi затреба неколико дозвола да функционише правилно. Молимо их допусти да наставиш.",
+    "permissionsRequiredDescription": "Hollamuse затреба неколико дозвола да функционише правилно. Молимо их допусти да наставиш.",
     "@permissionsRequiredDescription": {
         "description": "Description for the permissions interstitial screen"
     },
@@ -10063,7 +10063,7 @@
     "@feedbackTitleFoundAlternative": {
         "description": "Feedback title when cancel reason is found alternative"
     },
-    "feedbackTitleNotUsing": "Шта би те учинило да више користиш Omi?",
+    "feedbackTitleNotUsing": "Шта би те учинило да више користиш Hollamuse?",
     "@feedbackTitleNotUsing": {
         "description": "Feedback title when cancel reason is not using enough"
     },
@@ -10087,7 +10087,7 @@
     "@feedbackSubtitleFoundAlternative": {
         "description": "Feedback subtitle for found alternative"
     },
-    "feedbackSubtitleNotUsing": "Желимо да направимо Omi кориснијим за тебе.",
+    "feedbackSubtitleNotUsing": "Желимо да направимо Hollamuse кориснијим за тебе.",
     "@feedbackSubtitleNotUsing": {
         "description": "Feedback subtitle for not using enough"
     },
@@ -10204,20 +10204,20 @@
     "tasksSelectAll": "Изабери све",
     "tasksDeleteSelected": "Обриши {count} задатак(е)",
     "tasksMarkComplete": "Означено као завршено",
-    "appleHealthManageNote": "Omi приступа Apple Health-у преко Apple-овог HealthKit оквира. Приступ можете опозвати у било ком тренутку у подешавањима iOS-а.",
+    "appleHealthManageNote": "Hollamuse приступа Apple Health-у преко Apple-овог HealthKit оквира. Приступ можете опозвати у било ком тренутку у подешавањима iOS-а.",
     "appleHealthConnectCta": "Повежи са Apple Health",
     "appleHealthDisconnectCta": "Прекини везу са Apple Health",
     "appleHealthConnectedBadge": "Повезано",
     "appleHealthFeatureChatTitle": "Разговарајте о свом здрављу",
-    "appleHealthFeatureChatDesc": "Питајте Omi о корацима, сну, откуцајима срца и тренинзима.",
+    "appleHealthFeatureChatDesc": "Питајте Hollamuse о корацима, сну, откуцајима срца и тренинзима.",
     "appleHealthFeatureReadOnlyTitle": "Приступ само за читање",
-    "appleHealthFeatureReadOnlyDesc": "Omi никада не уписује у Apple Health и не мења ваше податке.",
+    "appleHealthFeatureReadOnlyDesc": "Hollamuse никада не уписује у Apple Health и не мења ваше податке.",
     "appleHealthFeatureSecureTitle": "Безбедна синхронизација",
-    "appleHealthFeatureSecureDesc": "Ваши Apple Health подаци се приватно синхронизују са Omi налогом.",
+    "appleHealthFeatureSecureDesc": "Ваши Apple Health подаци се приватно синхронизују са Hollamuse налогом.",
     "appleHealthDeniedTitle": "Приступ Apple Health-у одбијен",
-    "appleHealthDeniedBody": "Omi нема дозволу да чита ваше Apple Health податке. Омогућите га у iOS Подешавања → Приватност и безбедност → Health → Omi.",
+    "appleHealthDeniedBody": "Hollamuse нема дозволу да чита ваше Apple Health податке. Омогућите га у iOS Подешавања → Приватност и безбедност → Health → Hollamuse.",
     "deleteFlowReasonTitle": "Зашто одлазите?",
-    "deleteFlowReasonSubtitle": "Ваше повратне информације помажу нам да побољшамо Omi за све.",
+    "deleteFlowReasonSubtitle": "Ваше повратне информације помажу нам да побољшамо Hollamuse за све.",
     "deleteReasonPrivacy": "Бриге о приватности",
     "deleteReasonNotUsing": "Не користим довољно често",
     "deleteReasonMissingFeatures": "Недостају функције које су ми потребне",
@@ -10225,15 +10225,15 @@
     "deleteReasonFoundAlternative": "Користим нешто друго",
     "deleteReasonTakingBreak": "Само правим паузу",
     "deleteReasonOther": "Остало",
-    "deletePauseInsteadTitle": "Паузирати Omi уместо брисања?",
+    "deletePauseInsteadTitle": "Паузирати Hollamuse уместо брисања?",
     "deletePauseInsteadSubtitle": "Зауставите снимање и сачувајте све. Вратите се кад год пожелите.",
     "deletePauseRecordingLine": "Снимање се зауставља. Док сте одсутни, ништа ново се не снима.",
     "deletePauseKeepLine": "Ваше успомене, разговори и апликације остају онакви какви јесу.",
     "deletePauseReturnLine": "Остајете пријављени. Наставите снимање кад год пожелите. Ваша претплата остаје непромењена.",
-    "pauseOmiButton": "Паузирај Omi",
+    "pauseOmiButton": "Паузирај Hollamuse",
     "continueDeletingButton": "Настави брисање",
     "deleteFlowFeedbackTitle": "Реците нам више",
-    "deleteFlowFeedbackSubtitle": "Шта би учинило да Omi ради за вас?",
+    "deleteFlowFeedbackSubtitle": "Шта би учинило да Hollamuse ради за вас?",
     "deleteFlowFeedbackHint": "Опционо — ваше мисли нам помажу да направимо бољи производ.",
     "deleteFlowConfirmTitle": "Избрисати ваш налог?",
     "deleteFlowConfirmSubtitle": "Ово не може да се поништи, чак ни уз помоћ подршке.",
@@ -10282,13 +10282,13 @@
     "chatUsageCostNoLimit": "Ћаскање: {used} искоришћено овог месеца",
     "chatUsageMessages": "Ћаскање: {used} / {limit} порука овог месеца",
     "chatUsageMessagesNoLimit": "Ћаскање: {used} порука овог месеца",
-    "chatQuotaSubtitle": "AI chat messages used with Omi this month.",
-    "chatQuotaExceededReply": "Достигли сте свој месечни лимит. Надоградите да наставите да разговарате са Omi без ограничења.",
+    "chatQuotaSubtitle": "AI chat messages used with Hollamuse this month.",
+    "chatQuotaExceededReply": "Достигли сте свој месечни лимит. Надоградите да наставите да разговарате са Hollamuse без ограничења.",
     "batteryHistory": "Батерија",
     "day": "Дан",
     "noBatteryDataYet": "Још нема података о батерији",
     "week": "Недеља",
-    "voiceResponseAudio": "Прочитај Omi одговор наглас",
+    "voiceResponseAudio": "Прочитај Hollamuse одговор наглас",
     "voiceResponseMode": "Гласовни одговор",
     "voiceResponseModeTitle": "Када изговарати одговоре",
     "voiceResponseOff": "Искључено",
@@ -10300,7 +10300,7 @@
         "description": "Section header for memory knowledge graph on home page"
     },
     "voiceMode": "Гласовни режим",
-    "quickActionAskOmi": "Питајте Omi bilo što",
+    "quickActionAskOmi": "Питајте Hollamuse bilo što",
     "record": "Сними",
     "stop": "Заустави",
     "recordWithPhoneMic": "Снимај микрофоном телефона",
@@ -10334,28 +10334,28 @@
     "syncStatusWaiting": "Чека синхронизацију",
     "syncStatusRetrying": "Обрада није успела — нови покушај",
     "syncStatusFailed": "Неуспело — додирните Покушај поново",
-    "syncStatusTooOld": "Превише стара за синхронизацију — Omi не може да је прихвати",
+    "syncStatusTooOld": "Превише стара за синхронизацију — Hollamuse не може да је прихвати",
     "syncStatusFileUnavailable": "Датотека није доступна",
-    "syncStatusUploaded": "Отпремљено · обрада на Omi",
+    "syncStatusUploaded": "Отпремљено · обрада на Hollamuse",
     "noRecordingsYet": "Још нема снимака",
     "syncInProgress": "Синхронизација у току",
     "deleteWhileProcessingTitle": "Још се обрађује",
-    "deleteWhileProcessingMessage": "Овај снимак је отпремљен, али Omi још прави разговор. Ако га сада обришете и обрада не успе, неће моћи да се врати. Свеједно обрисати?",
+    "deleteWhileProcessingMessage": "Овај снимак је отпремљен, али Hollamuse још прави разговор. Ако га сада обришете и обрада не успе, неће моћи да се врати. Свеједно обрисати?",
     "syncCardAllBackedUp": "Сви снимци синхронизовани",
     "syncCardReadyCount": "{count, plural, one{1 снимак спреман за синхронизацију} few{{count} снимка спремна за синхронизацију} other{{count} снимака спремно за синхронизацију}}",
-    "syncCardProcessing": "Обрада у Omi…",
+    "syncCardProcessing": "Обрада у Hollamuse…",
     "syncCardWaitingInternet": "Чекање интернета",
     "syncCardNeedsAttention": "{count, plural, one{{count} снимак захтева пажњу} few{{count} снимка захтевају пажњу} other{{count} снимака захтева пажњу}}",
-    "syncFlowIntro": "Снимци се преносе са вашег уређаја на овај телефон и чувају локално, а затим отпремају на Omi сервер где се транскрибују и претварају у разговоре.",
+    "syncFlowIntro": "Снимци се преносе са вашег уређаја на овај телефон и чувају локално, а затим отпремају на Hollamuse сервер где се транскрибују и претварају у разговоре.",
     "syncStepUpload": "Синхронизација",
-    "syncStepUploadDesc": "Ваш снимак се шаље на Omi сервер",
+    "syncStepUploadDesc": "Ваш снимак се шаље на Hollamuse сервер",
     "syncStepProcess": "Транскрипција",
-    "syncStepProcessDesc": "Omi претвара звук у разговор",
+    "syncStepProcessDesc": "Hollamuse претвара звук у разговор",
     "syncStepBackedUp": "Разговор је спреман",
     "syncStepBackedUpDesc": "Пронађи га у Разговори",
     "syncFailureFootnote": "Ако обрада не успе, снимак се аутоматски понавља при следећој синхронизацији.",
     "syncStatusConversationCreated": "Разговор је направљен",
-    "syncCardUploadingTitle": "Отпремање на Omi",
+    "syncCardUploadingTitle": "Отпремање на Hollamuse",
     "syncCardDownloadingTitle": "Преузимање са вашег уређаја",
     "syncStatusOnDevice": "На вашем уређају",
     "syncStatusDownloadingFromDevice": "Преузимање са вашег уређаја",
@@ -10367,23 +10367,23 @@
     "syncProcessingBackgroundHint": "Ово се наставља у позадини — можете напустити овај екран.",
     "syncCardRateLimited": "Достигнут је лимит фер коришћења — синхронизација ће се аутоматски наставити",
     "syncCardThrottlePaused": "Синхронизација је накратко паузирана — наставиће се аутоматски",
-    "syncCardBackendBusy": "Omi сервери су заузети — ваши снимци ће се синхронизовати чим се ослободи капацитет",
+    "syncCardBackendBusy": "Hollamuse сервери су заузети — ваши снимци ће се синхронизовати чим се ослободи капацитет",
     "unableToDetermineFirmwareVersion": "Није могуће одредити тренутну верзију фирмвера",
     "promoCode": "Промо код",
     "enterPromoCode": "Унесите промо код",
     "invalidPromotionCode": "Неважећи промо код.",
     "backgroundModeTitle": "Позадински режим",
-    "backgroundModeDescription": "Задржите Omi снимање чак и када је апликација потпуно затворена.",
+    "backgroundModeDescription": "Задржите Hollamuse снимање чак и када је апликација потпуно затворена.",
     "regenerateRecap": "Поново генериши резиме",
     "recapRegeneratedSnackbar": "Резиме је поново генерисан",
     "recapRegenerateFailed": "Није могуће поново генерисати резиме. Покушајте поново касније.",
     "recapRegenerateCooldown": "Сачекајте неколико секунди пре поновног генерисања.",
     "recapRegenerateNoConversations": "Нема разговора за сумирање за овај дан.",
-    "syncCustomSttWarningTitle": "Синхронизација користи Omi транскрипцију",
-    "syncCustomSttWarningMessage": "Користите сопственог пружаоца транскрипције. Синхронизација ових снимака их транскрибује на Omi серверима и рачунају се у лимит транскрипције вашег плана.",
+    "syncCustomSttWarningTitle": "Синхронизација користи Hollamuse транскрипцију",
+    "syncCustomSttWarningMessage": "Користите сопственог пружаоца транскрипције. Синхронизација ових снимака их транскрибује на Hollamuse серверима и рачунају се у лимит транскрипције вашег плана.",
     "transcribeLaterTitle": "Transkripcija kasnije",
     "transcribeLaterDescription": "Снимајте сада, транскрибујте када желите. До тада звук остаје на вашем телефону.",
-    "transcribeLaterNote": "Radi sa mikrofonom telefona i sa Omi i Limitless uređajima. Zvuk ostaje na vašem telefonu dok ne odlučite da ga otpremite.",
+    "transcribeLaterNote": "Radi sa mikrofonom telefona i sa Hollamuse i Limitless uređajima. Zvuk ostaje na vašem telefonu dok ne odlučite da ga otpremite.",
     "transcribeLaterStorageFull": "Na telefonu je ostalo malo prostora, pa je snimanje pauzirano. Oslobodite prostor ili otpremite snimke i automatski će se nastaviti.",
     "unmute": "Uključi zvuk",
     "newRecording": "Novi snimak",
@@ -10392,19 +10392,19 @@
     "captureModeLater": "Касније",
     "captureModeLiveDescription": "Транскрибујте у реалном времену док говорите.",
     "captureModeLaterDescription": "Сачувајте звук сада и транскрибујте кад год желите.",
-    "backgroundModeUnavailable": "Режим у позадини није доступан јер није повезан компатибилан уређај. Повежите Omi, OpenGlass или Friend Pendant уређај да бисте користили ову функцију.",
+    "backgroundModeUnavailable": "Режим у позадини није доступан јер није повезан компатибилан уређај. Повежите Hollamuse, OpenGlass или Friend Pendant уређај да бисте користили ову функцију.",
     "memoryThisDevice": "Овај уређај",
     "memoryThisIphone": "Овај iPhone",
     "memoryThisPhone": "Овај телефон",
     "memoryProvenanceMac": "Mac",
     "memoryProvenanceIphone": "iPhone",
     "memoryProvenanceAndroid": "Android",
-    "deviceTutorial": "Како да користите Omi",
-    "deviceOnboardingTranscriptionTitle": "Говорите у свој Omi",
+    "deviceTutorial": "Како да користите Hollamuse",
+    "deviceOnboardingTranscriptionTitle": "Говорите у свој Hollamuse",
     "deviceOnboardingTranscriptionSubtitle": "Изговорите неколико речи и гледајте како се појављују у реалном времену",
     "deviceOnboardingGoodJob": "Браво!",
     "deviceOnboardingStartSpeaking": "Почните да говорите…",
-    "deviceOnboardingAskQuestionTitle": "Поставите Omi-ју питање",
+    "deviceOnboardingAskQuestionTitle": "Поставите Hollamuse-ју питање",
     "deviceOnboardingAskQuestionSubtitle": "Притисните дугме једном, изговорите питање, па притисните поново када завршите",
     "deviceOnboardingProcessingQuestion": "Обрада вашег питања…",
     "deviceOnboardingListening": "Слушам…",
@@ -10425,10 +10425,10 @@
     "deviceOnboardingStarConversation": "Означи звездицом текући разговор",
     "deviceOnboardingStarConversationDesc": "Означите разговор као важан",
     "deviceOnboardingSingleTapHint": "То је био један додир — покушајте да брзо додирнете двапут!",
-    "deviceOnboardingTryDoubleTap": "Покушајте сада! Двапут додирните свој Omi",
+    "deviceOnboardingTryDoubleTap": "Покушајте сада! Двапут додирните свој Hollamuse",
     "deviceOnboardingContinue": "Настави",
     "deviceOnboardingFinish": "Заврши",
-    "deviceOnboardingIntroTitle": "Упознајте свој Omi",
+    "deviceOnboardingIntroTitle": "Упознајте свој Hollamuse",
     "deviceOnboardingIntroSubtitle": "Испробајте живу транскрипцију, постављање питања и пречицу дуплим додиром.",
     "deviceOnboardingIntroDuration": "Око 1 минута",
     "quoteJumpToTime": "Иди на {duration}",
@@ -10449,15 +10449,15 @@
     },
     "pendantStorageAlmostFull": "Memorija priveska je skoro puna — držite aplikaciju otvorenom radi sinhronizacije.",
     "connectRayBanMeta": "Повежи Ray-Ban Meta",
-    "raybanMetaSetupDescription": "Користите Ray-Ban Meta наочаре као Omi уређај за снимање разговора и визуелног контекста. Omi ће отворити Meta AI апликацију да повеже ваше наочаре.",
+    "raybanMetaSetupDescription": "Користите Ray-Ban Meta наочаре као Hollamuse уређај за снимање разговора и визуелног контекста. Hollamuse ће отворити Meta AI апликацију да повеже ваше наочаре.",
     "raybanMetaOpenMetaAI": "Повежи преко Meta AI",
     "raybanMetaWaitingForMetaAI": "Завршите повезивање у Meta AI апликацији, а затим се вратите овде.",
     "raybanMetaCheckAgain": "Провери поново",
     "raybanMetaAllowCamera": "Дозволи камеру на наочарима",
-    "raybanMetaCameraExplanation": "Omi користи камеру ваших наочара да дода фотографије вашим разговорима. Ово можете прескочити и користити само звук.",
+    "raybanMetaCameraExplanation": "Hollamuse користи камеру ваших наочара да дода фотографије вашим разговорима. Ово можете прескочити и користити само звук.",
     "raybanMetaSkipForNow": "Прескочи за сада",
     "raybanMetaAudioOnlyTitle": "Ray-Ban Meta режим само за звук",
-    "raybanMetaAudioOnlyExplanation": "Ова верзија Omi може да користи микрофон ваших наочара преко Bluetooth. Снимање фотографија захтева Meta програмерску верзију Omi.",
+    "raybanMetaAudioOnlyExplanation": "Ова верзија Hollamuse може да користи микрофон ваших наочара преко Bluetooth. Снимање фотографија захтева Meta програмерску верзију Hollamuse.",
     "raybanMetaMusicPauseNote": "Музика на вашем телефону се паузира док се микрофон наочара користи.",
     "raybanMetaContinue": "Настави",
     "raybanMetaCapturePhoto": "Направи фотографију",
@@ -10482,7 +10482,7 @@
     "phoneMicOfflineFallbackMessage": "Nema veze — snima se lokalno. Biće transkribovano kada ponovo budete na mreži.",
     "dataEncryptedBanner": "Ваши подаци су подразумевано заштићени јаким шифровањем, а ви контролишете како се чувају и користе.",
     "rayBanMetaMicPickerTitle": "Изаберите микрофон Ray-Ban Meta",
-    "rayBanMetaMicPickerDescription": "Изаберите Bluetooth микрофон наочара. Музика се паузира док га Omi користи.",
+    "rayBanMetaMicPickerDescription": "Изаберите Bluetooth микрофон наочара. Музика се паузира док га Hollamuse користи.",
     "rayBanMetaMicPickerEmpty": "Није пронађен ниједан Bluetooth микрофон. Повежите наочаре у подешавањима iPhone-а и покушајте поново.",
     "rayBanMetaMicPickerLoadError": "Bluetooth микрофони нису могли да се учитају. Проверите да ли је Bluetooth укључен и покушајте поново.",
     "rayBanMetaMicPickerConnectError": "Повезивање са тим микрофоном није успело. Проверите да ли је повезан у подешавањима iPhone-а.",
@@ -10542,30 +10542,30 @@
     "noDesktopAccess": "Не ради на рачунару",
     "annualBillingSummary": "{months} месеци / {price}",
     "monthsFreeBadge": "{count, plural, one{{count} месец бесплатно} few{{count} месеца бесплатно} other{{count} месеци бесплатно}}",
-    "freemiumLimitsIntro": "Omi је бесплатан, али бесплатна верзија има ограничења која утичу на ваше искуство:",
+    "freemiumLimitsIntro": "Hollamuse је бесплатан, али бесплатна верзија има ограничења која утичу на ваше искуство:",
     "downgradeLimitDelayNotRealTime": "Кашњење од 5-7 секунди (није у реалном времену)",
     "downgradeToFreemiumAction": "Пређите на бесплатну верзију",
-    "getFreeUnlimitedAccess": "Добијте Omi Pro бесплатно",
+    "getFreeUnlimitedAccess": "Добијте Hollamuse Pro бесплатно",
     "shareDataForTraining": "Делите податке за обуку",
     "yourRequestUnderReview": "Ваш захтев је на прегледу",
     "pinAsBaseline": "Закачи као основу",
     "unpinAsBaseline": "Откачи са основе",
     "baselineMemory": "Основна меморија",
     "accountCutoverUpdateRequiredTitle": "Je vyžadována aktualizace",
-    "accountCutoverUpdateRequiredMessage": "Nainstalujte nejnovější aplikaci Omi, abyste mohli pokračovat po migraci účtu.",
+    "accountCutoverUpdateRequiredMessage": "Nainstalujte nejnovější aplikaci Hollamuse, abyste mohli pokračovat po migraci účtu.",
     "accountCutoverMigrationInProgressTitle": "Probíhá migrace",
     "accountCutoverMigrationInProgressMessage": "Váš účet se migrací. Produktové funkce jsou pozastaveny až do dokončení migrace.",
     "accountCutoverMigrationRollbackMessage": "Váš účet je po vrácení migrace v režimu údržby. Novější data mohou být izolována.",
     "accountCutoverOpenStore": "Otevřít obchod",
     "chatScopeAbout": "О: {title}",
     "askAboutThisConversation": "Питај о овоме",
-    "sendRawAudioToOmi": "Шаљи необрађени звук у Omi",
-    "sendRawAudioToOmiDescription": "Искључите да бисте спречили слање необрађеног звука у Omi. Транскрипти и подаци потребни за функције у облаку и даље се могу слати у Omi.",
+    "sendRawAudioToOmi": "Шаљи необрађени звук у Hollamuse",
+    "sendRawAudioToOmiDescription": "Искључите да бисте спречили слање необрађеног звука у Hollamuse. Транскрипти и подаци потребни за функције у облаку и даље се могу слати у Hollamuse.",
     "findDevice": "Пронађи",
     "diagnosticsShareFailed": "Dijagnostiku nije bilo moguće podeliti. Pokušaj ponovo.",
     "appDisabledTitle": "Ova aplikacija je onemogućena i ne može da se instalira.",
     "appDisabledWebhookFailures": "Njena krajnja tačka nije radila 72 sata zaredom, pa je isporuka zaustavljena.",
-    "appDisabledGeneric": "Onemogućila ju je Omi.",
+    "appDisabledGeneric": "Onemogućila ju je Hollamuse.",
     "appDisabledOwnerHint": "Prvo popravi krajnju tačku — ponovno omogućavanje iznova proverava svaki podešeni URL.",
     "appReEnable": "Ponovo omogući",
     "appReEnableFailedTitle": "Ponovno omogućavanje nije uspelo",
@@ -10605,7 +10605,7 @@
         "description": "Filter option for retained memory history"
     },
     "tapPlusToStartRecording": "Додирните дугме за снимање да започнете снимање",
-    "speechProfileEnrollmentPrompt": "Да би Omi знао који је глас ваш — причајте о било чему око 5 секунди.",
+    "speechProfileEnrollmentPrompt": "Да би Hollamuse знао који је глас ваш — причајте о било чему око 5 секунди.",
     "home": "Почетна",
     "failedToUpdateBaselineStatus": "Није могуће ажурирати ову успомену. Пробајте поново.",
     "unstarConversation": "Уклони звездицу са разговора",
@@ -10613,7 +10613,7 @@
     "filterByDate": "Филтрирај по датуму",
     "memoryGraph": "Граф сећања",
     "guidedVoiceExperience": "{part, select, unavailable{Voice transcription is unavailable right now. Type your answer instead.} type{Type Your Answer Instead} typing{Your answer} heard{Here's what I heard} transcribing{Got it, transcribing…} confirm{Use This Answer} answer{Save Answer} retry{Try Speaking Again} title{Here's what I'll remember} question{What should I focus on this week?} fallback{I’ll use these to help you.} thinking{Thinking about your answers…} failed{We couldn't transcribe that answer. You can type it instead or try speaking again.} engine{The microphone couldn't start. Try again or type your answer instead.} retryTranscription{Retry transcription} namePrompt{My name is ___, and I usually ___.} other{}}",
-    "voiceIntroduction": "{part, select, title{Let Omi get to know you} intro{Finish four short sentences out loud. This helps Omi recognize your voice and remember what matters to you. Share only what you want.} hint{Say the whole sentence and finish it in your own words.} name{My name is ___, and I spend most of my time ___.} work{Right now, I am working on ___.} enjoy{Outside of that, I really enjoy ___.} food{My favorite food is ___.} remember{Something I would like help remembering is ___.} day{A good day for me includes ___.} another{Try Another Prompt} start{Start Speaking} skipPrompt{Skip Question} captured{Voice sample captured} silence{Take your time. Speak toward your phone microphone.} audio{Audio detected} review{Here is what I heard} reviewHint{Uncheck anything you don't want saved.} saveVoice{Save Voice Profile} savingVoice{Saving your voice profile…} savedVoice{Voice profile saved} voiceLater{Set Up My Voice Later} keep{Save Selected Answers} without{Continue Without Saving Answers} savedMemories{Your memories are saved} short{We need a little more audio. Add one more sentence; your earlier answers are safe.} addSample{Add Another Sentence} uploadError{Your voice profile could not be saved. Retry with the same recording, or set it up later.} memoryError{Some answers could not be saved. Saved items are safe; retry to save the rest.} transcriptionError{We could not transcribe that answer. Try again, keep speaking, or skip this question.} noMemories{You can tell Omi more about yourself whenever you like.} voiceOnlyHint{You can skip any personal prompt and talk about something else.} goalPrompt{Right now my number one goal is to ___.} savedGoal{Your goal is saved} goalError{Your goal could not be saved. Retry to save the same goal without duplicating it. Any memories already saved are safe.} goalLong{Shorten your goal to 500 characters or fewer, then try again.} voiceUnavailable{Voice setup is temporarily unavailable. Saved answers are safe. Retry, or continue and set up your voice later.} saveFinish{Save and Finish} retryRemaining{Retry Remaining} saveHint{Saves your voice profile and checked answers.} savedAll{Your introduction is saved.} continueSaved{Continue With What Is Saved} reviewAnswers{Review Answers} originalGoal{Use Original Wording} savingAnswers{Saving your answers…} other{}}",
+    "voiceIntroduction": "{part, select, title{Let Hollamuse get to know you} intro{Finish four short sentences out loud. This helps Hollamuse recognize your voice and remember what matters to you. Share only what you want.} hint{Say the whole sentence and finish it in your own words.} name{My name is ___, and I spend most of my time ___.} work{Right now, I am working on ___.} enjoy{Outside of that, I really enjoy ___.} food{My favorite food is ___.} remember{Something I would like help remembering is ___.} day{A good day for me includes ___.} another{Try Another Prompt} start{Start Speaking} skipPrompt{Skip Question} captured{Voice sample captured} silence{Take your time. Speak toward your phone microphone.} audio{Audio detected} review{Here is what I heard} reviewHint{Uncheck anything you don't want saved.} saveVoice{Save Voice Profile} savingVoice{Saving your voice profile…} savedVoice{Voice profile saved} voiceLater{Set Up My Voice Later} keep{Save Selected Answers} without{Continue Without Saving Answers} savedMemories{Your memories are saved} short{We need a little more audio. Add one more sentence; your earlier answers are safe.} addSample{Add Another Sentence} uploadError{Your voice profile could not be saved. Retry with the same recording, or set it up later.} memoryError{Some answers could not be saved. Saved items are safe; retry to save the rest.} transcriptionError{We could not transcribe that answer. Try again, keep speaking, or skip this question.} noMemories{You can tell Hollamuse more about yourself whenever you like.} voiceOnlyHint{You can skip any personal prompt and talk about something else.} goalPrompt{Right now my number one goal is to ___.} savedGoal{Your goal is saved} goalError{Your goal could not be saved. Retry to save the same goal without duplicating it. Any memories already saved are safe.} goalLong{Shorten your goal to 500 characters or fewer, then try again.} voiceUnavailable{Voice setup is temporarily unavailable. Saved answers are safe. Retry, or continue and set up your voice later.} saveFinish{Save and Finish} retryRemaining{Retry Remaining} saveHint{Saves your voice profile and checked answers.} savedAll{Your introduction is saved.} continueSaved{Continue With What Is Saved} reviewAnswers{Review Answers} originalGoal{Use Original Wording} savingAnswers{Saving your answers…} other{}}",
     "voiceRecognitionStatus": "{status, select, ready{Глас је спреман за препознавање} saved_sample_awaiting_embedding{Узорак је сачуван, потребна је обрада гласа} not_learned{Глас није научен} other{Статус гласа није познат}}",
     "tagSpeakerIncludingLaterSpeech": "Означи и каснији говор овог говорника",
     "updateSummaryWithNewNames": "Ажурирај резиме са новим именима",
@@ -10706,15 +10706,15 @@
     "phoneContactsAccessTitle": "Дозволи приступ контактима",
     "phoneSelectCountryTitle": "Изабери државу",
     "phoneNoVerifiedNumbersTitle": "Нема потврђених бројева",
-    "phoneNoVerifiedNumbersMessage": "Потврдите свој број да бисте звали преко Omi.",
+    "phoneNoVerifiedNumbersMessage": "Потврдите свој број да бисте звали преко Hollamuse.",
     "phoneDeleteNumberFailed": "Није могуће избрисати овај број",
     "forgetDeviceConfirmTitle": "Заборавити уређај?",
-    "forgetDeviceConfirmMessage": "Omi више неће повезивати овај уређај.",
+    "forgetDeviceConfirmMessage": "Hollamuse више неће повезивати овај уређај.",
     "deviceForgottenMessage": "Уређај је заборављен",
     "unpairDeviceConfirmTitle": "Раскинути упаривање уређаја?",
     "rollBack": "Врати",
     "dataRateKbps": "{rate} kbps",
-    "diagnosticsExportTitle": "Дијагностика Omi уређаја",
+    "diagnosticsExportTitle": "Дијагностика Hollamuse уређаја",
     "diagnosticsFailBadge": "Неуспешно",
     "diagnosticsReconnectedIn": "поново повезано за {duration}",
     "timeCompactDays": "{count}д",
@@ -10743,7 +10743,7 @@
     "flashCustomFirmware": "Инсталирај прилагођени фирмвер",
     "flashCustomFirmwareDescription": "Инсталирајте прилагођене верзије фирмвера",
     "selectFirmwareZip": "Изаберите ZIP датотеку фирмвера",
-    "customFirmwareWarning": "Прилагођени фирмвер може трајно да оштети уређај. Проверите да ли је ово исправна верзија Omi фирмвера и не прекидајте везу током ажурирања.",
+    "customFirmwareWarning": "Прилагођени фирмвер може трајно да оштети уређај. Проверите да ли је ово исправна верзија Hollamuse фирмвера и не прекидајте везу током ажурирања.",
     "firmwareFlashed": "Фирмвер је инсталиран",
     "deviceWillRestart": "Уређај ће се поново покренути.",
     "exportFailedTryAgain": "Извоз није успео. Покушајте поново.",
@@ -10758,14 +10758,14 @@
     "permissionBlockedHint": "Искључено у Подешавањима. Дозволите то тамо да бисте ово користили.",
     "useDifferentAccount": "Користи други налог",
     "onboardingStepOf": "Корак {current} од {total}",
-    "onboardingCompleteMessage": "Оставите Omi да ради неколико дана. Ваши разговори, успомене и задаци почеће да се попуњавају.",
+    "onboardingCompleteMessage": "Оставите Hollamuse да ради неколико дана. Ваши разговори, успомене и задаци почеће да се попуњавају.",
     "cantFindDeviceHint": "Не можете да пронађете уређај? Проверите да ли је укључен и близу телефона, па поново претражите.",
     "scanAgain": "Претражи поново",
     "howToPair": "Како упарити",
     "contactSupportAction": "Контактирај подршку",
     "deviceOfflineWakeHint": "{deviceName} није повезан. Притисните његово дугме да га пробудите, па покушајте поново.",
     "batteryLevelSemantics": "Батерија {level}%",
-    "updateOmiGlassFirmware": "Ажурирај фирмвер за OmiGlass",
+    "updateOmiGlassFirmware": "Ажурирај фирмвер за OpenGlass",
     "deviceConnecting": "Повезивање…",
     "recordOptionsTip": "Савет: додирните стрелицу на дугмету за снимање да бисте снимили телефонски позив.",
     "firmwareUpdateFailedTitle": "Ажурирање није успело",
@@ -10791,15 +10791,15 @@
     "showPassword": "Прикажи лозинку",
     "hidePassword": "Сакриј лозинку",
     "appNotFoundOrRemoved": "Ова апликација више није доступна",
-    "startupFailedTitle": "Omi није успео да се покрене",
-    "startupFailedMessage": "Нешто је пошло по злу током покретања Omi-ја. Проверите везу, а затим покушајте поново.",
-    "startupFailedConfigMessage": "Ова верзија Omi-ја има проблем са конфигурацијом. Није у питању проблем са вашим уређајем. Контактирајте подршку и приложите детаље испод.",
+    "startupFailedTitle": "Hollamuse није успео да се покрене",
+    "startupFailedMessage": "Нешто је пошло по злу током покретања Hollamuse-ја. Проверите везу, а затим покушајте поново.",
+    "startupFailedConfigMessage": "Ова верзија Hollamuse-ја има проблем са конфигурацијом. Није у питању проблем са вашим уређајем. Контактирајте подршку и приложите детаље испод.",
     "discardRecordingTitle": "Одбацити снимање?",
     "discardRecordingMessage": "Ваш узорак гласа још није сачуван. Ако сада изађете, биће одбачен.",
     "keepRecording": "Настави снимање",
     "view": "Прикажи",
     "appDataAccessTitle": "Дозволити приступ апликацији {appName}?",
-    "appDataAccessMessage": "{appName} ће примати ваше разговоре, успомене и снимке на серверу свог програмера. Omi није одговоран за то како се ти подаци тамо користе.",
+    "appDataAccessMessage": "{appName} ће примати ваше разговоре, успомене и снимке на серверу свог програмера. Hollamuse није одговоран за то како се ти подаци тамо користе.",
     "appDisabledNamed": "{appName} је онемогућена",
     "appRatingCount": "{count, plural, =1{1 оцена} other{{count} оцена}}",
     "previewImageLabel": "Снимак екрана {index} од {total}",
@@ -10812,7 +10812,7 @@
     "removeAttachment": "Уклони прилог",
     "chatRemoveSelectedText": "Уклони цитирани текст",
     "chatOfflineHint": "Нисте на мрежи. Поново се повежите да бисте слали поруке.",
-    "chatReplyFailed": "Omi није могао да одговори. Проверите везу и покушајте поново.",
+    "chatReplyFailed": "Hollamuse није могао да одговори. Проверите везу и покушајте поново.",
     "disableAppNamed": "Онемогући {appName}",
     "whatWentWrong": "Шта није у реду?",
     "selectAReason": "Изаберите разлог",
@@ -10878,7 +10878,7 @@
     "recordingAndTranscription": "Снимање и препис",
     "notificationsAndDisplay": "Обавештења и приказ",
     "helpAndAbout": "Помоћ и о апликацији",
-    "speakerTagPromptTitle": "Помозите Omi-ју да препознаје гласове",
+    "speakerTagPromptTitle": "Помозите Hollamuse-ју да препознаје гласове",
     "speakerTagPromptIsThisYou": "Да ли сте то били ви?",
     "speakerTagPromptIsThisPerson": "Да ли је ово {name}?",
     "speakerTagPromptWhoIsThis": "Ко је ово?",
@@ -10890,15 +10890,15 @@
     "speakerTagPromptPlayClip": "Пусти исечак",
     "speakerTagPromptProgress": "{current} од {total}",
     "speakerTagPromptSaveVoicesTitle": "Запамти гласове особа које именујеш",
-    "speakerTagPromptSaveVoicesBody": "Omi чува кратак узорак гласа да би их следећи пут препознао. Ово можете променити било када у Подешавањима.",
-    "speakerTagPromptThanks": "Хвала! Omi ће све боље препознавати гласове.",
+    "speakerTagPromptSaveVoicesBody": "Hollamuse чува кратак узорак гласа да би их следећи пут препознао. Ово можете променити било када у Подешавањима.",
+    "speakerTagPromptThanks": "Хвала! Hollamuse ће све боље препознавати гласове.",
     "speakerTagPromptNameHint": "Име особе",
     "speakerTagPromptClipUnavailable": "Није могуће пустити овај исечак",
     "speakerTagPromptAnswerFailed": "Чување није успело. Покушајте поново.",
     "voiceSettingsIdentifyMe": "Препознај ме по гласу",
     "voiceSettingsAskToTag": "Тражи од мене да означим гласове",
-    "voiceSettingsAskToTagSubtitle": "Повремено Omi пита ко је говорио у вашим недавним разговорима",
-    "voiceSettingsSaveOthersSubtitle": "Када некога именујете, Omi чува кратак узорак гласа да би га следећи пут препознао",
+    "voiceSettingsAskToTagSubtitle": "Повремено Hollamuse пита ко је говорио у вашим недавним разговорима",
+    "voiceSettingsSaveOthersSubtitle": "Када некога именујете, Hollamuse чува кратак узорак гласа да би га следећи пут препознао",
     "leaveBlank": "Оставите празно",
     "mcpOAuthSetup": "На claude.ai додајте прилагођени конектор и налепите URL сервера. Ако Claude тражи напредни OAuth Client ID, користите вредност испод и оставите тајну празном — никада не користите свој MCP API кључ као OAuth тајну.",
     "claudeCode": "Claude Code",
@@ -10913,7 +10913,7 @@
     "finish": "Заврши",
     "pendantPausedResumesWhenYouFinish": "Привезак паузиран · наставља када завршите",
     "pendantIsListeningTitle": "Ваш привезак слуша",
-    "oneSourceAtATime": "Omi снима само из једног извора истовремено.",
+    "oneSourceAtATime": "Hollamuse снима само из једног извора истовремено.",
     "recordWithPhoneInstead": "Уместо тога снимај телефоном",
     "pendantPausesUntilYouFinish": "Привезак је паузиран док не завршите",
     "pendantPausesDuringCall": "Привезак је паузиран током позива",
@@ -10921,32 +10921,32 @@
     "recordWith": "Снимај помоћу",
     "moreWaysToRecord": "Више начина снимања",
     "openCall": "Отвори позив",
-    "captureRecoveryBannerTitle": "Omi не шаље звук",
+    "captureRecoveryBannerTitle": "Hollamuse не шаље звук",
     "phoneRecordingBlockedByPendantBatch": "Zaustavite Transcribe Later na privesku pre snimanja telefonom.",
     "captureNotTranscribing": "Нема транскрипције",
     "captureAudioSavedTranscribesLater": "Звук је сачуван, транскрипција касније",
     "captureBannerTryReconnect": "Покушај поново да повежеш",
     "captureBannerRetrySync": "Понови синхронизацију",
-    "captureWedgeBleExplanation": "Bluetooth веза са вашим Omi је стала, па звук не стиже до апликације. Omi наставља да снима на уређају и синхронизоваће се када се веза опорави. Поновни покушај поново успоставља везу; ако и даље не успева, проверите уређај у Подешавања > Уређај.",
+    "captureWedgeBleExplanation": "Bluetooth веза са вашим Hollamuse је стала, па звук не стиже до апликације. Hollamuse наставља да снима на уређају и синхронизоваће се када се веза опорави. Поновни покушај поново успоставља везу; ако и даље не успева, проверите уређај у Подешавања > Уређај.",
     "captureConnecting": "Повезивање…",
     "captureNoAudioDetail": "Привезак је повезан, али звук не стиже до вашег телефона",
-    "captureIngressNeedsReconnect": "Аудио не стиже до апликације — поново повежите Omi",
-    "captureIngressNeedsReconnectExplanation": "Апликација више не може да прима аудио са Omi уређаја и није успела аутоматски да поврати везу. Искључите и поново повежите уређај — у подешавањима уређаја или га искључите и укључите. Аудио сачуван на уређају синхронизоваће се касније.",
+    "captureIngressNeedsReconnect": "Аудио не стиже до апликације — поново повежите Hollamuse",
+    "captureIngressNeedsReconnectExplanation": "Апликација више не може да прима аудио са Hollamuse уређаја и није успела аутоматски да поврати везу. Искључите и поново повежите уређај — у подешавањима уређаја или га искључите и укључите. Аудио сачуван на уређају синхронизоваће се касније.",
     "captureStillRecording": "Снимање се наставља",
     "captureMicInUseElsewhere": "Микрофон користи друга апликација",
-    "captureMicInterruptedDetail": "Позив или друга апликација преузела је микрофон, па Omi тренутно не чује. Omi ће сам наставити кад микрофон буде слободан. Све снимљено до сада је безбедно.",
-    "captureCustomSttUnreachableDetail": "Ваша прилагођена услуга претварања говора у текст није доступна. Omi чува звук на овом телефону и послаће га кад се услуга врати. Ништа се не губи.",
+    "captureMicInterruptedDetail": "Позив или друга апликација преузела је микрофон, па Hollamuse тренутно не чује. Hollamuse ће сам наставити кад микрофон буде слободан. Све снимљено до сада је безбедно.",
+    "captureCustomSttUnreachableDetail": "Ваша прилагођена услуга претварања говора у текст није доступна. Hollamuse чува звук на овом телефону и послаће га кад се услуга врати. Ништа се не губи.",
     "captureStarting": "Покретање…",
     "capturePhoneStorageFull": "Меморија телефона је пуна",
     "captureStorageAlmostFull": "Меморија је скоро пуна",
     "participantsSummaryUncounted": "{name} и други",
-    "deviceOnboardingVoiceReplyTitle": "Чујте Omi одговоре",
+    "deviceOnboardingVoiceReplyTitle": "Чујте Hollamuse одговоре",
     "deviceOnboardingVoiceReplySample": "Разумем. Ваш следећи састанак почиње за двадесет минута.",
     "deviceOnboardingAllSetTitle": "Све је спремно",
     "deviceOnboardingAllSetSubtitle": "Додирните ред да бисте га прегледали или променили.",
     "deviceOnboardingAllSetSinglePressBadge": "1×",
     "deviceOnboardingAllSetDoublePressBadge": "2×",
-    "deviceOnboardingVoiceReplySubtitle": "Када питате помоћу дугмета, Omi може да прочита свој одговор наглас.",
+    "deviceOnboardingVoiceReplySubtitle": "Када питате помоћу дугмета, Hollamuse може да прочита свој одговор наглас.",
     "deviceOnboardingVoiceReplyPreviewIdle": "Чуј свој последњи одговор",
     "deviceOnboardingVoiceReplyPreviewPlaying": "Пуштање вашег последњег одговора...",
     "deviceOnboardingVoiceReplyPreviewThroughDevice": "Преко {device}",
@@ -10955,9 +10955,9 @@
     "deviceOnboardingVoiceReplyOffDescription": "Одговори остају на екрану. Ништа се не говори.",
     "deviceOnboardingVoiceReplyHeadphonesDescription": "Приватно. Говори само преко AirPods, Bluetooth или жичаних слушалица.",
     "deviceOnboardingVoiceReplyAlwaysDescription": "Користи звучник телефона када нису повезане слушалице.",
-    "deviceOnboardingVoiceReplyStatusOff": "Omi ће ћутати. Одговори се и даље појављују у апликацији.",
-    "deviceOnboardingVoiceReplyStatusHeadphonesConnected": "{device} повезан. Omi ће говорити овде.",
-    "deviceOnboardingVoiceReplyStatusHeadphonesDisconnected": "Нису повезане слушалице. Omi ћути док не повежете неке.",
+    "deviceOnboardingVoiceReplyStatusOff": "Hollamuse ће ћутати. Одговори се и даље појављују у апликацији.",
+    "deviceOnboardingVoiceReplyStatusHeadphonesConnected": "{device} повезан. Hollamuse ће говорити овде.",
+    "deviceOnboardingVoiceReplyStatusHeadphonesDisconnected": "Нису повезане слушалице. Hollamuse ћути док не повежете неке.",
     "deviceOnboardingVoiceReplyStatusAlwaysHeadphones": "Репродуцира преко {device}.",
     "deviceOnboardingVoiceReplyStatusAlwaysSpeaker": "Свира наглас преко звучника телефона.",
     "deviceOnboardingVoiceReplySettingsHint": "Ово можете променити било када у {settings} › {voiceResponse}",
@@ -10984,7 +10984,7 @@
     "appearanceDark": "Tamno",
     "chatDiscardRecording": "Одбаци",
     "voiceQuestionNoSpeech": "Нисам разумео — покушајте поново",
-    "siriIndexSetting": "Use Omi with Siri & Apple Intelligence",
+    "siriIndexSetting": "Use Hollamuse with Siri & Apple Intelligence",
     "siriIndexSettingDescription": "Allow Siri to find your conversations, memories, and tasks on this device. Turning this off removes them from Apple search.",
     "sendToSupport": "Send to support",
     "deviceDiagnosticsUploadDescription": "Review the diagnostics JSON below. It includes your device identifier, connection history, battery readings, firmware diagnostics, and BLE events. No audio or transcripts are included.",
@@ -11032,15 +11032,15 @@
     "whatDoYouWantToKnow": "Šta želite da znate?",
     "askSuggestDecide": "Šta sam danas odlučio?",
     "askSuggestOwe": "Šta još dugujem ljudima?",
-    "askSuggestNotice": "Šta je Omi primetio?",
+    "askSuggestNotice": "Šta je Hollamuse primetio?",
     "pastChats": "Prethodni razgovori",
     "newChat": "Novi razgovor",
     "startFresh": "Počni ispočetka",
-    "noPastChats": "Vaši razgovori sa Omijem pojavljuju se ovde.",
+    "noPastChats": "Vaši razgovori sa Hollamusejem pojavljuju se ovde.",
     "deleteChatQuestion": "Izbrisati ovaj razgovor?",
     "deleteChatMessage": "Trajno nestaje iz prethodnih razgovora.",
     "deleteChat": "Izbriši razgovor",
-    "appsAskWith": "Pitaj Omi uz",
+    "appsAskWith": "Pitaj Hollamuse uz",
     "conversationsTodayCount": "{count, plural, =0{Danas nema razgovora.} =1{1 razgovor danas.} other{{count} razgovora danas.}}",
     "meetingScreenshotsTitle": "Шта је било на екрану",
     "meetingScreenshotFallbackCaption": "Снимак екрана са овог састанка",
@@ -11068,9 +11068,9 @@
     "confidenceReasonNeedsVoice": "још нема узорка гласа",
     "confidenceReasonNotHeard": "још није чут",
     "confidenceSheetTitle": "Поузданост",
-    "confidenceSummaryConfirmed": "Omi препознаје глас особе {name}, а ви сте то потврдили.",
-    "confidenceSummaryLikely": "Omi обично препознаје глас особе {name}, али сте га потврдили тек неколико пута.",
-    "confidenceSummaryUnverified": "Још нисте означили нити потврдили {name}, па Omi није сигуран да препознаје глас те особе.",
+    "confidenceSummaryConfirmed": "Hollamuse препознаје глас особе {name}, а ви сте то потврдили.",
+    "confidenceSummaryLikely": "Hollamuse обично препознаје глас особе {name}, али сте га потврдили тек неколико пута.",
+    "confidenceSummaryUnverified": "Још нисте означили нити потврдили {name}, па Hollamuse није сигуран да препознаје глас те особе.",
     "confidenceEvidenceHeader": "Докази",
     "evidenceManualLabels": "{count, plural, =1{Означили сте у 1 разговору} other{Означили сте у разговорима: {count}}}",
     "evidenceCardConfirms": "{count, plural, =1{Да на 1 предлог} other{Да на предлоге: {count}}}",
@@ -11089,7 +11089,7 @@
     "effectCountsAgainst": "Штети",
     "effectNeeded": "Потребно за ниво Потврђено",
     "confidenceToReachConfirmed": "За ниво Потврђено",
-    "confidenceNextVoice": "Omi треба и гласовни узорак особе {name}. Означите је уз укључено Запамти гласове.",
+    "confidenceNextVoice": "Hollamuse треба и гласовни узорак особе {name}. Означите је уз укључено Запамти гласове.",
     "confidenceIsConfirmed": "{name}: Потврђено. Не треба вам ништа друго.",
     "confidenceFootnote": "Ваше ознаке и потврде највише значе. Аутоматске ознаке значе мало док их не потврдите.",
     "personWhyConfidence": "Зашто?",
@@ -11100,27 +11100,27 @@
     "personUnpinnedToast": "Особа {name} је откачена",
     "whyConfidenceMenu": "Зашто: {level}?",
     "deletePersonNamedTitle": "Обрисати особу {name}?",
-    "deletePinnedPersonMessage": "Особа {name} је закачена. Њени гласовни узорци се уклањају, Omi је више не препознаје, а прошли транскрипти је приказују као неименованог говорника. Ово се не може опозвати.",
+    "deletePinnedPersonMessage": "Особа {name} је закачена. Њени гласовни узорци се уклањају, Hollamuse је више не препознаје, а прошли транскрипти је приказују као неименованог говорника. Ово се не може опозвати.",
     "deleteNamedPerson": "Обриши особу {name}",
     "selectPeople": "Изабери људе",
     "cleanUpEllipsis": "Почисти…",
-    "cleanUpUnsureCount": "{count, plural, =1{1 особа у коју Omi није сигуран} other{Особа у које Omi није сигуран: {count}}}",
+    "cleanUpUnsureCount": "{count, plural, =1{1 особа у коју Hollamuse није сигуран} other{Особа у које Hollamuse није сигуран: {count}}}",
     "cleanUpBannerBody": "Углавном погрешно чута имена. Прегледајте их и уклоните она која нису стварна.",
     "reviewAction": "Прегледај",
     "cleanUpTitle": "Почисти",
-    "cleanUpLead": "{count, plural, =1{Omi није сигуран у ову особу. Скините ознаку ако желите да је задржите.} other{Omi није сигуран у ове особе ({count}). Углавном су то погрешно чута имена из транскрипата. Скините ознаку са свих које желите да задржите.}}",
+    "cleanUpLead": "{count, plural, =1{Hollamuse није сигуран у ову особу. Скините ознаку ако желите да је задржите.} other{Hollamuse није сигуран у ове особе ({count}). Углавном су то погрешно чута имена из транскрипата. Скините ознаку са свих које желите да задржите.}}",
     "cleanUpPinnedNote": "Закачене особе се никад не укључују у чишћење.",
     "deletePeopleCountAction": "{count, plural, =1{Обриши 1 особу} other{Обриши особе: {count}}}",
     "peopleDeletedToast": "{count, plural, =1{1 особа обрисана} other{Обрисаних особа: {count}}}",
     "cleanUpNothingTitle": "Нема шта да се почисти",
-    "cleanUpNothingMessage": "Omi тренутно није несигуран ни у кога.",
+    "cleanUpNothingMessage": "Hollamuse тренутно није несигуран ни у кога.",
     "selectAllSkipsPinned": "Избор свих прескаче закачене особе. Бришите их једну по једну са њихове странице.",
     "pinnedNotSelectable": "Закачено, не може се изабрати",
     "ignoredVoicesTitle": "Игнорисани гласови",
     "ignoredVoicesSubtitle": "ТВ, подкасти и други гласови које сте означили као Није особа",
     "ignoredVoicesEmpty": "Нема игнорисаних гласова",
     "restoreAction": "Врати",
-    "voiceRestoredToast": "Omi вас можда поново пита за овај глас",
+    "voiceRestoredToast": "Hollamuse вас можда поново пита за овај глас",
     "speakerTagPromptSomeoneElse": "Неко други…",
     "speakerTagPromptNotAPerson": "Није особа",
     "speakerTagPromptNotSureAction": "Нисам сигуран",
@@ -11131,11 +11131,11 @@
     "voiceMatchPossible": "Могуће подударање",
     "voiceMatchWeak": "Слабо подударање",
     "voiceMatchMeterLabel": "Подударање гласа: {level}",
-    "speakerTagPromptHintIdentify": "Ваш одговор помаже Omi да следећи пут препозна овај глас.",
+    "speakerTagPromptHintIdentify": "Ваш одговор помаже Hollamuse да следећи пут препозна овај глас.",
     "speakerTagPromptHintOwner": "Ваш одговор означава само пуштени исечак.",
     "speakerTagPromptSavedAs": "Сачувано као {name}",
     "speakerTagPromptSavedAsYou": "Сачувано као ви",
-    "speakerTagPromptIgnoredNote": "Omi вас више неће питати за овај глас",
+    "speakerTagPromptIgnoredNote": "Hollamuse вас више неће питати за овај глас",
     "speakerTagPromptLabeledToast": "Означено као {name}",
     "speakerTagPromptLabeledYouToast": "Означено као ви",
     "speakerTagPromptNotAPersonToast": "Означено као није особа",
@@ -11149,24 +11149,24 @@
     "collapseAction": "Скупи",
     "speakerTagPromptNotMeAction": "Нисам ја",
     "confidenceNextLabels": "{count, plural, =1{Означите их у још 1 разговору.} other{Означите их у још {count} разговора.}}",
-    "siriShortcutsSetupHint": "Укључите Omi у Пречицама → Siri. Реците „{askPhrase}“ или „{questionPhrase}“, а затим поставите своје питање.",
+    "siriShortcutsSetupHint": "Укључите Hollamuse у Пречицама → Siri. Реците „{askPhrase}“ или „{questionPhrase}“, а затим поставите своје питање.",
     "siriShortcutsSearchHint": " Можете рећи и „{searchPhrase} for what I did today“.",
     "updateAvailableTitle": "Доступно је ажурирање",
-    "updateAvailableMessage": "Нова верзија Omi-ја је спремна, са исправкама и побољшањима.",
+    "updateAvailableMessage": "Нова верзија Hollamuse-ја је спремна, са исправкама и побољшањима.",
     "updateRequiredTitle": "Потребно је ажурирање",
-    "updateRequiredMessage": "Ова верзија Omi-ја више није подржана. Ажурирајте да бисте наставили снимање и синхронизацију.",
-    "exportingAllData": "Извоз ваших података… Држите Omi отвореним; велики налози могу потрајати неколико минута.",
+    "updateRequiredMessage": "Ова верзија Hollamuse-ја више није подржана. Ажурирајте да бисте наставили снимање и синхронизацију.",
+    "exportingAllData": "Извоз ваших података… Држите Hollamuse отвореним; велики налози могу потрајати неколико минута.",
     "transcriptSpeakerCount": "{count, plural, =1{1 govornik} other{Govornika: {count}}}",
     "autoRemoveSyncedCopiesTitle": "Аутоматски уклони синхронизоване копије",
     "autoRemoveSyncedCopiesDays": "Синхронизоване копије се бришу после {days} дана",
     "autoRemoveSyncedCopiesDescription": "Брише локалне копије {days} дана после синхронизације. Облачне копије се задржавају.",
     "speakerLabelLinesLabeled": "{count, plural, =1{Означен 1 ред} other{Означено редова: {count}}}",
     "speakerLabelVoiceStatus": "{state, select, learned{Глас је научен} pending{Учење гласа…} disabled{Чување гласа је искључено} other{Глас још није научен}}",
-    "speakerLabelVoiceDetail": "{state, select, learned{Omi ће препознати особу {name} следећи пут.} pending{Ово траје неколико секунди.} disabled{Укључите чување гласова у подешавањима да би Omi могао да препозна особу {name}.} other{Omi треба више јасног говора особе {name} и наставиће да покушава.}}",
+    "speakerLabelVoiceDetail": "{state, select, learned{Hollamuse ће препознати особу {name} следећи пут.} pending{Ово траје неколико секунди.} disabled{Укључите чување гласова у подешавањима да би Hollamuse могао да препозна особу {name}.} other{Hollamuse треба више јасног говора особе {name} и наставиће да покушава.}}",
     "speakerLabelEarlierMatches": "{count, plural, =1{Пронађен у 1 ранијем разговору} other{Пронађен у ранијим разговорима: {count}}}",
-    "speakerLabelText": "{part, select, likely{Вероватно} soundsLike{Звучи као {name}} notPerson{Није {name}} alsoTitle{Да ли је ово такође {name}?} alsoBody{Omi је пронашао исти глас у ранијим разговорима.} confirmed{Потврдили сте ову ознаку} other{Прегледај}}",
+    "speakerLabelText": "{part, select, likely{Вероватно} soundsLike{Звучи као {name}} notPerson{Није {name}} alsoTitle{Да ли је ово такође {name}?} alsoBody{Hollamuse је пронашао исти глас у ранијим разговорима.} confirmed{Потврдили сте ову ознаку} other{Прегледај}}",
     "speakerLabelTalkTime": "{duration} овог гласа",
-    "findDeviceNoneTitle": "Omi nije pronađen",
+    "findDeviceNoneTitle": "Hollamuse nije pronađen",
     "findDeviceNoneMessage": "Uključite ga i držite blizu telefona.",
     "startupFailedDetails": "Детаљи",
     "couldNotLoadApiKeys": "Учитавање API кључева није успело.",
@@ -11194,7 +11194,7 @@
     "voiceSharedAcrossDevices": "Ваш избор гласа дели се између мобилне и десктоп апликације.",
     "readChatRepliesAloud": "Читај одговоре из ћаскања наглас",
     "readChatRepliesAloudDescription": "Говори само када то дозволи \"Гласовни одговор\".",
-    "voicePreviewSample": "Ћао, ја сам Omi. Ово је мој глас.",
+    "voicePreviewSample": "Ћао, ја сам Hollamuse. Ово је мој глас.",
     "peopleStatsIncomplete": "Бројеви можда нису потпуни.",
     "previousDay": "Претходни дан",
     "nextDay": "Следећи дан",
@@ -11209,7 +11209,7 @@
     "unnamedSpeakerLabel": "Говорник",
     "unresolvedSpeakersNotice": "Ознаке говорника можда се не поклапају између снимака у овом разговору.",
     "unresolvedSpeakersTitle": "О ознакама говорника",
-    "unresolvedSpeakersMessage": "Omi није могао да разликује остале гласове кроз снимке. Додирните ознаку говорника да именујете ко говори.",
+    "unresolvedSpeakersMessage": "Hollamuse није могао да разликује остале гласове кроз снимке. Додирните ознаку говорника да именујете ко говори.",
     "nameSpeakerTitle": "Именуј говорника",
     "playbackPreparingAudio": "Priprema zvuka…",
     "playbackBackToCurrent": "Nazad na trenutno",
@@ -11221,14 +11221,14 @@
     "syncCardDownloadPercentSpeed": "{percent}% · {speed} KB/s",
     "showOnLockScreen": "Прикажи на закључаном екрану",
     "accountDeletionInProgressSignInAgain": "Овај налог се брише. Пријавите се другим налогом или сачекајте неколико минута и покушајте поново.",
-    "onboardingSetupTitle": "Подешавамо ваш Omi",
-    "onboardingSetupSubtitle": "Дајте Omi-ју тренутак да се прилагоди",
+    "onboardingSetupTitle": "Подешавамо ваш Hollamuse",
+    "onboardingSetupSubtitle": "Дајте Hollamuse-ју тренутак да се прилагоди",
     "onboardingSetupStepWorkspace": "Припремамо ваш радни простор",
     "onboardingSetupStepLanguage": "Прилагођавамо транскрипцију вашем језику",
     "onboardingSetupStepMemory": "Подешавамо вашу меморију",
     "onboardingSetupStepDevices": "Повезујемо ваше уређаје",
     "onboardingSetupStepPersonalize": "Персонализујемо ваше искуство",
-    "onboardingRatingPromptTitle": "Да ли уживате у Omi?",
+    "onboardingRatingPromptTitle": "Да ли уживате у Hollamuse?",
     "onboardingRatingPromptYes": "Да",
     "onboardingRatingPromptNo": "Не",
     "partialRecording": "Делимичан снимак",
@@ -11271,17 +11271,17 @@
     "reviewSpellingCustom": "Унесите",
     "reviewLoadFailed": "Ваша питања нису могла да се учитају.",
     "reviewCaughtUpTitle": "Нема на шта да одговорите",
-    "reviewCaughtUpBody": "Omi ће овде питати само када вас буде требало.",
+    "reviewCaughtUpBody": "Hollamuse ће овде питати само када вас буде требало.",
     "reviewRecentChanges": "Скорашње измене",
     "reviewChangeAfter": "После",
     "reviewChangeBefore": "Пре",
     "reviewChangeRemoved": "Уклоњено са активне листе",
-    "reviewChangesIntro": "Шта је Omi сам променио у последњих 30 дана. Поништите све што изгледа погрешно.",
-    "reviewChangeUndone": "Поништено. Omi ово неће поновити сам.",
+    "reviewChangesIntro": "Шта је Hollamuse сам променио у последњих 30 дана. Поништите све што изгледа погрешно.",
+    "reviewChangeUndone": "Поништено. Hollamuse ово неће поновити сам.",
     "reviewChangeFailed": "Ова измена није могла да се ажурира. Покушајте поново.",
     "reviewChangesLoadFailed": "Скорашње измене нису могле да се учитају.",
     "reviewNoChangesTitle": "Још нема измена",
-    "reviewNoChangesBody": "Када Omi среди ваше белешке, измене ће се појавити овде.",
+    "reviewNoChangesBody": "Када Hollamuse среди ваше белешке, измене ће се појавити овде.",
     "reviewChangesSectionTerms": "Имена и појмови",
     "reviewChangesSectionTitles": "Наслови и сажеци",
     "reviewChangesSectionOther": "Друге промене",
@@ -11294,11 +11294,11 @@
     "reviewChangeViewTask": "Прикажи задатак",
     "reviewChangesUndoPartial": "Није успело поништавање {failed} од {total}. Покушајте поново.",
     "reviewShowMore": "Прикажи више",
-    "entityKeptCurrent": "Omi одржава ажурним",
+    "entityKeptCurrent": "Hollamuse одржава ажурним",
     "entityNotRight": "Није тачно?",
     "entityCorrectionTitle": "Шта није тачно?",
-    "entityCorrectionHint": "Реците Omi-ју шта да исправи",
-    "entityCorrectionSaved": "Хвала. Omi ће то исправити.",
+    "entityCorrectionHint": "Реците Hollamuse-ју шта да исправи",
+    "entityCorrectionSaved": "Хвала. Hollamuse ће то исправити.",
     "entityCorrectionFailed": "Исправка није могла да се пошаље. Покушајте поново.",
     "entityLoadFailed": "Ова страница није могла да се учита.",
     "entityProject": "Пројекат",
@@ -11308,7 +11308,7 @@
     "entityOpenThreads": "Отворене теме",
     "entityWaitingOn": "Чека се {name}",
     "entityDue": "Рок: {date}",
-    "entityWhatOmiKnows": "Шта Omi зна",
+    "entityWhatOmiKnows": "Шта Hollamuse зна",
     "entityRecentConversations": "Скорашњи разговори",
     "tasksNoProject": "Без пројекта",
     "tasksGroupByProject": "Групиши по пројекту",
@@ -11335,7 +11335,7 @@
     "dreamReportWouldAsk": "Питао би вас",
     "dreamReportWouldSuggestTasks": "Предложио би задатке",
     "dreamReportLearnedWords": "Научене речи",
-    "dreamReportFeedback": "Пријављено Omi тиму",
+    "dreamReportFeedback": "Пријављено Hollamuse тиму",
     "dreamReportDeletedItem": "Избрисана ставка",
     "dreamReportPasses": "Данас {count} од {limit} проласка",
     "dreamReportQueued": "{count, plural, =0{Нема промена на чекању} =1{1 промена чека} other{{count} промена чека}}",
@@ -11348,7 +11348,7 @@
     "chatAppsProblemFailed": "Нешто је пошло наопако. Покушајте поново.",
     "chatAppsIsConnected": "{app} је повезан",
     "chatAppsRefreshFailed": "Освежавање није успело. Приказујемо последње познато стање.",
-    "chatAppsReadOnlyBanner": "Само за читање. Одговорите Omi-ју у апликацији {app}.",
+    "chatAppsReadOnlyBanner": "Само за читање. Одговорите Hollamuse-ју у апликацији {app}.",
     "chatAppsWaitlistConfirmed": "Хвала. WhatsApp ће се појавити овде када буде спреман.",
     "chatAppsUseTelegramForNow": "За сада користи Telegram",
     "chatAppsCouldNotOpen": "Није могуће отворити {app}. Проверите да ли је инсталиран и покушајте поново.",
@@ -11357,18 +11357,18 @@
     "chatAppsOnTheList": "На листи",
     "chatAppsNoChatsTitle": "Још нема разговора",
     "chatAppsInChannel": "У апликацији {app}",
-    "chatAppsConnectTelegramMessage": "Omi ће отворити Telegram са приватном везом која је само за вас.",
+    "chatAppsConnectTelegramMessage": "Hollamuse ће отворити Telegram са приватном везом која је само за вас.",
     "chatAppsOpenMessages": "Отвори Поруке",
     "chatAppsDisconnectTitle": "Прекинути везу са {app}?",
     "chatAppsPrivateMemoriesSubtitle": "Здравље, новац и све што сте означили као приватно остаје ван апликација за ћаскање.",
-    "chatAppsConnectIMessageMessage": "Пошаљите Omi једну поруку са броја који желите да користите. Код у њој повезује тај број са вашим налогом.",
-    "chatAppsWhatsAppMessage": "Радимо на томе да Omi стигне на WhatsApp. Појавиће се овде када буде спреман.",
-    "chatAppsNoChatsMessage": "Разговори које водите са Omi у апликацији {app} појављују се овде.",
+    "chatAppsConnectIMessageMessage": "Пошаљите Hollamuse једну поруку са броја који желите да користите. Код у њој повезује тај број са вашим налогом.",
+    "chatAppsWhatsAppMessage": "Радимо на томе да Hollamuse стигне на WhatsApp. Појавиће се овде када буде спреман.",
+    "chatAppsNoChatsMessage": "Разговори које водите са Hollamuse у апликацији {app} појављују се овде.",
     "chatAppsViewChats": "Прикажи разговоре",
-    "chatAppsDisconnectMessage": "Omi ће престати да одговара у апликацији {app} и обрисаће историју разговора коју чува за њу. Поруке које су већ у апликацији {app} остају тамо.",
+    "chatAppsDisconnectMessage": "Hollamuse ће престати да одговара у апликацији {app} и обрисаће историју разговора коју чува за њу. Поруке које су већ у апликацији {app} остају тамо.",
     "chatAppsReadOnlyFooter": "Ови разговори су овде само за читање. Одговорите у апликацији {app}.",
-    "chatAppsAddToContacts": "Додај Omi у контакте",
-    "chatAppsProPerkContext": "Omi памти контекст у свакој апликацији",
+    "chatAppsAddToContacts": "Додај Hollamuse у контакте",
+    "chatAppsProPerkContext": "Hollamuse памти контекст у свакој апликацији",
     "chatAppsWhatsAppMeantime": "Telegram и iMessage већ раде, са истим сећањима и задацима.",
     "chatAppsComingLater": "Стиже касније",
     "chatAppsProblemRateLimited": "Превише покушаја. Сачекајте минут и покушајте поново.",
@@ -11376,65 +11376,65 @@
     "chatAppsOpenApp": "Отвори {app}",
     "chatAppsTelegramSubtitle": "Подесите са два додира",
     "chatAppsLoadFailedTitle": "Није могуће учитати апликације за ћаскање",
-    "chatAppsInsights": "Увиди од Omi-ја",
+    "chatAppsInsights": "Увиди од Hollamuse-ја",
     "chatAppsShowInAppOff": "Искључено: виде се само у апликацији {app}.",
-    "chatAppsProPerkText": "Пишите Omi из Telegram-а и iMessage-а",
-    "chatAppsVoiceNotesSubtitle": "Пошаљите гласовну белешку и Omi ће одговорити.",
-    "chatAppsPartOfPro": "Апликације за ћаскање су део плана Omi Pro",
+    "chatAppsProPerkText": "Пишите Hollamuse из Telegram-а и iMessage-а",
+    "chatAppsVoiceNotesSubtitle": "Пошаљите гласовну белешку и Hollamuse ће одговорити.",
+    "chatAppsPartOfPro": "Апликације за ћаскање су део плана Hollamuse Pro",
     "chatAppsMessagesApp": "Поруке",
     "chatAppsTelegramOtherDevice": "Telegram на другом уређају?",
-    "chatAppsHeroMessage": "Питајте о свом дану, чувајте сећања и управљајте задацима из Telegram-а или iMessage-а. Ваши разговори остају у апликацији коју користите, а Omi памти о чему сте причали свуда.",
+    "chatAppsHeroMessage": "Питајте о свом дану, чувајте сећања и управљајте задацима из Telegram-а или iMessage-а. Ваши разговори остају у апликацији коју користите, а Hollamuse памти о чему сте причали свуда.",
     "chatAppsTryRemind": "Подсети ме да у недељу назовем маму",
     "chatAppsChannelsTitle": "Апликације за ћаскање",
     "chatAppsDoesAnswer": "Одговара на питања о вашим разговорима и сећањима",
     "chatAppsChannelChats": "Разговори у апликацији {app}",
-    "chatAppsIncludedWithPro": "УКЉУЧЕНО У OMI PRO",
+    "chatAppsIncludedWithPro": "УКЉУЧЕНО У Hollamuse Pro",
     "chatAppsLink": "Веза",
     "chatAppsNeverMessagesOthers": "Никада не пише другима уместо вас",
     "chatAppsNotConnectedTitle": "Није повезано",
-    "chatAppsTelegramPrivacyNote": "Ваше разговоре са Omi чува и Telegram. Omi одговара само вама, никада другима, а везу можете прекинути кад год желите.",
+    "chatAppsTelegramPrivacyNote": "Ваше разговоре са Hollamuse чува и Telegram. Hollamuse одговара само вама, никада другима, а везу можете прекинути кад год желите.",
     "chatAppsProblemOffline": "Нисте на мрежи. Проверите везу и покушајте поново.",
-    "chatAppsIMessageSubtitle": "Пишите Omi са свог броја телефона",
+    "chatAppsIMessageSubtitle": "Пишите Hollamuse са свог броја телефона",
     "chatAppsPrivateMemories": "Задржи приватна сећања у апликацији",
     "chatAppsConnectTelegramTitle": "Повежи Telegram",
-    "chatAppsInsightsSubtitle": "Дозволите да вам Omi овде пошаље резиме или увид.",
+    "chatAppsInsightsSubtitle": "Дозволите да вам Hollamuse овде пошаље резиме или увид.",
     "chatAppsTelegramWaiting": "Чекамо да у Telegram-у додирнете Покрени…",
-    "chatAppsEntrySubtitle": "Разговарајте са Omi у апликацијама које већ користите сваког дана.",
+    "chatAppsEntrySubtitle": "Разговарајте са Hollamuse у апликацијама које већ користите сваког дана.",
     "chatAppsConnectedAs": "Повезано као {handle}",
     "chatAppsProPerkSave": "Чувајте сећања и управљајте задацима директно из ћаскања",
-    "chatAppsConnectIMessageTitle": "Пошаљите поруку Omi да се повежете",
-    "chatAppsWaitingMessage": "Пошаљите поруку у апликацији Поруке. Овај екран се ажурира чим је Omi прими.",
-    "chatAppsShowInApp": "Прикажи ове разговоре у апликацији Omi",
+    "chatAppsConnectIMessageTitle": "Пошаљите поруку Hollamuse да се повежете",
+    "chatAppsWaitingMessage": "Пошаљите поруку у апликацији Поруке. Овај екран се ажурира чим је Hollamuse прими.",
+    "chatAppsShowInApp": "Прикажи ове разговоре у апликацији Hollamuse",
     "chatAppsCodeExpiredMessage": "Затражите нови код и пошаљите га из апликације Поруке.",
     "chatAppsNoMessages": "Нема порука",
-    "chatAppsHeroTitle": "Ћаскајте са Omi тамо где већ ћаскате",
+    "chatAppsHeroTitle": "Ћаскајте са Hollamuse тамо где већ ћаскате",
     "chatAppsEntryRowSubtitle": "Telegram, iMessage и још",
     "chatAppsCodeExpiresIn": "Код истиче за {time}",
     "chatAppsNotConnectedMessage": "Веза са овом апликацијом за ћаскање је прекинута.",
-    "chatAppsRepliesOnlyNote": "Omi одговара само вама. Никада не пише први.",
-    "chatAppsDisconnectFooter": "Прекидом везе брише се историја коју Omi чува за {app}.",
-    "chatAppsReplyThereAnytime": "Пишите Omi у апликацији {app} било када.",
+    "chatAppsRepliesOnlyNote": "Hollamuse одговара само вама. Никада не пише први.",
+    "chatAppsDisconnectFooter": "Прекидом везе брише се историја коју Hollamuse чува за {app}.",
+    "chatAppsReplyThereAnytime": "Пишите Hollamuse у апликацији {app} било када.",
     "chatAppsTryAsking": "Покушајте да питате",
     "chatAppsTelegramStepReturn": "Вратите се овде. Потврдићемо да је успело.",
     "chatAppsDoesFiles": "Шаље и прима фајлове, фотографије и гласовне белешке",
     "chatAppsTryWeek": "Резимирај ми недељу у три реда",
-    "chatAppsChannelFooter": "Ваши разговори у апликацији {app} остају у апликацији {app}. Omi и даље зна о чему сте причали у апликацији и у другим апликацијама за ћаскање.",
+    "chatAppsChannelFooter": "Ваши разговори у апликацији {app} остају у апликацији {app}. Hollamuse и даље зна о чему сте причали у апликацији и у другим апликацијама за ћаскање.",
     "chatAppsWhatsAppTitle": "WhatsApp стиже",
     "chatAppsCodeExpiredTitle": "Овај код је истекао",
     "chatAppsProblemUnavailable": "Апликације за ћаскање још нису доступне за ваш налог.",
-    "chatAppsWhatOmiDoes": "Шта Omi ради у апликацијама за ћаскање",
+    "chatAppsWhatOmiDoes": "Шта Hollamuse ради у апликацијама за ћаскање",
     "chatAppsVoiceNotes": "Гласовне белешке",
     "chatAppsNotAvailableYet": "Још није доступно",
     "chatAppsOpenMessagesAgain": "Поново отвори Поруке",
     "chatAppsConnectedOn": "Повезано {date}",
     "chatAppsWaitingTitle": "Чекамо вашу поруку",
-    "chatAppsEntryTitle": "Ћаскајте са Omi",
+    "chatAppsEntryTitle": "Ћаскајте са Hollamuse",
     "chatAppsTelegramStepOpen": "Испод додирните Отвори Telegram",
-    "chatAppsShowInAppOn": "Укључено: појављују се у апликацији Omi као разговори само за читање.",
+    "chatAppsShowInAppOn": "Укључено: појављују се у апликацији Hollamuse као разговори само за читање.",
     "chatAppsDisconnectChannel": "Прекини везу са {app}",
-    "chatAppsTelegramStepStart": "У ћаскању са Omi додирните Покрени",
-    "chatAppsLocked": "Потребан је Omi Pro",
-    "chatAppsIMessageBody": "Здраво Omi, код за повезивање {code}",
+    "chatAppsTelegramStepStart": "У ћаскању са Hollamuse додирните Покрени",
+    "chatAppsLocked": "Потребан је Hollamuse Pro",
+    "chatAppsIMessageBody": "Здраво Hollamuse, код за повезивање {code}",
     "chatAppsChatIn": "Ћаскање у апликацији {app}",
     "chatAppsContactsApp": "Контакти",
     "chatAppsCodeNote": "Код важи једном и истиче за 10 минута.",
@@ -11445,8 +11445,8 @@
     "chatAppsPrefilled": "Унапред попуњено",
     "chatAppsTextThisTo": "Није се отворило? Пошаљите ово на {address}",
     "chatAppsLinkExpired": "Та веза је истекла. Додирните Отвори Telegram за нову.",
-    "chatAppsIMessageTo": "За: Omi · {address}",
-    "chatAppsOmiPro": "OMI PRO",
+    "chatAppsIMessageTo": "За: Hollamuse · {address}",
+    "chatAppsOmiPro": "Hollamuse Pro",
     "reviewProposalCloseTask": "Označiti „{task}“ kao završeno?",
     "reviewProposalRetireTask": "Ukloniti zadatak „{task}“?",
     "reviewProposalMergePeople": "Da li je „{name}“ ista osoba kao „{other}“?",
@@ -11471,15 +11471,15 @@
     "paywallPlans": "Plans",
     "firstCaptureTitle": "How will you capture?",
     "firstCaptureDescription": "Choose how you want to capture your first conversation.",
-    "firstCaptureOmi": "I Have an Omi",
+    "firstCaptureOmi": "I Have an Hollamuse",
     "firstCapturePhone": "This Phone",
     "firstCaptureWatch": "Apple Watch",
-    "firstCaptureConnectTitle": "Povežite svoj Omi",
-    "firstCaptureConnectDescription": "Uparite svoj Omi i snimajte razgovore slobodnih ruku, ceo dan.",
-    "firstCaptureConnect": "Poveži moj Omi",
-    "firstCaptureNoDevice": "Još nemam Omi",
+    "firstCaptureConnectTitle": "Povežite svoj Hollamuse",
+    "firstCaptureConnectDescription": "Uparite svoj Hollamuse i snimajte razgovore slobodnih ruku, ceo dan.",
+    "firstCaptureConnect": "Poveži moj Hollamuse",
+    "firstCaptureNoDevice": "Još nemam Hollamuse",
     "firstCaptureSkip": "Skip for Now",
-    "firstCapturePrompt": "Tell Omi what you're working on today, or what's on your mind. Talk for about 30 seconds.",
+    "firstCapturePrompt": "Tell Hollamuse what you're working on today, or what's on your mind. Talk for about 30 seconds.",
     "firstCaptureKeepGoing": "Keep going… 30 seconds is ideal.",
     "firstCaptureReady": "You can finish now, or keep talking.",
     "firstCaptureStart": "Start Recording",
@@ -11489,31 +11489,31 @@
     "firstCaptureResult": "Your first conversation",
     "firstCaptureEmpty": "I didn't catch enough speech, try again with a few sentences",
     "watchCaptureTitle": "Record from your Apple Watch",
-    "watchCaptureOpen": "Open Omi on your Apple Watch.",
+    "watchCaptureOpen": "Open Hollamuse on your Apple Watch.",
     "watchCaptureRecord": "Tap Record. Allow microphone access if asked.",
-    "watchCaptureSync": "Your recording syncs to Omi on this phone.",
+    "watchCaptureSync": "Your recording syncs to Hollamuse on this phone.",
     "pairingBluetoothOff": "Turn on Bluetooth on your phone, then try again.",
-    "pairingBluetoothPermission": "Allow Bluetooth access for Omi in Settings, then try again.",
-    "pairingNearbyPermission": "Allow Nearby devices access for Omi in Settings, then try again.",
-    "pairingLocationPermission": "Allow location access for Omi in Settings so this phone can find your device, then try again.",
-    "pairingNotFoundOrDropped": "Couldn't reach your Omi. Make sure it's charged, close to your phone, and its light is blinking, then try again.",
-    "pairingBondRecovery": "Forget Omi in your phone’s Bluetooth settings, then try pairing again.",
+    "pairingBluetoothPermission": "Allow Bluetooth access for Hollamuse in Settings, then try again.",
+    "pairingNearbyPermission": "Allow Nearby devices access for Hollamuse in Settings, then try again.",
+    "pairingLocationPermission": "Allow location access for Hollamuse in Settings so this phone can find your device, then try again.",
+    "pairingNotFoundOrDropped": "Couldn't reach your Hollamuse. Make sure it's charged, close to your phone, and its light is blinking, then try again.",
+    "pairingBondRecovery": "Forget Hollamuse in your phone’s Bluetooth settings, then try pairing again.",
     "pairingHowTo": "How to pair",
-    "firstCaptureWatchInstructions": "Open Omi on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Omi on this phone.",
-    "firstCaptureWatchInstall": "In the Watch app on your iPhone, install Omi on your Apple Watch. Then open Omi on your watch and tap Record.",
-    "firstCaptureWatchPair": "Pair your Apple Watch with this iPhone using the Watch app, then install and open Omi on your watch.",
+    "firstCaptureWatchInstructions": "Open Hollamuse on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Hollamuse on this phone.",
+    "firstCaptureWatchInstall": "In the Watch app on your iPhone, install Hollamuse on your Apple Watch. Then open Hollamuse on your watch and tap Record.",
+    "firstCaptureWatchPair": "Pair your Apple Watch with this iPhone using the Watch app, then install and open Hollamuse on your watch.",
     "firstCaptureUnavailable": "Recording could not start. Check microphone access and your connection, then try again.",
     "firstCaptureDelayed": "Your recording is taking longer to process. You can check your conversations on Home or try again.",
     "firstCaptureEmptyTitle": "Let's try that again",
     "firstCaptureShortTitle": "Finish This Recording?",
-    "firstCaptureShortWarning": "A few more sentences help Omi understand you. About 30 seconds is ideal.",
+    "firstCaptureShortWarning": "A few more sentences help Hollamuse understand you. About 30 seconds is ideal.",
     "firstCaptureCancelTitle": "Leave This Recording?",
-    "firstCaptureCancelWarning": "Going back stops this recording. Keep talking to give Omi a few more sentences.",
-    "firstCaptureSiriTip": "Tip: Enable Omi in Shortcuts → Siri.",
+    "firstCaptureCancelWarning": "Going back stops this recording. Keep talking to give Hollamuse a few more sentences.",
+    "firstCaptureSiriTip": "Tip: Enable Hollamuse in Shortcuts → Siri.",
     "paywallOutlineHeadline": "Никада више не пропустите ни реч.",
     "billingRecurringPrice": "{price}{interval, select, year{/година} other{/месец}}",
     "billingTrialPrice": "{days} дана бесплатно, затим {price}{interval, select, year{/година} other{/месец}}",
-    "paywallTrialBrand": "Omi Pro",
+    "paywallTrialBrand": "Hollamuse Pro",
     "paywallTrialHeadline": "Evo kako funkcioniše vaša besplatna proba.",
     "paywallTrialSlideSummariesTitle": "Unlimited rezimea, zauvek sačuvani",
     "paywallTrialSlideSummariesBody": "Svaki razgovor postaje jasan rezime sa sledećim koracima, tako da ništa ne promakne.",
@@ -11532,42 +11532,42 @@
     "paywallTrialTodayTitle": "Danas",
     "paywallTrialTodayBody": "Sve u Pro je otključano.",
     "paywallTrialFreeDaysTitle": "+ {days} dana besplatno",
-    "paywallTrialFreeDaysBody": "{days} dana Omi Pro, na naš račun.",
+    "paywallTrialFreeDaysBody": "{days} dana Hollamuse Pro, na naš račun.",
     "paywallTrialInDaysTitle": "Za {days} dana",
     "paywallTrialEndsBody": "Proba se završava. Biće vam naplaćeno osim ako ne otkažete.",
     "paywallTrialFeatureModels": "Najnoviji AI modeli",
-    "paywallTrialFeatureAsk": "Unlimited Ask Omi",
+    "paywallTrialFeatureAsk": "Unlimited Ask Hollamuse",
     "paywallTrialBilledMonthly": "Naplaćuje se mesečno",
     "paywallTrialBilledYearly": "Naplaćuje se godišnje",
     "paywallTrialSaveAmount": "Uštedite {amount}",
     "paywallTrialCta": "Započnite za {price}",
     "paywallTrialCancelNote": "Otkažite bilo kada. Bez naknada, bez penala.",
-    "paywallTrialStarted": "Vaša {days}-dnevna besplatna proba Omi Pro je počela.",
+    "paywallTrialStarted": "Vaša {days}-dnevna besplatna proba Hollamuse Pro je počela.",
     "paywallCancelAnytime": "Откажите било када.",
     "connectAnAgent": "Повежите агента",
     "connectAnAgentSubtitle": "Преузмите упутство за подешавање за Claude, ChatGPT, Codex или било ког агента",
     "syncCardSyncingAmount": "Синхронизација {amount} звука",
     "syncCardSyncingTitle": "Синхронизација снимака",
-    "syncStepDownloadingAmount": "Преузимање са уређаја Omi · {done} од {total}",
+    "syncStepDownloadingAmount": "Преузимање са уређаја Hollamuse · {done} од {total}",
     "syncStepUploadingAmount": "Слање · {done} од {total}",
     "syncCardTranscribingAmount": "Претварање {amount} у разговоре",
     "syncCardTranscribedOf": "Готово {done} од {total} · можете напустити овај екран",
     "syncCardReadyAmount": "{amount} спремно за синхронизацију",
-    "syncStepLabelDownload": "Omi → телефон",
+    "syncStepLabelDownload": "Hollamuse → телефон",
     "syncStepLabelUpload": "Слање",
     "syncStepLabelTranscribe": "Транскрипција",
     "syncDetailsTitle": "Детаљи синхронизације",
     "syncDetailsRightNow": "Тренутно",
-    "syncDetailsYourOmi": "Ваш Omi",
+    "syncDetailsYourOmi": "Ваш Hollamuse",
     "syncDetailsTransferSpeed": "Брзина преноса",
-    "syncDetailsWaitingOnOmi": "Чека на Omi",
+    "syncDetailsWaitingOnOmi": "Чека на Hollamuse",
     "syncDetailsWaitingOnPhone": "Чека на овом телефону",
-    "syncDetailsTranscribing": "Транскрипција на Omi",
+    "syncDetailsTranscribing": "Транскрипција на Hollamuse",
     "syncDetailsForSupport": "За подршку",
     "syncDetailsAudioFiles": "Аудио датотеке",
     "syncDetailsServerJobs": "Послови на серверу (готово / укупно)",
     "syncDetailsCopy": "Копирај детаље за подршку",
-    "chatAppsChannelPlanRequired": "Доступно уз Omi Pro",
+    "chatAppsChannelPlanRequired": "Доступно уз Hollamuse Pro",
     "chatAppsAtCapacity": "{app} је попуњен",
     "chatAppsJoinWaitlist": "Придружи се листи чекања",
     "chatAppsOnWaitlist": "На листи чекања сте",
@@ -11577,30 +11577,30 @@
     "onboardingActDemoTask1": "Послати презентацију тиму до петка",
     "onboardingActDemoTask2": "Купити млеко на путу кући",
     "onboardingActDemoTitle": "Ручак са Сем",
-    "onboardingActDictateBody": "Реците то на свој начин. Omi ће се побринути за остало.",
-    "onboardingActDictateBodyOmi": "Само причајте. Ваш Omi слуша.",
+    "onboardingActDictateBody": "Реците то на свој начин. Hollamuse ће се побринути за остало.",
+    "onboardingActDictateBodyOmi": "Само причајте. Ваш Hollamuse слуша.",
     "onboardingActDictateExample": "Управо сам ручао са Сем, у јуну се сели у Лисабон! Подсети ме да пошаљем презентацију тиму до петка и да купим млеко на путу кући.",
     "onboardingActDictateHint": "Додирните квачицу када завршите",
-    "onboardingActDictateTitle": "Испричајте Omi-ју свој дан",
-    "onboardingActIntro": "Испробајмо Omi.",
+    "onboardingActDictateTitle": "Испричајте Hollamuse-ју свој дан",
+    "onboardingActIntro": "Испробајмо Hollamuse.",
     "onboardingActJustNow": "Управо сада",
     "onboardingActMicAllow": "Дозволи микрофон",
-    "onboardingActMicBody": "Да вас Omi чује када му се обратите.",
-    "onboardingActMicFallbackBody": "Omi још не шаље звук. За сада користите телефон.",
-    "onboardingActMicTitle": "Omi-ју треба микрофон",
-    "onboardingActNoAudioOmi": "Не чујемо Omi. Проверите да ли је укључен и близу.",
+    "onboardingActMicBody": "Да вас Hollamuse чује када му се обратите.",
+    "onboardingActMicFallbackBody": "Hollamuse још не шаље звук. За сада користите телефон.",
+    "onboardingActMicTitle": "Hollamuse-ју треба микрофон",
+    "onboardingActNoAudioOmi": "Не чујемо Hollamuse. Проверите да ли је укључен и близу.",
     "onboardingActNoAudioPhone": "Још вас не чујемо. Покушајте да говорите мало гласније.",
     "onboardingActNotesLabel": "Ваш дан, укратко",
     "onboardingActPhoneMic": "Микрофон телефона",
-    "onboardingActRateTitle": "Да ли вам се Omi допада?",
-    "onboardingActRemembers": "Omi памти уместо вас",
+    "onboardingActRateTitle": "Да ли вам се Hollamuse допада?",
+    "onboardingActRemembers": "Hollamuse памти уместо вас",
     "onboardingActSavedToTasks": "Сачувано у ваше задатке",
-    "onboardingActTasksLabel": "Omi је ухватио ваше задатке",
+    "onboardingActTasksLabel": "Hollamuse је ухватио ваше задатке",
     "onboardingActWriting": "Сажимамо…",
     "onboardingActYourWords": "Ево шта сте рекли",
-    "onboardingConnectOmi": "Повежите Omi",
-    "onboardingConnectTapToConnect": "Додирните свој Omi да бисте се повезали.",
-    "onboardingNoOmiYet": "Још немате Omi?",
+    "onboardingConnectOmi": "Повежите Hollamuse",
+    "onboardingConnectTapToConnect": "Додирните свој Hollamuse да бисте се повезали.",
+    "onboardingNoOmiYet": "Још немате Hollamuse?",
     "onboardingOmiNotOrdered": "Још нисам наручио/ла",
     "onboardingOmiOrdered": "Наручио/ла сам га",
     "onboardingPermissionTapToFix": "Додирните да поправите",
@@ -11621,11 +11621,11 @@
     "activityAttentionUploadRecordings": "{count, plural, =1{Чека 1 снимка} other{Чека {count} снимки}}",
     "attentionSummaryFailed": "Овај разговор није могуће сажети",
     "activityAttentionSemantics": "Активност, захтева пажњу",
-    "connectAgentHeadline": "Користите своју Omi меморију у ChatGPT-у и својим AI агентима",
+    "connectAgentHeadline": "Користите своју Hollamuse меморију у ChatGPT-у и својим AI агентима",
     "connectAgentIntro": "Повежите се једном. Затим их питајте о својим разговорима, успоменама и задацима.",
     "connectAgentOneTap": "Једним додиром",
     "connectAgentComputerAgents": "Агенти са сопственим рачунаром",
-    "connectAgentComputerAgentsSubtitle": "Копирајте један промпт. Omi прави кључ само за тог агента и безбедно га шаље.",
+    "connectAgentComputerAgentsSubtitle": "Копирајте један промпт. Hollamuse прави кључ само за тог агента и безбедно га шаље.",
     "connectAgentOtherAgent": "Други агент",
     "connectAgentKeyActive": "Кључ је активан",
     "connectAgentLastUsed": "Последња употреба: {time}",
@@ -11634,25 +11634,25 @@
     "connectAgentActionFailed": "Нешто није у реду. Покушајте поново.",
     "connectChatGptTitle": "Повежи ChatGPT",
     "connectChatGptSubtitle": "Траје око 30 секунди. Одобравате то у ChatGPT-у и ради на вашем телефону и рачунару.",
-    "connectChatGptStepOpen": "Отварамо Omi у ChatGPT-у",
-    "connectChatGptStepOpenBody": "ChatGPT се отвара директно на страници апликације Omi.",
-    "connectChatGptStepApprove": "Додирните „Повежи“, затим се пријавите у Omi",
+    "connectChatGptStepOpen": "Отварамо Hollamuse у ChatGPT-у",
+    "connectChatGptStepOpenBody": "ChatGPT се отвара директно на страници апликације Hollamuse.",
+    "connectChatGptStepApprove": "Додирните „Повежи“, затим се пријавите у Hollamuse",
     "connectChatGptStepApproveBody": "Користите исти налог који користите овде.",
-    "connectChatGptStepReturn": "Вратите се у Omi",
+    "connectChatGptStepReturn": "Вратите се у Hollamuse",
     "connectChatGptStepReturnBody": "Везу проверавамо аутоматски.",
     "openChatGpt": "Отвори ChatGPT",
     "chatGptConnectedEverywhere": "Повезано на телефону и рачунару",
     "tryAskingChatGpt": "Покушајте да питате ChatGPT",
     "tryAskingChatGptFooter": "Додирните једно да отворите ChatGPT са већ уписаним питањем.",
     "chatGptExampleMeetings": "На шта сам пристао на јучерашњим састанцима?",
-    "chatGptExampleTasks": "Претвори моје отворене Omi задатке у план за ову недељу.",
-    "chatGptExampleGoals": "Шта Omi зна о мојим циљевима?",
+    "chatGptExampleTasks": "Претвори моје отворене Hollamuse задатке у план за ову недељу.",
+    "chatGptExampleGoals": "Шта Hollamuse зна о мојим циљевима?",
     "disconnectChatGpt": "Прекини везу са ChatGPT-ом",
     "disconnectChatGptQuestion": "Прекинути везу са ChatGPT-ом?",
-    "disconnectChatGptMessage": "ChatGPT више неће моћи да чита ваше Omi успомене, разговоре ни задатке.",
+    "disconnectChatGptMessage": "ChatGPT више неће моћи да чита ваше Hollamuse успомене, разговоре ни задатке.",
     "connectAgentNamed": "Повежи {name}",
-    "connectAgentPromptSubtitle": "Налепите један промпт. {name} подешава Omi на свом рачунару.",
-    "connectAgentGenericPromptSubtitle": "Налепите један промпт. Ваш агент подешава Omi на свом рачунару.",
+    "connectAgentPromptSubtitle": "Налепите један промпт. {name} подешава Hollamuse на свом рачунару.",
+    "connectAgentGenericPromptSubtitle": "Налепите један промпт. Ваш агент подешава Hollamuse на свом рачунару.",
     "connectAgentKeyCreated": "Кључ „{name}“ је направљен",
     "connectAgentKeyCreatedBody": "Промпт садржи једнократни линк, а не сам кључ. Отвара се једном и истиче за 1 сат. Кључ можете опозвати овде у било ком тренутку.",
     "connectAgentPreparing": "Правимо кључ и безбедан линк…",
@@ -11660,11 +11660,11 @@
     "copyPrompt": "Копирај промпт",
     "connectAgentNewLink": "Линк је истекао? Направите нови",
     "connectAgentActiveTitle": "{name} је повезан",
-    "connectAgentActiveBody": "{name} има Omi кључ. Опозовите га да бисте прекинули приступ. Можете се поново повезати у било ком тренутку.",
+    "connectAgentActiveBody": "{name} има Hollamuse кључ. Опозовите га да бисте прекинули приступ. Можете се поново повезати у било ком тренутку.",
     "revokeAgentKeyQuestion": "Опозвати кључ за {name}?",
-    "revokeAgentKeyMessage": "{name} одмах губи приступ вашој Omi меморији.",
+    "revokeAgentKeyMessage": "{name} одмах губи приступ вашој Hollamuse меморији.",
     "askAboutConversation": "Питај о овом разговору",
-    "askAboutConversationSubtitle": "Отвара ChatGPT са спремним питањем. Разговор проналази преко Omi-ја, па не морате да лепите транскрипт.",
+    "askAboutConversationSubtitle": "Отвара ChatGPT са спремним питањем. Разговор проналази преко Hollamuse-ја, па не морате да лепите транскрипт.",
     "askYourQuestion": "Ваше питање",
     "askSuggestFollowUp": "Напиши нацрт имејла за праћење на основу овог разговора.",
     "askSuggestCommitments": "Шта сам обећао у овом разговору?",
@@ -11677,8 +11677,8 @@
     "connectAgentWaiting": "Чека се да агент употреби свој кључ",
     "connectAgentWaitingTitle": "{name} још није повезан",
     "summaryNotSummarizedYet": "Још није сажето",
-    "summaryEmptyStateBody": "Omi може да претвори овај разговор у преглед, кључне тачке и задатке.",
-    "summaryWithOmi": "Сажми помоћу Omi",
+    "summaryEmptyStateBody": "Hollamuse може да претвори овај разговор у преглед, кључне тачке и задатке.",
+    "summaryWithOmi": "Сажми помоћу Hollamuse",
     "summaryWithTemplate": "Сажми помоћу {name}",
     "summaryUseDifferentTemplate": "Користи други шаблон",
     "summaryFromTheTranscript": "Из транскрипта",
@@ -11690,14 +11690,14 @@
     "summaryBrowseTemplates": "Прегледај шаблоне",
     "summaryCreateYourOwn": "Направи сопствени",
     "summaryUseForNewConversations": "Постави као подразумевано",
-    "summaryTemplatesLoadFailed": "Није могуће учитати ваше шаблоне. Omi и даље ради.",
+    "summaryTemplatesLoadFailed": "Није могуће учитати ваше шаблоне. Hollamuse и даље ради.",
     "summaryNoTemplatesYet": "Још нисте додали ниједан шаблон. Прегледајте неке или направите сопствени.",
     "summarySummarizingWith": "Сажимање помоћу {name}…",
     "summaryTemplateFailedTitle": "{name} није успео да заврши",
     "summaryTemplateFailedBody": "Шаблон није вратио сажетак за овај разговор.",
-    "summaryWithOmiInstead": "Ипак сажми помоћу Omi",
+    "summaryWithOmiInstead": "Ипак сажми помоћу Hollamuse",
     "summaryBusyTitle": "Обрада је још у току",
-    "summaryBusyBody": "Omi већ ради на овом разговору. Сажетак ће се појавити овде када буде готов.",
+    "summaryBusyBody": "Hollamuse већ ради на овом разговору. Сажетак ће се појавити овде када буде готов.",
     "summaryCheckAgain": "Провери поново",
     "summaryLimitTitle": "Достигнуто је ограничење сажетака",
     "summaryLimitBody": "У последњих сат времена сте више пута поново генерисали сажетке. Покушајте поново касније.",
@@ -11709,15 +11709,15 @@
     },
     "processingTakingLonger": "Još traje — ovo traje duže nego inače.",
     "onDeviceAtCapTitle": "Достигли сте ограничење за овај месец",
-    "onDeviceAtCapBody": "Omi и даље снима. Изаберите како ће остатак месеца бити преписан.",
+    "onDeviceAtCapBody": "Hollamuse и даље снима. Изаберите како ће остатак месеца бити преписан.",
     "onDeviceLiveHoursReturn": "Ваше коришћење се ресетује {date}.",
     "onDeviceTranscribeOnPhone": "Препиши на овом телефону",
     "onDeviceIncluded": "Укључено",
     "onDeviceOptionChargingBody": "Ради док се телефон пуни.",
-    "onDeviceUpgradeBody": "Надоградите на Omi Pro за раздвајање говорника и већу прецизност",
+    "onDeviceUpgradeBody": "Надоградите на Hollamuse Pro за раздвајање говорника и већу прецизност",
     "onDeviceAtCapFooter": "Ништа се не губи. Ово можете променити у Подешавања › Препис.",
     "onDeviceStepOf": "Корак {step} од {total}",
-    "onDeviceSetupBody": "Omi једном преузима говорни модел. После тога се ваши снимци претварају у текст управо овде, без урачунавања у коришћење.",
+    "onDeviceSetupBody": "Hollamuse једном преузима говорни модел. После тога се ваши снимци претварају у текст управо овде, без урачунавања у коришћење.",
     "onDeviceSpeechModel": "Говорни модел",
     "onDeviceMegabytes": "{size} МБ",
     "onDeviceDownloadingWifi": "Преузимање преко Wi-Fi мреже · {percent}%",
@@ -11733,7 +11733,7 @@
     "onDeviceWifiOnly": "Преузимај само преко Wi-Fi мреже",
     "onDeviceDownloadModel": "Преузми говорни модел",
     "onDeviceScheduleTitle": "Када преписивати",
-    "onDeviceScheduleHeadline": "Када Omi треба да преписује?",
+    "onDeviceScheduleHeadline": "Када Hollamuse треба да преписује?",
     "onDeviceScheduleBody": "Ово можете променити било када.",
     "onDeviceScheduleCharging": "Током пуњења",
     "onDeviceScheduleChargingBody": "Преписи се појављују када прикључите пуњач, обично преко ноћи.",
@@ -11742,11 +11742,11 @@
     "onDeviceScheduleHoursBody": "Сустиже у кратким налетима на батерији, па преписи ретко касне више од неколико сати.",
     "onDeviceBatteryPerDay": "Батерија: око {percent}% дневно",
     "onDeviceScheduleLive": "Док причате",
-    "onDeviceScheduleLiveBody": "Редовно транскрибује док је Omi отворен.",
+    "onDeviceScheduleLiveBody": "Редовно транскрибује док је Hollamuse отворен.",
     "onDeviceBatteryPerHour": "Батерија: око {percent}% по сату разговора",
     "onDeviceQueueWaiting": "{duration} чека на препис",
     "onDeviceQueueChargingBody": "Биће спремни када прикључите телефон на пуњач. Снимање се наставља нормално.",
-    "onDeviceQueueHoursBody": "Omi сустиже на сваких неколико сати. Снимање се наставља нормално.",
+    "onDeviceQueueHoursBody": "Hollamuse сустиже на сваких неколико сати. Снимање се наставља нормално.",
     "onDeviceQueueLowBatteryBody": "Чека се пуњач јер је батерија при крају. Снимање се наставља нормално.",
     "onDeviceTranscribeNow": "Препиши сада",
     "onDeviceUsesBattery": "Троши батерију",
@@ -11757,24 +11757,24 @@
     "onDeviceTranscribedOnIphone": "Преписано на овом iPhone уређају",
     "onDeviceTranscribedOnPhone": "Преписано на овом телефону",
     "onDeviceTranscribedSummarizedOnIphone": "Преписано и сажето на овом iPhone уређају",
-    "onDeviceSummarizedByCloud": "Сажео Omi Cloud",
+    "onDeviceSummarizedByCloud": "Сажео Hollamuse Cloud",
     "onDeviceWhyPhoneTitle": "Зашто је ово урађено на вашем телефону",
-    "onDeviceWhyLiveHoursUsed": "Достигли сте ограничење за овај месец, па је Omi ово транскрибовао на вашем телефону.",
+    "onDeviceWhyLiveHoursUsed": "Достигли сте ограничење за овај месец, па је Hollamuse ово транскрибовао на вашем телефону.",
     "onDeviceWhySavingLiveHours": "Изабрали сте транскрипцију на овом телефону да бисте уштедели коришћење.",
     "onDeviceWhySummaryOnPhone": "И резиме је написан на овом iPhone уређају.",
     "onDeviceWhyNoSummary": "Све чувате на овом телефону, па резимеа нема.",
-    "onDeviceWhyCloudTitle": "Зашто је Omi Cloud написао овај резиме",
-    "onDeviceWhyCloudIphone": "Овај iPhone не може сам да прави резиме (за то је потребан iPhone 15 Pro или новији). Препис је направљен на вашем телефону, а Omi-ју је ради резимеа послат само његов текст. Не урачунава се у ваше коришћење.",
-    "onDeviceWhyCloudPhone": "Овај телефон не може сам да прави резиме. Препис је направљен на вашем телефону, а Omi-ју је ради резимеа послат само његов текст. Не урачунава се у ваше коришћење.",
-    "onDeviceRedoWithCloud": "Понови помоћу Omi Cloud",
-    "onDeviceRedoHint": "Надоградите на Omi Pro за раздвајање говорника и већу прецизност",
+    "onDeviceWhyCloudTitle": "Зашто је Hollamuse Cloud написао овај резиме",
+    "onDeviceWhyCloudIphone": "Овај iPhone не може сам да прави резиме (за то је потребан iPhone 15 Pro или новији). Препис је направљен на вашем телефону, а Hollamuse-ју је ради резимеа послат само његов текст. Не урачунава се у ваше коришћење.",
+    "onDeviceWhyCloudPhone": "Овај телефон не може сам да прави резиме. Препис је направљен на вашем телефону, а Hollamuse-ју је ради резимеа послат само његов текст. Не урачунава се у ваше коришћење.",
+    "onDeviceRedoWithCloud": "Понови помоћу Hollamuse Cloud",
+    "onDeviceRedoHint": "Надоградите на Hollamuse Pro за раздвајање говорника и већу прецизност",
     "onDeviceKeepEverything": "Чувај све на овом телефону",
     "onDeviceKeepEverythingSubtitle": "Само преписи, без резимеа",
     "onDeviceAfterLiveHours": "Када достигнете ограничење",
     "onDeviceWhen": "Када",
     "onDeviceSummaries": "Резимеи",
     "onDeviceSummariesOnIphone": "На овом iPhone уређају",
-    "onDeviceSummariesCloud": "Преко Omi Cloud",
+    "onDeviceSummariesCloud": "Преко Hollamuse Cloud",
     "onDeviceSaveLiveHours": "Увек транскрибуј на овом телефону",
     "onDeviceSaveLiveHoursSubtitle": "Штеди коришћење. Без ознака говорника.",
     "onDeviceOnThisPhone": "На овом телефону",
@@ -11784,7 +11784,7 @@
     "onDeviceRemoveModelMessage": "Снимци ће чекати на овом телефону док га поново не преузмете или се коришћење не ресетује.",
     "onDeviceRemove": "Уклони",
     "onDeviceFinishSetupTitle": "Довршите подешавање да бисте видели преписе",
-    "onDeviceFinishSetupBody": "Достигли сте ограничење за овај месец. Omi и даље снима и чува звук на вашем телефону. Преузмите говорни модел и сустићи ће.",
+    "onDeviceFinishSetupBody": "Достигли сте ограничење за овај месец. Hollamuse и даље снима и чува звук на вашем телефону. Преузмите говорни модел и сустићи ће.",
     "onDeviceDownloadSize": "Преузимање од {size}",
     "onDeviceUnsupportedBody": "Овај телефон још не може да покрене говорни модел. Звук остаје сачуван док се коришћење не ресетује или не надоградите.",
     "onDeviceEntrySubtitle": "Када достигнете ограничење, транскрибујте на овом телефону",
@@ -11797,7 +11797,7 @@
     "heldAudioRecordingTitle": "Snimak, {time}",
     "heldAudioRecordingSubtitle": "{duration} · Čeka transkripciju",
     "heldAudioLiveTitle": "Transkripcija u oblaku je pauzirana",
-    "heldAudioLiveBody": "Dostigli ste limit za ovaj mesec. Omi nastavlja snimanje.",
+    "heldAudioLiveBody": "Dostigli ste limit za ovaj mesec. Hollamuse nastavlja snimanje.",
     "heldAudioRecordedSinceLimit": "{minutes} min snimljeno nakon limita",
     "heldAudioTranscribesOn": "Transkribuje se nakon što se limit resetuje {date}",
     "heldAudioWaiting": "{duration} na čekanju",
@@ -11815,7 +11815,7 @@
     "processingDeferred": "Чека обраду",
     "processingCount": "{count, plural, =1{1 разговор на чекању} other{{count} разговора на чекању}}",
     "playbackPartialAudioSaved": "Сачувано {saved} од {total} аудија",
-    "activityAttentionLinkStalledSubtitle": "Omi i dalje snima",
+    "activityAttentionLinkStalledSubtitle": "Hollamuse i dalje snima",
     "episodeNow": "Сада",
     "episodeLiveFor": "Уживо · {duration}",
     "episodeMomentsCount": "{count, plural, =1{1 тренутак} other{{count} тренутака}}",
@@ -11831,11 +11831,11 @@
     "captureChunksPending": "Делови на чекању: {pending}",
     "episodeNotesSoon": "Белешке се појављују после првих минута разговора.",
     "episodeWrapUpNow": "Заврши сада",
-    "episodeWrapsUpHint": "Omi ово завршава када пређете на нешто друго",
+    "episodeWrapsUpHint": "Hollamuse ово завршава када пређете на нешто друго",
     "episodeTaskCaptured": "Забележен задатак: {text}",
     "episodeReminderCaptured": "Забележен подсетник: {text}",
     "episodeTaskSaved": "Задатак сачуван: {text}",
-    "episodeAddingFromOmi": "додаје се {duration} са вашег Omi-ja",
+    "episodeAddingFromOmi": "додаје се {duration} са вашег Hollamuse-ja",
     "episodeListeningNow": "Слуша сада",
     "deviceHeardToday": "Чуто данас",
     "deviceToSync": "за синхронизацију",
@@ -11847,18 +11847,18 @@
     "deviceDisconnectedFor": "Без везе {duration}",
     "deviceControls": "Контроле",
     "homeBackgroundLine": "Такође: {items}",
-    "deviceOnboardingPressButtonTitle": "Pritisnite dugme na Omiju",
+    "deviceOnboardingPressButtonTitle": "Pritisnite dugme na Hollamuseju",
     "deviceOnboardingPressButtonSubtitle": "Jedan kratak pritisak. Zatim pitajte bilo šta.",
     "deviceOnboardingAskNowTitle": "Postavite pitanje",
-    "deviceOnboardingAskNowSubtitle": "Recite naglas. Omi sluša.",
+    "deviceOnboardingAskNowSubtitle": "Recite naglas. Hollamuse sluša.",
     "deviceOnboardingPressAgainHint": "Gotovo? Pritisnite dugme ponovo da pošaljete.",
     "trialUpsellTitle": "Dobili ste {days} dana besplatno",
-    "trialUpsellBody": "{days} dana Omi Pro na naš račun. Podsetićemo vas pre naplate. Otkažite bilo kada.",
+    "trialUpsellBody": "{days} dana Hollamuse Pro na naš račun. Podsetićemo vas pre naplate. Otkažite bilo kada.",
     "trialUpsellClaim": "Preuzmi probu od {days} dana",
     "settingsUpgradeTrialSubtitle": "Započnite besplatnu probu od {days} dana",
-    "pairingPowerOnTitle": "Uključite svoj Omi",
+    "pairingPowerOnTitle": "Uključite svoj Hollamuse",
     "pairingPowerOnSubtitle": "Pritisnite dugme jednom i držite ga blizu telefona.",
-    "walkthroughBackgroundRecordingNote": "To je to. Omi će nastaviti da snima vaše razgovore u pozadini.",
+    "walkthroughBackgroundRecordingNote": "To je to. Hollamuse će nastaviti da snima vaše razgovore u pozadini.",
     "noThanks": "Ne, hvala",
     "recapInTheBackground": "У позадини",
     "retentionOfferAccept": "Остани уз {percent}% попуста",
@@ -11904,7 +11904,7 @@
     "homeNoiseFoldHide": "{count, plural, =1{Сакриј 1 кратак снимак} other{Сакриј {count} кратких снимака}}",
     "deleteLocalRecordingsWarning": "{count, plural, =1{1 снимак још није отпремљен. Ако га сада обришете, изгубићете га — оставите апликацију отворену да се отпремање заврши.} other{{count} снимака још није отпремљено. Њиховим брисањем сада биће изгубљени — оставите апликацију отворену да се отпремање заврши.}}",
     "deleteConfirmGraceSubtitle": "Погледајте шта ће се десити са вашим подацима пре него што одете.",
-    "deletePauseConfirmation": "Omi је паузиран. Можете наставити снимање кад год пожелите.",
+    "deletePauseConfirmation": "Hollamuse је паузиран. Можете наставити снимање кад год пожелите.",
     "deleteProcessingKept": "{count, plural, =1{1 снимак се још обрађује. Остаће сачуван на вашем налогу још } other{Још се обрађује {count} снимака. Они ће остати сачувани на вашем налогу још }}{days, plural, =1{1 дан.} other{{days} дана.}}",
     "deleteDataErasedAfterDays": "{days, plural, =1{Ваше успомене и разговори биће обрисани након 1 дана.} other{Ваше успомене и разговори биће обрисани након {days} дана.}}",
     "deleteAppsDisconnectImmediately": "Ваше апликације и интеграције биће одмах искључене.",
@@ -11921,10 +11921,10 @@
     "deleteRestoreLessThanDayRemaining": "Преостаје вам мање од једног дана за опоравак налога.",
     "deleteFinishNowTitle": "Обрисати налог?",
     "syncHealthAlerts": "Обавештења о стању синхронизације",
-    "syncHealthAlertsDescription": "Обавести ме ако Omi није синхронизовао снимке дуже од једног дана",
-    "syncStallAlertTitle": "Omi се не синхронизује",
-    "syncStallAlertBody": "Снимци са вашег Omija нису синхронизовани дуже од {hours} сати. Отворите Omi да проверите везу уређаја.",
-    "activityAttentionSyncStalledTitle": "Omi се не синхронизује",
+    "syncHealthAlertsDescription": "Обавести ме ако Hollamuse није синхронизовао снимке дуже од једног дана",
+    "syncStallAlertTitle": "Hollamuse се не синхронизује",
+    "syncStallAlertBody": "Снимци са вашег Hollamuseja нису синхронизовани дуже од {hours} сати. Отворите Hollamuse да проверите везу уређаја.",
+    "activityAttentionSyncStalledTitle": "Hollamuse се не синхронизује",
     "activityAttentionSyncStalledSubtitle": "Ниједан снимак није синхронизован дуже од {hours} сати",
     "dailyRecapsOnHome": "Дневни резимеи на почетној",
     "dailyRecapsOnHomeDescription": "Прикажи најновије резимее на врху почетне.",
@@ -11944,7 +11944,7 @@
     "yearlySwitchDoneTitle": "Сада плаћате годишње",
     "yearlySwitchDoneBody": "Данас наплаћено {amount}. Обнавља се {date}.",
     "episodePartsCount": "{count, plural, zero{{count} делова} one{{count} део} two{{count} делова} few{{count} дела} many{{count} делова} other{{count} делова}}",
-    "chatAppsWaitingMessageIn": "Пошаљите поруку у апликацији {app}. Овај екран се ажурира чим је Omi прими.",
+    "chatAppsWaitingMessageIn": "Пошаљите поруку у апликацији {app}. Овај екран се ажурира чим је Hollamuse прими.",
     "chatAppsCodeExpiredMessageIn": "Затражите нови код и пошаљите га из апликације {app}.",
     "es100LatestHeartRate": "Последњи измерени пулс",
     "es100ScreenOnDuration": "Трајање осветљења екрана",

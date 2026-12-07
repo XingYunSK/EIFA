@@ -373,6 +373,7 @@ class AuthenticationProvider extends BaseProvider {
   }
 
   void _launchUrl(String url) async {
+    if (url.isEmpty) return;
     final uri = Uri.tryParse(url);
     if (uri == null) {
       Logger.debug('Invalid URL');

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -4162,7 +4163,8 @@ class _SummaryCollageAnimatedState extends State<_SummaryCollageAnimated> with T
                 const Spacer(),
                 Opacity(
                   opacity: tilesProgress.clamp(0.0, 1.0),
-                  child: const Text('omi', style: _wordmarkStyle), // omi-ux-allow: hardcoded-text -- brand wordmark
+                  child: const Text(AppBrand.name,
+                      style: _wordmarkStyle), // omi-ux-allow: hardcoded-text -- brand wordmark
                 ),
               ],
             ),

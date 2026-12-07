@@ -42,7 +42,7 @@ void main() {
         await pump(tester, ChannelSettingsPage(linkId: linkIdTelegram));
         expect(find.text('@sam'), findsOneWidget);
         expect(find.textContaining('Connected'), findsOneWidget);
-        expect(find.text('Show these chats in the Omi app'), findsOneWidget);
+        expect(find.text('Show these chats in the Hollamuse app'), findsOneWidget);
         expect(
           find.text('Off: you only see them in Telegram.'),
           findsOneWidget,
@@ -143,6 +143,8 @@ void main() {
         find.byKey(const ValueKey('chat_apps_disconnect')),
         200,
       );
+      await tester.ensureVisible(find.byKey(const ValueKey('chat_apps_disconnect')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('chat_apps_disconnect')));
       await tester.pumpAndSettle();
       expect(find.text('Disconnect Telegram?'), findsOneWidget);
@@ -168,6 +170,8 @@ void main() {
         find.byKey(const ValueKey('chat_apps_disconnect')),
         200,
       );
+      await tester.ensureVisible(find.byKey(const ValueKey('chat_apps_disconnect')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('chat_apps_disconnect')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cancel'));
@@ -261,7 +265,7 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.text('Read-only. Reply to Omi in Telegram.'),
+          find.text('Read-only. Reply to Hollamuse in Telegram.'),
           findsOneWidget,
         );
         expect(find.byType(TextField), findsNothing);

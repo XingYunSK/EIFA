@@ -709,7 +709,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remembering => 'Remembering';
 
   @override
-  String get unlimitedPlan => 'Omi Pro';
+  String get unlimitedPlan => 'Hollamuse Pro';
 
   @override
   String get managePlan => 'Manage Plan';
@@ -731,7 +731,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get upgrade => 'Upgrade';
 
   @override
-  String get upgradeToUnlimited => 'Upgrade to Omi Pro';
+  String get upgradeToUnlimited => 'Upgrade to Hollamuse Pro';
 
   @override
   String basicPlanDesc(int limit) {
@@ -1018,7 +1018,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String authAccessMessage(String appName) {
-    return 'You\'ll need to authorize Omi to access your $appName data. This will open your browser for authentication.';
+    return 'You\'ll need to authorize Hollamuse to access your $appName data. This will open your browser for authentication.';
   }
 
   @override
@@ -1380,7 +1380,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String authorizeOmiForTasks(String appName) {
-    return 'You\'ll need to authorize Omi to create tasks in your $appName account. This will open your browser for authentication.';
+    return 'You\'ll need to authorize Hollamuse to create tasks in your $appName account. This will open your browser for authentication.';
   }
 
   @override
@@ -1421,7 +1421,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get freeMinutesMonth => '300 free minutes/month included. Unlimited with ';
 
   @override
-  String get omiUnlimited => 'Omi Unlimited';
+  String get omiUnlimited => 'Hollamuse Unlimited';
 
   @override
   String get hostRequired => 'Host is required';
@@ -1788,7 +1788,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tryAgain => 'Try Again';
 
   @override
-  String get connectOmiOmiGlass => 'Connect Hollamuse / OmiGlass';
+  String get connectOmiOmiGlass => 'Connect Hollamuse / OpenGlass';
 
   @override
   String get continueWithoutDevice => 'Continue Without Device';
@@ -1838,7 +1838,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionGrantedNow =>
-      'Permission granted! Now:\n\nOpen the Omi app on your watch and tap \"Continue\" below';
+      'Permission granted! Now:\n\nOpen the Hollamuse app on your watch and tap \"Continue\" below';
 
   @override
   String get needMicrophonePermission =>
@@ -1852,7 +1852,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get troubleshootingSteps =>
-      'Troubleshooting:\n\n1. Ensure Omi is installed on your watch\n2. Open the Omi app on your watch\n3. Look for the permission popup\n4. Tap \"Allow\" when prompted\n5. App on your watch will close - reopen it\n6. Come back and tap \"Continue\" on your iPhone';
+      'Troubleshooting:\n\n1. Ensure Hollamuse is installed on your watch\n2. Open the Hollamuse app on your watch\n3. Look for the permission popup\n4. Tap \"Allow\" when prompted\n5. App on your watch will close - reopen it\n6. Come back and tap \"Continue\" on your iPhone';
 
   @override
   String get recordingStartedSuccessfully => 'Recording started successfully!';
@@ -2774,7 +2774,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get submitAppTermsAgreement =>
-      'By submitting this app, I agree to the Omi AI Terms of Service and Privacy Policy';
+      'By submitting this app, I agree to the Hollamuse AI Terms of Service and Privacy Policy';
 
   @override
   String get submitApp => 'Submit App';
@@ -2819,7 +2819,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataAccessWarning =>
-      'This app will access your data. Omi AI is not responsible for how your data is used, modified, or deleted by this app';
+      'This app will access your data. Hollamuse AI is not responsible for how your data is used, modified, or deleted by this app';
 
   @override
   String get installApp => 'Install App';
@@ -3157,7 +3157,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pro => 'Pro';
 
   @override
-  String get upgradeToPro => 'Upgrade to Omi Pro';
+  String get upgradeToPro => 'Upgrade to Hollamuse Pro';
 
   @override
   String get getOmiDevice => 'Get a recording device';
@@ -3802,7 +3802,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get holdOnPreparingForm => 'Hold on, we are preparing the form for you';
 
   @override
-  String get bySubmittingYouAgreeToOmi => 'By submitting, you agree to Omi ';
+  String get bySubmittingYouAgreeToOmi => 'By submitting, you agree to Hollamuse ';
 
   @override
   String get termsAndPrivacyPolicy => 'Terms & Privacy Policy';
@@ -3959,7 +3959,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataAccessNoticeDescription =>
-      'This app will access your data. Omi AI is not responsible for how your data is used, modified, or deleted by this app';
+      'This app will access your data. Hollamuse AI is not responsible for how your data is used, modified, or deleted by this app';
 
   @override
   String get copyUrl => 'Copy URL';
@@ -4272,19 +4272,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get omiTraining => 'Omi Training';
+  String get omiTraining => 'Hollamuse Training';
 
   @override
   String get trainingDataProgram => 'Training Data Program';
 
   @override
-  String get getOmiUnlimitedFree => 'Get Omi Pro for free by contributing your data to train AI models.';
+  String get getOmiUnlimitedFree => 'Get Hollamuse Pro for free by contributing your data to train AI models.';
 
   @override
   String get trainingDataBullets => '• Your data helps improve AI models\n• Only non-sensitive data is shared';
 
   @override
-  String get learnMoreAtOmiTraining => 'Learn more at omi.me/training';
+  String get learnMoreAtOmiTraining => 'Learn more at hollamuse.com';
 
   @override
   String get agreeToContributeData => 'I understand and agree to contribute my data for AI training';
@@ -4940,18 +4940,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkingAppleWatch => 'Checking Apple Watch…';
 
   @override
-  String get installOmiOnAppleWatch => 'Install Omi on your\nApple Watch';
+  String get installOmiOnAppleWatch => 'Install Hollamuse on your\nApple Watch';
 
   @override
   String get installOmiOnAppleWatchDescription =>
-      'To use your Apple Watch with Omi, you need to install the Omi app on your watch first.';
+      'To use your Apple Watch with Hollamuse, you need to install the Hollamuse app on your watch first.';
 
   @override
-  String get openOmiOnAppleWatch => 'Open Omi on your\nApple Watch';
+  String get openOmiOnAppleWatch => 'Open Hollamuse on your\nApple Watch';
 
   @override
   String get openOmiOnAppleWatchDescription =>
-      'The Omi app is installed on your Apple Watch. Open it and tap Start to begin.';
+      'The Hollamuse app is installed on your Apple Watch. Open it and tap Start to begin.';
 
   @override
   String get openWatchApp => 'Open Watch App';
@@ -4961,14 +4961,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unableToOpenWatchApp =>
-      'Unable to open Apple Watch app. Please manually open the Watch app on your Apple Watch and install Omi from the \"Available Apps\" section.';
+      'Unable to open Apple Watch app. Please manually open the Watch app on your Apple Watch and install Hollamuse from the \"Available Apps\" section.';
 
   @override
   String get appleWatchConnectedSuccessfully => 'Apple Watch connected successfully!';
 
   @override
   String get appleWatchNotReachable =>
-      'Apple Watch still not reachable. Please make sure the Omi app is open on your watch.';
+      'Apple Watch still not reachable. Please make sure the Hollamuse app is open on your watch.';
 
   @override
   String errorCheckingConnection(String error) {
@@ -5043,7 +5043,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSummary => 'No summary';
 
   @override
-  String get updateOmiFirmware => 'Update Omi firmware';
+  String get updateOmiFirmware => 'Update Hollamuse firmware';
 
   @override
   String get anErrorOccurredTryAgain => 'An error occurred. Please try again.';
@@ -5794,7 +5794,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get batteryUsageHigher => 'Battery usage will be higher than cloud transcription.';
 
   @override
-  String get considerOmiCloud => 'Consider using Omi Cloud for better performance.';
+  String get considerOmiCloud => 'Consider using Hollamuse Cloud for better performance.';
 
   @override
   String get highResourceUsage => 'High Resource Usage';
@@ -6571,7 +6571,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String firmwareUpdateAvailableDescription(String version) {
-    return 'A new firmware update ($version) is available for your Omi device. Would you like to update now?';
+    return 'A new firmware update ($version) is available for your Hollamuse device. Would you like to update now?';
   }
 
   @override
@@ -7664,20 +7664,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportAnIssue => 'Report an Issue';
 
   @override
-  String get pairingTitleOmi => 'Turn On Omi';
+  String get pairingTitleOmi => 'Turn On Hollamuse';
 
   @override
   String get pairingDescOmi => 'Press and hold the device until it vibrates to turn it on.';
 
   @override
-  String get pairingTitleOmiDevkit => 'Put Omi DevKit in Pairing Mode';
+  String get pairingTitleOmiDevkit => 'Put Hollamuse DevKit in Pairing Mode';
 
   @override
   String get pairingDescOmiDevkit =>
       'Press the button once to turn on. The LED will blink purple when in pairing mode.';
 
   @override
-  String get pairingTitleOmiGlass => 'Turn On Omi Glass';
+  String get pairingTitleOmiGlass => 'Turn On OpenGlass';
 
   @override
   String get pairingDescOmiGlass => 'Power on by pressing the side button for 3 seconds.';
@@ -7719,7 +7719,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairingTitleAppleWatch => 'Connect Apple Watch';
 
   @override
-  String get pairingDescAppleWatch => 'Install and open the Omi app on your Apple Watch, then tap Connect in the app.';
+  String get pairingDescAppleWatch =>
+      'Install and open the Hollamuse app on your Apple Watch, then tap Connect in the app.';
 
   @override
   String get pairingTitleNeoOne => 'Put Neo One in Pairing Mode';
@@ -8067,7 +8068,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showTasksOnHomepage => 'Show Tasks on homepage';
 
   @override
-  String get phoneCallsUnlimitedOnly => 'Phone Calls via Omi';
+  String get phoneCallsUnlimitedOnly => 'Phone Calls via Hollamuse';
 
   @override
   String get phoneCallsUpsellSubtitle =>
@@ -9696,7 +9697,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downgradeToFreemiumAction => 'Downgrade to Freemium';
 
   @override
-  String get getFreeUnlimitedAccess => 'Get Omi Pro Free';
+  String get getFreeUnlimitedAccess => 'Get Hollamuse Pro Free';
 
   @override
   String get shareDataForTraining => 'Share data for training';
@@ -10476,7 +10477,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get customFirmwareWarning =>
-      'Flashing custom firmware can brick your device. Make sure this is a valid Omi firmware build. Do not disconnect during the update.';
+      'Flashing custom firmware can brick your device. Make sure this is a valid Hollamuse firmware build. Do not disconnect during the update.';
 
   @override
   String get firmwareFlashed => 'Firmware flashed';
@@ -10554,7 +10555,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get updateOmiGlassFirmware => 'Update OmiGlass Firmware';
+  String get updateOmiGlassFirmware => 'Update OpenGlass Firmware';
 
   @override
   String get deviceConnecting => 'Connecting…';
@@ -10671,7 +10672,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String appDataAccessMessage(String appName) {
-    return '$appName will receive your conversations, memories and recordings on its developer\'s server. Omi isn\'t responsible for how that data is used there.';
+    return '$appName will receive your conversations, memories and recordings on its developer\'s server. Hollamuse isn\'t responsible for how that data is used there.';
   }
 
   @override
@@ -12777,7 +12778,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String chatAppsReadOnlyBanner(String app) {
-    return 'Read-only. Reply to Omi in $app.';
+    return 'Read-only. Reply to Hollamuse in $app.';
   }
 
   @override
@@ -12809,7 +12810,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get chatAppsConnectTelegramMessage => 'Omi will open Telegram with a private link that\'s only for you.';
+  String get chatAppsConnectTelegramMessage => 'Hollamuse will open Telegram with a private link that\'s only for you.';
 
   @override
   String get chatAppsOpenMessages => 'Open Messages';
@@ -12824,15 +12825,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatAppsConnectIMessageMessage =>
-      'Send Omi one message from the number you want to use. The code in it links that number to your account.';
+      'Send Hollamuse one message from the number you want to use. The code in it links that number to your account.';
 
   @override
   String get chatAppsWhatsAppMessage =>
-      'We\'re working on bringing Omi to WhatsApp. It will show up here when it\'s ready.';
+      'We\'re working on bringing Hollamuse to WhatsApp. It will show up here when it\'s ready.';
 
   @override
   String chatAppsNoChatsMessage(String app) {
-    return 'Chats you have with Omi in $app show up here.';
+    return 'Chats you have with Hollamuse in $app show up here.';
   }
 
   @override
@@ -12840,7 +12841,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String chatAppsDisconnectMessage(String app) {
-    return 'Omi will stop replying in $app and delete the chat history it keeps for it. Messages already in $app stay there.';
+    return 'Hollamuse will stop replying in $app and delete the chat history it keeps for it. Messages already in $app stay there.';
   }
 
   @override
@@ -12849,10 +12850,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get chatAppsAddToContacts => 'Add Omi to Contacts';
+  String get chatAppsAddToContacts => 'Add Hollamuse to Contacts';
 
   @override
-  String get chatAppsProPerkContext => 'Omi remembers context across every app';
+  String get chatAppsProPerkContext => 'Hollamuse remembers context across every app';
 
   @override
   String get chatAppsWhatsAppMeantime => 'Telegram and iMessage work today, with the same memories and tasks.';
@@ -12878,7 +12879,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatAppsLoadFailedTitle => 'Couldn\'t load chat apps';
 
   @override
-  String get chatAppsInsights => 'Insights from Omi';
+  String get chatAppsInsights => 'Insights from Hollamuse';
 
   @override
   String chatAppsShowInAppOff(String app) {
@@ -12886,13 +12887,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get chatAppsProPerkText => 'Text Omi from Telegram and iMessage';
+  String get chatAppsProPerkText => 'Text Hollamuse from Telegram and iMessage';
 
   @override
-  String get chatAppsVoiceNotesSubtitle => 'Send a voice note and Omi will answer it.';
+  String get chatAppsVoiceNotesSubtitle => 'Send a voice note and Hollamuse will answer it.';
 
   @override
-  String get chatAppsPartOfPro => 'Chat apps are part of Omi Pro';
+  String get chatAppsPartOfPro => 'Chat apps are part of Hollamuse Pro';
 
   @override
   String get chatAppsMessagesApp => 'Messages';
@@ -12902,7 +12903,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatAppsHeroMessage =>
-      'Ask about your day, save memories, and manage tasks from Telegram or iMessage. Your chats stay in the app you use, and Omi remembers what you talked about everywhere.';
+      'Ask about your day, save memories, and manage tasks from Telegram or iMessage. Your chats stay in the app you use, and Hollamuse remembers what you talked about everywhere.';
 
   @override
   String get chatAppsTryRemind => 'Remind me to call Mom on Sunday';
@@ -12919,7 +12920,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get chatAppsIncludedWithPro => 'INCLUDED WITH OMI PRO';
+  String get chatAppsIncludedWithPro => 'INCLUDED WITH Hollamuse Pro';
 
   @override
   String get chatAppsLink => 'Link';
@@ -12932,13 +12933,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatAppsTelegramPrivacyNote =>
-      'Your chats with Omi are also stored by Telegram. Omi only answers you, never other people, and you can disconnect anytime.';
+      'Your chats with Hollamuse are also stored by Telegram. Hollamuse only answers you, never other people, and you can disconnect anytime.';
 
   @override
   String get chatAppsProblemOffline => 'You\'re offline. Check your connection and try again.';
 
   @override
-  String get chatAppsIMessageSubtitle => 'Text Omi from your phone number';
+  String get chatAppsIMessageSubtitle => 'Text Hollamuse from your phone number';
 
   @override
   String get chatAppsPrivateMemories => 'Keep private memories in the app';
@@ -12947,13 +12948,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatAppsConnectTelegramTitle => 'Connect Telegram';
 
   @override
-  String get chatAppsInsightsSubtitle => 'Let Omi send you a recap or an insight here.';
+  String get chatAppsInsightsSubtitle => 'Let Hollamuse send you a recap or an insight here.';
 
   @override
   String get chatAppsTelegramWaiting => 'Waiting for you to tap Start in Telegram…';
 
   @override
-  String get chatAppsEntrySubtitle => 'Talk to Omi from the apps you already use every day.';
+  String get chatAppsEntrySubtitle => 'Talk to Hollamuse from the apps you already use every day.';
 
   @override
   String chatAppsConnectedAs(String handle) {
@@ -12964,13 +12965,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatAppsProPerkSave => 'Save memories and manage tasks right from the chat';
 
   @override
-  String get chatAppsConnectIMessageTitle => 'Text Omi to connect';
+  String get chatAppsConnectIMessageTitle => 'Text Hollamuse to connect';
 
   @override
-  String get chatAppsWaitingMessage => 'Send the message in Messages. This screen updates as soon as Omi gets it.';
+  String get chatAppsWaitingMessage =>
+      'Send the message in Messages. This screen updates as soon as Hollamuse gets it.';
 
   @override
-  String get chatAppsShowInApp => 'Show these chats in the Omi app';
+  String get chatAppsShowInApp => 'Show these chats in the Hollamuse app';
 
   @override
   String get chatAppsCodeExpiredMessage => 'Get a new code and send it from Messages.';
@@ -12979,7 +12981,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatAppsNoMessages => 'No messages';
 
   @override
-  String get chatAppsHeroTitle => 'Chat with Omi where you already chat';
+  String get chatAppsHeroTitle => 'Chat with Hollamuse where you already chat';
 
   @override
   String get chatAppsEntryRowSubtitle => 'Telegram, iMessage, and more';
@@ -12993,16 +12995,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatAppsNotConnectedMessage => 'This chat app was disconnected.';
 
   @override
-  String get chatAppsRepliesOnlyNote => 'Omi only replies to you. It never texts first.';
+  String get chatAppsRepliesOnlyNote => 'Hollamuse only replies to you. It never texts first.';
 
   @override
   String chatAppsDisconnectFooter(String app) {
-    return 'Disconnecting deletes the history Omi keeps for $app.';
+    return 'Disconnecting deletes the history Hollamuse keeps for $app.';
   }
 
   @override
   String chatAppsReplyThereAnytime(String app) {
-    return 'Message Omi in $app anytime.';
+    return 'Message Hollamuse in $app anytime.';
   }
 
   @override
@@ -13019,7 +13021,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String chatAppsChannelFooter(String app) {
-    return 'Your $app chats stay in $app. Omi still knows what you talked about in the app and your other chat apps.';
+    return 'Your $app chats stay in $app. Hollamuse still knows what you talked about in the app and your other chat apps.';
   }
 
   @override
@@ -13032,7 +13034,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatAppsProblemUnavailable => 'Chat apps aren\'t available for your account yet.';
 
   @override
-  String get chatAppsWhatOmiDoes => 'What Omi does in chat apps';
+  String get chatAppsWhatOmiDoes => 'What Hollamuse does in chat apps';
 
   @override
   String get chatAppsVoiceNotes => 'Voice notes';
@@ -13052,13 +13054,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatAppsWaitingTitle => 'Waiting for your text';
 
   @override
-  String get chatAppsEntryTitle => 'Chat with Omi';
+  String get chatAppsEntryTitle => 'Chat with Hollamuse';
 
   @override
   String get chatAppsTelegramStepOpen => 'Tap Open Telegram below';
 
   @override
-  String get chatAppsShowInAppOn => 'On: they appear in the Omi app as read-only chats.';
+  String get chatAppsShowInAppOn => 'On: they appear in the Hollamuse app as read-only chats.';
 
   @override
   String chatAppsDisconnectChannel(String app) {
@@ -13066,14 +13068,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get chatAppsTelegramStepStart => 'Tap Start in your chat with Omi';
+  String get chatAppsTelegramStepStart => 'Tap Start in your chat with Hollamuse';
 
   @override
-  String get chatAppsLocked => 'Requires Omi Pro';
+  String get chatAppsLocked => 'Requires Hollamuse Pro';
 
   @override
   String chatAppsIMessageBody(String code) {
-    return 'Hi Omi, link code $code';
+    return 'Hi Hollamuse, link code $code';
   }
 
   @override
@@ -13112,11 +13114,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String chatAppsIMessageTo(String address) {
-    return 'To: Omi · $address';
+    return 'To: Hollamuse · $address';
   }
 
   @override
-  String get chatAppsOmiPro => 'OMI PRO';
+  String get chatAppsOmiPro => 'Hollamuse Pro';
 
   @override
   String reviewProposalCloseTask(String task) {
@@ -13263,13 +13265,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get watchCaptureTitle => 'Record from your Apple Watch';
 
   @override
-  String get watchCaptureOpen => 'Open Omi on your Apple Watch.';
+  String get watchCaptureOpen => 'Open Hollamuse on your Apple Watch.';
 
   @override
   String get watchCaptureRecord => 'Tap Record. Allow microphone access if asked.';
 
   @override
-  String get watchCaptureSync => 'Your recording syncs to Omi on this phone.';
+  String get watchCaptureSync => 'Your recording syncs to Hollamuse on this phone.';
 
   @override
   String get pairingBluetoothOff => 'Turn on Bluetooth on your phone, then try again.';
@@ -13296,15 +13298,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firstCaptureWatchInstructions =>
-      'Open Omi on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Omi on this phone.';
+      'Open Hollamuse on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Hollamuse on this phone.';
 
   @override
   String get firstCaptureWatchInstall =>
-      'In the Watch app on your iPhone, install Omi on your Apple Watch. Then open Omi on your watch and tap Record.';
+      'In the Watch app on your iPhone, install Hollamuse on your Apple Watch. Then open Hollamuse on your watch and tap Record.';
 
   @override
   String get firstCaptureWatchPair =>
-      'Pair your Apple Watch with this iPhone using the Watch app, then install and open Omi on your watch.';
+      'Pair your Apple Watch with this iPhone using the Watch app, then install and open Hollamuse on your watch.';
 
   @override
   String get firstCaptureUnavailable =>
@@ -13362,7 +13364,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get paywallTrialBrand => 'Omi Pro';
+  String get paywallTrialBrand => 'Hollamuse Pro';
 
   @override
   String get paywallTrialHeadline => 'Here\'s how your free trial works.';
@@ -13423,7 +13425,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String paywallTrialFreeDaysBody(int days) {
-    return '$days days of Omi Pro, on us.';
+    return '$days days of Hollamuse Pro, on us.';
   }
 
   @override
@@ -13438,7 +13440,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paywallTrialFeatureModels => 'The latest AI models';
 
   @override
-  String get paywallTrialFeatureAsk => 'Unlimited Ask Omi';
+  String get paywallTrialFeatureAsk => 'Unlimited Ask Hollamuse';
 
   @override
   String get paywallTrialBilledMonthly => 'Billed monthly';
@@ -13461,7 +13463,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String paywallTrialStarted(int days) {
-    return 'Your $days-day free trial of Omi Pro has started.';
+    return 'Your $days-day free trial of Hollamuse Pro has started.';
   }
 
   @override
@@ -13549,7 +13551,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncDetailsCopy => 'Copy details for support';
 
   @override
-  String get chatAppsChannelPlanRequired => 'Available on Omi Pro';
+  String get chatAppsChannelPlanRequired => 'Available on Hollamuse Pro';
 
   @override
   String chatAppsAtCapacity(String app) {
@@ -13776,19 +13778,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Takes about 30 seconds. You approve it inside ChatGPT, and it works on your phone and computer.';
 
   @override
-  String get connectChatGptStepOpen => 'We open Omi in ChatGPT';
+  String get connectChatGptStepOpen => 'We open Hollamuse in ChatGPT';
 
   @override
-  String get connectChatGptStepOpenBody => 'ChatGPT opens straight to the Omi app page.';
+  String get connectChatGptStepOpenBody => 'ChatGPT opens straight to the Hollamuse app page.';
 
   @override
-  String get connectChatGptStepApprove => 'Tap Connect, then sign in to Omi';
+  String get connectChatGptStepApprove => 'Tap Connect, then sign in to Hollamuse';
 
   @override
   String get connectChatGptStepApproveBody => 'Use the same account you use here.';
 
   @override
-  String get connectChatGptStepReturn => 'Come back to Omi';
+  String get connectChatGptStepReturn => 'Come back to Hollamuse';
 
   @override
   String get connectChatGptStepReturnBody => 'We check the connection automatically.';
@@ -13809,10 +13811,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatGptExampleMeetings => 'What did I agree to in yesterday\'s meetings?';
 
   @override
-  String get chatGptExampleTasks => 'Turn my open Omi tasks into a plan for this week.';
+  String get chatGptExampleTasks => 'Turn my open Hollamuse tasks into a plan for this week.';
 
   @override
-  String get chatGptExampleGoals => 'What does Omi know about my goals?';
+  String get chatGptExampleGoals => 'What does Hollamuse know about my goals?';
 
   @override
   String get disconnectChatGpt => 'Disconnect ChatGPT';
@@ -13822,7 +13824,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get disconnectChatGptMessage =>
-      'ChatGPT will no longer be able to read your Omi memories, conversations, or tasks.';
+      'ChatGPT will no longer be able to read your Hollamuse memories, conversations, or tasks.';
 
   @override
   String connectAgentNamed(String name) {
@@ -14036,7 +14038,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onDeviceOptionChargingBody => 'Runs while your phone charges.';
 
   @override
-  String get onDeviceUpgradeBody => 'Upgrade to Omi Pro for speaker separation and higher accuracy';
+  String get onDeviceUpgradeBody => 'Upgrade to Hollamuse Pro for speaker separation and higher accuracy';
 
   @override
   String get onDeviceAtCapFooter => 'Nothing is lost either way. You can change this in Settings › Transcription.';
@@ -14187,7 +14189,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onDeviceTranscribedSummarizedOnIphone => 'Transcribed and summarized on this iPhone';
 
   @override
-  String get onDeviceSummarizedByCloud => 'Summarized by Omi Cloud';
+  String get onDeviceSummarizedByCloud => 'Summarized by Hollamuse Cloud';
 
   @override
   String get onDeviceWhyPhoneTitle => 'Why this was done on your phone';
@@ -14206,7 +14208,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onDeviceWhyNoSummary => 'You keep everything on this phone, so there\'s no summary.';
 
   @override
-  String get onDeviceWhyCloudTitle => 'Why Omi Cloud wrote this summary';
+  String get onDeviceWhyCloudTitle => 'Why Hollamuse Cloud wrote this summary';
 
   @override
   String get onDeviceWhyCloudIphone =>
@@ -14217,10 +14219,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This phone can\'t summarize on its own. The transcript was made on your phone, and only its text was sent to Hollamuse to summarize. It doesn\'t count toward your usage.';
 
   @override
-  String get onDeviceRedoWithCloud => 'Redo with Omi Cloud';
+  String get onDeviceRedoWithCloud => 'Redo with Hollamuse Cloud';
 
   @override
-  String get onDeviceRedoHint => 'Upgrade to Omi Pro for speaker separation and higher accuracy';
+  String get onDeviceRedoHint => 'Upgrade to Hollamuse Pro for speaker separation and higher accuracy';
 
   @override
   String get onDeviceKeepEverything => 'Keep everything on this phone';
@@ -14241,7 +14243,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onDeviceSummariesOnIphone => 'On this iPhone';
 
   @override
-  String get onDeviceSummariesCloud => 'By Omi Cloud';
+  String get onDeviceSummariesCloud => 'By Hollamuse Cloud';
 
   @override
   String get onDeviceSaveLiveHours => 'Always transcribe on this phone';
@@ -14566,7 +14568,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String trialUpsellBody(int days) {
-    return '$days days of Omi Pro, on us. We\'ll remind you before anything is charged. Cancel anytime.';
+    return '$days days of Hollamuse Pro, on us. We\'ll remind you before anything is charged. Cancel anytime.';
   }
 
   @override
@@ -14946,7 +14948,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String chatAppsWaitingMessageIn(String app) {
-    return 'Send the message in $app. This screen updates as soon as Omi gets it.';
+    return 'Send the message in $app. This screen updates as soon as Hollamuse gets it.';
   }
 
   @override

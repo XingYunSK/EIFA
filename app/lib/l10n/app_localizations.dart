@@ -1560,7 +1560,7 @@ abstract class AppLocalizations {
   /// Plan name shown after a successful purchase; Omi Pro is a product name and is not translated
   ///
   /// In en, this message translates to:
-  /// **'Omi Pro'**
+  /// **'Hollamuse Pro'**
   String get unlimitedPlan;
 
   /// Manage plan button
@@ -1596,7 +1596,7 @@ abstract class AppLocalizations {
   /// Message shown on locked memory items
   ///
   /// In en, this message translates to:
-  /// **'Upgrade to Omi Pro'**
+  /// **'Upgrade to Hollamuse Pro'**
   String get upgradeToUnlimited;
 
   /// Basic plan description
@@ -2106,7 +2106,7 @@ abstract class AppLocalizations {
   /// No description provided for @authAccessMessage.
   ///
   /// In en, this message translates to:
-  /// **'You\'ll need to authorize Omi to access your {appName} data. This will open your browser for authentication.'**
+  /// **'You\'ll need to authorize Hollamuse to access your {appName} data. This will open your browser for authentication.'**
   String authAccessMessage(String appName);
 
   /// No description provided for @continueAction.
@@ -2754,7 +2754,7 @@ abstract class AppLocalizations {
   /// No description provided for @authorizeOmiForTasks.
   ///
   /// In en, this message translates to:
-  /// **'You\'ll need to authorize Omi to create tasks in your {appName} account. This will open your browser for authentication.'**
+  /// **'You\'ll need to authorize Hollamuse to create tasks in your {appName} account. This will open your browser for authentication.'**
   String authorizeOmiForTasks(String appName);
 
   /// Continue button label
@@ -2826,7 +2826,7 @@ abstract class AppLocalizations {
   /// No description provided for @omiUnlimited.
   ///
   /// In en, this message translates to:
-  /// **'Omi Unlimited'**
+  /// **'Hollamuse Unlimited'**
   String get omiUnlimited;
 
   /// No description provided for @hostRequired.
@@ -3510,7 +3510,7 @@ abstract class AppLocalizations {
   /// Button text to connect specific device models
   ///
   /// In en, this message translates to:
-  /// **'Connect Hollamuse / OmiGlass'**
+  /// **'Connect Hollamuse / OpenGlass'**
   String get connectOmiOmiGlass;
 
   /// Button text to proceed without connecting a hardware device
@@ -3606,7 +3606,7 @@ abstract class AppLocalizations {
   /// Instructions after permission is granted
   ///
   /// In en, this message translates to:
-  /// **'Permission granted! Now:\n\nOpen the Omi app on your watch and tap \"Continue\" below'**
+  /// **'Permission granted! Now:\n\nOpen the Hollamuse app on your watch and tap \"Continue\" below'**
   String get permissionGrantedNow;
 
   /// Instructions for granting microphone permission
@@ -3630,7 +3630,7 @@ abstract class AppLocalizations {
   /// Troubleshooting instructions for watch setup
   ///
   /// In en, this message translates to:
-  /// **'Troubleshooting:\n\n1. Ensure Omi is installed on your watch\n2. Open the Omi app on your watch\n3. Look for the permission popup\n4. Tap \"Allow\" when prompted\n5. App on your watch will close - reopen it\n6. Come back and tap \"Continue\" on your iPhone'**
+  /// **'Troubleshooting:\n\n1. Ensure Hollamuse is installed on your watch\n2. Open the Hollamuse app on your watch\n3. Look for the permission popup\n4. Tap \"Allow\" when prompted\n5. App on your watch will close - reopen it\n6. Come back and tap \"Continue\" on your iPhone'**
   String get troubleshootingSteps;
 
   /// Success message
@@ -5382,7 +5382,7 @@ abstract class AppLocalizations {
   /// Terms and conditions agreement checkbox text
   ///
   /// In en, this message translates to:
-  /// **'By submitting this app, I agree to the Omi AI Terms of Service and Privacy Policy'**
+  /// **'By submitting this app, I agree to the Hollamuse AI Terms of Service and Privacy Policy'**
   String get submitAppTermsAgreement;
 
   /// Button text to submit the app
@@ -5466,7 +5466,7 @@ abstract class AppLocalizations {
   /// Warning message about app data access in confirmation dialog
   ///
   /// In en, this message translates to:
-  /// **'This app will access your data. Omi AI is not responsible for how your data is used, modified, or deleted by this app'**
+  /// **'This app will access your data. Hollamuse AI is not responsible for how your data is used, modified, or deleted by this app'**
   String get dataAccessWarning;
 
   /// Button label to install an app
@@ -6114,7 +6114,7 @@ abstract class AppLocalizations {
   /// Subscription banner button text
   ///
   /// In en, this message translates to:
-  /// **'Upgrade to Omi Pro'**
+  /// **'Upgrade to Hollamuse Pro'**
   String get upgradeToPro;
 
   /// Widget title for device promotion
@@ -7338,7 +7338,7 @@ abstract class AppLocalizations {
   /// Text before Terms & Privacy Policy link
   ///
   /// In en, this message translates to:
-  /// **'By submitting, you agree to Omi '**
+  /// **'By submitting, you agree to Hollamuse '**
   String get bySubmittingYouAgreeToOmi;
 
   /// Terms and Privacy Policy link text
@@ -7632,7 +7632,7 @@ abstract class AppLocalizations {
   /// Description for data access notice dialog
   ///
   /// In en, this message translates to:
-  /// **'This app will access your data. Omi AI is not responsible for how your data is used, modified, or deleted by this app'**
+  /// **'This app will access your data. Hollamuse AI is not responsible for how your data is used, modified, or deleted by this app'**
   String get dataAccessNoticeDescription;
 
   /// Button to copy conversation URL to clipboard
@@ -8166,7 +8166,7 @@ abstract class AppLocalizations {
   /// Title for the Omi Training page/section
   ///
   /// In en, this message translates to:
-  /// **'Omi Training'**
+  /// **'Hollamuse Training'**
   String get omiTraining;
 
   /// Label for training data program
@@ -8178,7 +8178,7 @@ abstract class AppLocalizations {
   /// Description for getting Omi Pro free by contributing data
   ///
   /// In en, this message translates to:
-  /// **'Get Omi Pro for free by contributing your data to train AI models.'**
+  /// **'Get Hollamuse Pro for free by contributing your data to train AI models.'**
   String get getOmiUnlimitedFree;
 
   /// Bullet points explaining training data program benefits
@@ -8190,7 +8190,7 @@ abstract class AppLocalizations {
   /// Link text to learn more about training
   ///
   /// In en, this message translates to:
-  /// **'Learn more at omi.me/training'**
+  /// **'Learn more at hollamuse.com'**
   String get learnMoreAtOmiTraining;
 
   /// Checkbox label for agreeing to contribute data
@@ -9390,25 +9390,25 @@ abstract class AppLocalizations {
   /// Title prompting user to install Omi on Apple Watch
   ///
   /// In en, this message translates to:
-  /// **'Install Omi on your\nApple Watch'**
+  /// **'Install Hollamuse on your\nApple Watch'**
   String get installOmiOnAppleWatch;
 
   /// Description explaining need to install Omi app on watch
   ///
   /// In en, this message translates to:
-  /// **'To use your Apple Watch with Omi, you need to install the Omi app on your watch first.'**
+  /// **'To use your Apple Watch with Hollamuse, you need to install the Hollamuse app on your watch first.'**
   String get installOmiOnAppleWatchDescription;
 
   /// Title prompting user to open Omi on Apple Watch
   ///
   /// In en, this message translates to:
-  /// **'Open Omi on your\nApple Watch'**
+  /// **'Open Hollamuse on your\nApple Watch'**
   String get openOmiOnAppleWatch;
 
   /// Description explaining Omi is installed and user should open it
   ///
   /// In en, this message translates to:
-  /// **'The Omi app is installed on your Apple Watch. Open it and tap Start to begin.'**
+  /// **'The Hollamuse app is installed on your Apple Watch. Open it and tap Start to begin.'**
   String get openOmiOnAppleWatchDescription;
 
   /// Button text to open Watch app on iPhone
@@ -9426,7 +9426,7 @@ abstract class AppLocalizations {
   /// Error message when Watch app cannot be opened automatically
   ///
   /// In en, this message translates to:
-  /// **'Unable to open Apple Watch app. Please manually open the Watch app on your Apple Watch and install Omi from the \"Available Apps\" section.'**
+  /// **'Unable to open Apple Watch app. Please manually open the Watch app on your Apple Watch and install Hollamuse from the \"Available Apps\" section.'**
   String get unableToOpenWatchApp;
 
   /// Success message when Apple Watch connects
@@ -9438,7 +9438,7 @@ abstract class AppLocalizations {
   /// Error message when Apple Watch is not reachable
   ///
   /// In en, this message translates to:
-  /// **'Apple Watch still not reachable. Please make sure the Omi app is open on your watch.'**
+  /// **'Apple Watch still not reachable. Please make sure the Hollamuse app is open on your watch.'**
   String get appleWatchNotReachable;
 
   /// Error message with error details when connection check fails
@@ -9576,7 +9576,7 @@ abstract class AppLocalizations {
   /// Button text to update Omi device firmware
   ///
   /// In en, this message translates to:
-  /// **'Update Omi firmware'**
+  /// **'Update Hollamuse firmware'**
   String get updateOmiFirmware;
 
   /// Generic error message asking user to try again
@@ -11004,7 +11004,7 @@ abstract class AppLocalizations {
   /// Suggestion to use cloud transcription
   ///
   /// In en, this message translates to:
-  /// **'Consider using Omi Cloud for better performance.'**
+  /// **'Consider using Hollamuse Cloud for better performance.'**
   String get considerOmiCloud;
 
   /// Title for high resource usage dialog
@@ -12420,7 +12420,7 @@ abstract class AppLocalizations {
   /// Description for firmware update dialog with version parameter
   ///
   /// In en, this message translates to:
-  /// **'A new firmware update ({version}) is available for your Omi device. Would you like to update now?'**
+  /// **'A new firmware update ({version}) is available for your Hollamuse device. Would you like to update now?'**
   String firmwareUpdateAvailableDescription(String version);
 
   /// Button text to postpone an action
@@ -14370,7 +14370,7 @@ abstract class AppLocalizations {
   /// Pairing title for Omi device
   ///
   /// In en, this message translates to:
-  /// **'Turn On Omi'**
+  /// **'Turn On Hollamuse'**
   String get pairingTitleOmi;
 
   /// Pairing description for Omi device
@@ -14382,7 +14382,7 @@ abstract class AppLocalizations {
   /// Pairing title for Omi DevKit
   ///
   /// In en, this message translates to:
-  /// **'Put Omi DevKit in Pairing Mode'**
+  /// **'Put Hollamuse DevKit in Pairing Mode'**
   String get pairingTitleOmiDevkit;
 
   /// Pairing description for Omi DevKit
@@ -14394,7 +14394,7 @@ abstract class AppLocalizations {
   /// Pairing title for Omi Glass
   ///
   /// In en, this message translates to:
-  /// **'Turn On Omi Glass'**
+  /// **'Turn On OpenGlass'**
   String get pairingTitleOmiGlass;
 
   /// Pairing description for Omi Glass
@@ -14472,7 +14472,7 @@ abstract class AppLocalizations {
   /// Pairing description for Apple Watch
   ///
   /// In en, this message translates to:
-  /// **'Install and open the Omi app on your Apple Watch, then tap Connect in the app.'**
+  /// **'Install and open the Hollamuse app on your Apple Watch, then tap Connect in the app.'**
   String get pairingDescAppleWatch;
 
   /// Pairing title for Neo One device
@@ -15120,7 +15120,7 @@ abstract class AppLocalizations {
   /// Title for the phone calls upsell sheet shown to non-unlimited users
   ///
   /// In en, this message translates to:
-  /// **'Phone Calls via Omi'**
+  /// **'Phone Calls via Hollamuse'**
   String get phoneCallsUnlimitedOnly;
 
   /// Subtitle explaining phone calls feature on upsell sheet
@@ -18042,7 +18042,7 @@ abstract class AppLocalizations {
   /// Title of the training-data opt-in card offering free Omi Pro
   ///
   /// In en, this message translates to:
-  /// **'Get Omi Pro Free'**
+  /// **'Get Hollamuse Pro Free'**
   String get getFreeUnlimitedAccess;
 
   /// Subtitle of the training-data opt-in card
@@ -19122,7 +19122,7 @@ abstract class AppLocalizations {
   /// No description provided for @customFirmwareWarning.
   ///
   /// In en, this message translates to:
-  /// **'Flashing custom firmware can brick your device. Make sure this is a valid Omi firmware build. Do not disconnect during the update.'**
+  /// **'Flashing custom firmware can brick your device. Make sure this is a valid Hollamuse firmware build. Do not disconnect during the update.'**
   String get customFirmwareWarning;
 
   /// No description provided for @firmwareFlashed.
@@ -19254,7 +19254,7 @@ abstract class AppLocalizations {
   /// Card on the capture screen opening the OmiGlass update
   ///
   /// In en, this message translates to:
-  /// **'Update OmiGlass Firmware'**
+  /// **'Update OpenGlass Firmware'**
   String get updateOmiGlassFirmware;
 
   /// Header device pill while a paired device reconnects
@@ -19458,7 +19458,7 @@ abstract class AppLocalizations {
   /// Body of the consent dialog before enabling an app that works outside Omi: what leaves Omi and where it goes
   ///
   /// In en, this message translates to:
-  /// **'{appName} will receive your conversations, memories and recordings on its developer\'s server. Omi isn\'t responsible for how that data is used there.'**
+  /// **'{appName} will receive your conversations, memories and recordings on its developer\'s server. Hollamuse isn\'t responsible for how that data is used there.'**
   String appDataAccessMessage(String appName);
 
   /// Undo toast after disabling an app
@@ -22740,7 +22740,7 @@ abstract class AppLocalizations {
   /// Banner above a chat app transcript
   ///
   /// In en, this message translates to:
-  /// **'Read-only. Reply to Omi in {app}.'**
+  /// **'Read-only. Reply to Hollamuse in {app}.'**
   String chatAppsReadOnlyBanner(String app);
 
   /// Confirmation after tapping Notify Me
@@ -22794,7 +22794,7 @@ abstract class AppLocalizations {
   /// Description on the Telegram connect sheet
   ///
   /// In en, this message translates to:
-  /// **'Omi will open Telegram with a private link that\'s only for you.'**
+  /// **'Hollamuse will open Telegram with a private link that\'s only for you.'**
   String get chatAppsConnectTelegramMessage;
 
   /// Button that opens Apple's Messages app
@@ -22818,19 +22818,19 @@ abstract class AppLocalizations {
   /// Description on the iMessage connect sheet
   ///
   /// In en, this message translates to:
-  /// **'Send Omi one message from the number you want to use. The code in it links that number to your account.'**
+  /// **'Send Hollamuse one message from the number you want to use. The code in it links that number to your account.'**
   String get chatAppsConnectIMessageMessage;
 
   /// Description on the WhatsApp sheet
   ///
   /// In en, this message translates to:
-  /// **'We\'re working on bringing Omi to WhatsApp. It will show up here when it\'s ready.'**
+  /// **'We\'re working on bringing Hollamuse to WhatsApp. It will show up here when it\'s ready.'**
   String get chatAppsWhatsAppMessage;
 
   /// Empty state message
   ///
   /// In en, this message translates to:
-  /// **'Chats you have with Omi in {app} show up here.'**
+  /// **'Chats you have with Hollamuse in {app} show up here.'**
   String chatAppsNoChatsMessage(String app);
 
   /// Row that opens the list of this chat app's chats
@@ -22842,7 +22842,7 @@ abstract class AppLocalizations {
   /// Confirmation dialog message
   ///
   /// In en, this message translates to:
-  /// **'Omi will stop replying in {app} and delete the chat history it keeps for it. Messages already in {app} stay there.'**
+  /// **'Hollamuse will stop replying in {app} and delete the chat history it keeps for it. Messages already in {app} stay there.'**
   String chatAppsDisconnectMessage(String app);
 
   /// Footer under the chat list
@@ -22854,13 +22854,13 @@ abstract class AppLocalizations {
   /// Button that opens the system new-contact form for Omi's number
   ///
   /// In en, this message translates to:
-  /// **'Add Omi to Contacts'**
+  /// **'Add Hollamuse to Contacts'**
   String get chatAppsAddToContacts;
 
   /// Pro benefit bullet
   ///
   /// In en, this message translates to:
-  /// **'Omi remembers context across every app'**
+  /// **'Hollamuse remembers context across every app'**
   String get chatAppsProPerkContext;
 
   /// Tip on the WhatsApp sheet
@@ -22908,7 +22908,7 @@ abstract class AppLocalizations {
   /// Setting title
   ///
   /// In en, this message translates to:
-  /// **'Insights from Omi'**
+  /// **'Insights from Hollamuse'**
   String get chatAppsInsights;
 
   /// Switch subtitle when off
@@ -22920,19 +22920,19 @@ abstract class AppLocalizations {
   /// Pro benefit bullet
   ///
   /// In en, this message translates to:
-  /// **'Text Omi from Telegram and iMessage'**
+  /// **'Text Hollamuse from Telegram and iMessage'**
   String get chatAppsProPerkText;
 
   /// Setting subtitle
   ///
   /// In en, this message translates to:
-  /// **'Send a voice note and Omi will answer it.'**
+  /// **'Send a voice note and Hollamuse will answer it.'**
   String get chatAppsVoiceNotesSubtitle;
 
   /// Heading of the upgrade card for free users
   ///
   /// In en, this message translates to:
-  /// **'Chat apps are part of Omi Pro'**
+  /// **'Chat apps are part of Hollamuse Pro'**
   String get chatAppsPartOfPro;
 
   /// Name of Apple's Messages app, as shown on the device in this language
@@ -22950,7 +22950,7 @@ abstract class AppLocalizations {
   /// Description under the Chat apps heading
   ///
   /// In en, this message translates to:
-  /// **'Ask about your day, save memories, and manage tasks from Telegram or iMessage. Your chats stay in the app you use, and Omi remembers what you talked about everywhere.'**
+  /// **'Ask about your day, save memories, and manage tasks from Telegram or iMessage. Your chats stay in the app you use, and Hollamuse remembers what you talked about everywhere.'**
   String get chatAppsHeroMessage;
 
   /// Example request to send Omi
@@ -22980,7 +22980,7 @@ abstract class AppLocalizations {
   /// Small all-caps tag: chat apps come with the Omi Pro plan
   ///
   /// In en, this message translates to:
-  /// **'INCLUDED WITH OMI PRO'**
+  /// **'INCLUDED WITH Hollamuse Pro'**
   String get chatAppsIncludedWithPro;
 
   /// Noun used in the copy confirmation, e.g. 'Link copied'
@@ -23004,7 +23004,7 @@ abstract class AppLocalizations {
   /// Privacy note on the Telegram connect sheet
   ///
   /// In en, this message translates to:
-  /// **'Your chats with Omi are also stored by Telegram. Omi only answers you, never other people, and you can disconnect anytime.'**
+  /// **'Your chats with Hollamuse are also stored by Telegram. Hollamuse only answers you, never other people, and you can disconnect anytime.'**
   String get chatAppsTelegramPrivacyNote;
 
   /// Error shown when there is no internet connection
@@ -23016,7 +23016,7 @@ abstract class AppLocalizations {
   /// iMessage row subtitle before connecting
   ///
   /// In en, this message translates to:
-  /// **'Text Omi from your phone number'**
+  /// **'Text Hollamuse from your phone number'**
   String get chatAppsIMessageSubtitle;
 
   /// Setting title
@@ -23034,7 +23034,7 @@ abstract class AppLocalizations {
   /// Setting subtitle
   ///
   /// In en, this message translates to:
-  /// **'Let Omi send you a recap or an insight here.'**
+  /// **'Let Hollamuse send you a recap or an insight here.'**
   String get chatAppsInsightsSubtitle;
 
   /// Status line while waiting for the link to complete
@@ -23046,7 +23046,7 @@ abstract class AppLocalizations {
   /// Subtitle under the Chat apps section header on Integrations
   ///
   /// In en, this message translates to:
-  /// **'Talk to Omi from the apps you already use every day.'**
+  /// **'Talk to Hollamuse from the apps you already use every day.'**
   String get chatAppsEntrySubtitle;
 
   /// Row subtitle for a connected chat app; handle is a Telegram username or phone number
@@ -23064,19 +23064,19 @@ abstract class AppLocalizations {
   /// Heading of the iMessage connect sheet
   ///
   /// In en, this message translates to:
-  /// **'Text Omi to connect'**
+  /// **'Text Hollamuse to connect'**
   String get chatAppsConnectIMessageTitle;
 
   /// Description while waiting
   ///
   /// In en, this message translates to:
-  /// **'Send the message in Messages. This screen updates as soon as Omi gets it.'**
+  /// **'Send the message in Messages. This screen updates as soon as Hollamuse gets it.'**
   String get chatAppsWaitingMessage;
 
   /// Switch title
   ///
   /// In en, this message translates to:
-  /// **'Show these chats in the Omi app'**
+  /// **'Show these chats in the Hollamuse app'**
   String get chatAppsShowInApp;
 
   /// Description when the code expired
@@ -23094,7 +23094,7 @@ abstract class AppLocalizations {
   /// Large heading on the Chat apps page
   ///
   /// In en, this message translates to:
-  /// **'Chat with Omi where you already chat'**
+  /// **'Chat with Hollamuse where you already chat'**
   String get chatAppsHeroTitle;
 
   /// Row subtitle listing chat apps (brand names stay as-is)
@@ -23118,19 +23118,19 @@ abstract class AppLocalizations {
   /// Note that Omi does not start conversations
   ///
   /// In en, this message translates to:
-  /// **'Omi only replies to you. It never texts first.'**
+  /// **'Hollamuse only replies to you. It never texts first.'**
   String get chatAppsRepliesOnlyNote;
 
   /// Footer under the disconnect row
   ///
   /// In en, this message translates to:
-  /// **'Disconnecting deletes the history Omi keeps for {app}.'**
+  /// **'Disconnecting deletes the history Hollamuse keeps for {app}.'**
   String chatAppsDisconnectFooter(String app);
 
   /// Success banner subtitle; app is Telegram or Messages
   ///
   /// In en, this message translates to:
-  /// **'Message Omi in {app} anytime.'**
+  /// **'Message Hollamuse in {app} anytime.'**
   String chatAppsReplyThereAnytime(String app);
 
   /// Section header above example questions to send Omi
@@ -23160,7 +23160,7 @@ abstract class AppLocalizations {
   /// Footer under a chat app's settings
   ///
   /// In en, this message translates to:
-  /// **'Your {app} chats stay in {app}. Omi still knows what you talked about in the app and your other chat apps.'**
+  /// **'Your {app} chats stay in {app}. Hollamuse still knows what you talked about in the app and your other chat apps.'**
   String chatAppsChannelFooter(String app);
 
   /// Heading of the WhatsApp sheet
@@ -23184,7 +23184,7 @@ abstract class AppLocalizations {
   /// Heading of a card listing what Omi can do in chat apps
   ///
   /// In en, this message translates to:
-  /// **'What Omi does in chat apps'**
+  /// **'What Hollamuse does in chat apps'**
   String get chatAppsWhatOmiDoes;
 
   /// Setting title
@@ -23220,7 +23220,7 @@ abstract class AppLocalizations {
   /// Row title on Integrations that opens the Chat apps page
   ///
   /// In en, this message translates to:
-  /// **'Chat with Omi'**
+  /// **'Chat with Hollamuse'**
   String get chatAppsEntryTitle;
 
   /// Step 1; 'Open Telegram' refers to the button label
@@ -23232,7 +23232,7 @@ abstract class AppLocalizations {
   /// Switch subtitle when on
   ///
   /// In en, this message translates to:
-  /// **'On: they appear in the Omi app as read-only chats.'**
+  /// **'On: they appear in the Hollamuse app as read-only chats.'**
   String get chatAppsShowInAppOn;
 
   /// Destructive row title
@@ -23244,19 +23244,19 @@ abstract class AppLocalizations {
   /// Step 2; 'Start' is Telegram's own button label
   ///
   /// In en, this message translates to:
-  /// **'Tap Start in your chat with Omi'**
+  /// **'Tap Start in your chat with Hollamuse'**
   String get chatAppsTelegramStepStart;
 
   /// Accessibility label for the lock icon on a chat app row for free users
   ///
   /// In en, this message translates to:
-  /// **'Requires Omi Pro'**
+  /// **'Requires Hollamuse Pro'**
   String get chatAppsLocked;
 
   /// The text message the person sends to Omi. Keep {code} exactly; it is a one-time code
   ///
   /// In en, this message translates to:
-  /// **'Hi Omi, link code {code}'**
+  /// **'Hi Hollamuse, link code {code}'**
   String chatAppsIMessageBody(String code);
 
   /// Fallback title for an untitled chat
@@ -23322,13 +23322,13 @@ abstract class AppLocalizations {
   /// Recipient line of the message preview; address is Omi's phone number
   ///
   /// In en, this message translates to:
-  /// **'To: Omi · {address}'**
+  /// **'To: Hollamuse · {address}'**
   String chatAppsIMessageTo(String address);
 
   /// Small all-caps plan tag
   ///
   /// In en, this message translates to:
-  /// **'OMI PRO'**
+  /// **'Hollamuse Pro'**
   String get chatAppsOmiPro;
 
   /// Dream suggestion card: mark an open task as done
@@ -23586,7 +23586,7 @@ abstract class AppLocalizations {
   /// No description provided for @watchCaptureOpen.
   ///
   /// In en, this message translates to:
-  /// **'Open Omi on your Apple Watch.'**
+  /// **'Open Hollamuse on your Apple Watch.'**
   String get watchCaptureOpen;
 
   /// No description provided for @watchCaptureRecord.
@@ -23598,7 +23598,7 @@ abstract class AppLocalizations {
   /// No description provided for @watchCaptureSync.
   ///
   /// In en, this message translates to:
-  /// **'Your recording syncs to Omi on this phone.'**
+  /// **'Your recording syncs to Hollamuse on this phone.'**
   String get watchCaptureSync;
 
   /// No description provided for @pairingBluetoothOff.
@@ -23646,19 +23646,19 @@ abstract class AppLocalizations {
   /// No description provided for @firstCaptureWatchInstructions.
   ///
   /// In en, this message translates to:
-  /// **'Open Omi on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Omi on this phone.'**
+  /// **'Open Hollamuse on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Hollamuse on this phone.'**
   String get firstCaptureWatchInstructions;
 
   /// No description provided for @firstCaptureWatchInstall.
   ///
   /// In en, this message translates to:
-  /// **'In the Watch app on your iPhone, install Omi on your Apple Watch. Then open Omi on your watch and tap Record.'**
+  /// **'In the Watch app on your iPhone, install Hollamuse on your Apple Watch. Then open Hollamuse on your watch and tap Record.'**
   String get firstCaptureWatchInstall;
 
   /// No description provided for @firstCaptureWatchPair.
   ///
   /// In en, this message translates to:
-  /// **'Pair your Apple Watch with this iPhone using the Watch app, then install and open Omi on your watch.'**
+  /// **'Pair your Apple Watch with this iPhone using the Watch app, then install and open Hollamuse on your watch.'**
   String get firstCaptureWatchPair;
 
   /// No description provided for @firstCaptureUnavailable.
@@ -23730,7 +23730,7 @@ abstract class AppLocalizations {
   /// Paywall header: plan name
   ///
   /// In en, this message translates to:
-  /// **'Omi Pro'**
+  /// **'Hollamuse Pro'**
   String get paywallTrialBrand;
 
   /// Paywall headline
@@ -23844,7 +23844,7 @@ abstract class AppLocalizations {
   /// Paywall timeline row body
   ///
   /// In en, this message translates to:
-  /// **'{days} days of Omi Pro, on us.'**
+  /// **'{days} days of Hollamuse Pro, on us.'**
   String paywallTrialFreeDaysBody(int days);
 
   /// Paywall timeline row title
@@ -23868,7 +23868,7 @@ abstract class AppLocalizations {
   /// Paywall feature row
   ///
   /// In en, this message translates to:
-  /// **'Unlimited Ask Omi'**
+  /// **'Unlimited Ask Hollamuse'**
   String get paywallTrialFeatureAsk;
 
   /// Paywall plan card footnote
@@ -23904,7 +23904,7 @@ abstract class AppLocalizations {
   /// Toast after a trial checkout completes; days is the trial length
   ///
   /// In en, this message translates to:
-  /// **'Your {days}-day free trial of Omi Pro has started.'**
+  /// **'Your {days}-day free trial of Hollamuse Pro has started.'**
   String paywallTrialStarted(int days);
 
   /// Caption under the upgrade button on the Outline paywall variant
@@ -24054,7 +24054,7 @@ abstract class AppLocalizations {
   /// Chat apps row subtitle when the channel (iMessage) needs the Omi Pro plan; the plan name is not translated
   ///
   /// In en, this message translates to:
-  /// **'Available on Omi Pro'**
+  /// **'Available on Hollamuse Pro'**
   String get chatAppsChannelPlanRequired;
 
   /// Chat apps row subtitle when all seats for the channel are taken; app is iMessage or Telegram
@@ -24456,19 +24456,19 @@ abstract class AppLocalizations {
   /// Step 1 title in the Connect ChatGPT sheet
   ///
   /// In en, this message translates to:
-  /// **'We open Omi in ChatGPT'**
+  /// **'We open Hollamuse in ChatGPT'**
   String get connectChatGptStepOpen;
 
   /// Step 1 detail in the Connect ChatGPT sheet
   ///
   /// In en, this message translates to:
-  /// **'ChatGPT opens straight to the Omi app page.'**
+  /// **'ChatGPT opens straight to the Hollamuse app page.'**
   String get connectChatGptStepOpenBody;
 
   /// Step 2 title in the Connect ChatGPT sheet
   ///
   /// In en, this message translates to:
-  /// **'Tap Connect, then sign in to Omi'**
+  /// **'Tap Connect, then sign in to Hollamuse'**
   String get connectChatGptStepApprove;
 
   /// Step 2 detail in the Connect ChatGPT sheet
@@ -24480,7 +24480,7 @@ abstract class AppLocalizations {
   /// Step 3 title in the Connect ChatGPT sheet
   ///
   /// In en, this message translates to:
-  /// **'Come back to Omi'**
+  /// **'Come back to Hollamuse'**
   String get connectChatGptStepReturn;
 
   /// Step 3 detail in the Connect ChatGPT sheet
@@ -24522,13 +24522,13 @@ abstract class AppLocalizations {
   /// Example question a person can ask ChatGPT about their Omi data
   ///
   /// In en, this message translates to:
-  /// **'Turn my open Omi tasks into a plan for this week.'**
+  /// **'Turn my open Hollamuse tasks into a plan for this week.'**
   String get chatGptExampleTasks;
 
   /// Example question a person can ask ChatGPT about their Omi data
   ///
   /// In en, this message translates to:
-  /// **'What does Omi know about my goals?'**
+  /// **'What does Hollamuse know about my goals?'**
   String get chatGptExampleGoals;
 
   /// Destructive button that removes ChatGPT's access to Omi
@@ -24546,7 +24546,7 @@ abstract class AppLocalizations {
   /// Confirm dialog message before removing ChatGPT's access
   ///
   /// In en, this message translates to:
-  /// **'ChatGPT will no longer be able to read your Omi memories, conversations, or tasks.'**
+  /// **'ChatGPT will no longer be able to read your Hollamuse memories, conversations, or tasks.'**
   String get disconnectChatGptMessage;
 
   /// Sheet title for connecting a named AI agent; name is a product name such as Muse
@@ -24918,7 +24918,7 @@ abstract class AppLocalizations {
   /// Explains what upgrading the plan gives
   ///
   /// In en, this message translates to:
-  /// **'Upgrade to Omi Pro for speaker separation and higher accuracy'**
+  /// **'Upgrade to Hollamuse Pro for speaker separation and higher accuracy'**
   String get onDeviceUpgradeBody;
 
   /// Footer under the usage-limit sheet; 'Settings › Transcription' is a menu path
@@ -25176,7 +25176,7 @@ abstract class AppLocalizations {
   /// Provenance label: the summary was written by Omi's cloud service
   ///
   /// In en, this message translates to:
-  /// **'Summarized by Omi Cloud'**
+  /// **'Summarized by Hollamuse Cloud'**
   String get onDeviceSummarizedByCloud;
 
   /// Heading of an explanation box
@@ -25212,7 +25212,7 @@ abstract class AppLocalizations {
   /// Heading of an explanation box
   ///
   /// In en, this message translates to:
-  /// **'Why Omi Cloud wrote this summary'**
+  /// **'Why Hollamuse Cloud wrote this summary'**
   String get onDeviceWhyCloudTitle;
 
   /// Why a summary used the cloud on an iPhone that cannot summarize on device; it does not count toward usage
@@ -25230,13 +25230,13 @@ abstract class AppLocalizations {
   /// Button: transcribe and summarize this conversation again in Omi's cloud
   ///
   /// In en, this message translates to:
-  /// **'Redo with Omi Cloud'**
+  /// **'Redo with Hollamuse Cloud'**
   String get onDeviceRedoWithCloud;
 
   /// Hint under the Redo with Omi Cloud button
   ///
   /// In en, this message translates to:
-  /// **'Upgrade to Omi Pro for speaker separation and higher accuracy'**
+  /// **'Upgrade to Hollamuse Pro for speaker separation and higher accuracy'**
   String get onDeviceRedoHint;
 
   /// Setting: never send anything to the cloud
@@ -25278,7 +25278,7 @@ abstract class AppLocalizations {
   /// Value: summaries are made by Omi's cloud
   ///
   /// In en, this message translates to:
-  /// **'By Omi Cloud'**
+  /// **'By Hollamuse Cloud'**
   String get onDeviceSummariesCloud;
 
   /// Setting title: always transcribe on this phone
@@ -25752,7 +25752,7 @@ abstract class AppLocalizations {
   /// Pocket onboarding arm: trialUpsellBody
   ///
   /// In en, this message translates to:
-  /// **'{days} days of Omi Pro, on us. We\'ll remind you before anything is charged. Cancel anytime.'**
+  /// **'{days} days of Hollamuse Pro, on us. We\'ll remind you before anything is charged. Cancel anytime.'**
   String trialUpsellBody(int days);
 
   /// Pocket onboarding arm: trialUpsellClaim
@@ -26298,7 +26298,7 @@ abstract class AppLocalizations {
   /// Waiting step after opening a chat app with the link code. app is a brand name such as WhatsApp.
   ///
   /// In en, this message translates to:
-  /// **'Send the message in {app}. This screen updates as soon as Omi gets it.'**
+  /// **'Send the message in {app}. This screen updates as soon as Hollamuse gets it.'**
   String chatAppsWaitingMessageIn(String app);
 
   /// The link code expired. app is a brand name such as WhatsApp.

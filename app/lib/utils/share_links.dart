@@ -2,12 +2,14 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:omi/branding/app_brand.dart';
+
 // Public share-link base URL for self-hosting (#4339).
 //
 // Matches backend `OMI_SHARE_BASE_URL` / desktop share helpers.
 // Override at build time with `--dart-define=OMI_SHARE_BASE_URL=https://share.example.com`.
 
-const defaultShareBaseUrl = 'https://h.omi.me';
+const defaultShareBaseUrl = AppBrand.chinaRelease ? 'https://www.hollamuse.com' : 'https://h.omi.me';
 
 const _shareBaseFromDefine = String.fromEnvironment('OMI_SHARE_BASE_URL');
 

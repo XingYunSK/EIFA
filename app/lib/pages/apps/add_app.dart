@@ -1,3 +1,4 @@
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:flutter/material.dart';
 
@@ -35,7 +36,7 @@ class AddAppPage extends StatefulWidget {
 }
 
 class _AddAppPageState extends State<AddAppPage> {
-  static const _docsUrl = 'https://docs.omi.me/doc/developer/apps/Introduction';
+  static const _docsUrl = AppBrand.developerDocsUrl;
 
   late bool showSubmitAppConfirmation;
 
@@ -161,20 +162,21 @@ class _AddAppPageState extends State<AddAppPage> {
             title: Text(l10n.submitApp),
             backgroundColor: OmiColors.surface0,
             actions: [
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.only(right: OmiSpacing.md),
-                  child: OmiButton(
-                    label: l10n.docs,
-                    leading: const FaIcon(FontAwesomeIcons.arrowUpRightFromSquare),
-                    size: OmiButtonSize.compact,
-                    onPressed: () {
-                      PlatformManager.instance.analytics.pageOpened('App Submission Help');
-                      launchUrl(Uri.parse(_docsUrl));
-                    },
+              if (_docsUrl.isNotEmpty)
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: OmiSpacing.md),
+                    child: OmiButton(
+                      label: l10n.docs,
+                      leading: const FaIcon(FontAwesomeIcons.arrowUpRightFromSquare),
+                      size: OmiButtonSize.compact,
+                      onPressed: () {
+                        PlatformManager.instance.analytics.pageOpened('App Submission Help');
+                        launchUrl(Uri.parse(_docsUrl));
+                      },
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
           extendBody: true,
@@ -397,27 +399,28 @@ class _AddAppPageState extends State<AddAppPage> {
                             : null,
                       ),
                       const SizedBox(height: 10),
-                      GestureDetector(
-                        onTap: () {
-                          launchUrl(Uri.parse('https://omi.me/pages/privacy'));
-                        },
-                        child: Text.rich(
-                          TextSpan(
-                            text: l10n.bySubmittingYouAgreeToOmi,
-                            style: OmiType.caption.copyWith(color: OmiColors.textTertiary),
-                            children: [
-                              TextSpan(
-                                text: l10n.termsAndPrivacyPolicy,
-                                style: OmiType.caption.copyWith(
-                                  color: OmiColors.textSecondary,
-                                  decoration: TextDecoration.underline,
+                      if (AppBrand.privacyUrl.isNotEmpty)
+                        GestureDetector(
+                          onTap: () {
+                            launchUrl(Uri.parse(AppBrand.privacyUrl));
+                          },
+                          child: Text.rich(
+                            TextSpan(
+                              text: l10n.bySubmittingYouAgreeToOmi,
+                              style: OmiType.caption.copyWith(color: OmiColors.textTertiary),
+                              children: [
+                                TextSpan(
+                                  text: l10n.termsAndPrivacyPolicy,
+                                  style: OmiType.caption.copyWith(
+                                    color: OmiColors.textSecondary,
+                                    decoration: TextDecoration.underline,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
+                            textAlign: TextAlign.center,
                           ),
-                          textAlign: TextAlign.center,
                         ),
-                      ),
                     ],
                   ),
                 ),

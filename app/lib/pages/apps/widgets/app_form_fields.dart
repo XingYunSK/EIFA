@@ -85,6 +85,7 @@ class AppFormDocsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (url.isEmpty) return const SizedBox.shrink();
     return OmiIconButton(
       icon: const FaIcon(FontAwesomeIcons.solidCircleQuestion, size: 18),
       color: OmiColors.textTertiary,

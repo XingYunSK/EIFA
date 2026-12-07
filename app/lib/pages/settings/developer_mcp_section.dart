@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/pages/settings/widgets/plans/contextual_plans.dart';
 
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -53,8 +54,10 @@ class DeveloperMcpSection extends StatelessWidget {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const DeveloperDocsButton(url: 'https://docs.omi.me/doc/developer/MCP', analyticsLabel: 'MCP'),
-              const SizedBox(width: OmiSpacing.xs),
+              if (AppBrand.developerDocsUrl.isNotEmpty) ...[
+                const DeveloperDocsButton(url: AppBrand.developerDocsUrl, analyticsLabel: 'MCP'),
+                const SizedBox(width: OmiSpacing.xs),
+              ],
               OmiButton.secondary(
                 label: l10n.createKey,
                 leading: const FaIcon(FontAwesomeIcons.plus),

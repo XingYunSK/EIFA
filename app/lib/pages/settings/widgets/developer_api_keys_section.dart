@@ -1,3 +1,4 @@
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:flutter/material.dart';
 
@@ -15,7 +16,7 @@ import 'package:omi/utils/l10n_extensions.dart';
 class DeveloperApiKeysSection extends StatelessWidget {
   const DeveloperApiKeysSection({super.key});
 
-  static const _docsUrl = 'https://docs.omi.me/doc/developer/api';
+  static const _docsUrl = AppBrand.developerDocsUrl;
 
   Widget _card(Widget child) {
     return DecoratedBox(
@@ -37,15 +38,17 @@ class DeveloperApiKeysSection extends StatelessWidget {
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  OmiButton.secondary(
-                    label: context.l10n.docs,
-                    size: OmiButtonSize.compact,
-                    onPressed: () {
-                      launchUrl(Uri.parse(_docsUrl));
-                      PlatformManager.instance.analytics.pageOpened('Developer API Docs');
-                    },
-                  ),
-                  const SizedBox(width: OmiSpacing.xs),
+                  if (_docsUrl.isNotEmpty) ...[
+                    OmiButton.secondary(
+                      label: context.l10n.docs,
+                      size: OmiButtonSize.compact,
+                      onPressed: () {
+                        launchUrl(Uri.parse(_docsUrl));
+                        PlatformManager.instance.analytics.pageOpened('Developer API Docs');
+                      },
+                    ),
+                    const SizedBox(width: OmiSpacing.xs),
+                  ],
                   OmiButton.secondary(
                     label: context.l10n.createKey,
                     leading: const FaIcon(FontAwesomeIcons.plus),

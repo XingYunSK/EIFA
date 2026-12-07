@@ -115,6 +115,7 @@ bool _whenDeviceConnected(SettingsSearchScope s) => s.deviceConnected;
 bool _whenDeviceConnectedOrRemembered(SettingsSearchScope s) => s.deviceConnected || s.rememberedDevice;
 bool _whenSupportLinks(SettingsSearchScope s) => s.supportLinks;
 bool _whenAndroid(SettingsSearchScope s) => s.android;
+bool _whenAgentLinks(SettingsSearchScope s) => !AppBrand.chinaRelease;
 bool _whenHelpLinks(SettingsSearchScope s) => AppBrand.helpUrl.isNotEmpty;
 
 /// Every searchable Settings row, in the order Settings shows them: the sheet's rows, each group
@@ -251,6 +252,7 @@ final List<SettingsSearchEntry> settingsSearchEntries = [
     (l) => l.connectAnAgent,
     SettingsDestination.connectAgent,
     _drawer,
+    visible: _whenAgentLinks,
     aliases: (l) => [l.mcp, l.mcpServer, l.developerApi, l.claudeCode],
   ),
 

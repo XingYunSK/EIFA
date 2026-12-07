@@ -7,6 +7,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/gen/pigeon_communicator.g.dart';
@@ -50,7 +51,6 @@ import 'package:omi/utils/logger.dart';
 import 'package:omi/utils/alerts/app_snackbar.dart';
 import 'package:omi/utils/other/temp.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
-import 'package:omi/utils/platform/platform_service.dart';
 
 /// The one device page: status, controls, sync, firmware, device information and Forget Device.
 ///
@@ -337,24 +337,9 @@ class _DeviceSettingsState extends State<DeviceSettings> {
     routeToPage(context, provider.supportsMultiFileSync ? const AutoSyncPage() : const SyncPage());
   }
 
-  Future<void> _openChargingHelp(DeviceProvider provider) async {
-    final deviceName = provider.pairedDevice?.name ?? 'DevKit1';
-    if (PlatformService.isIntercomSupported) {
-      await IntercomManager.instance.displayChargingArticle(deviceName);
-      return;
-    }
-    final String url;
-    if (deviceName == 'Omi DevKit 2') {
-      url = 'https://www.omi.me/pages/charging-devkit2';
-    } else if (deviceName == 'Omi') {
-      url = 'https://www.omi.me/pages/charging-omi';
-    } else {
-      url = 'https://www.omi.me/pages/charging';
-    }
-    final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
+  Future<void> _openChargingHelp() async {
+    final uri = Uri.parse(AppBrand.helpUrl);
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   // Forget and unpair. Neither can be undone, so both confirm every time (ux-contract §4).
@@ -600,11 +585,12 @@ class _DeviceSettingsState extends State<DeviceSettings> {
             title: l10n.diagnostics,
             onTap: () => routeToPage(context, DeviceDiagnostics(deviceId: diagnosticsId)),
           ),
-        OmiSettingsRow(
-          leading: const FaIcon(FontAwesomeIcons.circleQuestion),
-          title: l10n.chargingIssues,
-          onTap: () => _openChargingHelp(provider),
-        ),
+        if (AppBrand.helpUrl.isNotEmpty)
+          OmiSettingsRow(
+            leading: const FaIcon(FontAwesomeIcons.circleQuestion),
+            title: l10n.chargingIssues,
+            onTap: _openChargingHelp,
+          ),
       ],
     );
   }

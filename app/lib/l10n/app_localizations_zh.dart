@@ -701,7 +701,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get remembering => '记忆';
 
   @override
-  String get unlimitedPlan => 'Omi Pro';
+  String get unlimitedPlan => 'Hollamuse Pro';
 
   @override
   String get managePlan => '管理套餐';
@@ -723,7 +723,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get upgrade => '升级';
 
   @override
-  String get upgradeToUnlimited => '升级至Omi Pro';
+  String get upgradeToUnlimited => '升级至Hollamuse Pro';
 
   @override
   String basicPlanDesc(int limit) {
@@ -1009,7 +1009,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String authAccessMessage(String appName) {
-    return '您需要授权 Omi 访问您的 $appName 数据。';
+    return '您需要授权 Hollamuse 访问您的 $appName 数据。';
   }
 
   @override
@@ -1365,7 +1365,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String authorizeOmiForTasks(String appName) {
-    return '您需要授权 Omi 在您的 $appName 帐户中创建任务。这将打开您的浏览器进行身份验证。';
+    return '您需要授权 Hollamuse 在您的 $appName 帐户中创建任务。这将打开您的浏览器进行身份验证。';
   }
 
   @override
@@ -1406,7 +1406,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get freeMinutesMonth => '包含 300 免费分钟/月。';
 
   @override
-  String get omiUnlimited => 'Omi 无限版';
+  String get omiUnlimited => 'Hollamuse 无限版';
 
   @override
   String get hostRequired => '需要主机';
@@ -1760,7 +1760,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tryAgain => '重试';
 
   @override
-  String get connectOmiOmiGlass => '连接 Hollamuse / OmiGlass';
+  String get connectOmiOmiGlass => '连接 Hollamuse / OpenGlass';
 
   @override
   String get continueWithoutDevice => '无设备继续';
@@ -2726,7 +2726,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get makeMyAppPublic => '公开我的应用';
 
   @override
-  String get submitAppTermsAgreement => '提交此应用即表示我同意 Omi AI 的服务条款和隐私政策';
+  String get submitAppTermsAgreement => '提交此应用即表示我同意 Hollamuse AI 的服务条款和隐私政策';
 
   @override
   String get submitApp => '提交应用';
@@ -2768,7 +2768,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataAccessNotice => '数据访问通知';
 
   @override
-  String get dataAccessWarning => '此应用将访问您的数据。Omi AI 不对此应用如何使用、修改或删除您的数据负责';
+  String get dataAccessWarning => '此应用将访问您的数据。Hollamuse AI 不对此应用如何使用、修改或删除您的数据负责';
 
   @override
   String get installApp => '安装应用';
@@ -3102,7 +3102,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pro => '专业版';
 
   @override
-  String get upgradeToPro => '升级至Omi Pro';
+  String get upgradeToPro => '升级至Hollamuse Pro';
 
   @override
   String get getOmiDevice => '购买录音设备';
@@ -3738,7 +3738,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get holdOnPreparingForm => '请稍候，我们正在为您准备表单';
 
   @override
-  String get bySubmittingYouAgreeToOmi => '提交即表示您同意Omi ';
+  String get bySubmittingYouAgreeToOmi => '提交即表示您同意Hollamuse ';
 
   @override
   String get termsAndPrivacyPolicy => '条款与隐私政策';
@@ -3891,7 +3891,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get issueActivatingApp => '激活此应用时出现问题。请重试。';
 
   @override
-  String get dataAccessNoticeDescription => '此应用将访问您的数据。Omi AI不对此应用如何使用、修改或删除您的数据负责';
+  String get dataAccessNoticeDescription => '此应用将访问您的数据。Hollamuse AI不对此应用如何使用、修改或删除您的数据负责';
 
   @override
   String get copyUrl => '复制链接';
@@ -4200,19 +4200,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get omiTraining => 'Omi 培训';
+  String get omiTraining => 'Hollamuse 培训';
 
   @override
   String get trainingDataProgram => '训练数据计划';
 
   @override
-  String get getOmiUnlimitedFree => '通过贡献数据来训练AI模型，免费获得Omi Pro。';
+  String get getOmiUnlimitedFree => '通过贡献数据来训练AI模型，免费获得Hollamuse Pro。';
 
   @override
   String get trainingDataBullets => '• 你的数据有助于改进 AI 模型\n• 仅共享非敏感数据';
 
   @override
-  String get learnMoreAtOmiTraining => '在omi.me/training了解更多';
+  String get learnMoreAtOmiTraining => '在hollamuse.com';
 
   @override
   String get agreeToContributeData => '我理解并同意为AI训练贡献我的数据';
@@ -4857,16 +4857,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checkingAppleWatch => '正在检查 Apple Watch…';
 
   @override
-  String get installOmiOnAppleWatch => '在您的 Apple Watch 上\n安装 Omi';
+  String get installOmiOnAppleWatch => '在您的 Apple Watch 上\n安装 Hollamuse';
 
   @override
-  String get installOmiOnAppleWatchDescription => '要将 Apple Watch 与 Omi 配合使用，您需要先在手表上安装 Omi 应用。';
+  String get installOmiOnAppleWatchDescription => '要将 Apple Watch 与 Hollamuse 配合使用，您需要先在手表上安装 Hollamuse 应用。';
 
   @override
-  String get openOmiOnAppleWatch => '在您的 Apple Watch 上\n打开 Omi';
+  String get openOmiOnAppleWatch => '在您的 Apple Watch 上\n打开 Hollamuse';
 
   @override
-  String get openOmiOnAppleWatchDescription => 'Omi 应用已安装在您的 Apple Watch 上。打开它并点击开始。';
+  String get openOmiOnAppleWatchDescription => 'Hollamuse 应用已安装在您的 Apple Watch 上。打开它并点击开始。';
 
   @override
   String get openWatchApp => '打开 Watch 应用';
@@ -4875,13 +4875,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get iveInstalledAndOpenedTheApp => '我已安装并打开应用';
 
   @override
-  String get unableToOpenWatchApp => '无法打开 Apple Watch 应用。请在 Apple Watch 上手动打开 Watch 应用，并从「可用应用」部分安装 Omi。';
+  String get unableToOpenWatchApp => '无法打开 Apple Watch 应用。请在 Apple Watch 上手动打开 Watch 应用，并从「可用应用」部分安装 Hollamuse。';
 
   @override
   String get appleWatchConnectedSuccessfully => 'Apple Watch 连接成功！';
 
   @override
-  String get appleWatchNotReachable => '仍无法连接 Apple Watch。请确保 Omi 应用在手表上处于打开状态。';
+  String get appleWatchNotReachable => '仍无法连接 Apple Watch。请确保 Hollamuse 应用在手表上处于打开状态。';
 
   @override
   String errorCheckingConnection(String error) {
@@ -4956,7 +4956,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noSummary => '无摘要';
 
   @override
-  String get updateOmiFirmware => '更新Omi固件';
+  String get updateOmiFirmware => '更新Hollamuse固件';
 
   @override
   String get anErrorOccurredTryAgain => '发生错误，请重试。';
@@ -5702,7 +5702,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get batteryUsageHigher => '电池使用量将高于云端转录。';
 
   @override
-  String get considerOmiCloud => '考虑使用 Omi Cloud 以获得更好的性能。';
+  String get considerOmiCloud => '考虑使用 Hollamuse Cloud 以获得更好的性能。';
 
   @override
   String get highResourceUsage => '高资源使用';
@@ -6473,7 +6473,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String firmwareUpdateAvailableDescription(String version) {
-    return '您的 Omi 设备有新的固件更新（$version）可用。您想现在更新吗？';
+    return '您的 Hollamuse 设备有新的固件更新（$version）可用。您想现在更新吗？';
   }
 
   @override
@@ -7553,19 +7553,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reportAnIssue => '报告问题';
 
   @override
-  String get pairingTitleOmi => '开启Omi';
+  String get pairingTitleOmi => '开启Hollamuse';
 
   @override
   String get pairingDescOmi => '按住设备直到振动以开机。';
 
   @override
-  String get pairingTitleOmiDevkit => '将Omi DevKit设置为配对模式';
+  String get pairingTitleOmiDevkit => '将Hollamuse DevKit设置为配对模式';
 
   @override
   String get pairingDescOmiDevkit => '按一次按钮开机。配对模式下LED将闪烁紫色。';
 
   @override
-  String get pairingTitleOmiGlass => '开启Omi Glass';
+  String get pairingTitleOmiGlass => '开启OpenGlass';
 
   @override
   String get pairingDescOmiGlass => '按住侧面按钮3秒以开机。';
@@ -7604,7 +7604,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pairingTitleAppleWatch => '连接Apple Watch';
 
   @override
-  String get pairingDescAppleWatch => '在Apple Watch上安装并打开Omi应用，然后在应用中点击连接。';
+  String get pairingDescAppleWatch => '在Apple Watch上安装并打开Hollamuse应用，然后在应用中点击连接。';
 
   @override
   String get pairingTitleNeoOne => '将Neo One设置为配对模式';
@@ -7950,7 +7950,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get showTasksOnHomepage => '在首页显示任务';
 
   @override
-  String get phoneCallsUnlimitedOnly => '通过 Omi 拨打电话';
+  String get phoneCallsUnlimitedOnly => '通过 Hollamuse 拨打电话';
 
   @override
   String get phoneCallsUpsellSubtitle => '通过 Hollamuse 拨打电话，获取实时转录、自动摘要等功能。';
@@ -9544,7 +9544,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get downgradeToFreemiumAction => '降级到免费版';
 
   @override
-  String get getFreeUnlimitedAccess => '免费获取 Omi Pro';
+  String get getFreeUnlimitedAccess => '免费获取 Hollamuse Pro';
 
   @override
   String get shareDataForTraining => '共享数据用于训练';
@@ -10311,7 +10311,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get selectFirmwareZip => '选择固件 ZIP 文件';
 
   @override
-  String get customFirmwareWarning => '刷写自定义固件可能导致设备无法使用。请确认这是有效的 Omi 固件版本，并且更新期间不要断开连接。';
+  String get customFirmwareWarning => '刷写自定义固件可能导致设备无法使用。请确认这是有效的 Hollamuse 固件版本，并且更新期间不要断开连接。';
 
   @override
   String get firmwareFlashed => '固件已刷写';
@@ -10387,7 +10387,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get updateOmiGlassFirmware => '更新 OmiGlass 固件';
+  String get updateOmiGlassFirmware => '更新 OpenGlass 固件';
 
   @override
   String get deviceConnecting => '正在连接…';
@@ -10500,7 +10500,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String appDataAccessMessage(String appName) {
-    return '$appName 将在其开发者的服务器上接收你的对话、记忆和录音。Omi 不对这些数据在那里如何被使用负责。';
+    return '$appName 将在其开发者的服务器上接收你的对话、记忆和录音。Hollamuse 不对这些数据在那里如何被使用负责。';
   }
 
   @override
@@ -12583,7 +12583,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String chatAppsReadOnlyBanner(String app) {
-    return '只读。请在 $app 中回复 Omi。';
+    return '只读。请在 $app 中回复 Hollamuse。';
   }
 
   @override
@@ -12615,7 +12615,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get chatAppsConnectTelegramMessage => 'Omi 会通过只属于你的私密链接打开 Telegram。';
+  String get chatAppsConnectTelegramMessage => 'Hollamuse 会通过只属于你的私密链接打开 Telegram。';
 
   @override
   String get chatAppsOpenMessages => '打开“信息”';
@@ -12629,14 +12629,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsPrivateMemoriesSubtitle => '健康、财务以及你标记为私密的任何内容都不会进入聊天应用。';
 
   @override
-  String get chatAppsConnectIMessageMessage => '用你想使用的号码给 Omi 发一条消息。消息中的验证码会把该号码与你的账户关联。';
+  String get chatAppsConnectIMessageMessage => '用你想使用的号码给 Hollamuse 发一条消息。消息中的验证码会把该号码与你的账户关联。';
 
   @override
-  String get chatAppsWhatsAppMessage => '我们正在努力把 Omi 带到 WhatsApp。准备就绪后会显示在这里。';
+  String get chatAppsWhatsAppMessage => '我们正在努力把 Hollamuse 带到 WhatsApp。准备就绪后会显示在这里。';
 
   @override
   String chatAppsNoChatsMessage(String app) {
-    return '你在 $app 中与 Omi 的聊天会显示在这里。';
+    return '你在 $app 中与 Hollamuse 的聊天会显示在这里。';
   }
 
   @override
@@ -12644,7 +12644,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String chatAppsDisconnectMessage(String app) {
-    return 'Omi 将停止在 $app 中回复，并删除为其保存的聊天历史记录。$app 中已有的消息会保留在那里。';
+    return 'Hollamuse 将停止在 $app 中回复，并删除为其保存的聊天历史记录。$app 中已有的消息会保留在那里。';
   }
 
   @override
@@ -12653,10 +12653,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get chatAppsAddToContacts => '将 Omi 添加到通讯录';
+  String get chatAppsAddToContacts => '将 Hollamuse 添加到通讯录';
 
   @override
-  String get chatAppsProPerkContext => 'Omi 会在每个应用中记住上下文';
+  String get chatAppsProPerkContext => 'Hollamuse 会在每个应用中记住上下文';
 
   @override
   String get chatAppsWhatsAppMeantime => 'Telegram 和 iMessage 现在就能用，记忆和任务都与此相同。';
@@ -12682,7 +12682,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsLoadFailedTitle => '无法加载聊天应用';
 
   @override
-  String get chatAppsInsights => '来自 Omi 的洞察';
+  String get chatAppsInsights => '来自 Hollamuse 的洞察';
 
   @override
   String chatAppsShowInAppOff(String app) {
@@ -12690,13 +12690,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get chatAppsProPerkText => '在 Telegram 和 iMessage 里给 Omi 发消息';
+  String get chatAppsProPerkText => '在 Telegram 和 iMessage 里给 Hollamuse 发消息';
 
   @override
-  String get chatAppsVoiceNotesSubtitle => '发送语音备忘，Omi 会回复。';
+  String get chatAppsVoiceNotesSubtitle => '发送语音备忘，Hollamuse 会回复。';
 
   @override
-  String get chatAppsPartOfPro => '聊天应用是 Omi Pro 的一部分';
+  String get chatAppsPartOfPro => '聊天应用是 Hollamuse Pro 的一部分';
 
   @override
   String get chatAppsMessagesApp => '信息';
@@ -12705,7 +12705,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsTelegramOtherDevice => '在另一台设备上使用 Telegram？';
 
   @override
-  String get chatAppsHeroMessage => '在 Telegram 或 iMessage 里询问你的一天、保存记忆、管理任务。你的聊天仍留在你使用的应用中，而 Omi 会在所有地方记住你们聊过的内容。';
+  String get chatAppsHeroMessage =>
+      '在 Telegram 或 iMessage 里询问你的一天、保存记忆、管理任务。你的聊天仍留在你使用的应用中，而 Hollamuse 会在所有地方记住你们聊过的内容。';
 
   @override
   String get chatAppsTryRemind => '提醒我周日给妈妈打电话';
@@ -12722,7 +12723,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get chatAppsIncludedWithPro => 'OMI PRO 已包含';
+  String get chatAppsIncludedWithPro => 'Hollamuse Pro 已包含';
 
   @override
   String get chatAppsLink => '链接';
@@ -12734,13 +12735,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsNotConnectedTitle => '未连接';
 
   @override
-  String get chatAppsTelegramPrivacyNote => '你与 Omi 的聊天也会存储在 Telegram 中。Omi 只会回复你，绝不会回复其他人，你也可以随时断开连接。';
+  String get chatAppsTelegramPrivacyNote => '你与 Hollamuse 的聊天也会存储在 Telegram 中。Hollamuse 只会回复你，绝不会回复其他人，你也可以随时断开连接。';
 
   @override
   String get chatAppsProblemOffline => '你已离线。请检查网络连接后重试。';
 
   @override
-  String get chatAppsIMessageSubtitle => '用你的手机号给 Omi 发短信';
+  String get chatAppsIMessageSubtitle => '用你的手机号给 Hollamuse 发短信';
 
   @override
   String get chatAppsPrivateMemories => '将私密记忆保留在应用内';
@@ -12749,13 +12750,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsConnectTelegramTitle => '连接 Telegram';
 
   @override
-  String get chatAppsInsightsSubtitle => '允许 Omi 在这里向你发送回顾或洞察。';
+  String get chatAppsInsightsSubtitle => '允许 Hollamuse 在这里向你发送回顾或洞察。';
 
   @override
   String get chatAppsTelegramWaiting => '正在等待你在 Telegram 中点按“开始”…';
 
   @override
-  String get chatAppsEntrySubtitle => '在你每天都在用的应用里和 Omi 聊天。';
+  String get chatAppsEntrySubtitle => '在你每天都在用的应用里和 Hollamuse 聊天。';
 
   @override
   String chatAppsConnectedAs(String handle) {
@@ -12766,13 +12767,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsProPerkSave => '直接在聊天中保存记忆、管理任务';
 
   @override
-  String get chatAppsConnectIMessageTitle => '给 Omi 发短信以完成连接';
+  String get chatAppsConnectIMessageTitle => '给 Hollamuse 发短信以完成连接';
 
   @override
-  String get chatAppsWaitingMessage => '在“信息”中发送这条消息。Omi 一收到，此屏幕就会更新。';
+  String get chatAppsWaitingMessage => '在“信息”中发送这条消息。Hollamuse 一收到，此屏幕就会更新。';
 
   @override
-  String get chatAppsShowInApp => '在 Omi 应用中显示这些聊天';
+  String get chatAppsShowInApp => '在 Hollamuse 应用中显示这些聊天';
 
   @override
   String get chatAppsCodeExpiredMessage => '获取新验证码，并从“信息”中发送。';
@@ -12781,7 +12782,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsNoMessages => '没有消息';
 
   @override
-  String get chatAppsHeroTitle => '在你常聊天的地方和 Omi 聊天';
+  String get chatAppsHeroTitle => '在你常聊天的地方和 Hollamuse 聊天';
 
   @override
   String get chatAppsEntryRowSubtitle => 'Telegram、iMessage 等';
@@ -12795,16 +12796,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsNotConnectedMessage => '此聊天应用已断开连接。';
 
   @override
-  String get chatAppsRepliesOnlyNote => 'Omi 只会回复你，绝不会先发短信。';
+  String get chatAppsRepliesOnlyNote => 'Hollamuse 只会回复你，绝不会先发短信。';
 
   @override
   String chatAppsDisconnectFooter(String app) {
-    return '断开连接会删除 Omi 为 $app 保存的历史记录。';
+    return '断开连接会删除 Hollamuse 为 $app 保存的历史记录。';
   }
 
   @override
   String chatAppsReplyThereAnytime(String app) {
-    return '随时在 $app 中给 Omi 发消息。';
+    return '随时在 $app 中给 Hollamuse 发消息。';
   }
 
   @override
@@ -12821,7 +12822,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String chatAppsChannelFooter(String app) {
-    return '你的 $app 聊天会保留在 $app 中。Omi 仍然知道你在应用内以及其他聊天应用中聊过什么。';
+    return '你的 $app 聊天会保留在 $app 中。Hollamuse 仍然知道你在应用内以及其他聊天应用中聊过什么。';
   }
 
   @override
@@ -12834,7 +12835,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsProblemUnavailable => '你的账户暂时还不能使用聊天应用。';
 
   @override
-  String get chatAppsWhatOmiDoes => 'Omi 在聊天应用中能做什么';
+  String get chatAppsWhatOmiDoes => 'Hollamuse 在聊天应用中能做什么';
 
   @override
   String get chatAppsVoiceNotes => '语音备忘';
@@ -12854,13 +12855,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsWaitingTitle => '正在等待你的短信';
 
   @override
-  String get chatAppsEntryTitle => '和 Omi 聊天';
+  String get chatAppsEntryTitle => '和 Hollamuse 聊天';
 
   @override
   String get chatAppsTelegramStepOpen => '点按下方的“打开 Telegram”';
 
   @override
-  String get chatAppsShowInAppOn => '开启：它们会在 Omi 应用中以只读聊天的形式显示。';
+  String get chatAppsShowInAppOn => '开启：它们会在 Hollamuse 应用中以只读聊天的形式显示。';
 
   @override
   String chatAppsDisconnectChannel(String app) {
@@ -12868,14 +12869,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get chatAppsTelegramStepStart => '在与 Omi 的聊天中点按“开始”';
+  String get chatAppsTelegramStepStart => '在与 Hollamuse 的聊天中点按“开始”';
 
   @override
-  String get chatAppsLocked => '需要 Omi Pro';
+  String get chatAppsLocked => '需要 Hollamuse Pro';
 
   @override
   String chatAppsIMessageBody(String code) {
-    return '你好 Omi，关联码 $code';
+    return '你好 Hollamuse，关联码 $code';
   }
 
   @override
@@ -12914,11 +12915,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String chatAppsIMessageTo(String address) {
-    return '收件人：Omi · $address';
+    return '收件人：Hollamuse · $address';
   }
 
   @override
-  String get chatAppsOmiPro => 'OMI PRO';
+  String get chatAppsOmiPro => 'Hollamuse Pro';
 
   @override
   String reviewProposalCloseTask(String task) {
@@ -13155,7 +13156,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get paywallTrialBrand => 'Omi Pro';
+  String get paywallTrialBrand => 'Hollamuse Pro';
 
   @override
   String get paywallTrialHeadline => '您的免费试用这样运作。';
@@ -13215,7 +13216,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String paywallTrialFreeDaysBody(int days) {
-    return '我们为您提供 $days 天 Omi Pro 免费试用。';
+    return '我们为您提供 $days 天 Hollamuse Pro 免费试用。';
   }
 
   @override
@@ -13230,7 +13231,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paywallTrialFeatureModels => '最新 AI 模型';
 
   @override
-  String get paywallTrialFeatureAsk => '无限 Ask Omi';
+  String get paywallTrialFeatureAsk => '无限 Ask Hollamuse';
 
   @override
   String get paywallTrialBilledMonthly => '按月计费';
@@ -13253,7 +13254,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String paywallTrialStarted(int days) {
-    return '您的 Omi Pro $days 天免费试用已开始。';
+    return '您的 Hollamuse Pro $days 天免费试用已开始。';
   }
 
   @override
@@ -13341,7 +13342,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncDetailsCopy => '复制详情以供支持团队使用';
 
   @override
-  String get chatAppsChannelPlanRequired => 'Omi Pro 套餐可用';
+  String get chatAppsChannelPlanRequired => 'Hollamuse Pro 套餐可用';
 
   @override
   String chatAppsAtCapacity(String app) {
@@ -13564,19 +13565,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connectChatGptSubtitle => '大约需要 30 秒。你在 ChatGPT 中批准后，手机和电脑上都能使用。';
 
   @override
-  String get connectChatGptStepOpen => '我们会在 ChatGPT 中打开 Omi';
+  String get connectChatGptStepOpen => '我们会在 ChatGPT 中打开 Hollamuse';
 
   @override
-  String get connectChatGptStepOpenBody => 'ChatGPT 会直接打开 Omi 应用页面。';
+  String get connectChatGptStepOpenBody => 'ChatGPT 会直接打开 Hollamuse 应用页面。';
 
   @override
-  String get connectChatGptStepApprove => '点按“连接”，然后登录 Omi';
+  String get connectChatGptStepApprove => '点按“连接”，然后登录 Hollamuse';
 
   @override
   String get connectChatGptStepApproveBody => '请使用与此处相同的账号。';
 
   @override
-  String get connectChatGptStepReturn => '返回 Omi';
+  String get connectChatGptStepReturn => '返回 Hollamuse';
 
   @override
   String get connectChatGptStepReturnBody => '我们会自动检查连接。';
@@ -13597,10 +13598,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatGptExampleMeetings => '我在昨天的会议上答应了什么？';
 
   @override
-  String get chatGptExampleTasks => '把我在 Omi 里未完成的任务整理成本周计划。';
+  String get chatGptExampleTasks => '把我在 Hollamuse 里未完成的任务整理成本周计划。';
 
   @override
-  String get chatGptExampleGoals => 'Omi 对我的目标了解多少？';
+  String get chatGptExampleGoals => 'Hollamuse 对我的目标了解多少？';
 
   @override
   String get disconnectChatGpt => '断开 ChatGPT';
@@ -13609,7 +13610,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get disconnectChatGptQuestion => '要断开 ChatGPT 吗？';
 
   @override
-  String get disconnectChatGptMessage => 'ChatGPT 将无法再读取你在 Omi 中的回忆、对话和任务。';
+  String get disconnectChatGptMessage => 'ChatGPT 将无法再读取你在 Hollamuse 中的回忆、对话和任务。';
 
   @override
   String connectAgentNamed(String name) {
@@ -13819,7 +13820,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onDeviceOptionChargingBody => '在手机充电时运行。';
 
   @override
-  String get onDeviceUpgradeBody => '升级到 Omi Pro，获得说话人分离和更高准确度';
+  String get onDeviceUpgradeBody => '升级到 Hollamuse Pro，获得说话人分离和更高准确度';
 
   @override
   String get onDeviceAtCapFooter => '无论选哪种都不会丢失内容。你可以在 设置 › 转录 中更改。';
@@ -13966,7 +13967,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onDeviceTranscribedSummarizedOnIphone => '已在本 iPhone 上转录并生成摘要';
 
   @override
-  String get onDeviceSummarizedByCloud => '由 Omi Cloud 生成摘要';
+  String get onDeviceSummarizedByCloud => '由 Hollamuse Cloud 生成摘要';
 
   @override
   String get onDeviceWhyPhoneTitle => '为什么在你的手机上处理';
@@ -13984,7 +13985,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onDeviceWhyNoSummary => '你选择将所有内容保留在本机，因此没有摘要。';
 
   @override
-  String get onDeviceWhyCloudTitle => '为什么由 Omi Cloud 生成此摘要';
+  String get onDeviceWhyCloudTitle => '为什么由 Hollamuse Cloud 生成此摘要';
 
   @override
   String get onDeviceWhyCloudIphone =>
@@ -13994,10 +13995,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onDeviceWhyCloudPhone => '这部手机无法自行生成摘要。文字记录在你的手机上生成，仅将其文本发送给 Hollamuse 生成摘要。不计入你的用量。';
 
   @override
-  String get onDeviceRedoWithCloud => '用 Omi Cloud 重新处理';
+  String get onDeviceRedoWithCloud => '用 Hollamuse Cloud 重新处理';
 
   @override
-  String get onDeviceRedoHint => '升级到 Omi Pro，获得说话人分离和更高准确度';
+  String get onDeviceRedoHint => '升级到 Hollamuse Pro，获得说话人分离和更高准确度';
 
   @override
   String get onDeviceKeepEverything => '所有内容保留在本机';
@@ -14018,7 +14019,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onDeviceSummariesOnIphone => '在本 iPhone 上';
 
   @override
-  String get onDeviceSummariesCloud => '由 Omi Cloud 生成';
+  String get onDeviceSummariesCloud => '由 Hollamuse Cloud 生成';
 
   @override
   String get onDeviceSaveLiveHours => '始终在本机转录';
@@ -14338,7 +14339,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String trialUpsellBody(int days) {
-    return 'Omi Pro 免费 $days 天。扣费前会提醒你。随时可取消。';
+    return 'Hollamuse Pro 免费 $days 天。扣费前会提醒你。随时可取消。';
   }
 
   @override
@@ -14711,7 +14712,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String chatAppsWaitingMessageIn(String app) {
-    return '在“$app”中发送这条消息。Omi 一收到，此屏幕就会更新。';
+    return '在“$app”中发送这条消息。Hollamuse 一收到，此屏幕就会更新。';
   }
 
   @override

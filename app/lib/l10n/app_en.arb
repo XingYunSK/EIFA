@@ -935,7 +935,7 @@
     "@remembering": {
         "description": "Remembering stat title"
     },
-    "unlimitedPlan": "Omi Pro",
+    "unlimitedPlan": "Hollamuse Pro",
     "@unlimitedPlan": {
         "description": "Plan name shown after a successful purchase; Omi Pro is a product name and is not translated"
     },
@@ -975,7 +975,7 @@
     "@upgrade": {
         "description": "Upgrade button"
     },
-    "upgradeToUnlimited": "Upgrade to Omi Pro",
+    "upgradeToUnlimited": "Upgrade to Hollamuse Pro",
     "@upgradeToUnlimited": {
         "description": "Message shown on locked memory items"
     },
@@ -1203,7 +1203,7 @@
             }
         }
     },
-    "authAccessMessage": "You'll need to authorize Omi to access your {appName} data. This will open your browser for authentication.",
+    "authAccessMessage": "You'll need to authorize Hollamuse to access your {appName} data. This will open your browser for authentication.",
     "@authAccessMessage": {
         "placeholders": {
             "appName": {
@@ -1423,7 +1423,7 @@
             }
         }
     },
-    "authorizeOmiForTasks": "You'll need to authorize Omi to create tasks in your {appName} account. This will open your browser for authentication.",
+    "authorizeOmiForTasks": "You'll need to authorize Hollamuse to create tasks in your {appName} account. This will open your browser for authentication.",
     "@authorizeOmiForTasks": {
         "placeholders": {
             "appName": {
@@ -1456,7 +1456,7 @@
     "bringYourOwn": "Bring your own",
     "payYourSttProvider": "Free in Hollamuse. You pay your transcription provider directly.",
     "freeMinutesMonth": "300 free minutes/month included. Unlimited with ",
-    "omiUnlimited": "Omi Unlimited",
+    "omiUnlimited": "Hollamuse Unlimited",
     "hostRequired": "Host is required",
     "validPortRequired": "Valid port is required",
     "validWebsocketUrlRequired": "Valid WebSocket URL is required (wss://)",
@@ -1739,7 +1739,7 @@
     "@tryAgain": {
         "description": "Button text to retry an action"
     },
-    "connectOmiOmiGlass": "Connect Hollamuse / OmiGlass",
+    "connectOmiOmiGlass": "Connect Hollamuse / OpenGlass",
     "@connectOmiOmiGlass": {
         "description": "Button text to connect specific device models"
     },
@@ -1806,7 +1806,7 @@
     "@microphonePermission": {
         "description": "Title for microphone permission section"
     },
-    "permissionGrantedNow": "Permission granted! Now:\n\nOpen the Omi app on your watch and tap \"Continue\" below",
+    "permissionGrantedNow": "Permission granted! Now:\n\nOpen the Hollamuse app on your watch and tap \"Continue\" below",
     "@permissionGrantedNow": {
         "description": "Instructions after permission is granted"
     },
@@ -1822,7 +1822,7 @@
     "@needHelp": {
         "description": "Link to help dialog"
     },
-    "troubleshootingSteps": "Troubleshooting:\n\n1. Ensure Omi is installed on your watch\n2. Open the Omi app on your watch\n3. Look for the permission popup\n4. Tap \"Allow\" when prompted\n5. App on your watch will close - reopen it\n6. Come back and tap \"Continue\" on your iPhone",
+    "troubleshootingSteps": "Troubleshooting:\n\n1. Ensure Hollamuse is installed on your watch\n2. Open the Hollamuse app on your watch\n3. Look for the permission popup\n4. Tap \"Allow\" when prompted\n5. App on your watch will close - reopen it\n6. Come back and tap \"Continue\" on your iPhone",
     "@troubleshootingSteps": {
         "description": "Troubleshooting instructions for watch setup"
     },
@@ -3177,7 +3177,7 @@
     "@makeMyAppPublic": {
         "description": "Checkbox label for making app publicly available"
     },
-    "submitAppTermsAgreement": "By submitting this app, I agree to the Omi AI Terms of Service and Privacy Policy",
+    "submitAppTermsAgreement": "By submitting this app, I agree to the Hollamuse AI Terms of Service and Privacy Policy",
     "@submitAppTermsAgreement": {
         "description": "Terms and conditions agreement checkbox text"
     },
@@ -3233,7 +3233,7 @@
     "@dataAccessNotice": {
         "description": "Dialog title warning about app data access"
     },
-    "dataAccessWarning": "This app will access your data. Omi AI is not responsible for how your data is used, modified, or deleted by this app",
+    "dataAccessWarning": "This app will access your data. Hollamuse AI is not responsible for how your data is used, modified, or deleted by this app",
     "@dataAccessWarning": {
         "description": "Warning message about app data access in confirmation dialog"
     },
@@ -3693,7 +3693,7 @@
     "@pro": {
         "description": "Badge label for pro/unlimited users"
     },
-    "upgradeToPro": "Upgrade to Omi Pro",
+    "upgradeToPro": "Upgrade to Hollamuse Pro",
     "@upgradeToPro": {
         "description": "Subscription banner button text"
     },
@@ -4295,7 +4295,7 @@
     "@holdOnPreparingForm": {
         "description": "Loading message while preparing form"
     },
-    "bySubmittingYouAgreeToOmi": "By submitting, you agree to Omi ",
+    "bySubmittingYouAgreeToOmi": "By submitting, you agree to Hollamuse ",
     "@bySubmittingYouAgreeToOmi": {
         "description": "Text before Terms & Privacy Policy link"
     },
@@ -4503,7 +4503,7 @@
     "@issueActivatingApp": {
         "description": "Dialog description for activation error"
     },
-    "dataAccessNoticeDescription": "This app will access your data. Omi AI is not responsible for how your data is used, modified, or deleted by this app",
+    "dataAccessNoticeDescription": "This app will access your data. Hollamuse AI is not responsible for how your data is used, modified, or deleted by this app",
     "@dataAccessNoticeDescription": {
         "description": "Description for data access notice dialog"
     },
@@ -4974,7 +4974,7 @@
             }
         }
     },
-    "omiTraining": "Omi Training",
+    "omiTraining": "Hollamuse Training",
     "@omiTraining": {
         "description": "Title for the Omi Training page/section"
     },
@@ -4982,7 +4982,7 @@
     "@trainingDataProgram": {
         "description": "Label for training data program"
     },
-    "getOmiUnlimitedFree": "Get Omi Pro for free by contributing your data to train AI models.",
+    "getOmiUnlimitedFree": "Get Hollamuse Pro for free by contributing your data to train AI models.",
     "@getOmiUnlimitedFree": {
         "description": "Description for getting Omi Pro free by contributing data"
     },
@@ -4990,7 +4990,7 @@
     "@trainingDataBullets": {
         "description": "Bullet points explaining training data program benefits"
     },
-    "learnMoreAtOmiTraining": "Learn more at omi.me/training",
+    "learnMoreAtOmiTraining": "Learn more at hollamuse.com",
     "@learnMoreAtOmiTraining": {
         "description": "Link text to learn more about training"
     },
@@ -5911,19 +5911,19 @@
     "@checkingAppleWatch": {
         "description": "Loading text while checking Apple Watch status"
     },
-    "installOmiOnAppleWatch": "Install Omi on your\nApple Watch",
+    "installOmiOnAppleWatch": "Install Hollamuse on your\nApple Watch",
     "@installOmiOnAppleWatch": {
         "description": "Title prompting user to install Omi on Apple Watch"
     },
-    "installOmiOnAppleWatchDescription": "To use your Apple Watch with Omi, you need to install the Omi app on your watch first.",
+    "installOmiOnAppleWatchDescription": "To use your Apple Watch with Hollamuse, you need to install the Hollamuse app on your watch first.",
     "@installOmiOnAppleWatchDescription": {
         "description": "Description explaining need to install Omi app on watch"
     },
-    "openOmiOnAppleWatch": "Open Omi on your\nApple Watch",
+    "openOmiOnAppleWatch": "Open Hollamuse on your\nApple Watch",
     "@openOmiOnAppleWatch": {
         "description": "Title prompting user to open Omi on Apple Watch"
     },
-    "openOmiOnAppleWatchDescription": "The Omi app is installed on your Apple Watch. Open it and tap Start to begin.",
+    "openOmiOnAppleWatchDescription": "The Hollamuse app is installed on your Apple Watch. Open it and tap Start to begin.",
     "@openOmiOnAppleWatchDescription": {
         "description": "Description explaining Omi is installed and user should open it"
     },
@@ -5935,7 +5935,7 @@
     "@iveInstalledAndOpenedTheApp": {
         "description": "Button text confirming user has installed and opened the app"
     },
-    "unableToOpenWatchApp": "Unable to open Apple Watch app. Please manually open the Watch app on your Apple Watch and install Omi from the \"Available Apps\" section.",
+    "unableToOpenWatchApp": "Unable to open Apple Watch app. Please manually open the Watch app on your Apple Watch and install Hollamuse from the \"Available Apps\" section.",
     "@unableToOpenWatchApp": {
         "description": "Error message when Watch app cannot be opened automatically"
     },
@@ -5943,7 +5943,7 @@
     "@appleWatchConnectedSuccessfully": {
         "description": "Success message when Apple Watch connects"
     },
-    "appleWatchNotReachable": "Apple Watch still not reachable. Please make sure the Omi app is open on your watch.",
+    "appleWatchNotReachable": "Apple Watch still not reachable. Please make sure the Hollamuse app is open on your watch.",
     "@appleWatchNotReachable": {
         "description": "Error message when Apple Watch is not reachable"
     },
@@ -6057,7 +6057,7 @@
     "@noSummary": {
         "description": "Message when no summary is available"
     },
-    "updateOmiFirmware": "Update Omi firmware",
+    "updateOmiFirmware": "Update Hollamuse firmware",
     "@updateOmiFirmware": {
         "description": "Button text to update Omi device firmware"
     },
@@ -7104,7 +7104,7 @@
     "@batteryUsageHigher": {
         "description": "Warning about battery usage"
     },
-    "considerOmiCloud": "Consider using Omi Cloud for better performance.",
+    "considerOmiCloud": "Consider using Hollamuse Cloud for better performance.",
     "@considerOmiCloud": {
         "description": "Suggestion to use cloud transcription"
     },
@@ -8129,7 +8129,7 @@
     "@firmwareUpdateAvailable": {
         "description": "Title for firmware update available dialog"
     },
-    "firmwareUpdateAvailableDescription": "A new firmware update ({version}) is available for your Omi device. Would you like to update now?",
+    "firmwareUpdateAvailableDescription": "A new firmware update ({version}) is available for your Hollamuse device. Would you like to update now?",
     "@firmwareUpdateAvailableDescription": {
         "description": "Description for firmware update dialog with version parameter",
         "placeholders": {
@@ -9426,7 +9426,7 @@
     "pairNewDevice": "Pair new device",
     "dontSeeYourDevice": "Don't see your device?",
     "reportAnIssue": "Report an Issue",
-    "pairingTitleOmi": "Turn On Omi",
+    "pairingTitleOmi": "Turn On Hollamuse",
     "@pairingTitleOmi": {
         "description": "Pairing title for Omi device"
     },
@@ -9434,7 +9434,7 @@
     "@pairingDescOmi": {
         "description": "Pairing description for Omi device"
     },
-    "pairingTitleOmiDevkit": "Put Omi DevKit in Pairing Mode",
+    "pairingTitleOmiDevkit": "Put Hollamuse DevKit in Pairing Mode",
     "@pairingTitleOmiDevkit": {
         "description": "Pairing title for Omi DevKit"
     },
@@ -9442,7 +9442,7 @@
     "@pairingDescOmiDevkit": {
         "description": "Pairing description for Omi DevKit"
     },
-    "pairingTitleOmiGlass": "Turn On Omi Glass",
+    "pairingTitleOmiGlass": "Turn On OpenGlass",
     "@pairingTitleOmiGlass": {
         "description": "Pairing title for Omi Glass"
     },
@@ -9494,7 +9494,7 @@
     "@pairingTitleAppleWatch": {
         "description": "Pairing title for Apple Watch"
     },
-    "pairingDescAppleWatch": "Install and open the Omi app on your Apple Watch, then tap Connect in the app.",
+    "pairingDescAppleWatch": "Install and open the Hollamuse app on your Apple Watch, then tap Connect in the app.",
     "@pairingDescAppleWatch": {
         "description": "Pairing description for Apple Watch"
     },
@@ -9747,7 +9747,7 @@
     "@showTasksOnHomepage": {
         "description": "Description for show tasks toggle in developer settings"
     },
-    "phoneCallsUnlimitedOnly": "Phone Calls via Omi",
+    "phoneCallsUnlimitedOnly": "Phone Calls via Hollamuse",
     "@phoneCallsUnlimitedOnly": {
         "description": "Title for the phone calls upsell sheet shown to non-unlimited users"
     },
@@ -11545,7 +11545,7 @@
     "@downgradeToFreemiumAction": {
         "description": "Button that moves the user from a paid plan to the free tier"
     },
-    "getFreeUnlimitedAccess": "Get Omi Pro Free",
+    "getFreeUnlimitedAccess": "Get Hollamuse Pro Free",
     "@getFreeUnlimitedAccess": {
         "description": "Title of the training-data opt-in card offering free Omi Pro"
     },
@@ -12364,7 +12364,7 @@
     "flashCustomFirmware": "Flash Custom Firmware",
     "flashCustomFirmwareDescription": "Flash custom firmware builds",
     "selectFirmwareZip": "Select firmware ZIP file",
-    "customFirmwareWarning": "Flashing custom firmware can brick your device. Make sure this is a valid Omi firmware build. Do not disconnect during the update.",
+    "customFirmwareWarning": "Flashing custom firmware can brick your device. Make sure this is a valid Hollamuse firmware build. Do not disconnect during the update.",
     "firmwareFlashed": "Firmware flashed",
     "deviceWillRestart": "Your device will restart.",
     "exportFailedTryAgain": "Export failed. Please try again.",
@@ -12463,7 +12463,7 @@
             }
         }
     },
-    "updateOmiGlassFirmware": "Update OmiGlass Firmware",
+    "updateOmiGlassFirmware": "Update OpenGlass Firmware",
     "@updateOmiGlassFirmware": {
         "description": "Card on the capture screen opening the OmiGlass update"
     },
@@ -12624,7 +12624,7 @@
             }
         }
     },
-    "appDataAccessMessage": "{appName} will receive your conversations, memories and recordings on its developer's server. Omi isn't responsible for how that data is used there.",
+    "appDataAccessMessage": "{appName} will receive your conversations, memories and recordings on its developer's server. Hollamuse isn't responsible for how that data is used there.",
     "@appDataAccessMessage": {
         "description": "Body of the consent dialog before enabling an app that works outside Omi: what leaves Omi and where it goes",
         "placeholders": {
@@ -15330,7 +15330,7 @@
     "@chatAppsMessage": {
         "description": "Noun used in the copy confirmation, e.g. 'Message copied'"
     },
-    "chatAppsReadOnlyBanner": "Read-only. Reply to Omi in {app}.",
+    "chatAppsReadOnlyBanner": "Read-only. Reply to Hollamuse in {app}.",
     "chatAppsWaitlistConfirmed": "Thanks. WhatsApp will show up here when it's ready.",
     "chatAppsUseTelegramForNow": "Use Telegram for Now",
     "@chatAppsProblemFailed": {
@@ -15369,19 +15369,19 @@
     "@chatAppsNotifyMe": {
         "description": "Button/chip: ask to be told when WhatsApp is available"
     },
-    "chatAppsConnectTelegramMessage": "Omi will open Telegram with a private link that's only for you.",
+    "chatAppsConnectTelegramMessage": "Hollamuse will open Telegram with a private link that's only for you.",
     "chatAppsOpenMessages": "Open Messages",
     "chatAppsDisconnectTitle": "Disconnect {app}?",
     "@chatAppsRefreshFailed": {
         "description": "Notice when a refresh failed but earlier data is still shown"
     },
     "chatAppsPrivateMemoriesSubtitle": "Health, money, and anything you marked private stay out of chat apps.",
-    "chatAppsConnectIMessageMessage": "Send Omi one message from the number you want to use. The code in it links that number to your account.",
-    "chatAppsWhatsAppMessage": "We're working on bringing Omi to WhatsApp. It will show up here when it's ready.",
+    "chatAppsConnectIMessageMessage": "Send Hollamuse one message from the number you want to use. The code in it links that number to your account.",
+    "chatAppsWhatsAppMessage": "We're working on bringing Hollamuse to WhatsApp. It will show up here when it's ready.",
     "@chatAppsHeroMessage": {
         "description": "Description under the Chat apps heading"
     },
-    "chatAppsNoChatsMessage": "Chats you have with Omi in {app} show up here.",
+    "chatAppsNoChatsMessage": "Chats you have with Hollamuse in {app} show up here.",
     "@chatAppsWhatsAppMessage": {
         "description": "Description on the WhatsApp sheet"
     },
@@ -15395,7 +15395,7 @@
     "@chatAppsIMessageSubtitle": {
         "description": "iMessage row subtitle before connecting"
     },
-    "chatAppsDisconnectMessage": "Omi will stop replying in {app} and delete the chat history it keeps for it. Messages already in {app} stay there.",
+    "chatAppsDisconnectMessage": "Hollamuse will stop replying in {app} and delete the chat history it keeps for it. Messages already in {app} stay there.",
     "chatAppsReadOnlyFooter": "These chats are read-only here. Reply in {app}.",
     "@chatAppsWhatsAppTitle": {
         "description": "Heading of the WhatsApp sheet"
@@ -15403,7 +15403,7 @@
     "@chatAppsProblemUnavailable": {
         "description": "Error when the server refuses to start linking"
     },
-    "chatAppsAddToContacts": "Add Omi to Contacts",
+    "chatAppsAddToContacts": "Add Hollamuse to Contacts",
     "@chatAppsWaitlistConfirmed": {
         "description": "Confirmation after tapping Notify Me"
     },
@@ -15422,7 +15422,7 @@
     "@chatAppsGetNewCode": {
         "description": "Button to create a new one-time code"
     },
-    "chatAppsProPerkContext": "Omi remembers context across every app",
+    "chatAppsProPerkContext": "Hollamuse remembers context across every app",
     "@chatAppsWaitingTitle": {
         "description": "Heading while waiting for the person's text to arrive"
     },
@@ -15511,7 +15511,7 @@
         "description": "Description while waiting"
     },
     "chatAppsLoadFailedTitle": "Couldn't load chat apps",
-    "chatAppsInsights": "Insights from Omi",
+    "chatAppsInsights": "Insights from Hollamuse",
     "@chatAppsIsConnected": {
         "description": "Success banner title after linking; app is Telegram or iMessage",
         "placeholders": {
@@ -15537,9 +15537,9 @@
     "@chatAppsMoreComing": {
         "description": "Footnote under the list of chat apps"
     },
-    "chatAppsProPerkText": "Text Omi from Telegram and iMessage",
-    "chatAppsVoiceNotesSubtitle": "Send a voice note and Omi will answer it.",
-    "chatAppsPartOfPro": "Chat apps are part of Omi Pro",
+    "chatAppsProPerkText": "Text Hollamuse from Telegram and iMessage",
+    "chatAppsVoiceNotesSubtitle": "Send a voice note and Hollamuse will answer it.",
+    "chatAppsPartOfPro": "Chat apps are part of Hollamuse Pro",
     "chatAppsMessagesApp": "Messages",
     "@chatAppsShowInApp": {
         "description": "Switch title"
@@ -15548,7 +15548,7 @@
     "@chatAppsPrivateMemories": {
         "description": "Setting title"
     },
-    "chatAppsHeroMessage": "Ask about your day, save memories, and manage tasks from Telegram or iMessage. Your chats stay in the app you use, and Omi remembers what you talked about everywhere.",
+    "chatAppsHeroMessage": "Ask about your day, save memories, and manage tasks from Telegram or iMessage. Your chats stay in the app you use, and Hollamuse remembers what you talked about everywhere.",
     "@chatAppsProblemRateLimited": {
         "description": "Error when the person tried too often"
     },
@@ -15556,16 +15556,16 @@
     "chatAppsChannelsTitle": "Chat apps",
     "chatAppsDoesAnswer": "Answers questions about your conversations and memories",
     "chatAppsChannelChats": "{app} chats",
-    "chatAppsIncludedWithPro": "INCLUDED WITH OMI PRO",
+    "chatAppsIncludedWithPro": "INCLUDED WITH Hollamuse Pro",
     "chatAppsLink": "Link",
     "@chatAppsDoesSave": {
         "description": "Capability bullet"
     },
     "chatAppsNeverMessagesOthers": "Never messages other people for you",
     "chatAppsNotConnectedTitle": "Not connected",
-    "chatAppsTelegramPrivacyNote": "Your chats with Omi are also stored by Telegram. Omi only answers you, never other people, and you can disconnect anytime.",
+    "chatAppsTelegramPrivacyNote": "Your chats with Hollamuse are also stored by Telegram. Hollamuse only answers you, never other people, and you can disconnect anytime.",
     "chatAppsProblemOffline": "You're offline. Check your connection and try again.",
-    "chatAppsIMessageSubtitle": "Text Omi from your phone number",
+    "chatAppsIMessageSubtitle": "Text Hollamuse from your phone number",
     "@chatAppsReadOnlyFooter": {
         "description": "Footer under the chat list",
         "placeholders": {
@@ -15589,7 +15589,7 @@
     },
     "chatAppsPrivateMemories": "Keep private memories in the app",
     "chatAppsConnectTelegramTitle": "Connect Telegram",
-    "chatAppsInsightsSubtitle": "Let Omi send you a recap or an insight here.",
+    "chatAppsInsightsSubtitle": "Let Hollamuse send you a recap or an insight here.",
     "@chatAppsViewChats": {
         "description": "Row that opens the list of this chat app's chats"
     },
@@ -15603,7 +15603,7 @@
         }
     },
     "chatAppsTelegramWaiting": "Waiting for you to tap Start in Telegram…",
-    "chatAppsEntrySubtitle": "Talk to Omi from the apps you already use every day.",
+    "chatAppsEntrySubtitle": "Talk to Hollamuse from the apps you already use every day.",
     "chatAppsConnectedAs": "Connected as {handle}",
     "chatAppsProPerkSave": "Save memories and manage tasks right from the chat",
     "@chatAppsOpenApp": {
@@ -15615,9 +15615,9 @@
             }
         }
     },
-    "chatAppsConnectIMessageTitle": "Text Omi to connect",
-    "chatAppsWaitingMessage": "Send the message in Messages. This screen updates as soon as Omi gets it.",
-    "chatAppsShowInApp": "Show these chats in the Omi app",
+    "chatAppsConnectIMessageTitle": "Text Hollamuse to connect",
+    "chatAppsWaitingMessage": "Send the message in Messages. This screen updates as soon as Hollamuse gets it.",
+    "chatAppsShowInApp": "Show these chats in the Hollamuse app",
     "@chatAppsDisconnectTitle": {
         "description": "Confirmation dialog title",
         "placeholders": {
@@ -15632,7 +15632,7 @@
         "description": "Shown before a Copy link button on the Telegram connect sheet"
     },
     "chatAppsNoMessages": "No messages",
-    "chatAppsHeroTitle": "Chat with Omi where you already chat",
+    "chatAppsHeroTitle": "Chat with Hollamuse where you already chat",
     "@chatAppsCodeExpiredTitle": {
         "description": "Heading when the one-time code expired"
     },
@@ -15651,15 +15651,15 @@
     },
     "chatAppsCodeExpiresIn": "Code expires in {time}",
     "chatAppsNotConnectedMessage": "This chat app was disconnected.",
-    "chatAppsRepliesOnlyNote": "Omi only replies to you. It never texts first.",
+    "chatAppsRepliesOnlyNote": "Hollamuse only replies to you. It never texts first.",
     "@chatAppsCodeNote": {
         "description": "Note about the one-time code"
     },
     "@chatAppsNeverMessagesOthers": {
         "description": "Capability bullet with a cross: something Omi never does"
     },
-    "chatAppsDisconnectFooter": "Disconnecting deletes the history Omi keeps for {app}.",
-    "chatAppsReplyThereAnytime": "Message Omi in {app} anytime.",
+    "chatAppsDisconnectFooter": "Disconnecting deletes the history Hollamuse keeps for {app}.",
+    "chatAppsReplyThereAnytime": "Message Hollamuse in {app} anytime.",
     "@chatAppsLocked": {
         "description": "Accessibility label for the lock icon on a chat app row for free users"
     },
@@ -15685,7 +15685,7 @@
     "@chatAppsProPerkText": {
         "description": "Pro benefit bullet"
     },
-    "chatAppsChannelFooter": "Your {app} chats stay in {app}. Omi still knows what you talked about in the app and your other chat apps.",
+    "chatAppsChannelFooter": "Your {app} chats stay in {app}. Hollamuse still knows what you talked about in the app and your other chat apps.",
     "chatAppsWhatsAppTitle": "WhatsApp is coming",
     "@chatAppsTryRemind": {
         "description": "Example request to send Omi"
@@ -15713,7 +15713,7 @@
     "@chatAppsConnectIMessageMessage": {
         "description": "Description on the iMessage connect sheet"
     },
-    "chatAppsWhatOmiDoes": "What Omi does in chat apps",
+    "chatAppsWhatOmiDoes": "What Hollamuse does in chat apps",
     "@chatAppsContactsApp": {
         "description": "Name of the system Contacts app"
     },
@@ -15767,7 +15767,7 @@
         "description": "Title of a tip"
     },
     "chatAppsWaitingTitle": "Waiting for your text",
-    "chatAppsEntryTitle": "Chat with Omi",
+    "chatAppsEntryTitle": "Chat with Hollamuse",
     "@chatAppsProPerkContext": {
         "description": "Pro benefit bullet"
     },
@@ -15784,7 +15784,7 @@
     "@chatAppsShowInAppOn": {
         "description": "Switch subtitle when on"
     },
-    "chatAppsShowInAppOn": "On: they appear in the Omi app as read-only chats.",
+    "chatAppsShowInAppOn": "On: they appear in the Hollamuse app as read-only chats.",
     "chatAppsDisconnectChannel": "Disconnect {app}",
     "@chatAppsInsightsSubtitle": {
         "description": "Setting subtitle"
@@ -15792,9 +15792,9 @@
     "@chatAppsDoesAnswer": {
         "description": "Capability bullet"
     },
-    "chatAppsTelegramStepStart": "Tap Start in your chat with Omi",
-    "chatAppsLocked": "Requires Omi Pro",
-    "chatAppsIMessageBody": "Hi Omi, link code {code}",
+    "chatAppsTelegramStepStart": "Tap Start in your chat with Hollamuse",
+    "chatAppsLocked": "Requires Hollamuse Pro",
+    "chatAppsIMessageBody": "Hi Hollamuse, link code {code}",
     "@chatAppsChatIn": {
         "description": "Fallback title for an untitled chat",
         "placeholders": {
@@ -15859,11 +15859,11 @@
         "description": "Heading of the Telegram connect sheet"
     },
     "chatAppsLinkExpired": "That link expired. Tap Open Telegram for a new one.",
-    "chatAppsIMessageTo": "To: Omi · {address}",
+    "chatAppsIMessageTo": "To: Hollamuse · {address}",
     "@chatAppsIncludedWithPro": {
         "description": "Small all-caps tag: chat apps come with the Omi Pro plan"
     },
-    "chatAppsOmiPro": "OMI PRO",
+    "chatAppsOmiPro": "Hollamuse Pro",
     "reviewProposalCloseTask": "Mark “{task}” as done?",
     "@reviewProposalCloseTask": {
         "description": "Dream suggestion card: mark an open task as done",
@@ -16012,9 +16012,9 @@
     "firstCaptureResult": "Your first conversation",
     "firstCaptureEmpty": "I didn't catch enough speech, try again with a few sentences",
     "watchCaptureTitle": "Record from your Apple Watch",
-    "watchCaptureOpen": "Open Omi on your Apple Watch.",
+    "watchCaptureOpen": "Open Hollamuse on your Apple Watch.",
     "watchCaptureRecord": "Tap Record. Allow microphone access if asked.",
-    "watchCaptureSync": "Your recording syncs to Omi on this phone.",
+    "watchCaptureSync": "Your recording syncs to Hollamuse on this phone.",
     "pairingBluetoothOff": "Turn on Bluetooth on your phone, then try again.",
     "pairingBluetoothPermission": "Allow Bluetooth access for Hollamuse in Settings, then try again.",
     "pairingNearbyPermission": "Allow Nearby devices access for Hollamuse in Settings, then try again.",
@@ -16022,9 +16022,9 @@
     "pairingNotFoundOrDropped": "Couldn't reach your Hollamuse. Make sure it's charged, close to your phone, and its light is blinking, then try again.",
     "pairingBondRecovery": "Forget Hollamuse in your phone’s Bluetooth settings, then try pairing again.",
     "pairingHowTo": "How to pair",
-    "firstCaptureWatchInstructions": "Open Omi on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Omi on this phone.",
-    "firstCaptureWatchInstall": "In the Watch app on your iPhone, install Omi on your Apple Watch. Then open Omi on your watch and tap Record.",
-    "firstCaptureWatchPair": "Pair your Apple Watch with this iPhone using the Watch app, then install and open Omi on your watch.",
+    "firstCaptureWatchInstructions": "Open Hollamuse on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Hollamuse on this phone.",
+    "firstCaptureWatchInstall": "In the Watch app on your iPhone, install Hollamuse on your Apple Watch. Then open Hollamuse on your watch and tap Record.",
+    "firstCaptureWatchPair": "Pair your Apple Watch with this iPhone using the Watch app, then install and open Hollamuse on your watch.",
     "firstCaptureUnavailable": "Recording could not start. Check microphone access and your connection, then try again.",
     "firstCaptureDelayed": "Your recording is taking longer to process. You can check your conversations on Home or try again.",
     "firstCaptureEmptyTitle": "Let's try that again",
@@ -16064,7 +16064,7 @@
             }
         }
     },
-    "paywallTrialBrand": "Omi Pro",
+    "paywallTrialBrand": "Hollamuse Pro",
     "@paywallTrialBrand": {
         "description": "Paywall header: plan name"
     },
@@ -16145,7 +16145,7 @@
             }
         }
     },
-    "paywallTrialFreeDaysBody": "{days} days of Omi Pro, on us.",
+    "paywallTrialFreeDaysBody": "{days} days of Hollamuse Pro, on us.",
     "@paywallTrialFreeDaysBody": {
         "description": "Paywall timeline row body",
         "placeholders": {
@@ -16171,7 +16171,7 @@
     "@paywallTrialFeatureModels": {
         "description": "Paywall feature row"
     },
-    "paywallTrialFeatureAsk": "Unlimited Ask Omi",
+    "paywallTrialFeatureAsk": "Unlimited Ask Hollamuse",
     "@paywallTrialFeatureAsk": {
         "description": "Paywall feature row"
     },
@@ -16205,7 +16205,7 @@
     "@paywallTrialCancelNote": {
         "description": "Paywall footnote"
     },
-    "paywallTrialStarted": "Your {days}-day free trial of Omi Pro has started.",
+    "paywallTrialStarted": "Your {days}-day free trial of Hollamuse Pro has started.",
     "@paywallTrialStarted": {
         "description": "Toast after a trial checkout completes; days is the trial length",
         "placeholders": {
@@ -16349,7 +16349,7 @@
     "@syncDetailsCopy": {
         "description": "Sync details button that copies the diagnostics text to the clipboard."
     },
-    "chatAppsChannelPlanRequired": "Available on Omi Pro",
+    "chatAppsChannelPlanRequired": "Available on Hollamuse Pro",
     "@chatAppsChannelPlanRequired": {
         "description": "Chat apps row subtitle when the channel (iMessage) needs the Omi Pro plan; the plan name is not translated"
     },
@@ -16644,15 +16644,15 @@
     "@connectChatGptSubtitle": {
         "description": "Subtitle of the Connect ChatGPT sheet"
     },
-    "connectChatGptStepOpen": "We open Omi in ChatGPT",
+    "connectChatGptStepOpen": "We open Hollamuse in ChatGPT",
     "@connectChatGptStepOpen": {
         "description": "Step 1 title in the Connect ChatGPT sheet"
     },
-    "connectChatGptStepOpenBody": "ChatGPT opens straight to the Omi app page.",
+    "connectChatGptStepOpenBody": "ChatGPT opens straight to the Hollamuse app page.",
     "@connectChatGptStepOpenBody": {
         "description": "Step 1 detail in the Connect ChatGPT sheet"
     },
-    "connectChatGptStepApprove": "Tap Connect, then sign in to Omi",
+    "connectChatGptStepApprove": "Tap Connect, then sign in to Hollamuse",
     "@connectChatGptStepApprove": {
         "description": "Step 2 title in the Connect ChatGPT sheet"
     },
@@ -16660,7 +16660,7 @@
     "@connectChatGptStepApproveBody": {
         "description": "Step 2 detail in the Connect ChatGPT sheet"
     },
-    "connectChatGptStepReturn": "Come back to Omi",
+    "connectChatGptStepReturn": "Come back to Hollamuse",
     "@connectChatGptStepReturn": {
         "description": "Step 3 title in the Connect ChatGPT sheet"
     },
@@ -16688,11 +16688,11 @@
     "@chatGptExampleMeetings": {
         "description": "Example question a person can ask ChatGPT about their Omi data"
     },
-    "chatGptExampleTasks": "Turn my open Omi tasks into a plan for this week.",
+    "chatGptExampleTasks": "Turn my open Hollamuse tasks into a plan for this week.",
     "@chatGptExampleTasks": {
         "description": "Example question a person can ask ChatGPT about their Omi data"
     },
-    "chatGptExampleGoals": "What does Omi know about my goals?",
+    "chatGptExampleGoals": "What does Hollamuse know about my goals?",
     "@chatGptExampleGoals": {
         "description": "Example question a person can ask ChatGPT about their Omi data"
     },
@@ -16704,7 +16704,7 @@
     "@disconnectChatGptQuestion": {
         "description": "Confirm dialog title before removing ChatGPT's access"
     },
-    "disconnectChatGptMessage": "ChatGPT will no longer be able to read your Omi memories, conversations, or tasks.",
+    "disconnectChatGptMessage": "ChatGPT will no longer be able to read your Hollamuse memories, conversations, or tasks.",
     "@disconnectChatGptMessage": {
         "description": "Confirm dialog message before removing ChatGPT's access"
     },
@@ -17012,7 +17012,7 @@
     "@onDeviceOptionChargingBody": {
         "description": "Explains the on-phone transcription option that runs while the phone charges"
     },
-    "onDeviceUpgradeBody": "Upgrade to Omi Pro for speaker separation and higher accuracy",
+    "onDeviceUpgradeBody": "Upgrade to Hollamuse Pro for speaker separation and higher accuracy",
     "@onDeviceUpgradeBody": {
         "description": "Explains what upgrading the plan gives"
     },
@@ -17232,7 +17232,7 @@
     "@onDeviceTranscribedSummarizedOnIphone": {
         "description": "Provenance label: transcript and summary were made on the iPhone"
     },
-    "onDeviceSummarizedByCloud": "Summarized by Omi Cloud",
+    "onDeviceSummarizedByCloud": "Summarized by Hollamuse Cloud",
     "@onDeviceSummarizedByCloud": {
         "description": "Provenance label: the summary was written by Omi's cloud service"
     },
@@ -17256,7 +17256,7 @@
     "@onDeviceWhyNoSummary": {
         "description": "Explanation: no summary because the user keeps everything local"
     },
-    "onDeviceWhyCloudTitle": "Why Omi Cloud wrote this summary",
+    "onDeviceWhyCloudTitle": "Why Hollamuse Cloud wrote this summary",
     "@onDeviceWhyCloudTitle": {
         "description": "Heading of an explanation box"
     },
@@ -17268,11 +17268,11 @@
     "@onDeviceWhyCloudPhone": {
         "description": "Why a summary used the cloud on a phone that cannot summarize on device; it does not count toward usage"
     },
-    "onDeviceRedoWithCloud": "Redo with Omi Cloud",
+    "onDeviceRedoWithCloud": "Redo with Hollamuse Cloud",
     "@onDeviceRedoWithCloud": {
         "description": "Button: transcribe and summarize this conversation again in Omi's cloud"
     },
-    "onDeviceRedoHint": "Upgrade to Omi Pro for speaker separation and higher accuracy",
+    "onDeviceRedoHint": "Upgrade to Hollamuse Pro for speaker separation and higher accuracy",
     "@onDeviceRedoHint": {
         "description": "Hint under the Redo with Omi Cloud button"
     },
@@ -17300,7 +17300,7 @@
     "@onDeviceSummariesOnIphone": {
         "description": "Value: summaries are made on the iPhone"
     },
-    "onDeviceSummariesCloud": "By Omi Cloud",
+    "onDeviceSummariesCloud": "By Hollamuse Cloud",
     "@onDeviceSummariesCloud": {
         "description": "Value: summaries are made by Omi's cloud"
     },
@@ -17772,7 +17772,7 @@
             }
         }
     },
-    "trialUpsellBody": "{days} days of Omi Pro, on us. We'll remind you before anything is charged. Cancel anytime.",
+    "trialUpsellBody": "{days} days of Hollamuse Pro, on us. We'll remind you before anything is charged. Cancel anytime.",
     "@trialUpsellBody": {
         "description": "Pocket onboarding arm: trialUpsellBody",
         "placeholders": {
@@ -18263,7 +18263,7 @@
             }
         }
     },
-    "chatAppsWaitingMessageIn": "Send the message in {app}. This screen updates as soon as Omi gets it.",
+    "chatAppsWaitingMessageIn": "Send the message in {app}. This screen updates as soon as Hollamuse gets it.",
     "@chatAppsWaitingMessageIn": {
         "description": "Waiting step after opening a chat app with the link code. app is a brand name such as WhatsApp.",
         "placeholders": {

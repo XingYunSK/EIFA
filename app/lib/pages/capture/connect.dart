@@ -1,3 +1,4 @@
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:flutter/material.dart';
 
@@ -17,11 +18,11 @@ import 'package:omi/widgets/connection_guide_sheet.dart';
 import 'package:omi/widgets/device_widget.dart';
 import 'package:omi/widgets/scanning_ripple.dart';
 
-final _omiStoreUrl = Uri.parse('https://www.omi.me/?_ref=omi_connect_device');
+final _deviceStoreUrl = Uri.parse(AppBrand.deviceStoreUrl);
 
-Future<void> openOmiStore({Future<bool> Function(Uri)? launcher}) async {
+Future<void> openHollamuseStore({Future<bool> Function(Uri)? launcher}) async {
   PlatformManager.instance.analytics.getOmiDeviceClicked();
-  await (launcher ?? (url) => launchUrl(url, mode: LaunchMode.externalApplication))(_omiStoreUrl);
+  await (launcher ?? (url) => launchUrl(url, mode: LaunchMode.externalApplication))(_deviceStoreUrl);
 }
 
 class ConnectDevicePage extends StatefulWidget {
@@ -120,7 +121,7 @@ class _ConnectDevicePageState extends State<ConnectDevicePage> {
                       fontWeight: FontWeight.w600, fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily),
                   key: const Key('get_omi_device_button'),
                   label: context.l10n.getOmiDevice,
-                  onPressed: openOmiStore,
+                  onPressed: openHollamuseStore,
                 ),
                 OmiButton(
                   variant: OmiButtonVariant.tertiary,

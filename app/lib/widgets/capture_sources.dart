@@ -52,7 +52,7 @@ abstract final class CaptureSources {
       case 'fieldy':
         return 'Fieldy';
       case 'openglass':
-        return 'OmiGlass';
+        return 'OpenGlass';
       case 'rayban_meta':
         return 'Ray-Ban Meta';
       case 'friend':

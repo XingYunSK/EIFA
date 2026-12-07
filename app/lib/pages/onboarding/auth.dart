@@ -145,32 +145,32 @@ class _AuthComponentState extends State<AuthComponent> {
 
               const SizedBox(height: 24),
 
-              // Privacy policy text (same as welcome page)
-              RichText(
-                textAlign: TextAlign.center,
-                text: TextSpan(
-                  style: TextStyle(
-                    color: OmiColors.textPrimary.withValues(alpha: 0.6),
-                    fontSize: 11,
-                    fontFamily: 'Manrope',
+              if (AppBrand.privacyUrl.isNotEmpty && AppBrand.termsUrl.isNotEmpty)
+                RichText(
+                  textAlign: TextAlign.center,
+                  text: TextSpan(
+                    style: TextStyle(
+                      color: OmiColors.textPrimary.withValues(alpha: 0.6),
+                      fontSize: 11,
+                      fontFamily: 'Manrope',
+                    ),
+                    children: [
+                      TextSpan(text: context.l10n.byContinuingAgree),
+                      TextSpan(
+                        text: context.l10n.privacyPolicy,
+                        style: const TextStyle(decoration: TextDecoration.underline),
+                        recognizer: TapGestureRecognizer()..onTap = provider.openPrivacyPolicy,
+                      ),
+                      const TextSpan(text: ' & '),
+                      TextSpan(
+                        text: context.l10n.termsOfUse,
+                        style: const TextStyle(decoration: TextDecoration.underline),
+                        recognizer: TapGestureRecognizer()..onTap = provider.openTermsOfService,
+                      ),
+                      const TextSpan(text: '.'),
+                    ],
                   ),
-                  children: [
-                    TextSpan(text: context.l10n.byContinuingAgree),
-                    TextSpan(
-                      text: context.l10n.privacyPolicy,
-                      style: const TextStyle(decoration: TextDecoration.underline),
-                      recognizer: TapGestureRecognizer()..onTap = provider.openPrivacyPolicy,
-                    ),
-                    const TextSpan(text: ' & '),
-                    TextSpan(
-                      text: context.l10n.termsOfUse,
-                      style: const TextStyle(decoration: TextDecoration.underline),
-                      recognizer: TapGestureRecognizer()..onTap = provider.openTermsOfService,
-                    ),
-                    const TextSpan(text: '.'),
-                  ],
                 ),
-              ),
             ],
           ),
         );

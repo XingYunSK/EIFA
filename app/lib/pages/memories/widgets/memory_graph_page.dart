@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
@@ -664,9 +665,9 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
       // Draw graph image
       canvas.drawImage(image, Offset.zero, paint);
 
-      // Draw minimal branding "omi.me" at top center
+      // Draw the brand website at top center
       const textSpan = TextSpan(
-        text: 'omi.me',
+        text: AppBrand.websiteHost,
         style: TextStyle(color: Colors.white, fontSize: 72, fontWeight: FontWeight.bold, letterSpacing: -1.0),
       );
       final textPainter = TextPainter(text: textSpan, textDirection: TextDirection.ltr);

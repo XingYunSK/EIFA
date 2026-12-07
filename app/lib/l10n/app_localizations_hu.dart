@@ -132,7 +132,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get editPerson => 'Személy szerkesztése';
 
   @override
-  String get createPersonHint => 'Hozz létre egy új személyt, és tanítsd meg az Omi-t, hogy felismerje a beszédét is!';
+  String get createPersonHint =>
+      'Hozz létre egy új személyt, és tanítsd meg az Hollamuse-t, hogy felismerje a beszédét is!';
 
   @override
   String get speechProfile => 'Hangprofil';
@@ -171,7 +172,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get couldNotAccessFile => 'Nem sikerült hozzáférni a kiválasztott fájlhoz';
 
   @override
-  String get askOmi => 'Kérdezd meg Omit';
+  String get askOmi => 'Kérdezd meg Hollamuset';
 
   @override
   String get done => 'Kész';
@@ -272,7 +273,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get noMessagesYet => 'Még nincsenek üzenetek!\nMiért nem kezdesz egy beszélgetést?';
 
   @override
-  String get deletingMessages => 'Üzenetek törlése az Omi memóriájából…';
+  String get deletingMessages => 'Üzenetek törlése az Hollamuse memóriájából…';
 
   @override
   String get messageCopied => '✨ Üzenet vágólapra másolva';
@@ -433,7 +434,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get autoSyncDescription => 'Offline felvételek automatikus szinkronizálása az eszköz csatlakozásakor';
 
   @override
-  String get omiButtonActions => 'Omi gombműveletek';
+  String get omiButtonActions => 'Hollamuse gombműveletek';
 
   @override
   String get deviceSettings => 'Eszköz beállításai';
@@ -451,7 +452,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get developerSettings => 'Fejlesztői beállítások';
 
   @override
-  String get getOmiForMac => 'Szerezd be az Omi-t Mac-re';
+  String get getOmiForMac => 'Szerezd be az Hollamuse-t Mac-re';
 
   @override
   String get referralProgram => 'Ajánlói program';
@@ -533,7 +534,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get unpairAndForget => 'Párosítás megszüntetése és elfelejtés';
 
   @override
-  String get deviceDisconnectedMessage => 'Az Omi leválasztásra került 😔';
+  String get deviceDisconnectedMessage => 'Az Hollamuse leválasztásra került 😔';
 
   @override
   String get deviceUnpairedMessage =>
@@ -551,7 +552,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get connectDeviceMessage =>
-      'Csatlakoztasd az Omi eszközödet az eszköz\nbeállítások és testreszabás eléréséhez';
+      'Csatlakoztasd az Hollamuse eszközödet az eszköz\nbeállítások és testreszabás eléréséhez';
 
   @override
   String get deviceInfoSection => 'Eszköz információk';
@@ -651,7 +652,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get conversationTimeout => 'Beszélgetés időkorlátja';
 
   @override
-  String get conversationTimeoutConfig => 'Mennyi csendet vár az Omi a beszélgetés befejezése előtt';
+  String get conversationTimeoutConfig => 'Mennyi csendet vár az Hollamuse a beszélgetés befejezése előtt';
 
   @override
   String get importData => 'Adatok importálása';
@@ -675,7 +676,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get docs => 'Dokumentáció';
 
   @override
-  String get yourOmiInsights => 'Omi statisztikáid';
+  String get yourOmiInsights => 'Hollamuse statisztikáid';
 
   @override
   String get today => 'Ma';
@@ -694,13 +695,13 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get startConversationToSeeInsights =>
-      'Kezdj egy beszélgetést Omi-val,\nhogy itt lásd a használati statisztikáidat.';
+      'Kezdj egy beszélgetést Hollamuse-val,\nhogy itt lásd a használati statisztikáidat.';
 
   @override
   String get listening => 'Figyelés';
 
   @override
-  String get listeningSubtitle => 'Az összes idő, amit az Omi aktívan figyelt.';
+  String get listeningSubtitle => 'Az összes idő, amit az Hollamuse aktívan figyelt.';
 
   @override
   String get understanding => 'Megértés';
@@ -715,7 +716,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get remembering => 'Emlékezés';
 
   @override
-  String get unlimitedPlan => 'Omi Pro';
+  String get unlimitedPlan => 'Hollamuse Pro';
 
   @override
   String get managePlan => 'Csomag kezelése';
@@ -737,7 +738,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get upgrade => 'Frissítés';
 
   @override
-  String get upgradeToUnlimited => 'Frissítés Omi Pro-ra';
+  String get upgradeToUnlimited => 'Frissítés Hollamuse Pro-ra';
 
   @override
   String basicPlanDesc(int limit) {
@@ -746,19 +747,19 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get shareStatsMessage =>
-      'Megosztom az Omi statisztikáimat! (omi.me - mindig rendelkezésre álló AI asszisztensed)';
+      'Megosztom az Hollamuse statisztikáimat! (hollamuse.com - mindig rendelkezésre álló AI asszisztensed)';
 
   @override
-  String get sharePeriodToday => 'Ma az Omi:';
+  String get sharePeriodToday => 'Ma az Hollamuse:';
 
   @override
-  String get sharePeriodMonth => 'Ebben a hónapban az Omi:';
+  String get sharePeriodMonth => 'Ebben a hónapban az Hollamuse:';
 
   @override
-  String get sharePeriodYear => 'Ebben az évben az Omi:';
+  String get sharePeriodYear => 'Ebben az évben az Hollamuse:';
 
   @override
-  String get sharePeriodAllTime => 'Eddig az Omi:';
+  String get sharePeriodAllTime => 'Eddig az Hollamuse:';
 
   @override
   String shareStatsListened(String minutes) {
@@ -790,7 +791,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get noLogFilesFound => 'Nem találhatók naplófájlok.';
 
   @override
-  String get omiDebugLog => 'Omi hibakeresési napló';
+  String get omiDebugLog => 'Hollamuse hibakeresési napló';
 
   @override
   String get logShared => 'Napló megosztva';
@@ -814,7 +815,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get exportDataDesc => 'Beszélgetések exportálása JSON fájlba';
 
   @override
-  String get exportedConversations => 'Exportált beszélgetések az Omi-ból';
+  String get exportedConversations => 'Exportált beszélgetések az Hollamuse-ból';
 
   @override
   String get exportShared => 'Exportálás megosztva';
@@ -981,7 +982,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get addWordsDesc => 'Nevek, kifejezések vagy ritka szavak';
 
   @override
-  String get vocabularyHint => 'Omi, Callie, OpenAI';
+  String get vocabularyHint => 'Hollamuse, Callie, OpenAI';
 
   @override
   String get connect => 'Csatlakozás';
@@ -1027,7 +1028,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String authAccessMessage(String appName) {
-    return 'Engedélyezned kell az Omi-nak, hogy hozzáférjen a(z) $appName adataidhoz. Ez megnyitja a böngésződ a hitelesítéshez.';
+    return 'Engedélyezned kell az Hollamuse-nak, hogy hozzáférjen a(z) $appName adataidhoz. Ez megnyitja a böngésződ a hitelesítéshez.';
   }
 
   @override
@@ -1120,7 +1121,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get editName => 'Név szerkesztése';
 
   @override
-  String get howShouldOmiCallYou => 'Hogyan szólítson az Omi?';
+  String get howShouldOmiCallYou => 'Hogyan szólítson az Hollamuse?';
 
   @override
   String get enterYourName => 'Adja meg a nevét';
@@ -1247,7 +1248,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get tellUsPrimaryLanguage => 'Add meg az elsődleges nyelvedet';
 
   @override
-  String get languageForTranscription => 'Az Omi ezt a nyelvet használja az átíráshoz, összefoglalókhoz és emlékekhez.';
+  String get languageForTranscription =>
+      'Az Hollamuse ezt a nyelvet használja az átíráshoz, összefoglalókhoz és emlékekhez.';
 
   @override
   String get singleLanguageModeInfo =>
@@ -1394,7 +1396,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String authorizeOmiForTasks(String appName) {
-    return 'Engedélyezned kell az Omi-nak, hogy feladatokat hozzon létre a(z) $appName fiókodban. Ez megnyitja a böngésződ a hitelesítéshez.';
+    return 'Engedélyezned kell az Hollamuse-nak, hogy feladatokat hozzon létre a(z) $appName fiókodban. Ez megnyitja a böngésződ a hitelesítéshez.';
   }
 
   @override
@@ -1429,13 +1431,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get bringYourOwn => 'Hozd a sajátod';
 
   @override
-  String get payYourSttProvider => 'Az Omi-ban ingyenes. Az átíró szolgáltatódnak közvetlenül fizetsz.';
+  String get payYourSttProvider => 'Az Hollamuse-ban ingyenes. Az átíró szolgáltatódnak közvetlenül fizetsz.';
 
   @override
   String get freeMinutesMonth => '300 ingyenes perc/hónap tartalmazza. Korlátlan a következővel: ';
 
   @override
-  String get omiUnlimited => 'Omi Unlimited';
+  String get omiUnlimited => 'Hollamuse Unlimited';
 
   @override
   String get hostRequired => 'Host szükséges';
@@ -1554,11 +1556,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String deviceUsesCodec(String device, String reason) {
-    return 'A(z) $device olyan formátumban rögzít, amelyet ez a szolgáltató nem tud olvasni ($reason), ezért helyette az Omi átírása lesz használva.';
+    return 'A(z) $device olyan formátumban rögzít, amelyet ez a szolgáltató nem tud olvasni ($reason), ezért helyette az Hollamuse átírása lesz használva.';
   }
 
   @override
-  String get omiTranscription => 'Omi átírás';
+  String get omiTranscription => 'Hollamuse átírás';
 
   @override
   String get instantSpeakerLabels => 'Azonnali beszélő címkék';
@@ -1698,7 +1700,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get bluetoothNeeded =>
-      'Az Omi-nak Bluetoothra van szüksége a viselhető eszközhöz való csatlakozáshoz. Kérlek, engedélyezd a Bluetooth-t, és próbáld újra.';
+      'Az Hollamuse-nak Bluetoothra van szüksége a viselhető eszközhöz való csatlakozáshoz. Kérlek, engedélyezd a Bluetooth-t, és próbáld újra.';
 
   @override
   String get contactSupport => 'Ügyfélszolgálat elérése?';
@@ -1713,20 +1715,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get backgroundActivity => 'Háttérműködés';
 
   @override
-  String get backgroundActivityDesc => 'Hogy az Omi kikapcsolt képernyőnél vagy alkalmazásváltáskor is rögzítsen.';
+  String get backgroundActivityDesc =>
+      'Hogy az Hollamuse kikapcsolt képernyőnél vagy alkalmazásváltáskor is rögzítsen.';
 
   @override
   String get locationAccess => 'Helymeghatározás';
 
   @override
-  String get locationAccessDesc => 'Hogy az Omi feljegyezhesse, hol zajlottak a beszélgetéseid.';
+  String get locationAccessDesc => 'Hogy az Hollamuse feljegyezhesse, hol zajlottak a beszélgetéseid.';
 
   @override
   String get notifications => 'Értesítések';
 
   @override
   String get notificationsDesc =>
-      'Hogy az Omi elküldhesse a beszélgetések összefoglalóit, a feladatemlékeztetőket és az alkalmazásaid válaszait.';
+      'Hogy az Hollamuse elküldhesse a beszélgetések összefoglalóit, a feladatemlékeztetőket és az alkalmazásaid válaszait.';
 
   @override
   String get locationServiceDisabled => 'Helymeghatározási szolgáltatás letiltva';
@@ -1743,13 +1746,13 @@ class AppLocalizationsHu extends AppLocalizations {
       'Kérlek, menj az eszköz beállításaihoz, és állítsd a helymeghatározási engedélyt \"Mindig engedélyezés\"-re';
 
   @override
-  String get lovingOmi => 'Tetszik az Omi?';
+  String get lovingOmi => 'Tetszik az Hollamuse?';
 
   @override
   String get maybeLater => 'Talán később';
 
   @override
-  String get speechProfileIntro => 'Az Ominak meg kell tanulnia a céljait és a hangját. Később módosíthatja.';
+  String get speechProfileIntro => 'Az Hollamusenak meg kell tanulnia a céljait és a hangját. Később módosíthatja.';
 
   @override
   String get getStarted => 'Kezdés';
@@ -1805,7 +1808,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get tryAgain => 'Próbáld újra';
 
   @override
-  String get connectOmiOmiGlass => 'Omi / OmiGlass csatlakoztatása';
+  String get connectOmiOmiGlass => 'Hollamuse / OpenGlass csatlakoztatása';
 
   @override
   String get continueWithoutDevice => 'Folytatás eszköz nélkül';
@@ -1843,7 +1846,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get captureEveryMoment =>
-      'Az Omi rögzíti a beszélgetéseidet, és elkészíti\nhelyetted az összefoglalót és a teendőket.';
+      'Az Hollamuse rögzíti a beszélgetéseidet, és elkészíti\nhelyetted az összefoglalót és a teendőket.';
 
   @override
   String get appleWatchSetup => 'Apple Watch beállítása';
@@ -1856,7 +1859,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get permissionGrantedNow =>
-      'Engedély megadva! Most:\n\nNyisd meg az Omi alkalmazást az órádon, és érintsd meg a \"Folytatás\" gombot alább';
+      'Engedély megadva! Most:\n\nNyisd meg az Hollamuse alkalmazást az órádon, és érintsd meg a \"Folytatás\" gombot alább';
 
   @override
   String get needMicrophonePermission =>
@@ -1870,7 +1873,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get troubleshootingSteps =>
-      'Hibaelhárítás:\n\n1. Győződj meg róla, hogy az Omi telepítve van az órádon\n2. Nyisd meg az Omi alkalmazást az órádon\n3. Keresd az engedély felugró ablakot\n4. Érintsd meg az \"Engedélyezés\" gombot, amikor megjelenik\n5. Az óra alkalmazás bezárul - nyisd meg újra\n6. Térj vissza, és érintsd meg a \"Folytatás\" gombot az iPhone-odon';
+      'Hibaelhárítás:\n\n1. Győződj meg róla, hogy az Hollamuse telepítve van az órádon\n2. Nyisd meg az Hollamuse alkalmazást az órádon\n3. Keresd az engedély felugró ablakot\n4. Érintsd meg az \"Engedélyezés\" gombot, amikor megjelenik\n5. Az óra alkalmazás bezárul - nyisd meg újra\n6. Térj vissza, és érintsd meg a \"Folytatás\" gombot az iPhone-odon';
 
   @override
   String get recordingStartedSuccessfully => 'Felvétel sikeresen elindult!';
@@ -1893,7 +1896,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get selectPrimaryLanguage => 'Válaszd ki az elsődleges nyelvedet';
 
   @override
-  String get languageBenefits => 'Az Omi ezt a nyelvet használja az átíráshoz, összefoglalókhoz és emlékekhez.';
+  String get languageBenefits => 'Az Hollamuse ezt a nyelvet használja az átíráshoz, összefoglalókhoz és emlékekhez.';
 
   @override
   String get whatsYourPrimaryLanguage => 'Mi az elsődleges nyelved?';
@@ -2027,7 +2030,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get addFirstMemory => 'Add hozzá az első emlékedet';
 
   @override
-  String get clearMemoryTitle => 'Omi emlékének törlése';
+  String get clearMemoryTitle => 'Hollamuse emlékének törlése';
 
   @override
   String get clearMemoryMessage => 'Az összes emléked törlődik. Ez nem vonható vissza.';
@@ -2036,7 +2039,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get clearMemoryButton => 'Memória törlése';
 
   @override
-  String get memoryClearedSuccess => 'Az Omi rólad szóló emléke törölve lett';
+  String get memoryClearedSuccess => 'Az Hollamuse rólad szóló emléke törölve lett';
 
   @override
   String get noMemoriesToDelete => 'Nincs törlendő emlékezet';
@@ -2193,7 +2196,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get translationNoticeMessage =>
-      'Az Omi az elsődleges nyelvedre fordítja a beszélgetéseket. Bármikor frissítheted a Beállítások → Profilok menüpontban.';
+      'Az Hollamuse az elsődleges nyelvedre fordítja a beszélgetéseket. Bármikor frissítheted a Beállítások → Profilok menüpontban.';
 
   @override
   String get pleaseCheckInternetConnection => 'Kérjük, ellenőrizd az internetkapcsolatot, és próbáld újra';
@@ -2376,7 +2379,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get privacyPolicyTitle => 'Adatvédelmi irányelvek';
 
   @override
-  String get omiSttProvider => 'Omi';
+  String get omiSttProvider => 'Hollamuse';
 
   @override
   String labelCopied(String label) {
@@ -2390,7 +2393,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get createKeyToGetStarted => 'Hozzon létre egy kulcsot a kezdéshez';
 
   @override
-  String get setWhenConversationsAutoEnd => 'Mennyi csendet vár az Omi a beszélgetés befejezése előtt';
+  String get setWhenConversationsAutoEnd => 'Mennyi csendet vár az Hollamuse a beszélgetés befejezése előtt';
 
   @override
   String get importDataFromOtherSources => 'Adatok importálása más forrásokból';
@@ -2504,7 +2507,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get checksForAudioFiles => 'Ellenőrzi a hangfájlokat az SD kártyán';
 
   @override
-  String get omiSyncsAudioFiles => 'Az Omi ezután szinkronizálja a hangfájlokat a szerverrel';
+  String get omiSyncsAudioFiles => 'Az Hollamuse ezután szinkronizálja a hangfájlokat a szerverrel';
 
   @override
   String get serverProcessesAudio => 'A szerver feldolgozza a hangfájlokat és emlékeket hoz létre';
@@ -2513,7 +2516,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get youreAllSet => 'Készen állsz!';
 
   @override
-  String get startUsingOmi => 'Omi használatának megkezdése';
+  String get startUsingOmi => 'Hollamuse használatának megkezdése';
 
   @override
   String get back => 'Vissza';
@@ -2595,7 +2598,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get showAll => 'Összes megjelenítése →';
 
   @override
-  String get noTasksForToday => 'Nincs feladat mára.\nKérdezzen Omit több feladatért, vagy hozzon létre manuálisan.';
+  String get noTasksForToday =>
+      'Nincs feladat mára.\nKérdezzen Hollamuset több feladatért, vagy hozzon létre manuálisan.';
 
   @override
   String get dailyScore => 'NAPI PONTSZÁM';
@@ -2740,7 +2744,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get createNewApp => 'Új alkalmazás létrehozása';
 
   @override
-  String get buildSubmitCustomOmiApp => 'Készítsd el és nyújtsd be egyedi Omi alkalmazásodat';
+  String get buildSubmitCustomOmiApp => 'Készítsd el és nyújtsd be egyedi Hollamuse alkalmazásodat';
 
   @override
   String get submittingYourApp => 'Alkalmazásod beküldése…';
@@ -2788,7 +2792,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get submitAppTermsAgreement =>
-      'Az alkalmazás beküldésével elfogadom az Omi AI Szolgáltatási Feltételeit és Adatvédelmi Irányelveit';
+      'Az alkalmazás beküldésével elfogadom az Hollamuse AI Szolgáltatási Feltételeit és Adatvédelmi Irányelveit';
 
   @override
   String get submitApp => 'Alkalmazás beküldése';
@@ -2834,7 +2838,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dataAccessWarning =>
-      'Ez az alkalmazás hozzáfér az adataihoz. Az Omi AI nem felelős azért, hogy ez az alkalmazás hogyan használja, módosítja vagy törli az adatait';
+      'Ez az alkalmazás hozzáfér az adataihoz. Az Hollamuse AI nem felelős azért, hogy ez az alkalmazás hogyan használja, módosítja vagy törli az adatait';
 
   @override
   String get installApp => 'Alkalmazás telepítése';
@@ -3174,10 +3178,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get pro => 'Pro';
 
   @override
-  String get upgradeToPro => 'Frissítés Omi Pro-ra';
+  String get upgradeToPro => 'Frissítés Hollamuse Pro-ra';
 
   @override
-  String get getOmiDevice => 'Omi eszköz beszerzése';
+  String get getOmiDevice => 'Hollamuse eszköz beszerzése';
 
   @override
   String get loadingMemories => 'Emlékek betöltése…';
@@ -3240,7 +3244,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get allMemoriesAreNowPublic => 'Minden emlékezet most nyilvános';
 
   @override
-  String get clearOmisMemory => 'Omi memóriájának törlése';
+  String get clearOmisMemory => 'Hollamuse memóriájának törlése';
 
   @override
   String clearMemoryConfirmation(int count) {
@@ -3248,10 +3252,10 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get omisMemoryCleared => 'Az Omi rólad szóló memóriája törölve lett';
+  String get omisMemoryCleared => 'Az Hollamuse rólad szóló memóriája törölve lett';
 
   @override
-  String get welcomeToOmi => 'Üdvözöljük az Omiban';
+  String get welcomeToOmi => 'Üdvözöljük az Hollamuseban';
 
   @override
   String get continueWithApple => 'Folytatás Apple-lel';
@@ -3313,7 +3317,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get tellUsHowYouWouldLikeToBeAddressed =>
-      'Mondja el nekünk, hogyan szeretné, ha megszólítanánk. Ez segít személyre szabni az Omi élményt.';
+      'Mondja el nekünk, hogyan szeretné, ha megszólítanánk. Ez segít személyre szabni az Hollamuse élményt.';
 
   @override
   String charactersCount(int count) {
@@ -3328,7 +3332,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get microphoneAccessDescription =>
-      'Az Omi-nak mikrofon hozzáférésre van szüksége a beszélgetések rögzítéséhez és átirat készítéséhez.';
+      'Az Hollamuse-nak mikrofon hozzáférésre van szüksége a beszélgetések rögzítéséhez és átirat készítéséhez.';
 
   @override
   String get screenRecording => 'Képernyőrögzítés';
@@ -3338,7 +3342,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get screenRecordingDescription =>
-      'Az Omi-nak képernyőrögzítési engedélyre van szüksége a rendszerhang rögzítéséhez a böngésző alapú találkozókból.';
+      'Az Hollamuse-nak képernyőrögzítési engedélyre van szüksége a rendszerhang rögzítéséhez a böngésző alapú találkozókból.';
 
   @override
   String get accessibility => 'Akadálymentesség';
@@ -3348,7 +3352,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get accessibilityDescription =>
-      'Az Omi-nak akadálymentesítési engedélyre van szüksége annak észleléséhez, amikor csatlakozik Zoom, Meet vagy Teams találkozókhoz a böngészőjében.';
+      'Az Hollamuse-nak akadálymentesítési engedélyre van szüksége annak észleléséhez, amikor csatlakozik Zoom, Meet vagy Teams találkozókhoz a böngészőjében.';
 
   @override
   String get pleaseWait => 'Kérem várjon…';
@@ -3381,10 +3385,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get voiceAndPeople => 'Hang és Emberek';
 
   @override
-  String get teachOmiYourVoice => 'Tanítsa meg az Omi-nak a hangját';
+  String get teachOmiYourVoice => 'Tanítsa meg az Hollamuse-nak a hangját';
 
   @override
-  String get tellOmiWhoSaidIt => 'Mondja meg az Omi-nak, ki mondta 🗣️';
+  String get tellOmiWhoSaidIt => 'Mondja meg az Hollamuse-nak, ki mondta 🗣️';
 
   @override
   String get payment => 'Fizetés';
@@ -3396,7 +3400,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get preferences => 'Beállítások';
 
   @override
-  String get helpImproveOmiBySharing => 'Segítsen az Omi fejlesztésében anonim elemzési adatok megosztásával';
+  String get helpImproveOmiBySharing => 'Segítsen az Hollamuse fejlesztésében anonim elemzési adatok megosztásával';
 
   @override
   String get deleteAccount => 'Fiók Törlése';
@@ -3422,7 +3426,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get mcpDescription =>
-      'Az Omi más alkalmazásokhoz való csatlakoztatásához, hogy olvassa, keresse és kezelje az emlékeit és beszélgetéseit. Hozzon létre egy kulcsot az induláshoz.';
+      'Az Hollamuse más alkalmazásokhoz való csatlakoztatásához, hogy olvassa, keresse és kezelje az emlékeit és beszélgetéseit. Hozzon létre egy kulcsot az induláshoz.';
 
   @override
   String get apiKeys => 'API kulcsok';
@@ -3457,7 +3461,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get triggersWhenDaySummaryGenerated => 'Aktiválódik, amikor a napi összefoglaló generálódik.';
 
   @override
-  String get tryLatestExperimentalFeatures => 'Próbálja ki az Omi csapat legújabb kísérleti funkcióit.';
+  String get tryLatestExperimentalFeatures => 'Próbálja ki az Hollamuse csapat legújabb kísérleti funkcióit.';
 
   @override
   String get transcriptionServiceDiagnosticStatus => 'Átírási szolgáltatás diagnosztikai állapota';
@@ -3529,7 +3533,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get letOmiChooseAutomatically => 'Hagyja, hogy az Omi automatikusan válassza ki a legjobb alkalmazást';
+  String get letOmiChooseAutomatically => 'Hagyja, hogy az Hollamuse automatikusan válassza ki a legjobb alkalmazást';
 
   @override
   String get deleteConversationConfirmation => 'Törlöd ezt a beszélgetést? Ez nem vonható vissza.';
@@ -3656,7 +3660,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get translatedByOmi => 'fordította az Omi';
+  String get translatedByOmi => 'fordította az Hollamuse';
 
   @override
   String get backToConversations => 'Vissza a beszélgetésekhez';
@@ -3718,7 +3722,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get customVocabularyHeader => 'EGYÉNI SZÓKINCS';
 
   @override
-  String get addWordsDescription => 'Adjon hozzá szavakat, amelyeket az Ominek fel kell ismernie az átírás során.';
+  String get addWordsDescription =>
+      'Adjon hozzá szavakat, amelyeket az Hollamusenek fel kell ismernie az átírás során.';
 
   @override
   String get enterWordsHint => 'Adjon meg szavakat (vesszővel elválasztva)';
@@ -3788,7 +3793,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get deleteKnowledgeGraphQuestion => 'Törölni a tudásgráfot?';
 
   @override
-  String get connectOmiWithAI => 'Csatlakoztassa az Omi-t AI asszisztensekhez';
+  String get connectOmiWithAI => 'Csatlakoztassa az Hollamuse-t AI asszisztensekhez';
 
   @override
   String get noAPIKeys => 'Nincsenek API kulcsok. Hozzon létre egyet a kezdéshez.';
@@ -3821,7 +3826,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get holdOnPreparingForm => 'Várjon, előkészítjük az űrlapot';
 
   @override
-  String get bySubmittingYouAgreeToOmi => 'Beküldéssel elfogadja az Omi ';
+  String get bySubmittingYouAgreeToOmi => 'Beküldéssel elfogadja az Hollamuse ';
 
   @override
   String get termsAndPrivacyPolicy => 'Feltételek és Adatvédelmi Irányelvek';
@@ -3979,7 +3984,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dataAccessNoticeDescription =>
-      'Ez az alkalmazás hozzá fog férni az adataidhoz. Az Omi AI nem felelős azért, hogy ez az alkalmazás hogyan használja, módosítja vagy törli az adataidat';
+      'Ez az alkalmazás hozzá fog férni az adataidhoz. Az Hollamuse AI nem felelős azért, hogy ez az alkalmazás hogyan használja, módosítja vagy törli az adataidat';
 
   @override
   String get copyUrl => 'URL másolása';
@@ -4064,14 +4069,14 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get omiApiKeys => 'Omi API-kulcsok';
+  String get omiApiKeys => 'Hollamuse API-kulcsok';
 
   @override
   String get apiKeysDescription =>
-      'Az API-kulcsokat hitelesítésre használják, amikor az alkalmazásod kommunikál az Omi szerverrel. Lehetővé teszik az alkalmazásod számára, hogy emlékeket hozzon létre és biztonságosan hozzáférjen más Omi szolgáltatásokhoz.';
+      'Az API-kulcsokat hitelesítésre használják, amikor az alkalmazásod kommunikál az Hollamuse szerverrel. Lehetővé teszik az alkalmazásod számára, hogy emlékeket hozzon létre és biztonságosan hozzáférjen más Hollamuse szolgáltatásokhoz.';
 
   @override
-  String get aboutOmiApiKeys => 'Az Omi API-kulcsokról';
+  String get aboutOmiApiKeys => 'Az Hollamuse API-kulcsokról';
 
   @override
   String get yourNewKey => 'Az új kulcsod:';
@@ -4294,21 +4299,21 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get omiTraining => 'Omi Képzés';
+  String get omiTraining => 'Hollamuse Képzés';
 
   @override
   String get trainingDataProgram => 'Képzési adatprogram';
 
   @override
   String get getOmiUnlimitedFree =>
-      'Szerezze meg az Omi Pro-t ingyen, ha hozzájárul adataival az AI modellek képzéséhez.';
+      'Szerezze meg az Hollamuse Pro-t ingyen, ha hozzájárul adataival az AI modellek képzéséhez.';
 
   @override
   String get trainingDataBullets =>
       '• Az adataid segítenek az AI-modellek fejlesztésében\n• Csak a nem érzékeny adatok kerülnek megosztásra';
 
   @override
-  String get learnMoreAtOmiTraining => 'További információ: omi.me/training';
+  String get learnMoreAtOmiTraining => 'További információ: hollamuse.com';
 
   @override
   String get agreeToContributeData => 'Megértem és beleegyezem, hogy hozzájáruljak adataimmal az AI képzéséhez';
@@ -4422,7 +4427,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get unlimitedConversations => 'Korlátlan beszélgetések';
 
   @override
-  String get askOmiAnything => 'Kérdezzen Omi-tól bármit az életéről';
+  String get askOmiAnything => 'Kérdezzen Hollamuse-tól bármit az életéről';
 
   @override
   String get unlockOmiInfiniteMemory => 'Korlátlan emlék';
@@ -4574,7 +4579,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get minutes => 'perc';
 
   @override
-  String get omiHas => 'Omi:';
+  String get omiHas => 'Hollamuse:';
 
   @override
   String get premiumMinutesUsed => 'Prémium percek elhasználva.';
@@ -4944,7 +4949,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enableApps => 'Alkalmazások engedélyezése';
 
   @override
-  String get omiAppName => 'Omi';
+  String get omiAppName => 'Hollamuse';
 
   @override
   String get showMore => 'mutass többet ↓';
@@ -4968,18 +4973,18 @@ class AppLocalizationsHu extends AppLocalizations {
   String get checkingAppleWatch => 'Apple Watch ellenőrzése…';
 
   @override
-  String get installOmiOnAppleWatch => 'Telepítse az Omit az\nApple Watch-ra';
+  String get installOmiOnAppleWatch => 'Telepítse az Hollamuset az\nApple Watch-ra';
 
   @override
   String get installOmiOnAppleWatchDescription =>
-      'Az Apple Watch Omival való használatához először telepítenie kell az Omi alkalmazást az órájára.';
+      'Az Apple Watch Hollamuseval való használatához először telepítenie kell az Hollamuse alkalmazást az órájára.';
 
   @override
-  String get openOmiOnAppleWatch => 'Nyissa meg az Omit az\nApple Watch-on';
+  String get openOmiOnAppleWatch => 'Nyissa meg az Hollamuset az\nApple Watch-on';
 
   @override
   String get openOmiOnAppleWatchDescription =>
-      'Az Omi alkalmazás telepítve van az Apple Watch-ra. Nyissa meg és érintse meg a Start gombot.';
+      'Az Hollamuse alkalmazás telepítve van az Apple Watch-ra. Nyissa meg és érintse meg a Start gombot.';
 
   @override
   String get openWatchApp => 'Watch alkalmazás megnyitása';
@@ -4989,14 +4994,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get unableToOpenWatchApp =>
-      'Nem sikerült megnyitni az Apple Watch alkalmazást. Nyissa meg manuálisan a Watch alkalmazást az Apple Watch-on, és telepítse az Omit az \"Elérhető alkalmazások\" részből.';
+      'Nem sikerült megnyitni az Apple Watch alkalmazást. Nyissa meg manuálisan a Watch alkalmazást az Apple Watch-on, és telepítse az Hollamuset az \"Elérhető alkalmazások\" részből.';
 
   @override
   String get appleWatchConnectedSuccessfully => 'Apple Watch sikeresen csatlakoztatva!';
 
   @override
   String get appleWatchNotReachable =>
-      'Az Apple Watch még nem érhető el. Győződjön meg róla, hogy az Omi alkalmazás nyitva van az óráján.';
+      'Az Apple Watch még nem érhető el. Győződjön meg róla, hogy az Hollamuse alkalmazás nyitva van az óráján.';
 
   @override
   String errorCheckingConnection(String error) {
@@ -5071,7 +5076,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get noSummary => 'Nincs összefoglaló';
 
   @override
-  String get updateOmiFirmware => 'Omi firmware frissítése';
+  String get updateOmiFirmware => 'Hollamuse firmware frissítése';
 
   @override
   String get anErrorOccurredTryAgain => 'Hiba történt. Kérjük, próbálja újra.';
@@ -5081,7 +5086,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get addVocabularyDescription =>
-      'Adjon hozzá szavakat, amelyeket az Omi-nak fel kell ismernie az átírás során.';
+      'Adjon hozzá szavakat, amelyeket az Hollamuse-nak fel kell ismernie az átírás során.';
 
   @override
   String get enterWordsCommaSeparated => 'Adja meg a szavakat (vesszővel elválasztva)';
@@ -5242,13 +5247,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get wrappedNoDataAvailable => 'Nincs elérhető adat';
 
   @override
-  String get wrappedOmiLifeRecap => 'Omi élet összefoglaló';
+  String get wrappedOmiLifeRecap => 'Hollamuse élet összefoglaló';
 
   @override
   String get wrappedSwipeUpToBegin => 'Húzd felfelé a kezdéshez';
 
   @override
-  String get wrappedShareText => '2025-öm, az Omi által megőrizve ✨ omi.me/wrapped';
+  String get wrappedShareText => '2025-öm, az Hollamuse által megőrizve ✨ hollamuse.com';
 
   @override
   String get wrappedFailedToShare => 'Megosztás sikertelen. Kérjük, próbáld újra.';
@@ -5269,7 +5274,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get wrappedMy2025 => '2025-öm';
 
   @override
-  String get wrappedRememberedByOmi => 'az Omi által megőrizve';
+  String get wrappedRememberedByOmi => 'az Hollamuse által megőrizve';
 
   @override
   String get wrappedMostFunDay => 'Legszórakoztatóbb';
@@ -5486,7 +5491,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get notificationFrequency => 'Értesítések gyakorisága';
 
   @override
-  String get controlNotificationFrequency => 'Szabályozza, milyen gyakran küld Önnek proaktív értesítéseket az Omi.';
+  String get controlNotificationFrequency =>
+      'Szabályozza, milyen gyakran küld Önnek proaktív értesítéseket az Hollamuse.';
 
   @override
   String get yourScore => 'Az Ön pontszáma';
@@ -5512,7 +5518,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get notificationFrequencyDescription =>
-      'Szabályozd, milyen gyakran küld az Omi proaktív értesítéseket és emlékeztetőket.';
+      'Szabályozd, milyen gyakran küld az Hollamuse proaktív értesítéseket és emlékeztetőket.';
 
   @override
   String get sliderOff => 'Ki';
@@ -5706,7 +5712,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get noRecordings => 'Nincsenek felvételek';
 
   @override
-  String get audioFromOmiWillAppearHere => 'Az Omi eszközödről származó hanganyag itt fog megjelenni';
+  String get audioFromOmiWillAppearHere => 'Az Hollamuse eszközödről származó hanganyag itt fog megjelenni';
 
   @override
   String get deleteProcessed => 'Feldolgozottak törlése';
@@ -5827,7 +5833,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get batteryUsageHigher => 'Az akkumulátorhasználat magasabb lesz, mint a felhő átírás esetén.';
 
   @override
-  String get considerOmiCloud => 'Fontold meg az Omi Cloud használatát a jobb teljesítmény érdekében.';
+  String get considerOmiCloud => 'Fontold meg az Hollamuse Cloud használatát a jobb teljesítmény érdekében.';
 
   @override
   String get highResourceUsage => 'Magas erőforrás-használat';
@@ -5986,7 +5992,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get omiTranscriptionOptimized =>
-      'Az Omi élő átírása valós idejű beszélgetésekhez készült, és jelöli, ki mit mondott.';
+      'Az Hollamuse élő átírása valós idejű beszélgetésekhez készült, és jelöli, ki mit mondott.';
 
   @override
   String get reset => 'Visszaállítás';
@@ -6074,13 +6080,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get writeReviewOptional => 'Írj véleményt (opcionális)';
 
   @override
-  String get setupQuestionsIntro => 'Segíts nekünk fejleszteni az Omit néhány kérdés megválaszolásával.  🫶 💜';
+  String get setupQuestionsIntro => 'Segíts nekünk fejleszteni az Hollamuset néhány kérdés megválaszolásával.  🫶 💜';
 
   @override
   String get setupQuestionProfession => '1. Mi a foglalkozásod?';
 
   @override
-  String get setupQuestionUsage => '2. Hol tervezed használni az Omi-t?';
+  String get setupQuestionUsage => '2. Hol tervezed használni az Hollamuse-t?';
 
   @override
   String get setupQuestionAge => '3. Hány éves vagy?';
@@ -6595,23 +6601,24 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get batteryFullyChargedTitle => 'Az Omi teljesen feltöltődött';
+  String get batteryFullyChargedTitle => 'Az Hollamuse teljesen feltöltődött';
 
   @override
-  String get batteryFullyChargedBody => 'Az Omi eszköz teljesen feltöltődött. Leválaszthatod!';
+  String get batteryFullyChargedBody => 'Az Hollamuse eszköz teljesen feltöltődött. Leválaszthatod!';
 
   @override
-  String get deviceDisconnectedNotificationTitle => 'Az Omi eszköz lecsatlakozott';
+  String get deviceDisconnectedNotificationTitle => 'Az Hollamuse eszköz lecsatlakozott';
 
   @override
-  String get deviceDisconnectedNotificationBody => 'Kérjük, csatlakozzon újra az Omi használatának folytatásához.';
+  String get deviceDisconnectedNotificationBody =>
+      'Kérjük, csatlakozzon újra az Hollamuse használatának folytatásához.';
 
   @override
   String get firmwareUpdateAvailable => 'Firmware frissítés elérhető';
 
   @override
   String firmwareUpdateAvailableDescription(String version) {
-    return 'Új firmware frissítés ($version) érhető el az Omi eszközéhez. Szeretné most frissíteni?';
+    return 'Új firmware frissítés ($version) érhető el az Hollamuse eszközéhez. Szeretné most frissíteni?';
   }
 
   @override
@@ -6649,7 +6656,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get almostDone => 'Majdnem kész…';
 
   @override
-  String get omiSays => 'Omi says';
+  String get omiSays => 'Hollamuse says';
 
   @override
   String get analyzingYourData => 'Adataid elemzése…';
@@ -6889,7 +6896,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get nextButton => 'Következő';
 
   @override
-  String get connectOmiDevice => 'Omi eszköz csatlakoztatása';
+  String get connectOmiDevice => 'Hollamuse eszköz csatlakoztatása';
 
   @override
   String planSwitchingDescriptionWithTitle(String title) {
@@ -6920,7 +6927,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get transcriptionJsonPlaceholder => 'Illeszd be a JSON konfigurációdat ide…';
 
   @override
-  String get transcriptionSourceOmi => 'Omi';
+  String get transcriptionSourceOmi => 'Hollamuse';
 
   @override
   String get pricePlaceholder => '0.00';
@@ -6944,7 +6951,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get actionItemReminderTitle => 'Omi emlékeztető';
+  String get actionItemReminderTitle => 'Hollamuse emlékeztető';
 
   @override
   String deviceDisconnectedTitle(String deviceName) {
@@ -6972,7 +6979,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get onboardingComplete => 'Kész';
 
   @override
-  String get onboardingWelcomeToOmi => 'Üdvözöl az Omi';
+  String get onboardingWelcomeToOmi => 'Üdvözöl az Hollamuse';
 
   @override
   String get onboardingTellUsAboutYourself => 'Mesélj magadról';
@@ -7705,20 +7712,20 @@ class AppLocalizationsHu extends AppLocalizations {
   String get reportAnIssue => 'Probléma jelentése';
 
   @override
-  String get pairingTitleOmi => 'Kapcsolja be az Omi-t';
+  String get pairingTitleOmi => 'Kapcsolja be az Hollamuse-t';
 
   @override
   String get pairingDescOmi => 'Tartsa nyomva az eszközt, amíg rezeg, a bekapcsoláshoz.';
 
   @override
-  String get pairingTitleOmiDevkit => 'Állítsa Omi DevKit-et párosítási módba';
+  String get pairingTitleOmiDevkit => 'Állítsa Hollamuse DevKit-et párosítási módba';
 
   @override
   String get pairingDescOmiDevkit =>
       'Nyomja meg a gombot egyszer a bekapcsoláshoz. A LED lilán villog párosítási módban.';
 
   @override
-  String get pairingTitleOmiGlass => 'Kapcsolja be az Omi Glass-t';
+  String get pairingTitleOmiGlass => 'Kapcsolja be az OpenGlass-t';
 
   @override
   String get pairingDescOmiGlass => 'Tartsa nyomva az oldalgombot 3 másodpercig a bekapcsoláshoz.';
@@ -7761,7 +7768,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get pairingDescAppleWatch =>
-      'Telepítse és nyissa meg az Omi alkalmazást Apple Watch-ján, majd koppintson a Csatlakozás gombra az alkalmazásban.';
+      'Telepítse és nyissa meg az Hollamuse alkalmazást Apple Watch-ján, majd koppintson a Csatlakozás gombra az alkalmazásban.';
 
   @override
   String get pairingTitleNeoOne => 'Állítsa Neo One-t párosítási módba';
@@ -7856,7 +7863,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get onboardingWhatIKnowAboutYouTitle => 'Ezt tudom rólad';
 
   @override
-  String get onboardingWhatIKnowAboutYouDescription => 'Ez a térkép frissül, ahogy az Omi tanul a beszélgetéseidből.';
+  String get onboardingWhatIKnowAboutYouDescription =>
+      'Ez a térkép frissül, ahogy az Hollamuse tanul a beszélgetéseidből.';
 
   @override
   String get apiEnvironment => 'API környezet';
@@ -7907,7 +7915,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get tasksOverdue => 'Lejárt';
 
   @override
-  String get phoneCallsWithOmi => 'Hivasok az Omival';
+  String get phoneCallsWithOmi => 'Hivasok az Hollamuseval';
 
   @override
   String get phoneCallsSubtitle => 'Hivjon valos ideju atirassal';
@@ -8109,11 +8117,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get showTasksOnHomepage => 'Feladatok megjelenítése a főoldalon';
 
   @override
-  String get phoneCallsUnlimitedOnly => 'Telefonhívások az Omi-n keresztül';
+  String get phoneCallsUnlimitedOnly => 'Telefonhívások az Hollamuse-n keresztül';
 
   @override
   String get phoneCallsUpsellSubtitle =>
-      'Hívjon az Omi-n keresztül, és kapjon valós idejű átírást, automatikus összefoglalókat és még többet.';
+      'Hívjon az Hollamuse-n keresztül, és kapjon valós idejű átírást, automatikus összefoglalókat és még többet.';
 
   @override
   String get phoneCallsUpsellFeature1 => 'Minden hívás valós idejű átírása';
@@ -8230,7 +8238,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get fairUseAboutBody =>
-      'Az Omi személyes beszélgetésekhez, megbeszélésekhez és élő interakciókhoz készült. A használat mérése a beszélgetésben eltöltött idő alapján történik, nem a kapcsolódási idő alapján. Ha a használatod messze meghaladja a szokásos személyes használatot, előbb figyelmeztetést kapsz. A folyamatos, intenzív használat lassíthatja vagy korlátozhatja az átírást.';
+      'Az Hollamuse személyes beszélgetésekhez, megbeszélésekhez és élő interakciókhoz készült. A használat mérése a beszélgetésben eltöltött idő alapján történik, nem a kapcsolódási idő alapján. Ha a használatod messze meghaladja a szokásos személyes használatot, előbb figyelmeztetést kapsz. A folyamatos, intenzív használat lassíthatja vagy korlátozhatja az átírást.';
 
   @override
   String fairUseCaseRefCopied(String caseRef) {
@@ -8269,7 +8277,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get improveConnectionContent =>
-      'Javítottuk, hogyan marad az Omi csatlakozva az eszközödhöz. Az aktiváláshoz menj az Eszközinfo oldalra, koppints az \"Eszköz leválasztása\" gombra, majd párosítsd újra az eszközödet.';
+      'Javítottuk, hogyan marad az Hollamuse csatlakozva az eszközödhöz. Az aktiváláshoz menj az Eszközinfo oldalra, koppints az \"Eszköz leválasztása\" gombra, majd párosítsd újra az eszközödet.';
 
   @override
   String get improveConnectionAction => 'Értem';
@@ -8280,7 +8288,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get omisStorage => 'Omi tárhelye';
+  String get omisStorage => 'Hollamuse tárhelye';
 
   @override
   String get phoneStorage => 'Telefon tárhelye';
@@ -8325,7 +8333,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get phoneStorageDesc =>
-      'Amikor az Omi újra csatlakozik, a felvételek automatikusan átkerülnek a telefonjára feltöltés előtt.';
+      'Amikor az Hollamuse újra csatlakozik, a felvételek automatikusan átkerülnek a telefonjára feltöltés előtt.';
 
   @override
   String get cloudStorageDesc =>
@@ -8354,11 +8362,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get permissionsPageDescription =>
-      'Az Omi ezekkel csatlakozik az eszközödhöz, rögzít hangot, a háttérben is működik, emlékeztetőket küld, és rögzíti, hol zajlottak a beszélgetések.';
+      'Az Hollamuse ezekkel csatlakozik az eszközödhöz, rögzít hangot, a háttérben is működik, emlékeztetőket küld, és rögzíti, hol zajlottak a beszélgetések.';
 
   @override
   String get permissionsRequiredDescription =>
-      'Az Omi néhány engedélyre van szüksége a megfelelő működéshez. Kérjük, add meg őket a folytatáshoz.';
+      'Az Hollamuse néhány engedélyre van szüksége a megfelelő működéshez. Kérjük, add meg őket a folytatáshoz.';
 
   @override
   String get permissionsSetupTitle => 'Szerezd meg a legjobb élményt';
@@ -8457,7 +8465,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get feedbackTitleFoundAlternative => 'Mire váltasz?';
 
   @override
-  String get feedbackTitleNotUsing => 'Mi késztetne arra, hogy többet használd az Omit?';
+  String get feedbackTitleNotUsing => 'Mi késztetne arra, hogy többet használd az Hollamuset?';
 
   @override
   String get feedbackSubtitleTooExpensive => 'Visszajelzésed segít megtalálni a megfelelő egyensúlyt.';
@@ -8475,7 +8483,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get feedbackSubtitleFoundAlternative => 'Szeretnénk tudni, mi ragadta meg a figyelmedet.';
 
   @override
-  String get feedbackSubtitleNotUsing => 'Szeretnénk hasznosabbá tenni az Omit számodra.';
+  String get feedbackSubtitleNotUsing => 'Szeretnénk hasznosabbá tenni az Hollamuset számodra.';
 
   @override
   String get deviceDiagnostics => 'Eszközdiagnosztika';
@@ -8695,7 +8703,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get appleHealthManageNote =>
-      'Az Omi az Apple HealthKit keretrendszerén keresztül fér hozzá az Apple Healthhez. A hozzáférést bármikor visszavonhatod az iOS beállításaiból.';
+      'Az Hollamuse az Apple HealthKit keretrendszerén keresztül fér hozzá az Apple Healthhez. A hozzáférést bármikor visszavonhatod az iOS beállításaiból.';
 
   @override
   String get appleHealthConnectCta => 'Csatlakozás az Apple Healthhez';
@@ -8710,32 +8718,36 @@ class AppLocalizationsHu extends AppLocalizations {
   String get appleHealthFeatureChatTitle => 'Beszélj az egészségedről';
 
   @override
-  String get appleHealthFeatureChatDesc => 'Kérdezd az Omit a lépéseidről, alvásodról, pulzusodról és edzéseidről.';
+  String get appleHealthFeatureChatDesc =>
+      'Kérdezd az Hollamuset a lépéseidről, alvásodról, pulzusodról és edzéseidről.';
 
   @override
   String get appleHealthFeatureReadOnlyTitle => 'Csak olvasási hozzáférés';
 
   @override
-  String get appleHealthFeatureReadOnlyDesc => 'Az Omi soha nem ír az Apple Healthbe, és nem módosítja az adataidat.';
+  String get appleHealthFeatureReadOnlyDesc =>
+      'Az Hollamuse soha nem ír az Apple Healthbe, és nem módosítja az adataidat.';
 
   @override
   String get appleHealthFeatureSecureTitle => 'Biztonságos szinkronizálás';
 
   @override
-  String get appleHealthFeatureSecureDesc => 'Apple Health-adataid bizalmasan szinkronizálódnak az Omi-fiókoddal.';
+  String get appleHealthFeatureSecureDesc =>
+      'Apple Health-adataid bizalmasan szinkronizálódnak az Hollamuse-fiókoddal.';
 
   @override
   String get appleHealthDeniedTitle => 'Apple Health-hozzáférés megtagadva';
 
   @override
   String get appleHealthDeniedBody =>
-      'Az Ominak nincs engedélye az Apple Health-adataid olvasására. Engedélyezd: iOS Beállítások → Adatvédelem és biztonság → Health → Omi.';
+      'Az Hollamusenak nincs engedélye az Apple Health-adataid olvasására. Engedélyezd: iOS Beállítások → Adatvédelem és biztonság → Health → Hollamuse.';
 
   @override
   String get deleteFlowReasonTitle => 'Miért távozol?';
 
   @override
-  String get deleteFlowReasonSubtitle => 'A visszajelzésed segít nekünk, hogy az Omi mindenki számára jobb legyen.';
+  String get deleteFlowReasonSubtitle =>
+      'A visszajelzésed segít nekünk, hogy az Hollamuse mindenki számára jobb legyen.';
 
   @override
   String get deleteReasonPrivacy => 'Adatvédelmi aggályok';
@@ -8759,7 +8771,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get deleteReasonOther => 'Egyéb';
 
   @override
-  String get deletePauseInsteadTitle => 'Inkább szünetelteted az Omi használatát?';
+  String get deletePauseInsteadTitle => 'Inkább szünetelteted az Hollamuse használatát?';
 
   @override
   String get deletePauseInsteadSubtitle => 'Állítsd le a felvételt, és őrizz meg mindent. Bármikor visszatérhetsz.';
@@ -8775,7 +8787,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Bejelentkezve maradsz. Bármikor folytathatod a felvételt. Az előfizetésed változatlanul folytatódik.';
 
   @override
-  String get pauseOmiButton => 'Omi szüneteltetése';
+  String get pauseOmiButton => 'Hollamuse szüneteltetése';
 
   @override
   String get continueDeletingButton => 'Törlés folytatása';
@@ -8784,7 +8796,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get deleteFlowFeedbackTitle => 'Mesélj többet';
 
   @override
-  String get deleteFlowFeedbackSubtitle => 'Mi tette volna használhatóvá az Omit számodra?';
+  String get deleteFlowFeedbackSubtitle => 'Mi tette volna használhatóvá az Hollamuset számodra?';
 
   @override
   String get deleteFlowFeedbackHint => 'Nem kötelező — a gondolataid segítenek nekünk jobb terméket építeni.';
@@ -8946,14 +8958,14 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get chatQuotaSubtitle => 'AI chat messages used with Omi this month.';
+  String get chatQuotaSubtitle => 'AI chat messages used with Hollamuse this month.';
 
   @override
   String get chatQuotaExceededReply =>
-      'Elérted a havi limitedet. Frissíts, hogy korlátozás nélkül folytasd a csevegést az Omival.';
+      'Elérted a havi limitedet. Frissíts, hogy korlátozás nélkül folytasd a csevegést az Hollamuseval.';
 
   @override
-  String get voiceResponseAudio => 'Omi válaszának felolvasása';
+  String get voiceResponseAudio => 'Hollamuse válaszának felolvasása';
 
   @override
   String get voiceResponseMode => 'Hangválasz';
@@ -9098,14 +9110,14 @@ class AppLocalizationsHu extends AppLocalizations {
   String get syncInProgress => 'Szinkronizálás folyamatban';
 
   @override
-  String get syncStatusUploaded => 'Feltöltve · feldolgozás az Omin';
+  String get syncStatusUploaded => 'Feltöltve · feldolgozás az Hollamusen';
 
   @override
   String get deleteWhileProcessingTitle => 'Még feldolgozás alatt';
 
   @override
   String get deleteWhileProcessingMessage =>
-      'Ezt a felvételt feltöltöttük, de az Omi még készíti a beszélgetést. Ha most törli és a feldolgozás meghiúsul, nem állítható vissza. Mégis törli?';
+      'Ezt a felvételt feltöltöttük, de az Hollamuse még készíti a beszélgetést. Ha most törli és a feldolgozás meghiúsul, nem állítható vissza. Mégis törli?';
 
   @override
   String get syncCardAllBackedUp => 'Minden felvétel szinkronizálva';
@@ -9122,7 +9134,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get syncCardProcessing => 'Feldolgozás az Omiban…';
+  String get syncCardProcessing => 'Feldolgozás az Hollamuseban…';
 
   @override
   String get syncCardWaitingInternet => 'Internetkapcsolatra várva';
@@ -9140,19 +9152,19 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get syncFlowIntro =>
-      'A felvételek az eszközödről erre a telefonra kerülnek át, és helyben tárolódnak, majd feltöltődnek az Omi szerverére, ahol leiratot készít belőlük, és beszélgetésekké alakítja őket.';
+      'A felvételek az eszközödről erre a telefonra kerülnek át, és helyben tárolódnak, majd feltöltődnek az Hollamuse szerverére, ahol leiratot készít belőlük, és beszélgetésekké alakítja őket.';
 
   @override
   String get syncStepUpload => 'Szinkronizálás';
 
   @override
-  String get syncStepUploadDesc => 'A felvételed az Omi szerverére kerül';
+  String get syncStepUploadDesc => 'A felvételed az Hollamuse szerverére kerül';
 
   @override
   String get syncStepProcess => 'Átírás';
 
   @override
-  String get syncStepProcessDesc => 'Az Omi a hangból beszélgetést készít';
+  String get syncStepProcessDesc => 'Az Hollamuse a hangból beszélgetést készít';
 
   @override
   String get syncStepBackedUp => 'A beszélgetés kész';
@@ -9168,7 +9180,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get syncStatusConversationCreated => 'Beszélgetés létrehozva';
 
   @override
-  String get syncCardUploadingTitle => 'Feltöltés az Omira';
+  String get syncCardUploadingTitle => 'Feltöltés az Hollamusera';
 
   @override
   String get syncCardDownloadingTitle => 'Letöltés az eszközödről';
@@ -9207,7 +9219,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get syncCardBackendBusy =>
-      'Az Omi szerverei leterheltek — a felvételeid szinkronizálódnak, amint felszabadul a kapacitás';
+      'Az Hollamuse szerverei leterheltek — a felvételeid szinkronizálódnak, amint felszabadul a kapacitás';
 
   @override
   String get unableToDetermineFirmwareVersion => 'A jelenlegi firmware verziója nem határozható meg';
@@ -9226,11 +9238,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get backgroundModeDescription =>
-      'Tartsd az Omi-t felvételen akkor is, amikor az alkalmazás teljesen be van zárva.';
+      'Tartsd az Hollamuse-t felvételen akkor is, amikor az alkalmazás teljesen be van zárva.';
 
   @override
   String get backgroundModeUnavailable =>
-      'A Háttér mód nem érhető el, mert nincs csatlakoztatva kompatibilis eszköz. A funkció használatához csatlakoztass egy Omi, OpenGlass vagy Friend Pendant eszközt.';
+      'A Háttér mód nem érhető el, mert nincs csatlakoztatva kompatibilis eszköz. A funkció használatához csatlakoztass egy Hollamuse, OpenGlass vagy Friend Pendant eszközt.';
 
   @override
   String get regenerateRecap => 'Összegzés újragenerálása';
@@ -9248,11 +9260,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get recapRegenerateNoConversations => 'Erre a napra nincsenek összegezhető beszélgetések.';
 
   @override
-  String get syncCustomSttWarningTitle => 'A szinkronizálás az Omi átiratát használja';
+  String get syncCustomSttWarningTitle => 'A szinkronizálás az Hollamuse átiratát használja';
 
   @override
   String get syncCustomSttWarningMessage =>
-      'Saját átírási szolgáltatót használsz. Ezek a felvételek szinkronizáláskor az Omi szerverein kerülnek átírásra, és beleszámítanak a csomagod átírási keretébe.';
+      'Saját átírási szolgáltatót használsz. Ezek a felvételek szinkronizáláskor az Hollamuse szerverein kerülnek átírásra, és beleszámítanak a csomagod átírási keretébe.';
 
   @override
   String get transcribeLaterTitle => 'Átírás később';
@@ -9263,7 +9275,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get transcribeLaterNote =>
-      'A telefon mikrofonjával, valamint Omi és Limitless eszközökkel működik. A hang a telefonodon marad, amíg el nem döntöd, hogy feltöltöd.';
+      'A telefon mikrofonjával, valamint Hollamuse és Limitless eszközökkel működik. A hang a telefonodon marad, amíg el nem döntöd, hogy feltöltöd.';
 
   @override
   String get transcribeLaterStorageFull =>
@@ -9309,10 +9321,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get memoryProvenanceAndroid => 'Android';
 
   @override
-  String get deviceTutorial => 'Az Omi használata';
+  String get deviceTutorial => 'Az Hollamuse használata';
 
   @override
-  String get deviceOnboardingTranscriptionTitle => 'Beszélj az Omihoz';
+  String get deviceOnboardingTranscriptionTitle => 'Beszélj az Hollamusehoz';
 
   @override
   String get deviceOnboardingTranscriptionSubtitle => 'Mondj néhány szót, és nézd, ahogy valós időben megjelennek';
@@ -9324,7 +9336,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get deviceOnboardingStartSpeaking => 'Kezdj el beszélni…';
 
   @override
-  String get deviceOnboardingAskQuestionTitle => 'Tegyél fel kérdést az Ominak';
+  String get deviceOnboardingAskQuestionTitle => 'Tegyél fel kérdést az Hollamusenak';
 
   @override
   String get deviceOnboardingAskQuestionSubtitle =>
@@ -9388,7 +9400,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get deviceOnboardingSingleTapHint => 'Ez egyszeri koppintás volt – próbálj meg gyorsan kétszer koppintani!';
 
   @override
-  String get deviceOnboardingTryDoubleTap => 'Próbáld ki most! Koppints duplán az Omira';
+  String get deviceOnboardingTryDoubleTap => 'Próbáld ki most! Koppints duplán az Hollamusera';
 
   @override
   String get deviceOnboardingContinue => 'Folytatás';
@@ -9397,7 +9409,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get deviceOnboardingFinish => 'Befejezés';
 
   @override
-  String get deviceOnboardingIntroTitle => 'Ismerd meg az Omidat';
+  String get deviceOnboardingIntroTitle => 'Ismerd meg az Hollamusedat';
 
   @override
   String get deviceOnboardingIntroSubtitle =>
@@ -9447,7 +9459,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get raybanMetaSetupDescription =>
-      'Használja a Ray-Ban Meta szemüvegét Omi rögzítőeszközként beszélgetésekhez és vizuális kontextushoz. Az Omi megnyitja a Meta AI alkalmazást a szemüveg összekapcsolásához.';
+      'Használja a Ray-Ban Meta szemüvegét Hollamuse rögzítőeszközként beszélgetésekhez és vizuális kontextushoz. Az Hollamuse megnyitja a Meta AI alkalmazást a szemüveg összekapcsolásához.';
 
   @override
   String get raybanMetaOpenMetaAI => 'Csatlakozás a Meta AI-n keresztül';
@@ -9463,7 +9475,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get raybanMetaCameraExplanation =>
-      'Az Omi a szemüveg kameráját használja fényképek hozzáadásához a beszélgetésekhez. Ezt kihagyhatja, és csak hangot használhat.';
+      'Az Hollamuse a szemüveg kameráját használja fényképek hozzáadásához a beszélgetésekhez. Ezt kihagyhatja, és csak hangot használhat.';
 
   @override
   String get raybanMetaSkipForNow => 'Kihagyás egyelőre';
@@ -9473,7 +9485,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get raybanMetaAudioOnlyExplanation =>
-      'Az Omi ezen verziója Bluetooth-on keresztül tudja használni a szemüveg mikrofonját. A fényképek rögzítéséhez az Omi Meta fejlesztői változata szükséges.';
+      'Az Hollamuse ezen verziója Bluetooth-on keresztül tudja használni a szemüveg mikrofonját. A fényképek rögzítéséhez az Hollamuse Meta fejlesztői változata szükséges.';
 
   @override
   String get raybanMetaMusicPauseNote => 'A telefonon lévő zene szünetel, amíg a szemüveg mikrofonja használatban van.';
@@ -9687,7 +9699,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get rayBanMetaMicPickerDescription =>
-      'Válaszd ki a szemüveg Bluetooth-mikrofonját. A zene szünetel, amíg az Omi használja.';
+      'Válaszd ki a szemüveg Bluetooth-mikrofonját. A zene szünetel, amíg az Hollamuse használja.';
 
   @override
   String get rayBanMetaMicPickerEmpty =>
@@ -9702,7 +9714,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nem sikerült csatlakozni ehhez a mikrofonhoz. Ellenőrizd, hogy csatlakoztatva van-e az iPhone Beállításokban.';
 
   @override
-  String get syncStatusTooOld => 'Túl régi a szinkronizáláshoz — az Omi nem tudja elfogadni';
+  String get syncStatusTooOld => 'Túl régi a szinkronizáláshoz — az Hollamuse nem tudja elfogadni';
 
   @override
   String get planSheetChooseYourPlan => 'Válaszd ki a hozzád illő csomagot.';
@@ -9737,7 +9749,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get freemiumLimitsIntro =>
-      'Az Omi ingyenes, de az ingyenes verziónak vannak korlátai, amelyek befolyásolják az élményt:';
+      'Az Hollamuse ingyenes, de az ingyenes verziónak vannak korlátai, amelyek befolyásolják az élményt:';
 
   @override
   String get downgradeLimitDelayNotRealTime => '5–7 másodperces késleltetés (nem valós idejű)';
@@ -9746,7 +9758,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get downgradeToFreemiumAction => 'Váltás az ingyenes verzióra';
 
   @override
-  String get getFreeUnlimitedAccess => 'Szerezd meg ingyen az Omi Pro-t';
+  String get getFreeUnlimitedAccess => 'Szerezd meg ingyen az Hollamuse Pro-t';
 
   @override
   String get shareDataForTraining => 'Adatmegosztás tanításhoz';
@@ -9759,7 +9771,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get accountCutoverUpdateRequiredMessage =>
-      'Telepítse a legújabb Omi alkalmazást a fiókmigráció utáni folytatáshoz.';
+      'Telepítse a legújabb Hollamuse alkalmazást a fiókmigráció utáni folytatáshoz.';
 
   @override
   String get accountCutoverMigrationInProgressTitle => 'Migráció folyamatban';
@@ -9784,11 +9796,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get askAboutThisConversation => 'Kérdezz erről';
 
   @override
-  String get sendRawAudioToOmi => 'Nyers hang küldése az Ominak';
+  String get sendRawAudioToOmi => 'Nyers hang küldése az Hollamusenak';
 
   @override
   String get sendRawAudioToOmiDescription =>
-      'Kapcsold ki, hogy a nyers hang ne kerüljön az Omihoz. Az átiratok és a felhőfunkciókhoz szükséges adatok továbbra is elküldhetők az Ominak.';
+      'Kapcsold ki, hogy a nyers hang ne kerüljön az Hollamusehoz. Az átiratok és a felhőfunkciókhoz szükséges adatok továbbra is elküldhetők az Hollamusenak.';
 
   @override
   String get findDevice => 'Keresés';
@@ -9804,7 +9816,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'A végpontja 72 órán át folyamatosan hibázott, ezért a kézbesítések leálltak.';
 
   @override
-  String get appDisabledGeneric => 'Az Omi tiltotta le.';
+  String get appDisabledGeneric => 'Az Hollamuse tiltotta le.';
 
   @override
   String get appDisabledOwnerHint =>
@@ -9920,7 +9932,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get speechProfileEnrollmentPrompt =>
-      'Hogy az Omi tudja, melyik hang a tiéd — beszélj bármiről körülbelül 5 másodpercig.';
+      'Hogy az Hollamuse tudja, melyik hang a tiéd — beszélj bármiről körülbelül 5 másodpercig.';
 
   @override
   String get home => 'Kezdőlap';
@@ -9972,9 +9984,9 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       part,
       {
-        'title': 'Let Omi get to know you',
+        'title': 'Let Hollamuse get to know you',
         'intro':
-            'Finish four short sentences out loud. This helps Omi recognize your voice and remember what matters to you. Share only what you want.',
+            'Finish four short sentences out loud. This helps Hollamuse recognize your voice and remember what matters to you. Share only what you want.',
         'hint': 'Say the whole sentence and finish it in your own words.',
         'name': 'My name is ___, and I spend most of my time ___.',
         'work': 'Right now, I am working on ___.',
@@ -10002,7 +10014,7 @@ class AppLocalizationsHu extends AppLocalizations {
         'uploadError': 'Your voice profile could not be saved. Retry with the same recording, or set it up later.',
         'memoryError': 'Some answers could not be saved. Saved items are safe; retry to save the rest.',
         'transcriptionError': 'We could not transcribe that answer. Try again, keep speaking, or skip this question.',
-        'noMemories': 'You can tell Omi more about yourself whenever you like.',
+        'noMemories': 'You can tell Hollamuse more about yourself whenever you like.',
         'voiceOnlyHint': 'You can skip any personal prompt and talk about something else.',
         'goalPrompt': 'Right now my number one goal is to ___.',
         'savedGoal': 'Your goal is saved',
@@ -10390,7 +10402,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get phoneNoVerifiedNumbersTitle => 'Nincs ellenőrzött szám';
 
   @override
-  String get phoneNoVerifiedNumbersMessage => 'Ellenőrizd a számodat, hogy az Omin keresztül telefonálhass.';
+  String get phoneNoVerifiedNumbersMessage => 'Ellenőrizd a számodat, hogy az Hollamusen keresztül telefonálhass.';
 
   @override
   String get phoneDeleteNumberFailed => 'Nem sikerült törölni ezt a számot';
@@ -10399,7 +10411,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get forgetDeviceConfirmTitle => 'Elfelejted az eszközt?';
 
   @override
-  String get forgetDeviceConfirmMessage => 'Az Omi nem csatlakozik többé ehhez az eszközhöz.';
+  String get forgetDeviceConfirmMessage => 'Az Hollamuse nem csatlakozik többé ehhez az eszközhöz.';
 
   @override
   String get deviceForgottenMessage => 'Eszköz elfelejtve';
@@ -10416,7 +10428,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get diagnosticsExportTitle => 'Omi eszközdiagnosztika';
+  String get diagnosticsExportTitle => 'Hollamuse eszközdiagnosztika';
 
   @override
   String get diagnosticsFailBadge => 'Sikertelen';
@@ -10530,7 +10542,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get customFirmwareWarning =>
-      'Az egyéni firmware használhatatlanná teheti az eszközt. Győződj meg róla, hogy érvényes Omi firmware-verzióról van szó, és ne bontsd a kapcsolatot frissítés közben.';
+      'Az egyéni firmware használhatatlanná teheti az eszközt. Győződj meg róla, hogy érvényes Hollamuse firmware-verzióról van szó, és ne bontsd a kapcsolatot frissítés közben.';
 
   @override
   String get firmwareFlashed => 'Firmware telepítve';
@@ -10582,7 +10594,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get onboardingCompleteMessage =>
-      'Hagyd az Omit pár napig futni. A beszélgetéseid, emlékeid és teendőid kezdenek majd megtelni.';
+      'Hagyd az Hollamuset pár napig futni. A beszélgetéseid, emlékeid és teendőid kezdenek majd megtelni.';
 
   @override
   String get cantFindDeviceHint =>
@@ -10608,7 +10620,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get updateOmiGlassFirmware => 'OmiGlass firmware frissítése';
+  String get updateOmiGlassFirmware => 'OpenGlass firmware frissítése';
 
   @override
   String get deviceConnecting => 'Csatlakozás…';
@@ -10698,15 +10710,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get appNotFoundOrRemoved => 'Ez az alkalmazás már nem érhető el';
 
   @override
-  String get startupFailedTitle => 'Az Omi nem tudott elindulni';
+  String get startupFailedTitle => 'Az Hollamuse nem tudott elindulni';
 
   @override
   String get startupFailedMessage =>
-      'Hiba történt az Omi indítása közben. Ellenőrizd a kapcsolatot, majd próbáld újra.';
+      'Hiba történt az Hollamuse indítása közben. Ellenőrizd a kapcsolatot, majd próbáld újra.';
 
   @override
   String get startupFailedConfigMessage =>
-      'Az Omi ezen verziójában konfigurációs probléma van. Ez nem az eszközöd hibája. Vedd fel a kapcsolatot az ügyfélszolgálattal, és add meg az alábbi részleteket.';
+      'Az Hollamuse ezen verziójában konfigurációs probléma van. Ez nem az eszközöd hibája. Vedd fel a kapcsolatot az ügyfélszolgálattal, és add meg az alábbi részleteket.';
 
   @override
   String get discardRecordingTitle => 'Elveti a felvételt?';
@@ -10727,7 +10739,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String appDataAccessMessage(String appName) {
-    return 'A(z) $appName a fejlesztője szerverén megkapja a beszélgetéseidet, emlékeidet és felvételeidet. Az Omi nem felel azért, hogyan használják ott ezeket az adatokat.';
+    return 'A(z) $appName a fejlesztője szerverén megkapja a beszélgetéseidet, emlékeidet és felvételeidet. Az Hollamuse nem felel azért, hogyan használják ott ezeket az adatokat.';
   }
 
   @override
@@ -10783,7 +10795,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get chatOfflineHint => 'Offline vagy. Üzenetek küldéséhez csatlakozz újra.';
 
   @override
-  String get chatReplyFailed => 'Az Omi nem tudott válaszolni. Ellenőrizd a kapcsolatot, és próbáld újra.';
+  String get chatReplyFailed => 'Az Hollamuse nem tudott válaszolni. Ellenőrizd a kapcsolatot, és próbáld újra.';
 
   @override
   String disableAppNamed(String appName) {
@@ -11020,7 +11032,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get helpAndAbout => 'Súgó és névjegy';
 
   @override
-  String get speakerTagPromptTitle => 'Segíts az Ominak felismerni a hangokat';
+  String get speakerTagPromptTitle => 'Segíts az Hollamusenak felismerni a hangokat';
 
   @override
   String get speakerTagPromptIsThisYou => 'Te voltál ez?';
@@ -11061,10 +11073,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get speakerTagPromptSaveVoicesBody =>
-      'Az Omi egy rövid hangmintát tárol, hogy legközelebb felismerje őket. Ezt bármikor módosíthatod a Beállításokban.';
+      'Az Hollamuse egy rövid hangmintát tárol, hogy legközelebb felismerje őket. Ezt bármikor módosíthatod a Beállításokban.';
 
   @override
-  String get speakerTagPromptThanks => 'Köszönjük! Az Omi egyre jobban fogja felismerni a hangokat.';
+  String get speakerTagPromptThanks => 'Köszönjük! Az Hollamuse egyre jobban fogja felismerni a hangokat.';
 
   @override
   String get speakerTagPromptNameHint => 'A neve';
@@ -11082,11 +11094,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get voiceSettingsAskToTag => 'Kérjen meg a hangok megjelölésére';
 
   @override
-  String get voiceSettingsAskToTagSubtitle => 'Az Omi időnként megkérdezi, ki beszélt a legutóbbi beszélgetéseidben';
+  String get voiceSettingsAskToTagSubtitle =>
+      'Az Hollamuse időnként megkérdezi, ki beszélt a legutóbbi beszélgetéseidben';
 
   @override
   String get voiceSettingsSaveOthersSubtitle =>
-      'Ha megnevezel valakit, az Omi egy rövid hangmintát tárol, hogy legközelebb felismerje';
+      'Ha megnevezel valakit, az Hollamuse egy rövid hangmintát tárol, hogy legközelebb felismerje';
 
   @override
   String get leaveBlank => 'Hagyd üresen';
@@ -11138,7 +11151,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get pendantIsListeningTitle => 'A medálod figyel';
 
   @override
-  String get oneSourceAtATime => 'Az Omi egyszerre csak egy forrásból rögzít.';
+  String get oneSourceAtATime => 'Az Hollamuse egyszerre csak egy forrásból rögzít.';
 
   @override
   String get recordWithPhoneInstead => 'Rögzítés inkább a telefonnal';
@@ -11162,7 +11175,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get openCall => 'Hívás megnyitása';
 
   @override
-  String get captureRecoveryBannerTitle => 'Az Omi nem küld hangot';
+  String get captureRecoveryBannerTitle => 'Az Hollamuse nem küld hangot';
 
   @override
   String get phoneRecordingBlockedByPendantBatch =>
@@ -11182,7 +11195,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get captureWedgeBleExplanation =>
-      'Az Omi eszközzel létesített Bluetooth-kapcsolat megakadt, így a hang nem jut el az alkalmazásba. Az Omi tovább rögzít az eszközön, és a kapcsolat helyreállása után szinkronizál. Az újrapróbálás újra létrehozza a kapcsolatot; ha továbbra is sikertelen, ellenőrizze az eszközt a Beállítások > Eszköz alatt.';
+      'Az Hollamuse eszközzel létesített Bluetooth-kapcsolat megakadt, így a hang nem jut el az alkalmazásba. Az Hollamuse tovább rögzít az eszközön, és a kapcsolat helyreállása után szinkronizál. Az újrapróbálás újra létrehozza a kapcsolatot; ha továbbra is sikertelen, ellenőrizze az eszközt a Beállítások > Eszköz alatt.';
 
   @override
   String get captureConnecting => 'Csatlakozás…';
@@ -11191,11 +11204,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get captureNoAudioDetail => 'A medál csatlakoztatva, de egyetlen hang sem ér el a telefonjára';
 
   @override
-  String get captureIngressNeedsReconnect => 'A hang nem ér el az appba — csatlakoztasd újra az Omit';
+  String get captureIngressNeedsReconnect => 'A hang nem ér el az appba — csatlakoztasd újra az Hollamuset';
 
   @override
   String get captureIngressNeedsReconnectExplanation =>
-      'Az app már nem tud hangot fogadni az Omi eszköztől, és nem sikerült automatikusan helyreállítania a kapcsolatot. Válaszd le és csatlakoztasd újra az eszközt — az eszközbeállításokban, vagy kikapcsolással majd bekapcsolással. Az eszközön mentett hang később szinkronizálódik.';
+      'Az app már nem tud hangot fogadni az Hollamuse eszköztől, és nem sikerült automatikusan helyreállítania a kapcsolatot. Válaszd le és csatlakoztasd újra az eszközt — az eszközbeállításokban, vagy kikapcsolással majd bekapcsolással. Az eszközön mentett hang később szinkronizálódik.';
 
   @override
   String get captureStillRecording => 'A felvétel folytatódik';
@@ -11205,11 +11218,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get captureMicInterruptedDetail =>
-      'Egy hívás vagy egy másik app lefoglalta a mikrofont, ezért az Omi most nem hall. Az Omi magától folytatja, amint a mikrofon felszabadul. Minden, amit eddig rögzített, biztonságban van.';
+      'Egy hívás vagy egy másik app lefoglalta a mikrofont, ezért az Hollamuse most nem hall. Az Hollamuse magától folytatja, amint a mikrofon felszabadul. Minden, amit eddig rögzített, biztonságban van.';
 
   @override
   String get captureCustomSttUnreachableDetail =>
-      'Az egyéni beszédfelismerő szolgáltatásod nem érhető el. Az Omi ezen a telefonon tárolja a hangot, és elküldi, amint a szolgáltatás újra elérhető. Semmi nem vész el.';
+      'Az egyéni beszédfelismerő szolgáltatásod nem érhető el. Az Hollamuse ezen a telefonon tárolja a hangot, és elküldi, amint a szolgáltatás újra elérhető. Semmi nem vész el.';
 
   @override
   String get captureStarting => 'Indítás…';
@@ -11226,7 +11239,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get deviceOnboardingVoiceReplyTitle => 'Hallgasd meg Omi válaszait';
+  String get deviceOnboardingVoiceReplyTitle => 'Hallgasd meg Hollamuse válaszait';
 
   @override
   String get deviceOnboardingVoiceReplySample => 'Rendben. A következő megbeszélésed húsz perc múlva kezdődik.';
@@ -11244,7 +11257,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get deviceOnboardingAllSetDoublePressBadge => '2×';
 
   @override
-  String get deviceOnboardingVoiceReplySubtitle => 'Ha a gombbal kérdez, a Omi fel tudja olvasni a választ.';
+  String get deviceOnboardingVoiceReplySubtitle => 'Ha a gombbal kérdez, a Hollamuse fel tudja olvasni a választ.';
 
   @override
   String get deviceOnboardingVoiceReplyPreviewIdle => 'Hallgassa meg utolsó válaszát';
@@ -11276,16 +11289,16 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get deviceOnboardingVoiceReplyStatusOff =>
-      'Omi néma marad. A válaszok továbbra is megjelennek az alkalmazásban.';
+      'Hollamuse néma marad. A válaszok továbbra is megjelennek az alkalmazásban.';
 
   @override
   String deviceOnboardingVoiceReplyStatusHeadphonesConnected(String device) {
-    return '$device csatlakoztatva. Omi fog itt beszélni.';
+    return '$device csatlakoztatva. Hollamuse fog itt beszélni.';
   }
 
   @override
   String get deviceOnboardingVoiceReplyStatusHeadphonesDisconnected =>
-      'Nincs csatlakoztatva fejhallgató. Omi néma marad, amíg nem csatlakoztat néhányat.';
+      'Nincs csatlakoztatva fejhallgató. Hollamuse néma marad, amíg nem csatlakoztat néhányat.';
 
   @override
   String deviceOnboardingVoiceReplyStatusAlwaysHeadphones(String device) {
@@ -11372,7 +11385,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get voiceQuestionNoSpeech => 'Nem értettem — próbáld újra';
 
   @override
-  String get siriIndexSetting => 'Use Omi with Siri & Apple Intelligence';
+  String get siriIndexSetting => 'Use Hollamuse with Siri & Apple Intelligence';
 
   @override
   String get siriIndexSettingDescription =>
@@ -11543,7 +11556,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get askSuggestOwe => 'Mivel tartozom még másoknak?';
 
   @override
-  String get askSuggestNotice => 'Mit vett észre az Omi?';
+  String get askSuggestNotice => 'Mit vett észre az Hollamuse?';
 
   @override
   String get pastChats => 'Korábbi csevegések';
@@ -11555,7 +11568,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get startFresh => 'Kezdj tiszta lappal';
 
   @override
-  String get noPastChats => 'Az Omival folytatott csevegéseid itt jelennek meg.';
+  String get noPastChats => 'Az Hollamuseval folytatott csevegéseid itt jelennek meg.';
 
   @override
   String get deleteChatQuestion => 'Törlöd ezt a csevegést?';
@@ -11567,7 +11580,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get deleteChat => 'Csevegés törlése';
 
   @override
-  String get appsAskWith => 'Kérdezd az Omit ezzel';
+  String get appsAskWith => 'Kérdezd az Hollamuset ezzel';
 
   @override
   String conversationsTodayCount(int count) {
@@ -11698,17 +11711,17 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String confidenceSummaryConfirmed(String name) {
-    return 'Omi felismeri $name hangját, és te megerősítetted.';
+    return 'Hollamuse felismeri $name hangját, és te megerősítetted.';
   }
 
   @override
   String confidenceSummaryLikely(String name) {
-    return 'Omi általában felismeri $name hangját, de csak néhányszor erősítetted meg.';
+    return 'Hollamuse általában felismeri $name hangját, de csak néhányszor erősítetted meg.';
   }
 
   @override
   String confidenceSummaryUnverified(String name) {
-    return 'Még nem jelölted meg és nem erősítetted meg $name nevét, ezért Omi nem biztos benne, hogy ismeri a hangját.';
+    return 'Még nem jelölted meg és nem erősítetted meg $name nevét, ezért Hollamuse nem biztos benne, hogy ismeri a hangját.';
   }
 
   @override
@@ -11815,7 +11828,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String confidenceNextVoice(String name) {
-    return 'Ominak $name hangmintájára is szüksége van. Címkézd meg úgy, hogy a Hangok megjegyzése be van kapcsolva.';
+    return 'Hollamusenak $name hangmintájára is szüksége van. Címkézd meg úgy, hogy a Hangok megjegyzése be van kapcsolva.';
   }
 
   @override
@@ -11863,7 +11876,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String deletePinnedPersonMessage(String name) {
-    return '$name ki van tűzve. A hangmintái törlődnek, Omi nem ismeri fel többé, a korábbi átiratokban pedig névtelen beszélőként jelenik meg. Ez nem vonható vissza.';
+    return '$name ki van tűzve. A hangmintái törlődnek, Hollamuse nem ismeri fel többé, a korábbi átiratokban pedig névtelen beszélőként jelenik meg. Ez nem vonható vissza.';
   }
 
   @override
@@ -11882,8 +11895,8 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count személy, akikben Omi nem biztos',
-      one: '1 személy, akiben Omi nem biztos',
+      other: '$count személy, akikben Hollamuse nem biztos',
+      one: '1 személy, akiben Hollamuse nem biztos',
     );
     return '$_temp0';
   }
@@ -11903,8 +11916,8 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Omi nem biztos ebben a $count személyben. A legtöbb az átiratokból félrehallott név. Vedd ki a pipát annál, akit meg akarsz tartani.',
-      one: 'Omi nem biztos ebben a személyben. Vedd ki a pipát, ha meg akarod tartani.',
+          'Hollamuse nem biztos ebben a $count személyben. A legtöbb az átiratokból félrehallott név. Vedd ki a pipát annál, akit meg akarsz tartani.',
+      one: 'Hollamuse nem biztos ebben a személyben. Vedd ki a pipát, ha meg akarod tartani.',
     );
     return '$_temp0';
   }
@@ -11938,7 +11951,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get cleanUpNothingTitle => 'Nincs mit takarítani';
 
   @override
-  String get cleanUpNothingMessage => 'Omi jelenleg senkiben sem bizonytalan.';
+  String get cleanUpNothingMessage => 'Hollamuse jelenleg senkiben sem bizonytalan.';
 
   @override
   String get selectAllSkipsPinned =>
@@ -11960,7 +11973,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get restoreAction => 'Visszaállítás';
 
   @override
-  String get voiceRestoredToast => 'Omi újra rákérdezhet erre a hangra';
+  String get voiceRestoredToast => 'Hollamuse újra rákérdezhet erre a hangra';
 
   @override
   String get speakerTagPromptSomeoneElse => 'Valaki más…';
@@ -11995,7 +12008,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get speakerTagPromptHintIdentify => 'A válaszod segít Omi-nak legközelebb felismerni ezt a hangot.';
+  String get speakerTagPromptHintIdentify => 'A válaszod segít Hollamuse-nak legközelebb felismerni ezt a hangot.';
 
   @override
   String get speakerTagPromptHintOwner => 'A válaszod csak a lejátszott részletet jelöli meg.';
@@ -12009,7 +12022,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get speakerTagPromptSavedAsYou => 'Mentve mint te';
 
   @override
-  String get speakerTagPromptIgnoredNote => 'Omi nem kérdez rá többé erre a hangra';
+  String get speakerTagPromptIgnoredNote => 'Hollamuse nem kérdez rá többé erre a hangra';
 
   @override
   String speakerTagPromptLabeledToast(String name) {
@@ -12066,7 +12079,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String siriShortcutsSetupHint(String askPhrase, String questionPhrase) {
-    return 'Kapcsolja be az Omi alkalmazást a Parancsikonok → Siri menüben. Mondja ki: „$askPhrase” vagy „$questionPhrase”, majd tegye fel kérdését.';
+    return 'Kapcsolja be az Hollamuse alkalmazást a Parancsikonok → Siri menüben. Mondja ki: „$askPhrase” vagy „$questionPhrase”, majd tegye fel kérdését.';
   }
 
   @override
@@ -12078,18 +12091,18 @@ class AppLocalizationsHu extends AppLocalizations {
   String get updateAvailableTitle => 'Frissítés érhető el';
 
   @override
-  String get updateAvailableMessage => 'Elkészült az Omi új verziója, javításokkal és fejlesztésekkel.';
+  String get updateAvailableMessage => 'Elkészült az Hollamuse új verziója, javításokkal és fejlesztésekkel.';
 
   @override
   String get updateRequiredTitle => 'Frissítés szükséges';
 
   @override
   String get updateRequiredMessage =>
-      'Az Omi ezen verziója már nem támogatott. Frissítsen a felvétel és a szinkronizálás folytatásához.';
+      'Az Hollamuse ezen verziója már nem támogatott. Frissítsen a felvétel és a szinkronizálás folytatásához.';
 
   @override
   String get exportingAllData =>
-      'Az adatai exportálása folyamatban… Tartsa nyitva az Omi-t; a nagy fiókok több percet is igénybe vehetnek.';
+      'Az adatai exportálása folyamatban… Tartsa nyitva az Hollamuse-t; a nagy fiókok több percet is igénybe vehetnek.';
 
   @override
   String transcriptSpeakerCount(int count) {
@@ -12145,10 +12158,10 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       state,
       {
-        'learned': 'Az Omi legközelebb felismeri őt: $name.',
+        'learned': 'Az Hollamuse legközelebb felismeri őt: $name.',
         'pending': 'Ez néhány másodpercig tart.',
-        'disabled': 'Kapcsold be a hangok mentését a Beállításokban, hogy az Omi felismerhesse őt: $name.',
-        'other': 'Az Ominak több tiszta beszédre van szüksége tőle: $name, és tovább próbálkozik.',
+        'disabled': 'Kapcsold be a hangok mentését a Beállításokban, hogy az Hollamuse felismerhesse őt: $name.',
+        'other': 'Az Hollamusenak több tiszta beszédre van szüksége tőle: $name, és tovább próbálkozik.',
       },
     );
     return '$_temp0';
@@ -12174,7 +12187,7 @@ class AppLocalizationsHu extends AppLocalizations {
         'soundsLike': '$name hangjához hasonlít',
         'notPerson': 'Nem $name',
         'alsoTitle': 'Ő is $name?',
-        'alsoBody': 'Az Omi ugyanezt a hangot megtalálta korábbi beszélgetésekben.',
+        'alsoBody': 'Az Hollamuse ugyanezt a hangot megtalálta korábbi beszélgetésekben.',
         'confirmed': 'Megerősítetted ezt a címkét',
         'other': 'Áttekintés',
       },
@@ -12188,7 +12201,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get findDeviceNoneTitle => 'Nem található Omi';
+  String get findDeviceNoneTitle => 'Nem található Hollamuse';
 
   @override
   String get findDeviceNoneMessage => 'Kapcsold be, és tartsd a telefonod közelében.';
@@ -12282,7 +12295,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get readChatRepliesAloudDescription => 'Csak akkor szólal meg, ha a Hangválasz engedi.';
 
   @override
-  String get voicePreviewSample => 'Szia, Omi vagyok. Ez az én hangom.';
+  String get voicePreviewSample => 'Szia, Hollamuse vagyok. Ez az én hangom.';
 
   @override
   String get peopleStatsIncomplete => 'A számok hiányosak lehetnek.';
@@ -12330,7 +12343,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get unresolvedSpeakersMessage =>
-      'Omi nem tudta elkülöníteni a többi hangot a felvételek között. Koppintson egy beszélőcímkére, hogy megnevezze, ki beszél.';
+      'Hollamuse nem tudta elkülöníteni a többi hangot a felvételek között. Koppintson egy beszélőcímkére, hogy megnevezze, ki beszél.';
 
   @override
   String get nameSpeakerTitle => 'Beszélő elnevezése';
@@ -12361,10 +12374,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ez a fiók törlés alatt áll. Jelentkezz be egy másik fiókkal, vagy várj néhány percet, és próbáld újra.';
 
   @override
-  String get onboardingSetupTitle => 'Az Omi beállítása';
+  String get onboardingSetupTitle => 'Az Hollamuse beállítása';
 
   @override
-  String get onboardingSetupSubtitle => 'Adj egy pillanatot az Ominak a testreszabásra';
+  String get onboardingSetupSubtitle => 'Adj egy pillanatot az Hollamusenak a testreszabásra';
 
   @override
   String get onboardingSetupStepWorkspace => 'A munkaterületed előkészítése';
@@ -12382,7 +12395,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get onboardingSetupStepPersonalize => 'Az élményed személyre szabása';
 
   @override
-  String get onboardingRatingPromptTitle => 'Tetszik az Omi?';
+  String get onboardingRatingPromptTitle => 'Tetszik az Hollamuse?';
 
   @override
   String get onboardingRatingPromptYes => 'Igen';
@@ -12522,7 +12535,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get reviewCaughtUpTitle => 'Nincs mire válaszolni';
 
   @override
-  String get reviewCaughtUpBody => 'Az Omi csak akkor kérdez itt, ha szüksége van rád.';
+  String get reviewCaughtUpBody => 'Az Hollamuse csak akkor kérdez itt, ha szüksége van rád.';
 
   @override
   String get reviewRecentChanges => 'Legutóbbi módosítások';
@@ -12538,10 +12551,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get reviewChangesIntro =>
-      'Mit módosított az Omi magától az elmúlt 30 napban. Vond vissza, ami rossznak tűnik.';
+      'Mit módosított az Hollamuse magától az elmúlt 30 napban. Vond vissza, ami rossznak tűnik.';
 
   @override
-  String get reviewChangeUndone => 'Visszavonva. Az Omi ezt nem fogja magától megismételni.';
+  String get reviewChangeUndone => 'Visszavonva. Az Hollamuse ezt nem fogja magától megismételni.';
 
   @override
   String get reviewChangeFailed => 'A módosítás frissítése nem sikerült. Próbáld újra.';
@@ -12553,7 +12566,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get reviewNoChangesTitle => 'Még nincs módosítás';
 
   @override
-  String get reviewNoChangesBody => 'Amikor az Omi rendezi a jegyzeteidet, a módosítások itt jelennek meg.';
+  String get reviewNoChangesBody => 'Amikor az Hollamuse rendezi a jegyzeteidet, a módosítások itt jelennek meg.';
 
   @override
   String get reviewChangesSectionTerms => 'Nevek és kifejezések';
@@ -12612,7 +12625,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get reviewShowMore => 'Továbbiak';
 
   @override
-  String get entityKeptCurrent => 'Az Omi tartja naprakészen';
+  String get entityKeptCurrent => 'Az Hollamuse tartja naprakészen';
 
   @override
   String get entityNotRight => 'Nem pontos?';
@@ -12621,10 +12634,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get entityCorrectionTitle => 'Mi nem pontos?';
 
   @override
-  String get entityCorrectionHint => 'Mondd meg az Ominak, mit javítson';
+  String get entityCorrectionHint => 'Mondd meg az Hollamusenak, mit javítson';
 
   @override
-  String get entityCorrectionSaved => 'Köszönjük. Az Omi kijavítja.';
+  String get entityCorrectionSaved => 'Köszönjük. Az Hollamuse kijavítja.';
 
   @override
   String get entityCorrectionFailed => 'A javítás elküldése nem sikerült. Próbáld újra.';
@@ -12658,7 +12671,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get entityWhatOmiKnows => 'Mit tud az Omi';
+  String get entityWhatOmiKnows => 'Mit tud az Hollamuse';
 
   @override
   String get entityRecentConversations => 'Legutóbbi beszélgetések';
@@ -12745,7 +12758,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dreamReportLearnedWords => 'Megtanult szavak';
 
   @override
-  String get dreamReportFeedback => 'Jelentve az Omi csapatnak';
+  String get dreamReportFeedback => 'Jelentve az Hollamuse csapatnak';
 
   @override
   String get dreamReportDeletedItem => 'Törölt elem';
@@ -12837,7 +12850,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String chatAppsReadOnlyBanner(String app) {
-    return 'Csak olvasható. Válaszolj Ominak a(z) $app alkalmazásban.';
+    return 'Csak olvasható. Válaszolj Hollamusenak a(z) $app alkalmazásban.';
   }
 
   @override
@@ -12869,7 +12882,8 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get chatAppsConnectTelegramMessage => 'Omi megnyitja a Telegramot egy privát linkkel, amely csak a tiéd.';
+  String get chatAppsConnectTelegramMessage =>
+      'Hollamuse megnyitja a Telegramot egy privát linkkel, amely csak a tiéd.';
 
   @override
   String get chatAppsOpenMessages => 'Üzenetek megnyitása';
@@ -12885,15 +12899,15 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get chatAppsConnectIMessageMessage =>
-      'Küldj Ominak egy üzenetet arról a számról, amelyet használni szeretnél. Az abban lévő kód összekapcsolja a számot a fiókoddal.';
+      'Küldj Hollamusenak egy üzenetet arról a számról, amelyet használni szeretnél. Az abban lévő kód összekapcsolja a számot a fiókoddal.';
 
   @override
   String get chatAppsWhatsAppMessage =>
-      'Azon dolgozunk, hogy Omi a WhatsAppban is elérhető legyen. Itt jelenik meg, amint elkészül.';
+      'Azon dolgozunk, hogy Hollamuse a WhatsAppban is elérhető legyen. Itt jelenik meg, amint elkészül.';
 
   @override
   String chatAppsNoChatsMessage(String app) {
-    return 'Az Omival a(z) $app alkalmazásban folytatott csevegéseid itt jelennek meg.';
+    return 'Az Hollamuseval a(z) $app alkalmazásban folytatott csevegéseid itt jelennek meg.';
   }
 
   @override
@@ -12901,7 +12915,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String chatAppsDisconnectMessage(String app) {
-    return 'Omi nem válaszol többé a(z) $app alkalmazásban, és törli a hozzá tárolt csevegési előzményeket. A(z) $app alkalmazásban már meglévő üzenetek ott maradnak.';
+    return 'Hollamuse nem válaszol többé a(z) $app alkalmazásban, és törli a hozzá tárolt csevegési előzményeket. A(z) $app alkalmazásban már meglévő üzenetek ott maradnak.';
   }
 
   @override
@@ -12910,10 +12924,10 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get chatAppsAddToContacts => 'Omi hozzáadása a Névjegyekhez';
+  String get chatAppsAddToContacts => 'Hollamuse hozzáadása a Névjegyekhez';
 
   @override
-  String get chatAppsProPerkContext => 'Omi minden alkalmazásban emlékszik a kontextusra';
+  String get chatAppsProPerkContext => 'Hollamuse minden alkalmazásban emlékszik a kontextusra';
 
   @override
   String get chatAppsWhatsAppMeantime =>
@@ -12940,7 +12954,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get chatAppsLoadFailedTitle => 'Nem sikerült betölteni a csevegőalkalmazásokat';
 
   @override
-  String get chatAppsInsights => 'Omi meglátásai';
+  String get chatAppsInsights => 'Hollamuse meglátásai';
 
   @override
   String chatAppsShowInAppOff(String app) {
@@ -12948,13 +12962,13 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get chatAppsProPerkText => 'Írj Ominak Telegramról és iMessage-ből';
+  String get chatAppsProPerkText => 'Írj Hollamusenak Telegramról és iMessage-ből';
 
   @override
-  String get chatAppsVoiceNotesSubtitle => 'Küldj egy hangüzenetet, és Omi válaszol rá.';
+  String get chatAppsVoiceNotesSubtitle => 'Küldj egy hangüzenetet, és Hollamuse válaszol rá.';
 
   @override
-  String get chatAppsPartOfPro => 'A csevegőalkalmazások a Omi Pro részei';
+  String get chatAppsPartOfPro => 'A csevegőalkalmazások a Hollamuse Pro részei';
 
   @override
   String get chatAppsMessagesApp => 'Üzenetek';
@@ -12964,7 +12978,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get chatAppsHeroMessage =>
-      'Kérdezz a napodról, mentsd el az emlékeket és kezeld a feladataidat Telegramból vagy iMessage-ből. A csevegéseid abban az alkalmazásban maradnak, amelyet használsz, Omi pedig mindenhol emlékszik, miről beszélgettetek.';
+      'Kérdezz a napodról, mentsd el az emlékeket és kezeld a feladataidat Telegramból vagy iMessage-ből. A csevegéseid abban az alkalmazásban maradnak, amelyet használsz, Hollamuse pedig mindenhol emlékszik, miről beszélgettetek.';
 
   @override
   String get chatAppsTryRemind => 'Emlékeztess, hogy vasárnap felhívjam anyát';
@@ -12981,7 +12995,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get chatAppsIncludedWithPro => 'AZ OMI PRO RÉSZE';
+  String get chatAppsIncludedWithPro => 'AZ Hollamuse Pro RÉSZE';
 
   @override
   String get chatAppsLink => 'Link';
@@ -12994,13 +13008,13 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get chatAppsTelegramPrivacyNote =>
-      'Az Omival folytatott csevegéseidet a Telegram is tárolja. Omi csak neked válaszol, soha másoknak, és bármikor leválaszthatod.';
+      'Az Hollamuseval folytatott csevegéseidet a Telegram is tárolja. Hollamuse csak neked válaszol, soha másoknak, és bármikor leválaszthatod.';
 
   @override
   String get chatAppsProblemOffline => 'Offline vagy. Ellenőrizd a kapcsolatot, és próbáld újra.';
 
   @override
-  String get chatAppsIMessageSubtitle => 'Írj Ominak a telefonszámodról';
+  String get chatAppsIMessageSubtitle => 'Írj Hollamusenak a telefonszámodról';
 
   @override
   String get chatAppsPrivateMemories => 'Privát emlékek megtartása az alkalmazásban';
@@ -13009,13 +13023,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get chatAppsConnectTelegramTitle => 'Telegram csatlakoztatása';
 
   @override
-  String get chatAppsInsightsSubtitle => 'Engedd, hogy Omi itt küldjön összefoglalót vagy meglátást.';
+  String get chatAppsInsightsSubtitle => 'Engedd, hogy Hollamuse itt küldjön összefoglalót vagy meglátást.';
 
   @override
   String get chatAppsTelegramWaiting => 'Várakozás arra, hogy az Indításra koppints a Telegramban…';
 
   @override
-  String get chatAppsEntrySubtitle => 'Beszélgess Omival a mindennap használt alkalmazásaidból.';
+  String get chatAppsEntrySubtitle => 'Beszélgess Hollamuseval a mindennap használt alkalmazásaidból.';
 
   @override
   String chatAppsConnectedAs(String handle) {
@@ -13026,14 +13040,14 @@ class AppLocalizationsHu extends AppLocalizations {
   String get chatAppsProPerkSave => 'Mentsd az emlékeket és kezeld a feladatokat közvetlenül a csevegésből';
 
   @override
-  String get chatAppsConnectIMessageTitle => 'Írj Ominak a csatlakozáshoz';
+  String get chatAppsConnectIMessageTitle => 'Írj Hollamusenak a csatlakozáshoz';
 
   @override
   String get chatAppsWaitingMessage =>
-      'Küldd el az üzenetet az Üzenetek alkalmazásban. Ez a képernyő azonnal frissül, amint Omi megkapja.';
+      'Küldd el az üzenetet az Üzenetek alkalmazásban. Ez a képernyő azonnal frissül, amint Hollamuse megkapja.';
 
   @override
-  String get chatAppsShowInApp => 'Csevegések megjelenítése az Omi alkalmazásban';
+  String get chatAppsShowInApp => 'Csevegések megjelenítése az Hollamuse alkalmazásban';
 
   @override
   String get chatAppsCodeExpiredMessage => 'Kérj új kódot, és küldd el az Üzenetek alkalmazásból.';
@@ -13042,7 +13056,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get chatAppsNoMessages => 'Nincsenek üzenetek';
 
   @override
-  String get chatAppsHeroTitle => 'Csevegj Omival ott, ahol amúgy is csevegsz';
+  String get chatAppsHeroTitle => 'Csevegj Hollamuseval ott, ahol amúgy is csevegsz';
 
   @override
   String get chatAppsEntryRowSubtitle => 'Telegram, iMessage és más';
@@ -13056,16 +13070,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get chatAppsNotConnectedMessage => 'Ezt a csevegőalkalmazást leválasztották.';
 
   @override
-  String get chatAppsRepliesOnlyNote => 'Omi csak neked válaszol. Soha nem ír elsőként.';
+  String get chatAppsRepliesOnlyNote => 'Hollamuse csak neked válaszol. Soha nem ír elsőként.';
 
   @override
   String chatAppsDisconnectFooter(String app) {
-    return 'A leválasztás törli az előzményeket, amelyeket Omi a(z) $app alkalmazáshoz tárol.';
+    return 'A leválasztás törli az előzményeket, amelyeket Hollamuse a(z) $app alkalmazáshoz tárol.';
   }
 
   @override
   String chatAppsReplyThereAnytime(String app) {
-    return 'Írj Ominak a(z) $app alkalmazásban bármikor.';
+    return 'Írj Hollamusenak a(z) $app alkalmazásban bármikor.';
   }
 
   @override
@@ -13082,7 +13096,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String chatAppsChannelFooter(String app) {
-    return 'A(z) $app csevegéseid a(z) $app alkalmazásban maradnak. Omi így is tudja, miről beszélgettetek az alkalmazásban és a többi csevegőalkalmazásodban.';
+    return 'A(z) $app csevegéseid a(z) $app alkalmazásban maradnak. Hollamuse így is tudja, miről beszélgettetek az alkalmazásban és a többi csevegőalkalmazásodban.';
   }
 
   @override
@@ -13095,7 +13109,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get chatAppsProblemUnavailable => 'A csevegőalkalmazások még nem érhetők el a fiókodhoz.';
 
   @override
-  String get chatAppsWhatOmiDoes => 'Mit csinál Omi a csevegőalkalmazásokban';
+  String get chatAppsWhatOmiDoes => 'Mit csinál Hollamuse a csevegőalkalmazásokban';
 
   @override
   String get chatAppsVoiceNotes => 'Hangüzenetek';
@@ -13115,13 +13129,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get chatAppsWaitingTitle => 'Várakozás az üzenetedre';
 
   @override
-  String get chatAppsEntryTitle => 'Csevegés Omival';
+  String get chatAppsEntryTitle => 'Csevegés Hollamuseval';
 
   @override
   String get chatAppsTelegramStepOpen => 'Koppints lent a Telegram megnyitása gombra';
 
   @override
-  String get chatAppsShowInAppOn => 'Be: az Omi alkalmazásban csak olvasható csevegésként jelennek meg.';
+  String get chatAppsShowInAppOn => 'Be: az Hollamuse alkalmazásban csak olvasható csevegésként jelennek meg.';
 
   @override
   String chatAppsDisconnectChannel(String app) {
@@ -13129,14 +13143,14 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get chatAppsTelegramStepStart => 'Koppints az Indítás gombra az Omival folytatott csevegésedben';
+  String get chatAppsTelegramStepStart => 'Koppints az Indítás gombra az Hollamuseval folytatott csevegésedben';
 
   @override
-  String get chatAppsLocked => 'Omi Pro szükséges';
+  String get chatAppsLocked => 'Hollamuse Pro szükséges';
 
   @override
   String chatAppsIMessageBody(String code) {
-    return 'Szia Omi, összekapcsolási kód: $code';
+    return 'Szia Hollamuse, összekapcsolási kód: $code';
   }
 
   @override
@@ -13175,11 +13189,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String chatAppsIMessageTo(String address) {
-    return 'Címzett: Omi · $address';
+    return 'Címzett: Hollamuse · $address';
   }
 
   @override
-  String get chatAppsOmiPro => 'OMI PRO';
+  String get chatAppsOmiPro => 'Hollamuse Pro';
 
   @override
   String reviewProposalCloseTask(String task) {
@@ -13271,7 +13285,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get firstCaptureDescription => 'Choose how you want to capture your first conversation.';
 
   @override
-  String get firstCaptureOmi => 'I Have an Omi';
+  String get firstCaptureOmi => 'I Have an Hollamuse';
 
   @override
   String get firstCapturePhone => 'This Phone';
@@ -13280,23 +13294,24 @@ class AppLocalizationsHu extends AppLocalizations {
   String get firstCaptureWatch => 'Apple Watch';
 
   @override
-  String get firstCaptureConnectTitle => 'Omi csatlakoztatása';
+  String get firstCaptureConnectTitle => 'Hollamuse csatlakoztatása';
 
   @override
-  String get firstCaptureConnectDescription => 'Párosítsa az Omi-t, és egész nap rögzíti a beszélgetéseit, szabadon.';
+  String get firstCaptureConnectDescription =>
+      'Párosítsa az Hollamuse-t, és egész nap rögzíti a beszélgetéseit, szabadon.';
 
   @override
-  String get firstCaptureConnect => 'Omi-m csatlakoztatása';
+  String get firstCaptureConnect => 'Hollamuse-m csatlakoztatása';
 
   @override
-  String get firstCaptureNoDevice => 'Még nincs Omi-m';
+  String get firstCaptureNoDevice => 'Még nincs Hollamuse-m';
 
   @override
   String get firstCaptureSkip => 'Skip for Now';
 
   @override
   String get firstCapturePrompt =>
-      'Tell Omi what you\'re working on today, or what\'s on your mind. Talk for about 30 seconds.';
+      'Tell Hollamuse what you\'re working on today, or what\'s on your mind. Talk for about 30 seconds.';
 
   @override
   String get firstCaptureKeepGoing => 'Keep going… 30 seconds is ideal.';
@@ -13326,48 +13341,48 @@ class AppLocalizationsHu extends AppLocalizations {
   String get watchCaptureTitle => 'Record from your Apple Watch';
 
   @override
-  String get watchCaptureOpen => 'Open Omi on your Apple Watch.';
+  String get watchCaptureOpen => 'Open Hollamuse on your Apple Watch.';
 
   @override
   String get watchCaptureRecord => 'Tap Record. Allow microphone access if asked.';
 
   @override
-  String get watchCaptureSync => 'Your recording syncs to Omi on this phone.';
+  String get watchCaptureSync => 'Your recording syncs to Hollamuse on this phone.';
 
   @override
   String get pairingBluetoothOff => 'Turn on Bluetooth on your phone, then try again.';
 
   @override
-  String get pairingBluetoothPermission => 'Allow Bluetooth access for Omi in Settings, then try again.';
+  String get pairingBluetoothPermission => 'Allow Bluetooth access for Hollamuse in Settings, then try again.';
 
   @override
-  String get pairingNearbyPermission => 'Allow Nearby devices access for Omi in Settings, then try again.';
+  String get pairingNearbyPermission => 'Allow Nearby devices access for Hollamuse in Settings, then try again.';
 
   @override
   String get pairingLocationPermission =>
-      'Allow location access for Omi in Settings so this phone can find your device, then try again.';
+      'Allow location access for Hollamuse in Settings so this phone can find your device, then try again.';
 
   @override
   String get pairingNotFoundOrDropped =>
-      'Couldn\'t reach your Omi. Make sure it\'s charged, close to your phone, and its light is blinking, then try again.';
+      'Couldn\'t reach your Hollamuse. Make sure it\'s charged, close to your phone, and its light is blinking, then try again.';
 
   @override
-  String get pairingBondRecovery => 'Forget Omi in your phone’s Bluetooth settings, then try pairing again.';
+  String get pairingBondRecovery => 'Forget Hollamuse in your phone’s Bluetooth settings, then try pairing again.';
 
   @override
   String get pairingHowTo => 'How to pair';
 
   @override
   String get firstCaptureWatchInstructions =>
-      'Open Omi on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Omi on this phone.';
+      'Open Hollamuse on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Hollamuse on this phone.';
 
   @override
   String get firstCaptureWatchInstall =>
-      'In the Watch app on your iPhone, install Omi on your Apple Watch. Then open Omi on your watch and tap Record.';
+      'In the Watch app on your iPhone, install Hollamuse on your Apple Watch. Then open Hollamuse on your watch and tap Record.';
 
   @override
   String get firstCaptureWatchPair =>
-      'Pair your Apple Watch with this iPhone using the Watch app, then install and open Omi on your watch.';
+      'Pair your Apple Watch with this iPhone using the Watch app, then install and open Hollamuse on your watch.';
 
   @override
   String get firstCaptureUnavailable =>
@@ -13384,17 +13399,18 @@ class AppLocalizationsHu extends AppLocalizations {
   String get firstCaptureShortTitle => 'Finish This Recording?';
 
   @override
-  String get firstCaptureShortWarning => 'A few more sentences help Omi understand you. About 30 seconds is ideal.';
+  String get firstCaptureShortWarning =>
+      'A few more sentences help Hollamuse understand you. About 30 seconds is ideal.';
 
   @override
   String get firstCaptureCancelTitle => 'Leave This Recording?';
 
   @override
   String get firstCaptureCancelWarning =>
-      'Going back stops this recording. Keep talking to give Omi a few more sentences.';
+      'Going back stops this recording. Keep talking to give Hollamuse a few more sentences.';
 
   @override
-  String get firstCaptureSiriTip => 'Tip: Enable Omi in Shortcuts → Siri.';
+  String get firstCaptureSiriTip => 'Tip: Enable Hollamuse in Shortcuts → Siri.';
 
   @override
   String get paywallOutlineHeadline => 'Soha többé ne maradj le egyetlen szóról sem.';
@@ -13424,7 +13440,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get paywallTrialBrand => 'Omi Pro';
+  String get paywallTrialBrand => 'Hollamuse Pro';
 
   @override
   String get paywallTrialHeadline => 'Így működik az ingyenes próbaidőszakod.';
@@ -13485,7 +13501,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String paywallTrialFreeDaysBody(int days) {
-    return '$days nap Omi Pro, tőlünk.';
+    return '$days nap Hollamuse Pro, tőlünk.';
   }
 
   @override
@@ -13500,7 +13516,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get paywallTrialFeatureModels => 'A legújabb AI modellek';
 
   @override
-  String get paywallTrialFeatureAsk => 'Unlimited Ask Omi';
+  String get paywallTrialFeatureAsk => 'Unlimited Ask Hollamuse';
 
   @override
   String get paywallTrialBilledMonthly => 'Havi számlázás';
@@ -13523,7 +13539,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String paywallTrialStarted(int days) {
-    return 'Elindult az Omi Pro $days napos ingyenes próbaverziója.';
+    return 'Elindult az Hollamuse Pro $days napos ingyenes próbaverziója.';
   }
 
   @override
@@ -13569,7 +13585,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get syncStepLabelDownload => 'Omi → telefon';
+  String get syncStepLabelDownload => 'Hollamuse → telefon';
 
   @override
   String get syncStepLabelUpload => 'Feltöltés';
@@ -13584,19 +13600,19 @@ class AppLocalizationsHu extends AppLocalizations {
   String get syncDetailsRightNow => 'Jelenleg';
 
   @override
-  String get syncDetailsYourOmi => 'Az Omid';
+  String get syncDetailsYourOmi => 'Az Hollamused';
 
   @override
   String get syncDetailsTransferSpeed => 'Átviteli sebesség';
 
   @override
-  String get syncDetailsWaitingOnOmi => 'Az Omira vár';
+  String get syncDetailsWaitingOnOmi => 'Az Hollamusera vár';
 
   @override
   String get syncDetailsWaitingOnPhone => 'Ezen a telefonon vár';
 
   @override
-  String get syncDetailsTranscribing => 'Átírás az Omin';
+  String get syncDetailsTranscribing => 'Átírás az Hollamusen';
 
   @override
   String get syncDetailsForSupport => 'Az ügyfélszolgálatnak';
@@ -13611,7 +13627,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get syncDetailsCopy => 'Részletek másolása az ügyfélszolgálatnak';
 
   @override
-  String get chatAppsChannelPlanRequired => 'Elérhető az Omi Pro csomagban';
+  String get chatAppsChannelPlanRequired => 'Elérhető az Hollamuse Pro csomagban';
 
   @override
   String chatAppsAtCapacity(String app) {
@@ -13646,10 +13662,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get onboardingActDemoTitle => 'Ebéd Sammel';
 
   @override
-  String get onboardingActDictateBody => 'Mondd a magad módján. A többit az Omi intézi.';
+  String get onboardingActDictateBody => 'Mondd a magad módján. A többit az Hollamuse intézi.';
 
   @override
-  String get onboardingActDictateBodyOmi => 'Csak beszélj. Az Omid figyel.';
+  String get onboardingActDictateBodyOmi => 'Csak beszélj. Az Hollamused figyel.';
 
   @override
   String get onboardingActDictateExample =>
@@ -13659,10 +13675,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get onboardingActDictateHint => 'Ha végeztél, koppints a pipára';
 
   @override
-  String get onboardingActDictateTitle => 'Meséld el az Ominak a napod';
+  String get onboardingActDictateTitle => 'Meséld el az Hollamusenak a napod';
 
   @override
-  String get onboardingActIntro => 'Próbáljuk ki az Omit.';
+  String get onboardingActIntro => 'Próbáljuk ki az Hollamuset.';
 
   @override
   String get onboardingActJustNow => 'Épp most';
@@ -13671,16 +13687,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get onboardingActMicAllow => 'Mikrofon engedélyezése';
 
   @override
-  String get onboardingActMicBody => 'Hogy az Omi halljon, amikor beszélsz hozzá.';
+  String get onboardingActMicBody => 'Hogy az Hollamuse halljon, amikor beszélsz hozzá.';
 
   @override
-  String get onboardingActMicFallbackBody => 'Az Omi még nem küld hangot. Egyelőre használd a telefonodat.';
+  String get onboardingActMicFallbackBody => 'Az Hollamuse még nem küld hangot. Egyelőre használd a telefonodat.';
 
   @override
-  String get onboardingActMicTitle => 'Az Ominak kell a mikrofonod';
+  String get onboardingActMicTitle => 'Az Hollamusenak kell a mikrofonod';
 
   @override
-  String get onboardingActNoAudioOmi => 'Nem halljuk az Omit. Ellenőrizd, hogy be van-e kapcsolva és közel van-e.';
+  String get onboardingActNoAudioOmi =>
+      'Nem halljuk az Hollamuset. Ellenőrizd, hogy be van-e kapcsolva és közel van-e.';
 
   @override
   String get onboardingActNoAudioPhone => 'Még nem hallunk. Próbálj kicsit hangosabban beszélni.';
@@ -13692,16 +13709,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get onboardingActPhoneMic => 'Telefon mikrofonja';
 
   @override
-  String get onboardingActRateTitle => 'Tetszik eddig az Omi?';
+  String get onboardingActRateTitle => 'Tetszik eddig az Hollamuse?';
 
   @override
-  String get onboardingActRemembers => 'Az Omi emlékszik helyetted';
+  String get onboardingActRemembers => 'Az Hollamuse emlékszik helyetted';
 
   @override
   String get onboardingActSavedToTasks => 'Mentve a teendőid közé';
 
   @override
-  String get onboardingActTasksLabel => 'Az Omi kiszúrta a teendőidet';
+  String get onboardingActTasksLabel => 'Az Hollamuse kiszúrta a teendőidet';
 
   @override
   String get onboardingActWriting => 'Összefoglalás…';
@@ -13710,13 +13727,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get onboardingActYourWords => 'Ezt mondtad';
 
   @override
-  String get onboardingConnectOmi => 'Omi csatlakoztatása';
+  String get onboardingConnectOmi => 'Hollamuse csatlakoztatása';
 
   @override
-  String get onboardingConnectTapToConnect => 'Koppints az Omidra a csatlakozáshoz.';
+  String get onboardingConnectTapToConnect => 'Koppints az Hollamusedra a csatlakozáshoz.';
 
   @override
-  String get onboardingNoOmiYet => 'Még nincs meg az Omid?';
+  String get onboardingNoOmiYet => 'Még nincs meg az Hollamused?';
 
   @override
   String get onboardingOmiNotOrdered => 'Még nem rendeltem';
@@ -13795,7 +13812,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get activityAttentionSemantics => 'Tevékenység, figyelmet igényel';
 
   @override
-  String get connectAgentHeadline => 'Használd az Omi-memóriádat a ChatGPT-ben és az AI-ügynökeidben';
+  String get connectAgentHeadline => 'Használd az Hollamuse-memóriádat a ChatGPT-ben és az AI-ügynökeidben';
 
   @override
   String get connectAgentIntro =>
@@ -13809,7 +13826,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get connectAgentComputerAgentsSubtitle =>
-      'Másolj ki egy promptot. Az Omi csak annak az ügynöknek készít kulcsot, és biztonságosan elküldi.';
+      'Másolj ki egy promptot. Az Hollamuse csak annak az ügynöknek készít kulcsot, és biztonságosan elküldi.';
 
   @override
   String get connectAgentOtherAgent => 'Másik ügynök';
@@ -13839,19 +13856,19 @@ class AppLocalizationsHu extends AppLocalizations {
       'Körülbelül 30 másodperc. A ChatGPT-ben hagyod jóvá, és a telefonodon és a számítógépeden is működik.';
 
   @override
-  String get connectChatGptStepOpen => 'Megnyitjuk az Omit a ChatGPT-ben';
+  String get connectChatGptStepOpen => 'Megnyitjuk az Hollamuset a ChatGPT-ben';
 
   @override
-  String get connectChatGptStepOpenBody => 'A ChatGPT közvetlenül az Omi alkalmazás oldalán nyílik meg.';
+  String get connectChatGptStepOpenBody => 'A ChatGPT közvetlenül az Hollamuse alkalmazás oldalán nyílik meg.';
 
   @override
-  String get connectChatGptStepApprove => 'Koppints a „Csatlakozás” gombra, majd jelentkezz be az Omiba';
+  String get connectChatGptStepApprove => 'Koppints a „Csatlakozás” gombra, majd jelentkezz be az Hollamuseba';
 
   @override
   String get connectChatGptStepApproveBody => 'Ugyanazt a fiókot használd, mint itt.';
 
   @override
-  String get connectChatGptStepReturn => 'Térj vissza az Omiba';
+  String get connectChatGptStepReturn => 'Térj vissza az Hollamuseba';
 
   @override
   String get connectChatGptStepReturnBody => 'A kapcsolatot automatikusan ellenőrizzük.';
@@ -13872,10 +13889,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get chatGptExampleMeetings => 'Mibe egyeztem bele a tegnapi megbeszéléseken?';
 
   @override
-  String get chatGptExampleTasks => 'Készíts a nyitott Omi-feladataimból tervet erre a hétre.';
+  String get chatGptExampleTasks => 'Készíts a nyitott Hollamuse-feladataimból tervet erre a hétre.';
 
   @override
-  String get chatGptExampleGoals => 'Mit tud az Omi a céljaimról?';
+  String get chatGptExampleGoals => 'Mit tud az Hollamuse a céljaimról?';
 
   @override
   String get disconnectChatGpt => 'ChatGPT leválasztása';
@@ -13885,7 +13902,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get disconnectChatGptMessage =>
-      'A ChatGPT többé nem fogja tudni olvasni az Omi-emlékeidet, -beszélgetéseidet és -feladataidat.';
+      'A ChatGPT többé nem fogja tudni olvasni az Hollamuse-emlékeidet, -beszélgetéseidet és -feladataidat.';
 
   @override
   String connectAgentNamed(String name) {
@@ -13894,12 +13911,12 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String connectAgentPromptSubtitle(String name) {
-    return 'Illessz be egy promptot. A(z) $name beállítja az Omit a saját számítógépén.';
+    return 'Illessz be egy promptot. A(z) $name beállítja az Hollamuset a saját számítógépén.';
   }
 
   @override
   String get connectAgentGenericPromptSubtitle =>
-      'Illessz be egy promptot. Az ügynököd beállítja az Omit a saját számítógépén.';
+      'Illessz be egy promptot. Az ügynököd beállítja az Hollamuset a saját számítógépén.';
 
   @override
   String connectAgentKeyCreated(String name) {
@@ -13930,7 +13947,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String connectAgentActiveBody(String name) {
-    return 'A(z) $name Omi-kulccsal rendelkezik. Vond vissza a hozzáférés megszüntetéséhez. Bármikor újra csatlakoztathatod.';
+    return 'A(z) $name Hollamuse-kulccsal rendelkezik. Vond vissza a hozzáférés megszüntetéséhez. Bármikor újra csatlakoztathatod.';
   }
 
   @override
@@ -13940,7 +13957,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String revokeAgentKeyMessage(String name) {
-    return 'A(z) $name azonnal elveszíti a hozzáférést az Omi-memóriádhoz.';
+    return 'A(z) $name azonnal elveszíti a hozzáférést az Hollamuse-memóriádhoz.';
   }
 
   @override
@@ -13948,7 +13965,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get askAboutConversationSubtitle =>
-      'Megnyitja a ChatGPT-t a kész kérdéseddel. A beszélgetést az Omin keresztül keresi meg, így nem kell beillesztened az átiratot.';
+      'Megnyitja a ChatGPT-t a kész kérdéseddel. A beszélgetést az Hollamusen keresztül keresi meg, így nem kell beillesztened az átiratot.';
 
   @override
   String get askYourQuestion => 'A kérdésed';
@@ -13989,10 +14006,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get summaryNotSummarizedYet => 'Még nincs összefoglalva';
 
   @override
-  String get summaryEmptyStateBody => 'Az Omi áttekintéssé, kulcspontokká és teendőkké alakíthatja ezt a beszélgetést.';
+  String get summaryEmptyStateBody =>
+      'Az Hollamuse áttekintéssé, kulcspontokká és teendőkké alakíthatja ezt a beszélgetést.';
 
   @override
-  String get summaryWithOmi => 'Összefoglalás az Omival';
+  String get summaryWithOmi => 'Összefoglalás az Hollamuseval';
 
   @override
   String summaryWithTemplate(String name) {
@@ -14030,7 +14048,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get summaryUseForNewConversations => 'Legyen ez az alapértelmezett';
 
   @override
-  String get summaryTemplatesLoadFailed => 'Nem sikerült betölteni a sablonjaidat. Az Omi továbbra is működik.';
+  String get summaryTemplatesLoadFailed => 'Nem sikerült betölteni a sablonjaidat. Az Hollamuse továbbra is működik.';
 
   @override
   String get summaryNoTemplatesYet => 'Még nem adtál hozzá sablont. Böngéssz közülük, vagy készíts sajátot.';
@@ -14049,14 +14067,14 @@ class AppLocalizationsHu extends AppLocalizations {
   String get summaryTemplateFailedBody => 'A sablon nem adott vissza összefoglalót ehhez a beszélgetéshez.';
 
   @override
-  String get summaryWithOmiInstead => 'Összefoglalás inkább az Omival';
+  String get summaryWithOmiInstead => 'Összefoglalás inkább az Hollamuseval';
 
   @override
   String get summaryBusyTitle => 'Feldolgozás folyamatban';
 
   @override
   String get summaryBusyBody =>
-      'Az Omi már dolgozik ezen a beszélgetésen. Az összefoglaló itt jelenik meg, amikor elkészül.';
+      'Az Hollamuse már dolgozik ezen a beszélgetésen. Az összefoglaló itt jelenik meg, amikor elkészül.';
 
   @override
   String get summaryCheckAgain => 'Újbóli ellenőrzés';
@@ -14084,7 +14102,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get onDeviceAtCapBody =>
-      'Az Omi továbbra is rögzít. Válaszd ki, hogyan legyen átírva a hónap hátralévő része.';
+      'Az Hollamuse továbbra is rögzít. Válaszd ki, hogyan legyen átírva a hónap hátralévő része.';
 
   @override
   String onDeviceLiveHoursReturn(String date) {
@@ -14101,7 +14119,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get onDeviceOptionChargingBody => 'A telefon töltése közben fut.';
 
   @override
-  String get onDeviceUpgradeBody => 'Válts Omi Pro-ra a beszélők elkülönítéséhez és a nagyobb pontosságért';
+  String get onDeviceUpgradeBody => 'Válts Hollamuse Pro-ra a beszélők elkülönítéséhez és a nagyobb pontosságért';
 
   @override
   String get onDeviceAtCapFooter => 'Egyik esetben sem vész el semmi. Ezt itt módosíthatod: Beállítások › Átírás.';
@@ -14113,7 +14131,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get onDeviceSetupBody =>
-      'Az Omi egyszer tölti le a beszédmodellt. Utána a felvételek itt, a helyszínen válnak szöveggé, anélkül hogy beleszámítanának a használatba.';
+      'Az Hollamuse egyszer tölti le a beszédmodellt. Utána a felvételek itt, a helyszínen válnak szöveggé, anélkül hogy beleszámítanának a használatba.';
 
   @override
   String get onDeviceSpeechModel => 'Beszédmodell';
@@ -14171,7 +14189,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get onDeviceScheduleTitle => 'Átírás ideje';
 
   @override
-  String get onDeviceScheduleHeadline => 'Mikor írjon át az Omi?';
+  String get onDeviceScheduleHeadline => 'Mikor írjon át az Hollamuse?';
 
   @override
   String get onDeviceScheduleBody => 'Ezt bármikor módosíthatja.';
@@ -14202,7 +14220,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get onDeviceScheduleLive => 'Beszéd közben';
 
   @override
-  String get onDeviceScheduleLiveBody => 'Rendszeresen átír, amíg az Omi nyitva van.';
+  String get onDeviceScheduleLiveBody => 'Rendszeresen átír, amíg az Hollamuse nyitva van.';
 
   @override
   String onDeviceBatteryPerHour(int percent) {
@@ -14220,7 +14238,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get onDeviceQueueHoursBody =>
-      'Az Omi néhány óránként pótolja a lemaradást. A rögzítés a szokásos módon folytatódik.';
+      'Az Hollamuse néhány óránként pótolja a lemaradást. A rögzítés a szokásos módon folytatódik.';
 
   @override
   String get onDeviceQueueLowBatteryBody =>
@@ -14254,13 +14272,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get onDeviceTranscribedSummarizedOnIphone => 'Átírva és összefoglalva ezen az iPhone-on';
 
   @override
-  String get onDeviceSummarizedByCloud => 'Összefoglalta: Omi Cloud';
+  String get onDeviceSummarizedByCloud => 'Összefoglalta: Hollamuse Cloud';
 
   @override
   String get onDeviceWhyPhoneTitle => 'Miért a telefonodon készült';
 
   @override
-  String get onDeviceWhyLiveHoursUsed => 'Elérte a havi keretet, ezért az Omi a telefonján írta át.';
+  String get onDeviceWhyLiveHoursUsed => 'Elérte a havi keretet, ezért az Hollamuse a telefonján írta át.';
 
   @override
   String get onDeviceWhySavingLiveHours => 'Úgy döntött, hogy ezen a telefonon írja át, hogy kímélje a használatot.';
@@ -14272,21 +14290,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get onDeviceWhyNoSummary => 'Mindent ezen a telefonon tartasz, ezért nincs összefoglaló.';
 
   @override
-  String get onDeviceWhyCloudTitle => 'Miért az Omi Cloud készítette ezt az összefoglalót';
+  String get onDeviceWhyCloudTitle => 'Miért az Hollamuse Cloud készítette ezt az összefoglalót';
 
   @override
   String get onDeviceWhyCloudIphone =>
-      'Ez az iPhone önállóan nem tud összefoglalni (ehhez iPhone 15 Pro vagy újabb kell). Az átirat a telefonodon készült, és csak a szövegét küldtük el az Ominak összefoglalásra. Nem számít bele a használatba.';
+      'Ez az iPhone önállóan nem tud összefoglalni (ehhez iPhone 15 Pro vagy újabb kell). Az átirat a telefonodon készült, és csak a szövegét küldtük el az Hollamusenak összefoglalásra. Nem számít bele a használatba.';
 
   @override
   String get onDeviceWhyCloudPhone =>
-      'Ez a telefon önállóan nem tud összefoglalni. Az átirat a telefonodon készült, és csak a szövegét küldtük el az Ominak összefoglalásra. Nem számít bele a használatba.';
+      'Ez a telefon önállóan nem tud összefoglalni. Az átirat a telefonodon készült, és csak a szövegét küldtük el az Hollamusenak összefoglalásra. Nem számít bele a használatba.';
 
   @override
-  String get onDeviceRedoWithCloud => 'Újra az Omi Clouddal';
+  String get onDeviceRedoWithCloud => 'Újra az Hollamuse Clouddal';
 
   @override
-  String get onDeviceRedoHint => 'Válts Omi Pro-ra a beszélők elkülönítéséhez és a nagyobb pontosságért';
+  String get onDeviceRedoHint => 'Válts Hollamuse Pro-ra a beszélők elkülönítéséhez és a nagyobb pontosságért';
 
   @override
   String get onDeviceKeepEverything => 'Minden maradjon ezen a telefonon';
@@ -14307,7 +14325,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get onDeviceSummariesOnIphone => 'Ezen az iPhone-on';
 
   @override
-  String get onDeviceSummariesCloud => 'Omi Clouddal';
+  String get onDeviceSummariesCloud => 'Hollamuse Clouddal';
 
   @override
   String get onDeviceSaveLiveHours => 'Mindig ezen a telefonon írja át';
@@ -14339,7 +14357,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get onDeviceFinishSetupBody =>
-      'Elérte a havi keretet. Az Omi továbbra is rögzít és ment hangot a telefonján. Töltse le a beszédmodellt, és behozza a lemaradást.';
+      'Elérte a havi keretet. Az Hollamuse továbbra is rögzít és ment hangot a telefonján. Töltse le a beszédmodellt, és behozza a lemaradást.';
 
   @override
   String onDeviceDownloadSize(String size) {
@@ -14395,7 +14413,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get heldAudioLiveTitle => 'A felhős átírás szünetel';
 
   @override
-  String get heldAudioLiveBody => 'Elérte a havi keretet. Az Omi továbbra is rögzít.';
+  String get heldAudioLiveBody => 'Elérte a havi keretet. Az Hollamuse továbbra is rögzít.';
 
   @override
   String heldAudioRecordedSinceLimit(int minutes) {
@@ -14483,7 +14501,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get activityAttentionLinkStalledSubtitle => 'Az Omi tovább rögzít';
+  String get activityAttentionLinkStalledSubtitle => 'Az Hollamuse tovább rögzít';
 
   @override
   String get episodeNow => 'Most';
@@ -14547,7 +14565,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get episodeWrapUpNow => 'Lezárás most';
 
   @override
-  String get episodeWrapsUpHint => 'Az Omi lezárja, amikor továbblépsz';
+  String get episodeWrapsUpHint => 'Az Hollamuse lezárja, amikor továbblépsz';
 
   @override
   String episodeTaskCaptured(String text) {
@@ -14611,7 +14629,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get deviceOnboardingPressButtonTitle => 'Nyomd meg az Omi gombját';
+  String get deviceOnboardingPressButtonTitle => 'Nyomd meg az Hollamuse gombját';
 
   @override
   String get deviceOnboardingPressButtonSubtitle => 'Egy rövid nyomás. Aztán kérdezz bármit.';
@@ -14620,7 +14638,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get deviceOnboardingAskNowTitle => 'Tedd fel a kérdésed';
 
   @override
-  String get deviceOnboardingAskNowSubtitle => 'Mondd ki hangosan. Az Omi figyel.';
+  String get deviceOnboardingAskNowSubtitle => 'Mondd ki hangosan. Az Hollamuse figyel.';
 
   @override
   String get deviceOnboardingPressAgainHint => 'Kész? Nyomd meg újra a gombot a küldéshez.';
@@ -14632,7 +14650,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String trialUpsellBody(int days) {
-    return '$days nap Omi Pro, a mi vendégünk vagy. Terhelés előtt emlékeztetünk. Bármikor lemondható.';
+    return '$days nap Hollamuse Pro, a mi vendégünk vagy. Terhelés előtt emlékeztetünk. Bármikor lemondható.';
   }
 
   @override
@@ -14646,13 +14664,13 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get pairingPowerOnTitle => 'Kapcsold be az Omit';
+  String get pairingPowerOnTitle => 'Kapcsold be az Hollamuset';
 
   @override
   String get pairingPowerOnSubtitle => 'Nyomd meg egyszer a gombot, és tartsd a telefon közelében.';
 
   @override
-  String get walkthroughBackgroundRecordingNote => 'Ennyi. Az Omi a háttérben tovább rögzíti a beszélgetéseidet.';
+  String get walkthroughBackgroundRecordingNote => 'Ennyi. Az Hollamuse a háttérben tovább rögzíti a beszélgetéseidet.';
 
   @override
   String get noThanks => 'Nem, köszönöm';
@@ -14835,7 +14853,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get deleteConfirmGraceSubtitle => 'Mielőtt távozol, nézd meg, mi történik az adataiddal.';
 
   @override
-  String get deletePauseConfirmation => 'Az Omi szünetel. Bármikor folytathatod a felvételt.';
+  String get deletePauseConfirmation => 'Az Hollamuse szünetel. Bármikor folytathatod a felvételt.';
 
   @override
   String deleteProcessingKept(int count, int days) {
@@ -14919,18 +14937,18 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get syncHealthAlertsDescription =>
-      'Figyelmeztetés, ha az Omi több mint egy napja nem szinkronizált felvételeket';
+      'Figyelmeztetés, ha az Hollamuse több mint egy napja nem szinkronizált felvételeket';
 
   @override
-  String get syncStallAlertTitle => 'Az Omi nem szinkronizál';
+  String get syncStallAlertTitle => 'Az Hollamuse nem szinkronizál';
 
   @override
   String syncStallAlertBody(int hours) {
-    return 'Több mint $hours órája nem szinkronizálódott felvétel az Omidról. Nyisd meg az Omit az eszköz kapcsolatának ellenőrzéséhez.';
+    return 'Több mint $hours órája nem szinkronizálódott felvétel az Omidról. Nyisd meg az Hollamuset az eszköz kapcsolatának ellenőrzéséhez.';
   }
 
   @override
-  String get activityAttentionSyncStalledTitle => 'Az Omi nem szinkronizál';
+  String get activityAttentionSyncStalledTitle => 'Az Hollamuse nem szinkronizál';
 
   @override
   String activityAttentionSyncStalledSubtitle(int hours) {
@@ -15013,7 +15031,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String chatAppsWaitingMessageIn(String app) {
-    return 'Küldd el az üzenetet az $app alkalmazásban. Ez a képernyő azonnal frissül, amint Omi megkapja.';
+    return 'Küldd el az üzenetet az $app alkalmazásban. Ez a képernyő azonnal frissül, amint Hollamuse megkapja.';
   }
 
   @override
