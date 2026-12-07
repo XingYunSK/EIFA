@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Optional
 
 import httpx
 
+from config.product_brand import HOLLAMUSE_WEBSITE, hollamuse_brand_enabled, product_name
 from database.auth import get_user_from_uid
 from utils.conversations.overview_markdown import overview_to_email_html
 from utils.conversations.summary_selection import select_primary_summary
@@ -240,6 +241,7 @@ def build_summary_email(
     """Subject + HTML body for the shared-summary email. Pure for tests."""
     subject = f'Meeting notes: {conversation_title}' if conversation_title else 'Meeting notes'
     overview_html = overview_to_email_html(overview)
+    website = HOLLAMUSE_WEBSITE if hollamuse_brand_enabled() else 'https://omi.me'
     html = (
         '<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;'
         'max-width:560px;margin:0 auto;color:#111">'
@@ -249,7 +251,7 @@ def build_summary_email(
         + f'<p><a href="{_escape_html(share_url)}" '
         'style="display:inline-block;background:#111;color:#fff;text-decoration:none;'
         'padding:10px 18px;border-radius:8px">View the full notes</a></p>'
-        f'<p style="color:#888;font-size:13px">Sent with <a href="https://omi.me" style="color:#888">Omi</a> — '
+        f'<p style="color:#888;font-size:13px">Sent with <a href="{website}" style="color:#888">{product_name()}</a> — '
         f'reply to reach {_escape_html(sender_name)} directly.</p>'
         '</div>'
     )
@@ -350,7 +352,8 @@ def send_summary_email(
     RuntimeError when the provider rejects the send.
     """
     api_key = os.getenv('RESEND_API_KEY')
-    if not api_key:
+    from_address = os.getenv('SHARE_EMAIL_FROM_ADDRESS', '') if hollamuse_brand_enabled() else SHARE_EMAIL_FROM_ADDRESS
+    if not api_key or not from_address.strip():
         raise ValueError('email sending is not configured')
 
     normalized = normalized_recipient_emails(recipient_emails)
@@ -368,7 +371,7 @@ def send_summary_email(
         sender_name=sender_name, conversation_title=title, overview=overview, share_url=share_url
     )
     payload: Dict[str, Any] = {
-        'from': f'{sender_name} via Omi <{SHARE_EMAIL_FROM_ADDRESS}>',
+        'from': f'{sender_name} via {product_name()} <{from_address}>',
         'to': normalized,
         'subject': content['subject'],
         'html': content['html'],

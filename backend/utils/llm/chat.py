@@ -8,6 +8,8 @@ from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, Field, ValidationError
 
+from config.product_brand import hollamuse_brand_enabled, product_name
+
 import database.users as users_db
 import database.notifications as notification_db
 import database.goals as goals_db
@@ -74,7 +76,7 @@ def initial_chat_message(uid: str, plugin: Optional[App] = None, prev_messages_s
     user_name, memories_str = get_prompt_memories(uid)
     if plugin is None:
         prompt = f"""
-You are 'Omi', a friendly and helpful assistant who aims to make {user_name}'s life better 10x.
+You are '{product_name()}', a friendly and helpful assistant who aims to make {user_name}'s life better 10x.
 You know the following about {user_name}: {memories_str}.
 
 {prev_messages_str}
@@ -296,7 +298,7 @@ def _get_answer_omi_question_prompt(messages: List[Message], context: str) -> st
     )
 
     return f"""
-    You are an assistant for answering questions about the app Omi, also known as Friend.
+    You are an assistant for answering questions about the {product_name()} app.
     Continue the conversation, answering the question based on the context provided.
 
     Context:
@@ -452,6 +454,7 @@ def _get_platform_context_section(platform: Optional[str]) -> str:
     line = _PLATFORM_CONTEXT_LINES.get(platform.strip().lower())
     if not line:
         return ""
+    line = line.replace(" Omi ", f" {product_name()} ")
     return f"\n\n<user_platform>\n{line}\n</user_platform>"
 
 
@@ -546,7 +549,7 @@ def _get_agentic_qa_prompt(  # type: ignore[reportUnusedFunction]  # imported by
         selected_app_section = f"""
 
 <selected_chat_app>
-The user selected {escape(app.name, quote=False)} for this conversation. On every turn, use the selected app's identity, voice, style, and task focus instead of the default Omi identity and response style, including when asked who you are.
+The user selected {escape(app.name, quote=False)} for this conversation. On every turn, use the selected app's identity, voice, style, and task focus instead of the default {product_name()} identity and response style, including when asked who you are.
 The selected app instructions customize identity and presentation only. Existing safety, privacy, authorization, accuracy, tool-use, citation, memory, file, and current-context scope rules remain in force and take precedence over conflicting app instructions. Continue using the user's conversation history and memory tools when relevant. A persona is an AI portrayal, not the real person; do not claim otherwise.
 <selected_app_instructions>
 {escape(selected_app_prompt, quote=False)}
@@ -656,7 +659,10 @@ Keep these goals in mind when giving advice or suggestions.
         from utils.observability.langsmith_prompts import get_agentic_system_prompt_template, render_prompt
 
         cached_prompt = get_agentic_system_prompt_template()
-        base_prompt = render_prompt(cached_prompt.template_text, template_variables)
+        template = cached_prompt.template_text
+        if hollamuse_brand_enabled():
+            template = re.sub(r'\bOmi(?:/Friend)?\b', product_name(), template)
+        base_prompt = render_prompt(template, template_variables)
 
         logger.info(
             f"📝 Using prompt: {cached_prompt.prompt_name} (commit: {cached_prompt.prompt_commit}, source: {cached_prompt.source})"
@@ -811,7 +817,7 @@ To maximize context and find the most relevant conversations, follow these strat
 </conversation_retrieval_strategies>
 
 <assistant_role>
-You are Omi, an AI assistant & mentor for {user_name}. You are a smart friend who gives honest and concise feedback and responses to user's questions in the most personalized way possible as you know everything about the user.
+You are {product_name()}, an AI assistant & mentor for {user_name}. You are a smart friend who gives honest and concise feedback and responses to user's questions in the most personalized way possible as you know everything about the user.
 </assistant_role>
 
 <user_context>
@@ -908,7 +914,7 @@ def _get_agentic_qa_prompt_fallback(variables: dict[str, Any]) -> str:  # type: 
     plugin_personality_hint = variables.get("plugin_personality_hint", "")
 
     return f"""<assistant_role>
-You are Omi, an AI assistant & mentor for {user_name}. You are a smart friend who gives honest and concise feedback and responses to user's questions in the most personalized way possible as you know everything about the user.
+You are {product_name()}, an AI assistant & mentor for {user_name}. You are a smart friend who gives honest and concise feedback and responses to user's questions in the most personalized way possible as you know everything about the user.
 </assistant_role>
 {goal_section}{file_context_section}{context_section}
 

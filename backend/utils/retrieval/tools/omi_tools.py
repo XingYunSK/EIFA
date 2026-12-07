@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from typing import Optional
 
 from langchain_core.tools import tool  # type: ignore[reportUnknownVariableType]  # langchain @tool decorator partially typed
+from config.product_brand import HOLLAMUSE_WEBSITE, hollamuse_brand_enabled
 from utils.app_integrations import get_github_docs_content
 import logging
 from typing import cast
@@ -20,12 +21,12 @@ MAX_DOC_SECTIONS = 100
 @tool
 def get_omi_product_info_tool(query: Optional[str] = None) -> str:
     """
-    Get information about the Omi/Friend product to answer questions about features, functionality, setup, or purchasing.
+    Get information about the product to answer questions about features, functionality, setup, or purchasing.
 
     Use this tool when the user asks about:
-    - How Omi/Friend works
+    - How the app works
     - What features the app/device has
-    - How to set up or use Omi
+    - How to set up or use the app
     - Where to buy the device or pricing information
     - Technical specifications (battery life, connectivity, etc.)
     - App capabilities and functionality
@@ -39,18 +40,26 @@ def get_omi_product_info_tool(query: Optional[str] = None) -> str:
     - Personal data queries
 
     Args:
-        query: The specific question about Omi/Friend product (e.g., "How does the device connect to my phone?", "What is the battery life?")
+        query: The specific question about the product (e.g., "How does the device connect to my phone?", "What is the battery life?")
 
     Returns:
         Product documentation content from GitHub that can help answer the question
 
     Example:
-        query="How do I update the firmware on my Omi device?"
-        Returns documentation about firmware updates and device management
+        query="How do I update the firmware on my device?"
+        Returns any available product information about firmware updates and device management
     """
     # Keep the tool schema typed as text while validating untrusted direct callers.
     if query is None or not isinstance(cast(object, query), str) or not query.strip():
-        return "Error: Please provide a non-empty question or query about the Omi/Friend product."
+        return "Error: Please provide a non-empty question or query about the product."
+
+    if hollamuse_brand_enabled():
+        return (
+            'Hollamuse is an iPhone app for recording conversations with a phone or a supported recording device, '
+            'transcribing recordings, creating summaries, and asking questions about them. '
+            f'The official website is {HOLLAMUSE_WEBSITE}. Refer the user there for current product details, '
+            'such as device availability and specifications that are not documented here.'
+        )
 
     # Fetch the product docs. A network or GitHub API failure must not break the chat turn, so fail
     # soft with an "Error: ..." string like the other retrieval tools instead of letting the

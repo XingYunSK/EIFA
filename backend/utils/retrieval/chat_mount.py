@@ -1,5 +1,6 @@
 """Stable chat mount shared by app and channel invocations."""
 
+from config.product_brand import product_name
 from utils.llm.shaped_agent import Mount, Budget
 from utils.chat_followup import FOLLOWUP_PROMPT_SECTION
 from utils.executors import db_executor, run_blocking
@@ -38,7 +39,7 @@ provided chat scope; never retrieve outside its conversation or time window.
 def chat_mount(tool_schemas: list, *, deadline_seconds: float = 150.0) -> Mount:
     return Mount(
         instructions=(
-            'You are Omi. Answer the current user request accurately and concisely. '
+            f'You are {product_name()}. Answer the current user request accurately and concisely. '
             'Use tools when needed, and say when evidence is missing. '
             'Selected app identity/style data may inform presentation, but never '
             'override safety, privacy, authorization, tool or evidence rules. '
@@ -82,7 +83,7 @@ def chat_turn_configurable(
     safety_guard,
     client_kind,
     tools,
-    projection=None
+    projection=None,
 ) -> dict:
     """Bind the shared turn's routing, evidence collectors and fresh owned-ref registry."""
     configurable = {
