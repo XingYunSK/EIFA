@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'package:webview_flutter/webview_flutter.dart';
 
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/env/env.dart';
 import 'package:omi/providers/usage_provider.dart';
 import 'package:omi/ui/ui.dart';
@@ -27,6 +28,7 @@ class _PaymentWebViewPageState extends State<PaymentWebViewPage> {
   @override
   void initState() {
     super.initState();
+    if (AppBrand.chinaRelease) return;
 
     final successUrl = '${Env.apiBaseUrl}v1/payments/success';
     final cancelUrl = '${Env.apiBaseUrl}v1/payments/cancel';

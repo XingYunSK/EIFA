@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
@@ -107,7 +108,7 @@ class UsageProvider with ChangeNotifier {
 
   /// Defaults to true when the subscription response hasn't loaded yet, so a
   /// network blip doesn't silently hide paid surfaces from real users.
-  bool get showSubscriptionUI => _subscription?.showSubscriptionUi ?? true;
+  bool get showSubscriptionUI => !AppBrand.chinaRelease && (_subscription?.showSubscriptionUi ?? true);
   UsageStats? _todayUsage;
   int? _todayCacheKey;
   UsageStats? get todayUsage => _todayUsage;
@@ -490,7 +491,7 @@ class UsageProvider with ChangeNotifier {
 
   // Payment-related methods
   Future<void> loadAvailablePlans() async {
-    if (_isLoadingPlans) return;
+    if (AppBrand.chinaRelease || _isLoadingPlans) return;
 
     _isLoadingPlans = true;
     _error = null;
@@ -513,7 +514,7 @@ class UsageProvider with ChangeNotifier {
   }
 
   Future<bool> cancelUserSubscription({String? reason, String? reasonDetails}) async {
-    if (_isPaymentLoading) return false;
+    if (AppBrand.chinaRelease || _isPaymentLoading) return false;
 
     _isPaymentLoading = true;
     _error = null;
@@ -537,7 +538,7 @@ class UsageProvider with ChangeNotifier {
   }
 
   Future<Map<String, dynamic>?> upgradeUserSubscription({required String priceId, String? promotionCode}) async {
-    if (_isPaymentLoading) return null;
+    if (AppBrand.chinaRelease || _isPaymentLoading) return null;
 
     _isPaymentLoading = true;
     _error = null;
@@ -565,7 +566,7 @@ class UsageProvider with ChangeNotifier {
     String? promotionCode,
     int? trialDays,
   }) async {
-    if (_isPaymentLoading) return null;
+    if (AppBrand.chinaRelease || _isPaymentLoading) return null;
 
     _isPaymentLoading = true;
     _error = null;
@@ -586,7 +587,7 @@ class UsageProvider with ChangeNotifier {
   }
 
   Future<Map<String, String>?> openCustomerPortal() async {
-    if (_isPaymentLoading) return null;
+    if (AppBrand.chinaRelease || _isPaymentLoading) return null;
 
     _isPaymentLoading = true;
     _error = null;

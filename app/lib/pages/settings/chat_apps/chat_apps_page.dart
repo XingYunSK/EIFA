@@ -206,7 +206,7 @@ class _ChatAppsPageState extends State<ChatAppsPage> {
               children: [for (final channel in ChatChannel.values) _channelRow(context, provider, channel, pro)],
             ),
             const SizedBox(height: OmiSpacing.xl),
-            if (pro == _ProStatus.free)
+            if (pro == _ProStatus.free && context.watch<UsageProvider>().showSubscriptionUI)
               _ProCard(onUpgrade: _openPlans)
             else if (anyConnected)
               const _TryAsking()
@@ -274,7 +274,9 @@ class _ChatAppsPageState extends State<ChatAppsPage> {
     // The flag payload decides first; then the backend's availability; without one (older
     // backends) the plan decides as before.
     final access = provider.availabilityFor(channel)?.access;
-    if (endpoint == null || access == ChannelAccess.unavailable) {
+    if (endpoint == null ||
+        access == ChannelAccess.unavailable ||
+        (access == ChannelAccess.channelPlan && !context.watch<UsageProvider>().showSubscriptionUI)) {
       return OmiSettingsRow(
         key: key,
         leading: logo,

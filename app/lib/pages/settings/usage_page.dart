@@ -476,7 +476,7 @@ class _UsagePageState extends State<UsagePage> with TickerProviderStateMixin, Wi
       return const SizedBox.shrink();
     }
 
-    if (provider.subscription?.showSubscriptionUi == false) {
+    if (!provider.showSubscriptionUI) {
       return const SizedBox.shrink();
     }
 
