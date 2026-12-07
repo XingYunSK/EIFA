@@ -6,7 +6,7 @@ APP_BUNDLE_IDENTIFIER=com.friend-app-with-wearable.ios12.development
 #include "Custom.xcconfig"
 
 ASSET_PREFIX=dev
-BUNDLE_NAME=Omi Dev
+BUNDLE_NAME=Hollamuse Dev
 BUNDLE_DISPLAY_NAME=Hollamuse Dev
 AUTH_CALLBACK_SCHEME=omi-dev
 INFOPLIST_FILE=Runner/Info-Dev.plist

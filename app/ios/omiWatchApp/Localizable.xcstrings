@@ -21,6 +21,12 @@
             "state" : "translated",
             "value" : "録音経過時間"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已录制时长"
+          }
         }
       }
     },
@@ -37,6 +43,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "録音中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在录音"
           }
         }
       }
@@ -55,6 +67,12 @@
             "state" : "translated",
             "value" : "録音を開始"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始录音"
+          }
         }
       }
     },
@@ -72,6 +90,12 @@
             "state" : "translated",
             "value" : "録音を停止"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止录音"
+          }
         }
       }
     },
@@ -87,6 +111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "録音を開始できませんでした。もう一度お試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法开始录音，请重试。"
           }
         }
       }
@@ -104,6 +134,12 @@
             "state" : "translated",
             "value" : "音声の収録が停止しました。保存済みの音声は復元用に保持されています。録音ボタンで再開してください。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录音已停止。已保存的音频可恢复。轻点录音可重新开始。"
+          }
         }
       }
     },
@@ -112,13 +148,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Omi on your iPhone before recording."
+            "value" : "Open Hollamuse on your iPhone before recording."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "録音する前にiPhoneでOmiを開いてください。"
+            "value" : "録音する前にiPhoneでHollamuseを開いてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先在 iPhone 上打开 Hollamuse，再开始录音。"
           }
         }
       }
@@ -160,13 +202,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Some saved audio needs recovery. Keep Omi installed."
+            "value" : "Some saved audio needs recovery. Keep Hollamuse installed."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存済み音声の一部に復元が必要です。Omiを削除しないでください。"
+            "value" : "保存済み音声の一部に復元が必要です。Hollamuseを削除しないでください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分已保存的音频需要恢复，请保留 Hollamuse。"
           }
         }
       }
@@ -176,13 +224,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recording stopped. Keep Omi installed; check storage."
+            "value" : "Recording stopped. Keep Hollamuse installed; check storage."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "録音を停止しました。Omiを削除せず、空き容量を確認してください。"
+            "value" : "録音を停止しました。Hollamuseを削除せず、空き容量を確認してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录音已停止。请保留 Hollamuse 并检查剩余存储空间。"
           }
         }
       }

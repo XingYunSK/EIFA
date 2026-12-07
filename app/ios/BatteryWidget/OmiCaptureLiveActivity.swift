@@ -300,8 +300,8 @@ private struct CaptureStatus: View {
     private var state: OmiCaptureAttributes.ContentState { snapshot.state }
 
     private var title: LocalizedStringKey {
-        if snapshot.isStale { return "Open Omi to reconnect" }
-        if state.actionFailed { return "Open Omi to continue" }
+        if snapshot.isStale { return "Open Hollamuse to reconnect" }
+        if state.actionFailed { return "Open Hollamuse to continue" }
         switch state.status {
         case "ended": return "Finished"
         case "paused": return "Paused"
@@ -310,7 +310,7 @@ private struct CaptureStatus: View {
         case "recording": return "Recording"
         case "reconnecting": return "Reconnecting…"
         // The pendant's audio is not verified yet: no Listening claim, as in the app.
-        case "unverified": return "Omi pendant"
+        case "unverified": return "Recording device"
         // Recovery is exhausted; the unheard notice card names it, this covers a
         // frame before the manager swaps the card.
         case "noAudio": return "No audio from pendant"
@@ -319,7 +319,7 @@ private struct CaptureStatus: View {
     }
 
     private var source: LocalizedStringKey {
-        state.source == "phone" ? "Phone microphone" : "Omi pendant"
+        state.source == "phone" ? "Phone microphone" : "Recording device"
     }
 
     /// What is happening to the audio right now; nil falls back to the source.
@@ -425,7 +425,7 @@ private struct CaptureClockText: View {
     }
 }
 
-/// The Omi pendant, as the app shows it: its photo with the light on while audio is captured
+/// The Recording device, as the app shows it: its photo with the light on while audio is captured
 /// (a soft blue glow behind it), and its lights-off photo otherwise.
 @available(iOS 16.1, *)
 struct CapturePendant: View {
@@ -749,12 +749,12 @@ private struct CaptureNoticeTitle: View {
     let notice: CaptureNotice
 
     private var title: LocalizedStringKey {
-        if snapshot.isStale { return "Open Omi to reconnect" }
-        if snapshot.state.actionFailed { return "Open Omi to continue" }
+        if snapshot.isStale { return "Open Hollamuse to reconnect" }
+        if snapshot.state.actionFailed { return "Open Hollamuse to continue" }
         switch notice {
         case .muted: return "Paused"
         case .unheard: return "No audio from pendant"
-        case .battery: return "Omi pendant"
+        case .battery: return "Recording device"
         }
     }
 

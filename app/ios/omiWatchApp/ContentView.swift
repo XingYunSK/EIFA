@@ -38,7 +38,7 @@ struct WatchRecorderView<Recorder: WatchRecorderControlling>: View {
                                     Circle()
                                         .fill(Color.white)
                                         .frame(width: hasRecoveryStatus ? 44 : 80, height: hasRecoveryStatus ? 44 : 80)
-                                    Image("OmiLogo")
+                                    Image("HollamuseLogo")
                                         .resizable()
                                         .aspectRatio(contentMode: .fit)
                                         .frame(width: hasRecoveryStatus ? 24 : 40, height: hasRecoveryStatus ? 24 : 40)

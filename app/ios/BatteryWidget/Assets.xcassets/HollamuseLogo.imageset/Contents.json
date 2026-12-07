@@ -1,17 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "logo_transparent.png",
+      "filename" : "hollamuse-logo.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "logo_transparent.png",
+      "filename" : "hollamuse-logo.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "logo_transparent.png",
+      "filename" : "hollamuse-logo.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

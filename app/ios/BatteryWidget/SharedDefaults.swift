@@ -27,7 +27,7 @@ struct DeviceBatteryInfo {
     /// Reads the latest device battery info from the shared App Group UserDefaults.
     static func fromSharedDefaults() -> DeviceBatteryInfo {
         let defaults = UserDefaults(suiteName: appGroupIdentifier)
-        let name = defaults?.string(forKey: BatteryWidgetKeys.deviceName) ?? "Omi"
+        let name = defaults?.string(forKey: BatteryWidgetKeys.deviceName) ?? "Hollamuse"
         let battery = defaults?.integer(forKey: BatteryWidgetKeys.batteryLevel) ?? -1
         let type = defaults?.string(forKey: BatteryWidgetKeys.deviceType) ?? "omi"
         let connected = defaults?.bool(forKey: BatteryWidgetKeys.isConnected) ?? false
@@ -61,7 +61,7 @@ enum HomeWidgetKeys {
 struct WidgetDevice: Codable, Hashable {
     let id: String
     let name: String
-    /// The product photo in the widget's assets, as the app shows it ("device-omi" for an Omi pendant).
+    /// The product photo in the widget's assets, as the app shows it ("device-omi" for an Recording device).
     let image: String
     let connected: Bool
     /// 0–100, or -1 when unknown.

@@ -1819,302 +1819,302 @@
         }
       }
     },
-    "Control Omi recording" : {
+    "Control Hollamuse recording" : {
       "comment" : "Capture Live Activity",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "التحكم في تسجيل Omi"
+            "value" : "التحكم في تسجيل Hollamuse"
           }
         },
         "be" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кіраванне запісам Omi"
+            "value" : "Кіраванне запісам Hollamuse"
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Управление на записа в Omi"
+            "value" : "Управление на записа в Hollamuse"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi রেকর্ডিং নিয়ন্ত্রণ"
+            "value" : "Hollamuse রেকর্ডিং নিয়ন্ত্রণ"
           }
         },
         "bs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upravljanje Omi snimkom"
+            "value" : "Upravljanje Hollamuse snimkom"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Controla la gravació d'Omi"
+            "value" : "Controla la gravació d'Hollamuse"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ovládání záznamu Omi"
+            "value" : "Ovládání záznamu Hollamuse"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Styr Omi-optagelse"
+            "value" : "Styr Hollamuse-optagelse"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi-Aufnahme steuern"
+            "value" : "Hollamuse-Aufnahme steuern"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Έλεγχος εγγραφής Omi"
+            "value" : "Έλεγχος εγγραφής Hollamuse"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Control Omi recording"
+            "value" : "Control Hollamuse recording"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Controlar la grabación de Omi"
+            "value" : "Controlar la grabación de Hollamuse"
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi salvestuse juhtimine"
+            "value" : "Hollamuse salvestuse juhtimine"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "کنترل ضبط Omi"
+            "value" : "کنترل ضبط Hollamuse"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hallitse Omi-tallennusta"
+            "value" : "Hallitse Hollamuse-tallennusta"
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kontrolin ang recording ng Omi"
+            "value" : "Kontrolin ang recording ng Hollamuse"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contrôler l'enregistrement Omi"
+            "value" : "Contrôler l'enregistrement Hollamuse"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "שליטה בהקלטה של Omi"
+            "value" : "שליטה בהקלטה של Hollamuse"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi रिकॉर्डिंग नियंत्रित करें"
+            "value" : "Hollamuse रिकॉर्डिंग नियंत्रित करें"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upravljanje Omi snimkom"
+            "value" : "Upravljanje Hollamuse snimkom"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi-felvétel vezérlése"
+            "value" : "Hollamuse-felvétel vezérlése"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kontrol rekaman Omi"
+            "value" : "Kontrol rekaman Hollamuse"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Controlla la registrazione di Omi"
+            "value" : "Controlla la registrazione di Hollamuse"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi の録音を操作"
+            "value" : "Hollamuse の録音を操作"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi ರೆಕಾರ್ಡಿಂಗ್ ನಿಯಂತ್ರಿಸಿ"
+            "value" : "Hollamuse ರೆಕಾರ್ಡಿಂಗ್ ನಿಯಂತ್ರಿಸಿ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi 녹음 제어"
+            "value" : "Hollamuse 녹음 제어"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valdyti Omi įrašą"
+            "value" : "Valdyti Hollamuse įrašą"
           }
         },
         "lv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pārvaldīt Omi ierakstu"
+            "value" : "Pārvaldīt Hollamuse ierakstu"
           }
         },
         "mk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Контрола на снимањето со Omi"
+            "value" : "Контрола на снимањето со Hollamuse"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi रेकॉर्डिंग नियंत्रित करा"
+            "value" : "Hollamuse रेकॉर्डिंग नियंत्रित करा"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kawal rakaman Omi"
+            "value" : "Kawal rakaman Hollamuse"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Styr Omi-opptak"
+            "value" : "Styr Hollamuse-opptak"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi-opname bedienen"
+            "value" : "Hollamuse-opname bedienen"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Steruj nagraniem Omi"
+            "value" : "Steruj nagraniem Hollamuse"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Controlar gravação do Omi"
+            "value" : "Controlar gravação do Hollamuse"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Controlează înregistrarea Omi"
+            "value" : "Controlează înregistrarea Hollamuse"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Управление записью Omi"
+            "value" : "Управление записью Hollamuse"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ovládanie záznamu Omi"
+            "value" : "Ovládanie záznamu Hollamuse"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upravljanje posnetka Omi"
+            "value" : "Upravljanje posnetka Hollamuse"
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Управљање Omi снимком"
+            "value" : "Управљање Hollamuse снимком"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Styr Omi-inspelning"
+            "value" : "Styr Hollamuse-inspelning"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi பதிவைக் கட்டுப்படுத்து"
+            "value" : "Hollamuse பதிவைக் கட்டுப்படுத்து"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi రికార్డింగ్‌ను నియంత్రించండి"
+            "value" : "Hollamuse రికార్డింగ్‌ను నియంత్రించండి"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ควบคุมการบันทึกของ Omi"
+            "value" : "ควบคุมการบันทึกของ Hollamuse"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi kaydını kontrol et"
+            "value" : "Hollamuse kaydını kontrol et"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Керування записом Omi"
+            "value" : "Керування записом Hollamuse"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi ریکارڈنگ کنٹرول کریں"
+            "value" : "Hollamuse ریکارڈنگ کنٹرول کریں"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Điều khiển ghi âm Omi"
+            "value" : "Điều khiển ghi âm Hollamuse"
           }
         },
         "zh" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "控制 Omi 录音"
+            "value" : "控制 Hollamuse 录音"
           }
         }
       }
@@ -4519,560 +4519,560 @@
         }
       }
     },
-    "Omi pendant" : {
+    "Recording device" : {
       "comment" : "Capture Live Activity",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "قلادة Omi"
+            "value" : "قلادة Hollamuse"
           }
         },
         "be" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кулон Omi"
+            "value" : "Кулон Hollamuse"
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Висулка Omi"
+            "value" : "Висулка Hollamuse"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi পেনড্যান্ট"
+            "value" : "Hollamuse পেনড্যান্ট"
           }
         },
         "bs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi privjesak"
+            "value" : "Hollamuse privjesak"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Penjoll Omi"
+            "value" : "Penjoll Hollamuse"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Přívěsek Omi"
+            "value" : "Přívěsek Hollamuse"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi-vedhæng"
+            "value" : "Hollamuse-vedhæng"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi-Anhänger"
+            "value" : "Hollamuse-Anhänger"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Μενταγιόν Omi"
+            "value" : "Μενταγιόν Hollamuse"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi pendant"
+            "value" : "Recording device"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Colgante Omi"
+            "value" : "Colgante Hollamuse"
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi ripats"
+            "value" : "Hollamuse ripats"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "آویز Omi"
+            "value" : "آویز Hollamuse"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi-riipus"
+            "value" : "Hollamuse-riipus"
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi pendant"
+            "value" : "Recording device"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pendentif Omi"
+            "value" : "Pendentif Hollamuse"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "תליון Omi"
+            "value" : "תליון Hollamuse"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi पेंडेंट"
+            "value" : "Hollamuse पेंडेंट"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi privjesak"
+            "value" : "Hollamuse privjesak"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi medál"
+            "value" : "Hollamuse medál"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liontin Omi"
+            "value" : "Liontin Hollamuse"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ciondolo Omi"
+            "value" : "Ciondolo Hollamuse"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi ペンダント"
+            "value" : "Hollamuse ペンダント"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi ಪೆಂಡೆಂಟ್"
+            "value" : "Hollamuse ಪೆಂಡೆಂಟ್"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi 펜던트"
+            "value" : "Hollamuse 펜던트"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi pakabukas"
+            "value" : "Hollamuse pakabukas"
           }
         },
         "lv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi kulons"
+            "value" : "Hollamuse kulons"
           }
         },
         "mk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Приврзок Omi"
+            "value" : "Приврзок Hollamuse"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi पेंडंट"
+            "value" : "Hollamuse पेंडंट"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loket Omi"
+            "value" : "Loket Hollamuse"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi-anheng"
+            "value" : "Hollamuse-anheng"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi-hanger"
+            "value" : "Hollamuse-hanger"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wisiorek Omi"
+            "value" : "Wisiorek Hollamuse"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pingente Omi"
+            "value" : "Pingente Hollamuse"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pandantiv Omi"
+            "value" : "Pandantiv Hollamuse"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кулон Omi"
+            "value" : "Кулон Hollamuse"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prívesok Omi"
+            "value" : "Prívesok Hollamuse"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obesek Omi"
+            "value" : "Obesek Hollamuse"
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi привезак"
+            "value" : "Hollamuse привезак"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi-hänge"
+            "value" : "Hollamuse-hänge"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi பதக்கம்"
+            "value" : "Hollamuse பதக்கம்"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi పెండెంట్"
+            "value" : "Hollamuse పెండెంట్"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "จี้ Omi"
+            "value" : "จี้ Hollamuse"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi kolye"
+            "value" : "Hollamuse kolye"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кулон Omi"
+            "value" : "Кулон Hollamuse"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi پینڈنٹ"
+            "value" : "Hollamuse پینڈنٹ"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mặt dây Omi"
+            "value" : "Mặt dây Hollamuse"
           }
         },
         "zh" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi 吊坠"
+            "value" : "Hollamuse 吊坠"
           }
         }
       }
     },
-    "Open Omi to continue" : {
+    "Open Hollamuse to continue" : {
       "comment" : "Home Screen widgets: shown until the app has published (never opened since installing, or signed out)",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "افتح Omi للمتابعة"
+            "value" : "افتح Hollamuse للمتابعة"
           }
         },
         "be" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Адкрыйце Omi, каб працягнуць"
+            "value" : "Адкрыйце Hollamuse, каб працягнуць"
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отворете Omi, за да продължите"
+            "value" : "Отворете Hollamuse, за да продължите"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "চালিয়ে যেতে Omi খুলুন"
+            "value" : "চালিয়ে যেতে Hollamuse খুলুন"
           }
         },
         "bs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otvorite Omi da nastavite"
+            "value" : "Otvorite Hollamuse da nastavite"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obre Omi per continuar"
+            "value" : "Obre Hollamuse per continuar"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otevřete Omi a pokračujte"
+            "value" : "Otevřete Hollamuse a pokračujte"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Åbn Omi for at fortsætte"
+            "value" : "Åbn Hollamuse for at fortsætte"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffne Omi, um fortzufahren"
+            "value" : "Öffne Hollamuse, um fortzufahren"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ανοίξτε το Omi για να συνεχίσετε"
+            "value" : "Ανοίξτε το Hollamuse για να συνεχίσετε"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Omi to continue"
+            "value" : "Open Hollamuse to continue"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre Omi para continuar"
+            "value" : "Abre Hollamuse para continuar"
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jätkamiseks ava Omi"
+            "value" : "Jätkamiseks ava Hollamuse"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "برای ادامه Omi را باز کنید"
+            "value" : "برای ادامه Hollamuse را باز کنید"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jatka avaamalla Omi"
+            "value" : "Jatka avaamalla Hollamuse"
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buksan ang Omi para magpatuloy"
+            "value" : "Buksan ang Hollamuse para magpatuloy"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrez Omi pour continuer"
+            "value" : "Ouvrez Hollamuse pour continuer"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "פתחו את Omi כדי להמשיך"
+            "value" : "פתחו את Hollamuse כדי להמשיך"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "जारी रखने के लिए Omi खोलें"
+            "value" : "जारी रखने के लिए Hollamuse खोलें"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otvorite Omi za nastavak"
+            "value" : "Otvorite Hollamuse za nastavak"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nyisd meg az Omit a folytatáshoz"
+            "value" : "Nyisd meg az Hollamuset a folytatáshoz"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buka Omi untuk melanjutkan"
+            "value" : "Buka Hollamuse untuk melanjutkan"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri Omi per continuare"
+            "value" : "Apri Hollamuse per continuare"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "続けるにはOmiを開いてください"
+            "value" : "続けるにはHollamuseを開いてください"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಮುಂದುವರಿಸಲು Omi ತೆರೆಯಿರಿ"
+            "value" : "ಮುಂದುವರಿಸಲು Hollamuse ತೆರೆಯಿರಿ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계속하려면 Omi를 여세요"
+            "value" : "계속하려면 Hollamuse를 여세요"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atidarykite Omi, kad tęstumėte"
+            "value" : "Atidarykite Hollamuse, kad tęstumėte"
           }
         },
         "lv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atveriet Omi, lai turpinātu"
+            "value" : "Atveriet Hollamuse, lai turpinātu"
           }
         },
         "mk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отворете го Omi за да продолжите"
+            "value" : "Отворете го Hollamuse за да продолжите"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "पुढे जाण्यासाठी Omi उघडा"
+            "value" : "पुढे जाण्यासाठी Hollamuse उघडा"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buka Omi untuk meneruskan"
+            "value" : "Buka Hollamuse untuk meneruskan"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Åpne Omi for å fortsette"
+            "value" : "Åpne Hollamuse for å fortsette"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Omi om verder te gaan"
+            "value" : "Open Hollamuse om verder te gaan"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz Omi, aby kontynuować"
+            "value" : "Otwórz Hollamuse, aby kontynuować"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abra o Omi para continuar"
+            "value" : "Abra o Hollamuse para continuar"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deschide Omi pentru a continua"
+            "value" : "Deschide Hollamuse pentru a continua"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Откройте Omi, чтобы продолжить"
+            "value" : "Откройте Hollamuse, чтобы продолжить"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otvorte Omi a pokračujte"
+            "value" : "Otvorte Hollamuse a pokračujte"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odprite Omi za nadaljevanje"
+            "value" : "Odprite Hollamuse za nadaljevanje"
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отворите Omi да бисте наставили"
+            "value" : "Отворите Hollamuse да бисте наставили"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öppna Omi för att fortsätta"
+            "value" : "Öppna Hollamuse för att fortsätta"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "தொடர Omi-ஐத் திறக்கவும்"
+            "value" : "தொடர Hollamuse-ஐத் திறக்கவும்"
           }
         },
         "te" : {
@@ -5084,295 +5084,295 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เปิด Omi เพื่อดำเนินการต่อ"
+            "value" : "เปิด Hollamuse เพื่อดำเนินการต่อ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Devam etmek için Omi’yi açın"
+            "value" : "Devam etmek için Hollamuse’yi açın"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкрийте Omi, щоб продовжити"
+            "value" : "Відкрийте Hollamuse, щоб продовжити"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "جاری رکھنے کے لیے Omi کھولیں"
+            "value" : "جاری رکھنے کے لیے Hollamuse کھولیں"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mở Omi để tiếp tục"
+            "value" : "Mở Hollamuse để tiếp tục"
           }
         },
         "zh" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 Omi 以继续"
+            "value" : "打开 Hollamuse 以继续"
           }
         }
       }
     },
-    "Open Omi to control this recording" : {
+    "Open Hollamuse to control this recording" : {
       "comment" : "Capture Live Activity",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "افتح Omi للتحكم في هذا التسجيل"
+            "value" : "افتح Hollamuse للتحكم في هذا التسجيل"
           }
         },
         "be" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Адкрыйце Omi, каб кіраваць гэтым запісам"
+            "value" : "Адкрыйце Hollamuse, каб кіраваць гэтым запісам"
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отворете Omi, за да управлявате този запис"
+            "value" : "Отворете Hollamuse, за да управлявате този запис"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "এই রেকর্ডিং নিয়ন্ত্রণ করতে Omi খুলুন"
+            "value" : "এই রেকর্ডিং নিয়ন্ত্রণ করতে Hollamuse খুলুন"
           }
         },
         "bs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otvorite Omi da upravljate ovim snimkom"
+            "value" : "Otvorite Hollamuse da upravljate ovim snimkom"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obre Omi per controlar aquesta gravació"
+            "value" : "Obre Hollamuse per controlar aquesta gravació"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otevřete Omi a ovládejte tento záznam"
+            "value" : "Otevřete Hollamuse a ovládejte tento záznam"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Åbn Omi for at styre denne optagelse"
+            "value" : "Åbn Hollamuse for at styre denne optagelse"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi öffnen, um diese Aufnahme zu steuern"
+            "value" : "Hollamuse öffnen, um diese Aufnahme zu steuern"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ανοίξτε το Omi για να ελέγξετε αυτή την εγγραφή"
+            "value" : "Ανοίξτε το Hollamuse για να ελέγξετε αυτή την εγγραφή"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Omi to control this recording"
+            "value" : "Open Hollamuse to control this recording"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre Omi para controlar esta grabación"
+            "value" : "Abre Hollamuse para controlar esta grabación"
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selle salvestuse juhtimiseks ava Omi"
+            "value" : "Selle salvestuse juhtimiseks ava Hollamuse"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "برای کنترل این ضبط، Omi را باز کنید"
+            "value" : "برای کنترل این ضبط، Hollamuse را باز کنید"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avaa Omi hallitaksesi tätä tallennetta"
+            "value" : "Avaa Hollamuse hallitaksesi tätä tallennetta"
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buksan ang Omi para kontrolin ang recording na ito"
+            "value" : "Buksan ang Hollamuse para kontrolin ang recording na ito"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrez Omi pour contrôler cet enregistrement"
+            "value" : "Ouvrez Hollamuse pour contrôler cet enregistrement"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "יש לפתוח את Omi כדי לשלוט בהקלטה הזו"
+            "value" : "יש לפתוח את Hollamuse כדי לשלוט בהקלטה הזו"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इस रिकॉर्डिंग को नियंत्रित करने के लिए Omi खोलें"
+            "value" : "इस रिकॉर्डिंग को नियंत्रित करने के लिए Hollamuse खोलें"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otvorite Omi za upravljanje ovom snimkom"
+            "value" : "Otvorite Hollamuse za upravljanje ovom snimkom"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nyisd meg az Omit a felvétel vezérléséhez"
+            "value" : "Nyisd meg az Hollamuset a felvétel vezérléséhez"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buka Omi untuk mengontrol rekaman ini"
+            "value" : "Buka Hollamuse untuk mengontrol rekaman ini"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri Omi per controllare questa registrazione"
+            "value" : "Apri Hollamuse per controllare questa registrazione"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この録音を操作するには Omi を開いてください"
+            "value" : "この録音を操作するには Hollamuse を開いてください"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಈ ರೆಕಾರ್ಡಿಂಗ್ ನಿಯಂತ್ರಿಸಲು Omi ತೆರೆಯಿರಿ"
+            "value" : "ಈ ರೆಕಾರ್ಡಿಂಗ್ ನಿಯಂತ್ರಿಸಲು Hollamuse ತೆರೆಯಿರಿ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 녹음을 제어하려면 Omi를 여세요"
+            "value" : "이 녹음을 제어하려면 Hollamuse를 여세요"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atidarykite Omi, kad valdytumėte šį įrašą"
+            "value" : "Atidarykite Hollamuse, kad valdytumėte šį įrašą"
           }
         },
         "lv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atveriet Omi, lai pārvaldītu šo ierakstu"
+            "value" : "Atveriet Hollamuse, lai pārvaldītu šo ierakstu"
           }
         },
         "mk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отворете го Omi за да ја контролирате оваа снимка"
+            "value" : "Отворете го Hollamuse за да ја контролирате оваа снимка"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "हे रेकॉर्डिंग नियंत्रित करण्यासाठी Omi उघडा"
+            "value" : "हे रेकॉर्डिंग नियंत्रित करण्यासाठी Hollamuse उघडा"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buka Omi untuk mengawal rakaman ini"
+            "value" : "Buka Hollamuse untuk mengawal rakaman ini"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Åpne Omi for å styre dette opptaket"
+            "value" : "Åpne Hollamuse for å styre dette opptaket"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Omi om deze opname te bedienen"
+            "value" : "Open Hollamuse om deze opname te bedienen"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz Omi, aby sterować tym nagraniem"
+            "value" : "Otwórz Hollamuse, aby sterować tym nagraniem"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abra o Omi para controlar esta gravação"
+            "value" : "Abra o Hollamuse para controlar esta gravação"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deschide Omi pentru a controla această înregistrare"
+            "value" : "Deschide Hollamuse pentru a controla această înregistrare"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Откройте Omi, чтобы управлять этой записью"
+            "value" : "Откройте Hollamuse, чтобы управлять этой записью"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otvorte Omi a ovládajte tento záznam"
+            "value" : "Otvorte Hollamuse a ovládajte tento záznam"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odprite Omi za upravljanje tega posnetka"
+            "value" : "Odprite Hollamuse za upravljanje tega posnetka"
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отворите Omi да бисте управљали овим снимком"
+            "value" : "Отворите Hollamuse да бисте управљали овим снимком"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öppna Omi för att styra den här inspelningen"
+            "value" : "Öppna Hollamuse för att styra den här inspelningen"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "இந்தப் பதிவைக் கட்டுப்படுத்த Omi-ஐத் திறக்கவும்"
+            "value" : "இந்தப் பதிவைக் கட்டுப்படுத்த Hollamuse-ஐத் திறக்கவும்"
           }
         },
         "te" : {
@@ -5384,295 +5384,295 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เปิด Omi เพื่อควบคุมการบันทึกนี้"
+            "value" : "เปิด Hollamuse เพื่อควบคุมการบันทึกนี้"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu kaydı kontrol etmek için Omi'yi açın"
+            "value" : "Bu kaydı kontrol etmek için Hollamuse'yi açın"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкрийте Omi, щоб керувати цим записом"
+            "value" : "Відкрийте Hollamuse, щоб керувати цим записом"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اس ریکارڈنگ کو کنٹرول کرنے کے لیے Omi کھولیں"
+            "value" : "اس ریکارڈنگ کو کنٹرول کرنے کے لیے Hollamuse کھولیں"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mở Omi để điều khiển bản ghi âm này"
+            "value" : "Mở Hollamuse để điều khiển bản ghi âm này"
           }
         },
         "zh" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 Omi 以控制此录音"
+            "value" : "打开 Hollamuse 以控制此录音"
           }
         }
       }
     },
-    "Open Omi to reconnect" : {
+    "Open Hollamuse to reconnect" : {
       "comment" : "Capture Live Activity",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "افتح Omi لإعادة الاتصال"
+            "value" : "افتح Hollamuse لإعادة الاتصال"
           }
         },
         "be" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Адкрыйце Omi, каб перападключыцца"
+            "value" : "Адкрыйце Hollamuse, каб перападключыцца"
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отворете Omi, за да се свържете отново"
+            "value" : "Отворете Hollamuse, за да се свържете отново"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "আবার সংযোগ করতে Omi খুলুন"
+            "value" : "আবার সংযোগ করতে Hollamuse খুলুন"
           }
         },
         "bs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otvorite Omi da se ponovo povežete"
+            "value" : "Otvorite Hollamuse da se ponovo povežete"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obre Omi per tornar a connectar"
+            "value" : "Obre Hollamuse per tornar a connectar"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otevřete Omi pro opětovné připojení"
+            "value" : "Otevřete Hollamuse pro opětovné připojení"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Åbn Omi for at genoprette forbindelsen"
+            "value" : "Åbn Hollamuse for at genoprette forbindelsen"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omi öffnen, um die Verbindung wiederherzustellen"
+            "value" : "Hollamuse öffnen, um die Verbindung wiederherzustellen"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ανοίξτε το Omi για επανασύνδεση"
+            "value" : "Ανοίξτε το Hollamuse για επανασύνδεση"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Omi to reconnect"
+            "value" : "Open Hollamuse to reconnect"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre Omi para volver a conectar"
+            "value" : "Abre Hollamuse para volver a conectar"
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uuesti ühendamiseks ava Omi"
+            "value" : "Uuesti ühendamiseks ava Hollamuse"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "برای اتصال دوباره، Omi را باز کنید"
+            "value" : "برای اتصال دوباره، Hollamuse را باز کنید"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avaa Omi yhdistääksesi uudelleen"
+            "value" : "Avaa Hollamuse yhdistääksesi uudelleen"
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buksan ang Omi para muling kumonekta"
+            "value" : "Buksan ang Hollamuse para muling kumonekta"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrez Omi pour vous reconnecter"
+            "value" : "Ouvrez Hollamuse pour vous reconnecter"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "יש לפתוח את Omi כדי להתחבר מחדש"
+            "value" : "יש לפתוח את Hollamuse כדי להתחבר מחדש"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "फिर से कनेक्ट करने के लिए Omi खोलें"
+            "value" : "फिर से कनेक्ट करने के लिए Hollamuse खोलें"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otvorite Omi za ponovno povezivanje"
+            "value" : "Otvorite Hollamuse za ponovno povezivanje"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nyisd meg az Omit az újracsatlakozáshoz"
+            "value" : "Nyisd meg az Hollamuset az újracsatlakozáshoz"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buka Omi untuk menyambungkan ulang"
+            "value" : "Buka Hollamuse untuk menyambungkan ulang"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri Omi per riconnetterti"
+            "value" : "Apri Hollamuse per riconnetterti"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "再接続するには Omi を開いてください"
+            "value" : "再接続するには Hollamuse を開いてください"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ಮರುಸಂಪರ್ಕಿಸಲು Omi ತೆರೆಯಿರಿ"
+            "value" : "ಮರುಸಂಪರ್ಕಿಸಲು Hollamuse ತೆರೆಯಿರಿ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다시 연결하려면 Omi를 여세요"
+            "value" : "다시 연결하려면 Hollamuse를 여세요"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atidarykite Omi, kad vėl prisijungtumėte"
+            "value" : "Atidarykite Hollamuse, kad vėl prisijungtumėte"
           }
         },
         "lv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atveriet Omi, lai atkārtoti izveidotu savienojumu"
+            "value" : "Atveriet Hollamuse, lai atkārtoti izveidotu savienojumu"
           }
         },
         "mk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отворете го Omi за повторно поврзување"
+            "value" : "Отворете го Hollamuse за повторно поврзување"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "पुन्हा कनेक्ट करण्यासाठी Omi उघडा"
+            "value" : "पुन्हा कनेक्ट करण्यासाठी Hollamuse उघडा"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buka Omi untuk menyambung semula"
+            "value" : "Buka Hollamuse untuk menyambung semula"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Åpne Omi for å koble til på nytt"
+            "value" : "Åpne Hollamuse for å koble til på nytt"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Omi om opnieuw te verbinden"
+            "value" : "Open Hollamuse om opnieuw te verbinden"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz Omi, aby połączyć ponownie"
+            "value" : "Otwórz Hollamuse, aby połączyć ponownie"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abra o Omi para reconectar"
+            "value" : "Abra o Hollamuse para reconectar"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deschide Omi pentru a te reconecta"
+            "value" : "Deschide Hollamuse pentru a te reconecta"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Откройте Omi, чтобы переподключиться"
+            "value" : "Откройте Hollamuse, чтобы переподключиться"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otvorte Omi na opätovné pripojenie"
+            "value" : "Otvorte Hollamuse na opätovné pripojenie"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odprite Omi za ponovno povezavo"
+            "value" : "Odprite Hollamuse za ponovno povezavo"
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отворите Omi да бисте се поново повезали"
+            "value" : "Отворите Hollamuse да бисте се поново повезали"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öppna Omi för att ansluta igen"
+            "value" : "Öppna Hollamuse för att ansluta igen"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "மீண்டும் இணைக்க Omi-ஐத் திறக்கவும்"
+            "value" : "மீண்டும் இணைக்க Hollamuse-ஐத் திறக்கவும்"
           }
         },
         "te" : {
@@ -5684,37 +5684,37 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เปิด Omi เพื่อเชื่อมต่อใหม่"
+            "value" : "เปิด Hollamuse เพื่อเชื่อมต่อใหม่"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeniden bağlanmak için Omi'yi açın"
+            "value" : "Yeniden bağlanmak için Hollamuse'yi açın"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкрийте Omi, щоб перепідключитися"
+            "value" : "Відкрийте Hollamuse, щоб перепідключитися"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "دوبارہ جڑنے کے لیے Omi کھولیں"
+            "value" : "دوبارہ جڑنے کے لیے Hollamuse کھولیں"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mở Omi để kết nối lại"
+            "value" : "Mở Hollamuse để kết nối lại"
           }
         },
         "zh" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 Omi 以重新连接"
+            "value" : "打开 Hollamuse 以重新连接"
           }
         }
       }

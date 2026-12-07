@@ -18,14 +18,14 @@ struct BatteryTimelineProvider: TimelineProvider {
         BatteryEntry(
             date: Date(),
             info: DeviceBatteryInfo(
-                deviceName: "Omi",
+                deviceName: "Hollamuse",
                 batteryLevel: 85,
                 deviceType: "omi",
                 isConnected: true,
                 lastUpdated: Date(),
                 isMuted: false
             ),
-            devices: [WidgetDevice(id: "omi", name: "Omi", image: "device-omi", connected: true, battery: 85, charging: false)]
+            devices: [WidgetDevice(id: "omi", name: "Hollamuse", image: "device-omi", connected: true, battery: 85, charging: false)]
         )
     }
 
@@ -128,8 +128,8 @@ struct SmallBatteryView: View {
     }
 
     private var stateText: Text {
-        guard let device else { return Text("Open Omi to continue") }
-        let name = Text(verbatim: device.name.isEmpty ? "Omi" : device.name)
+        guard let device else { return Text("Open Hollamuse to continue") }
+        let name = Text(verbatim: device.name.isEmpty ? "Hollamuse" : device.name)
         if !device.connected { return name + Text(" · ") + Text("disconnected") }
         return device.charging ? name + Text(" · ") + Text("charging") : name
     }
@@ -192,7 +192,7 @@ struct SmallBatteryView: View {
 }
 
 /// A wearable's own picture, the product photo the app shows, as the app's device page shows it:
-/// unchanged while not connected, except that the Omi pendant shows its lights-off photo.
+/// unchanged while not connected, except that the Recording device shows its lights-off photo.
 struct DevicePicture: View {
     let device: WidgetDevice?
     let size: CGFloat
@@ -216,7 +216,7 @@ struct AccessoryRectangularView: View {
     var body: some View {
         HStack(spacing: 0) {
             // Left — Omi logo
-            Image("omi-logo")
+            Image("HollamuseLogo")
                 .resizable()
                 .renderingMode(.template)
                 .scaledToFit()
@@ -300,7 +300,7 @@ struct OmiBatteryWidget_Previews: PreviewProvider {
         let muted = BatteryEntry(
             date: Date(),
             info: DeviceBatteryInfo(
-                deviceName: "Omi",
+                deviceName: "Hollamuse",
                 batteryLevel: 72,
                 deviceType: "omi",
                 isConnected: true,
@@ -311,7 +311,7 @@ struct OmiBatteryWidget_Previews: PreviewProvider {
         let disconnected = BatteryEntry(
             date: Date(),
             info: DeviceBatteryInfo(
-                deviceName: "Omi",
+                deviceName: "Hollamuse",
                 batteryLevel: -1,
                 deviceType: "omi",
                 isConnected: false,
@@ -323,7 +323,7 @@ struct OmiBatteryWidget_Previews: PreviewProvider {
         let charging = BatteryEntry(
             date: Date(),
             info: DeviceBatteryInfo(
-                deviceName: "Omi",
+                deviceName: "Hollamuse",
                 batteryLevel: 42,
                 deviceType: "omi",
                 isConnected: true,
