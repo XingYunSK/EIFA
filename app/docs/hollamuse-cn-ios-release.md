@@ -1,0 +1,27 @@
+# Hollamuse 中国大陆 iOS 发布配置
+
+首发为免费版，保留转写、摘要和聊天。Codemagic 运行 `hollamuse-cn-ios-testflight` 时读取 `hollamuse_cn_ios` 环境变量组，校验配置后构建 App Store 分发签名的 IPA，并上传 TestFlight。正式分发地区和上线时间在 App Store Connect 单独设置。
+
+## 从哪里获取配置
+
+| Codemagic 变量或凭据 | 来源 |
+| --- | --- |
+| `HOLLAMUSE_IOS_BUNDLE_ID` | 在 Hollamuse 所属的 Apple Developer 团队打开 Certificates, Identifiers & Profiles → Identifiers，注册明确的 App ID。同一团队下还需注册主 ID 加 `.widget` 和 `.watchapp`。主 App 开启 Sign in with Apple、Push Notifications、Associated Domains、App Groups、HealthKit、Hotspot Configuration 和 Access Wi-Fi Information。主 App 和 Widget 加入 `group.<Bundle ID>`。|
+| `HOLLAMUSE_APPLE_TEAM_ID` | Apple Developer → Account → Membership details 中的 10 位 Team ID。|
+| `HOLLAMUSE_APP_STORE_ID` | 使用正式 Bundle ID 在 App Store Connect → Apps 创建 Hollamuse 后，从 App Information 复制数字 Apple ID。|
+| `HOLLAMUSE_API_BASE_URL` | 从国内生产部署、网关和 DNS 配置取面向 iOS 的 HTTPS API 根地址。它同时用于 REST 和语音 WebSocket。后端要信任此 App 所用的 Firebase 项目。|
+| `HOLLAMUSE_SHARE_BASE_URL` | 从分享页生产部署取 HTTPS 根地址。后端分享链接应使用同一地址。该域名部署 `/.well-known/apple-app-site-association`，填入正式 Team ID 和 Bundle ID，并覆盖实际分享路由。|
+| `HOLLAMUSE_PRIVACY_URL`、`HOLLAMUSE_TERMS_URL`、`HOLLAMUSE_SUPPORT_URL` | 在 Hollamuse 官网上发布 App 隐私政策、服务条款和支持页，填写各自的公开 HTTPS 地址。隐私政策应覆盖录音、转写、摘要、聊天、实际服务商、数据保存及删除方式。|
+| `HOLLAMUSE_GOOGLE_SERVICE_INFO_PLIST` | Firebase Console → Project settings → Your apps，下载与正式 Bundle ID 对应的 Hollamuse iOS `GoogleService-Info.plist`，将完整 XML 填入变量组。启用 Apple 登录，配置 APNs，并在生产后端配置同一 Firebase 项目。|
+| `HOLLAMUSE_AI_DISCLOSURE_ZH`、`HOLLAMUSE_AI_DISCLOSURE_EN`、`HOLLAMUSE_AI_CONSENT_VERSION` | 根据生产路由和服务商合同确认中英文告知。写清录音、转写文本和聊天内容会发给谁、用于什么，以及生产启用的回退服务。服务商或用途变化时更新告知并提升版本，应用会重新征求同意。|
+| `HOLLAMUSE_ES100_HEALTH_METRICS` | 从 [ES100 真机验收记录](../lib/services/es100/DEVICE_API_COVERAGE.md) 取已通过的指标，逗号分隔。留空则关闭 ES100 健康指标。可填 `heart,oxygen,bloodPressure,stress,mood,hrv,steps,calories,sleep` 中已验收的项目。|
+| `HOLLAMUSE_BUILD_VERSION`、`HOLLAMUSE_BUILD_NUMBER` | 填计划发布的三段式版本号和新的正整数构建号。后续构建号参考 App Store Connect 的 TestFlight 构建列表递增。|
+| App Store Connect 集成和分发签名 | 在 Codemagic 配置名为 `hollamuse` 的 App Store Connect 集成。分发证书引用名用 `hollamuse_cn_distribution`，三个 App Store 分发描述文件引用名分别用 `hollamuse_cn_app`、`hollamuse_cn_widget`、`hollamuse_cn_watch`。私钥和证书密码保存在 Codemagic 凭据中。|
+
+## 首包验收
+
+- 在中国大陆网络用 iPhone 验证 Apple 登录、Firebase 会话刷新、推送和账号注销。确认 Apple 授权撤销及后端删除流程均成功。
+- 用 iPhone 和 ES100 验证配对、电量、录音导入、断网后补传、摘要和聊天。开启健康指标前，按验收表核对该指标在目标固件上的值、单位和时间。
+- 检查 Xcode 隐私报告和 IPA 内第三方 SDK 的隐私清单与适用的签名。项目清单声明了本项目的 Required Reason API 用途。提交时按生产实际的数据流填写 App Store Connect 的 App 隐私表单，包含独立的 Apple Health 集成。
+- 中国大陆发行所需的 App 备案信息在 App Store Connect 单独填写。审核备注中提供可用的访问方式、录音设备连接步骤和可复现的审核路径。
+- 首发包含 AI 聊天。按 [Apple 的中国大陆合规说明](https://developer.apple.com/cn/help/app-store-connect/reference/app-information/app-and-compliance-information) 准备生成合成服务声明、生产所用大模型或算法的备案信息，以及第三方技术的授权或使用协议。
