@@ -243,7 +243,7 @@ abstract class Env {
     return target != null &&
         (target.scheme == 'https' || target.scheme == 'wss') &&
         target.host == configured.host &&
-        target.port == configured.port &&
+        (!target.hasPort || target.port == 443) &&
         target.userInfo.isEmpty;
   }
 

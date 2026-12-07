@@ -5,6 +5,7 @@ import 'package:omi/backend/http/shared.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/env/backend_url_override.dart';
 import 'package:omi/env/env.dart';
+import 'package:omi/env/dev_env.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
 
 void main() {
@@ -12,6 +13,7 @@ void main() {
 
   setUpAll(() {
     PlatformManager.initializeForLocalHarness();
+    Env.init(DevEnv());
   });
 
   tearDown(Env.clearApiBaseUrlOverrideForTesting);
