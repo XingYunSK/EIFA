@@ -94,30 +94,12 @@ class NativeBluetoothDiscoverer extends DeviceDiscoverer {
   static BtDevice peripheralToDevice(BlePeripheral p) => _peripheralToDevice(p);
 
   static bool _isSupportedPeripheral(BlePeripheral p) {
-    return _isBee(p) || _isPlaud(p) || _isFieldy(p) || _isFriendPendant(p) || _isLimitless(p) || _isOmi(p);
-  }
-
-  static bool _isBee(BlePeripheral p) {
-    return p.name.toLowerCase().contains('bee');
+    return _isOmi(p);
   }
 
   static bool _isPlaud(BlePeripheral p) {
     final name = p.name.toLowerCase();
     return name.startsWith('plaud') || name.contains('notepin') || _hasService(p, plaudServiceUuid);
-  }
-
-  static bool _isFieldy(BlePeripheral p) {
-    final name = p.name.toLowerCase();
-    return name == 'compass' || name == 'fieldy' || _hasService(p, fieldyServiceUuid);
-  }
-
-  static bool _isFriendPendant(BlePeripheral p) {
-    return p.name.toLowerCase().startsWith('friend_') || _hasService(p, friendPendantServiceUuid);
-  }
-
-  static bool _isLimitless(BlePeripheral p) {
-    final name = p.name.toLowerCase();
-    return name.contains('limitless') || name.contains('pendant') || _hasService(p, limitlessServiceUuid);
   }
 
   static bool _isOmi(BlePeripheral p) {
@@ -130,27 +112,10 @@ class NativeBluetoothDiscoverer extends DeviceDiscoverer {
   }
 
   static BtDevice _peripheralToDevice(BlePeripheral p) {
-    DeviceType type;
-    if (_isBee(p)) {
-      type = DeviceType.bee;
-    } else if (_isPlaud(p)) {
-      type = DeviceType.plaud;
-    } else if (_isFieldy(p)) {
-      type = DeviceType.fieldy;
-    } else if (_isFriendPendant(p)) {
-      type = DeviceType.friendPendant;
-    } else if (_isLimitless(p)) {
-      type = DeviceType.limitless;
-    } else if (_isOmi(p)) {
-      type = DeviceType.omi;
-    } else {
-      type = DeviceType.omi;
-    }
-
     return BtDevice(
       name: p.name,
       id: p.uuid,
-      type: type,
+      type: DeviceType.omi,
       rssi: p.rssi,
       locator: DeviceLocator.bluetooth(deviceId: p.uuid),
     );

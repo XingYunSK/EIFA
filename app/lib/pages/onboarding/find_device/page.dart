@@ -1,10 +1,8 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
 
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -14,8 +12,6 @@ import 'package:omi/branding/app_brand.dart';
 import 'package:omi/providers/home_provider.dart';
 import 'package:omi/providers/onboarding_provider.dart';
 import 'package:omi/services/devices/bluetooth_readiness.dart';
-import 'package:omi/services/es100/bridge.dart';
-import 'package:omi/utils/logger.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/widgets/connection_guide_sheet.dart';
@@ -41,26 +37,11 @@ class FindDevicesPage extends StatefulWidget {
 
 class _FindDevicesPageState extends State<FindDevicesPage> {
   OnboardingProvider? _provider;
-  final _es100Devices = <String, String>{};
-  StreamSubscription<MethodCall>? _es100Events;
-  Timer? _es100ScanTimer;
-  bool _es100Scanning = false;
 
   @override
   void initState() {
     super.initState();
     _provider = Provider.of<OnboardingProvider>(context, listen: false);
-    if (Platform.isIOS) {
-      es100DiscoveryOpen = true;
-      _es100Events = es100Events.listen((event) {
-        if (!mounted || !_es100Scanning || event.method != 'discovered') return;
-        final data = event.arguments as Map;
-        final id = data['id'] as String;
-        final name = data['name'] as String;
-        if (_es100Devices[id] != name) setState(() => _es100Devices[id] = name);
-      });
-    }
-
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (widget.isFromOnboarding) {
@@ -72,10 +53,6 @@ class _FindDevicesPageState extends State<FindDevicesPage> {
 
   @override
   dispose() {
-    if (Platform.isIOS) es100DiscoveryOpen = false;
-    unawaited(_es100Events?.cancel());
-    _es100ScanTimer?.cancel();
-    if (_es100Scanning) unawaited(_stopEs100Scan());
     _provider?.cancelActiveScan();
     _provider = null;
 
@@ -90,42 +67,7 @@ class _FindDevicesPageState extends State<FindDevicesPage> {
       if (mounted) unawaited(BluetoothReadiness.instance.ensureReady(BluetoothUse.discovery));
     }
 
-    if (Platform.isIOS) unawaited(_scanEs100());
     await _provider?.scanDevices(onShowDialog: publishGuidance, onShowLocationDialog: publishGuidance);
-  }
-
-  Future<void> _scanEs100() async {
-    if (!await BluetoothReadiness.instance.ensureReady(BluetoothUse.discovery) || !mounted) return;
-    _es100ScanTimer?.cancel();
-    setState(() {
-      _es100Devices.clear();
-      _es100Scanning = true;
-    });
-    _es100ScanTimer = Timer(const Duration(seconds: 8), () => unawaited(_stopEs100Scan()));
-    try {
-      await es100Channel.invokeMethod<void>('scan');
-      final connected = await es100Channel.invokeMapMethod<String, dynamic>('current');
-      if (mounted && _es100Scanning && connected?['connected'] == true) {
-        final id = connected!['id'] as String;
-        final name = connected['name'] as String;
-        if (_es100Devices[id] != name) setState(() => _es100Devices[id] = name);
-      }
-    } on PlatformException catch (error) {
-      Logger.debug('ES100 discovery failed: ${error.code}');
-      await _stopEs100Scan();
-    }
-  }
-
-  Future<void> _stopEs100Scan() async {
-    _es100ScanTimer?.cancel();
-    if (!_es100Scanning) return;
-    _es100Scanning = false;
-    if (mounted) setState(() {});
-    try {
-      await es100Channel.invokeMethod<void>('stopScan');
-    } on PlatformException catch (error) {
-      Logger.debug('ES100 stop scan failed: ${error.code}');
-    }
   }
 
   Future<void> _scanAgain() async {
@@ -145,11 +87,8 @@ class _FindDevicesPageState extends State<FindDevicesPage> {
   Widget build(BuildContext context) {
     return Consumer<OnboardingProvider>(
       builder: (context, provider, child) {
-        final cantFind = provider.deviceList.isEmpty &&
-            _es100Devices.isEmpty &&
-            !_es100Scanning &&
-            provider.enableInstructions &&
-            provider.pairingFailureReason == null;
+        final cantFind =
+            provider.deviceList.isEmpty && provider.enableInstructions && provider.pairingFailureReason == null;
         final notNow = widget.includeSkip
             ? OmiButton.tertiary(
                 key: const Key('find_devices_not_now'),
@@ -174,8 +113,6 @@ class _FindDevicesPageState extends State<FindDevicesPage> {
               goNext: widget.goNext,
               isFromOnboarding: widget.isFromOnboarding,
               onRescan: _scanAgain,
-              es100Devices: _es100Devices,
-              onEs100Selected: _stopEs100Scan,
               showStatus: !cantFind && provider.pairingFailureReason == null,
             ),
             // Pairing instructions stay available without a configured support destination.

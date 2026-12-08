@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-
 import 'package:collection/collection.dart';
 import 'package:flutter_provider_utilities/flutter_provider_utilities.dart';
 import 'package:provider/provider.dart';
@@ -11,13 +9,10 @@ import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/gen/pigeon_communicator.g.dart';
 import 'package:omi/pages/onboarding/apple_watch_permission_page.dart';
-import 'package:omi/services/es100/bridge.dart';
 import 'package:omi/providers/device_provider.dart';
 import 'package:omi/providers/onboarding_provider.dart';
 import 'package:omi/services/devices/connectors/apple_watch_connection.dart';
-import 'package:omi/services/devices/discovery/rayban_meta_discoverer.dart';
 import 'package:omi/utils/error_message.dart';
-import 'package:omi/widgets/rayban_meta_setup_sheet.dart';
 import 'package:omi/services/services.dart';
 import 'package:omi/utils/device.dart';
 import 'package:omi/ui/ui.dart';
@@ -40,15 +35,11 @@ class FoundDevices extends StatefulWidget {
     required this.isFromOnboarding,
     this.onRescan,
     this.showStatus = true,
-    this.es100Devices = const {},
-    this.onEs100Selected,
   });
 
   /// Draws the "Searching for devices" / "N devices found" line. Off once a scan has ended with
   /// nothing found, where the page shows its own empty state instead.
   final bool showStatus;
-  final Map<String, String> es100Devices;
-  final Future<void> Function()? onEs100Selected;
 
   /// Scans again; offered on an offline saved device's "Try Again".
   final Future<void> Function()? onRescan;
@@ -58,32 +49,6 @@ class FoundDevices extends StatefulWidget {
 }
 
 class _FoundDevicesState extends State<FoundDevices> {
-  String? _es100ConnectingId;
-  String? _es100Error;
-
-  Future<void> _pairEs100(String id) async {
-    OmiHaptics.selection();
-    setState(() {
-      _es100ConnectingId = id;
-      _es100Error = null;
-    });
-    try {
-      await widget.onEs100Selected?.call();
-      if (!mounted) return;
-      await pairEs100(id);
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _es100ConnectingId = null;
-        _es100Error = (error is PlatformException ? es100ConnectionMessage(error) : null) ?? readableError(error);
-      });
-      return;
-    }
-    if (!mounted) return;
-    setState(() => _es100ConnectingId = null);
-    widget.goNext();
-  }
-
   @override
   void initState() {
     super.initState();
@@ -92,47 +57,6 @@ class _FoundDevicesState extends State<FoundDevices> {
         context.read<DeviceProvider>().initiateConnection('FoundDevices');
       }
     });
-  }
-
-  Future<void> _handleRayBanMetaOnboarding(BtDevice device, OnboardingProvider provider) async {
-    try {
-      final host = RayBanMetaHostAPI();
-      final mode = await host.getAvailabilityMode();
-
-      var needsSetup = device.id == RayBanMetaDiscoverer.setupPlaceholderId;
-      if (mode == 'full' && !needsSetup) {
-        final registration = await host.getRegistrationState();
-        final camera = await host.getCameraPermissionStatus();
-        needsSetup = registration != 'registered' || camera != 'granted';
-      } else if (mode != 'full') {
-        // Audio-only fallback: always explain the limitation before connecting.
-        needsSetup = true;
-      }
-
-      if (needsSetup) {
-        if (!mounted) return;
-        final ready = await RayBanMetaSetupSheet.show(context);
-        if (!ready || !mounted) return;
-      }
-
-      var target = device;
-      if (device.id == RayBanMetaDiscoverer.setupPlaceholderId) {
-        // Registration just completed — rescan so the real glasses replace the
-        // setup placeholder, then connect to them.
-        await ServiceManager.instance().device.discover(timeout: 5);
-        final real = provider.deviceList.firstWhereOrNull(
-          (d) => d.type == DeviceType.raybanMeta && d.id != RayBanMetaDiscoverer.setupPlaceholderId,
-        );
-        if (real == null) return;
-        target = real;
-      }
-
-      await provider.handleTap(device: target, isFromOnboarding: widget.isFromOnboarding, goNext: widget.goNext);
-    } catch (e) {
-      Logger.debug('Error handling Ray-Ban Meta onboarding: $e');
-      if (!mounted) return;
-      OmiFeedback.error(context, context.l10n.errorConnectingRayBanMeta(readableError(e)));
-    }
   }
 
   Future<void> _handleAppleWatchOnboarding(BtDevice device, OnboardingProvider provider) async {
@@ -318,8 +242,8 @@ class _FoundDevicesState extends State<FoundDevices> {
   Widget build(BuildContext context) {
     return Consumer<OnboardingProvider>(
       builder: (context, provider, child) {
-        final visibleDevices = provider.visibleDeviceList;
-        final nearbyCount = provider.nearbyDeviceCount + widget.es100Devices.length;
+        final visibleDevices = provider.visibleDeviceList.where((device) => device.type == DeviceType.omi).toList();
+        final nearbyCount = visibleDevices.length;
         return MessageListener<OnboardingProvider>(
           showError: (error) {
             // The inline card owns connect-failure recovery and its shown event.
@@ -362,31 +286,12 @@ class _FoundDevicesState extends State<FoundDevices> {
                     onGuide: () => ConnectionGuideSheet.show(context),
                   ),
                 ),
-              if (_es100Error != null)
-                Padding(
-                  padding: const EdgeInsets.all(OmiSpacing.sm),
-                  child: Text(_es100Error!, style: OmiType.subhead.copyWith(color: OmiColors.danger)),
-                ),
-              if (visibleDevices.isNotEmpty || widget.es100Devices.isNotEmpty) const SizedBox(height: 16),
+              if (visibleDevices.isNotEmpty) const SizedBox(height: 16),
               if (!provider.isConnected) ..._devicesList(provider),
-              if (!provider.isConnected)
-                for (final device in widget.es100Devices.entries)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.xl, vertical: OmiSpacing.xs),
-                    child: OmiButton(
-                      label: device.value.isEmpty ? 'ES100' : device.value,
-                      isLoading: _es100ConnectingId == device.key,
-                      icon: Icons.watch_outlined,
-                      onPressed: provider.isClicked || _es100ConnectingId != null ? null : () => _pairEs100(device.key),
-                    ),
-                  ),
               if (provider.isConnected)
                 Text(
                   () {
-                    final sameNameCount = provider.visibleDeviceList.where((d) => d.name == provider.deviceName).length;
-                    return sameNameCount > 1
-                        ? '${provider.deviceName} (${BtDevice.shortId(provider.deviceId)})'
-                        : provider.deviceName;
+                    return 'Hollamuse';
                   }(),
                   textAlign: TextAlign.center,
                   style: OmiType.body.copyWith(fontWeight: FontWeight.w500),
@@ -422,40 +327,29 @@ class _FoundDevicesState extends State<FoundDevices> {
   }
 
   _devicesList(OnboardingProvider provider) {
-    return (provider.visibleDeviceList.mapIndexed((index, device) {
+    return (provider.visibleDeviceList.where((device) => device.type == DeviceType.omi).map((device) {
       bool isConnecting = provider.connectingToDeviceId == device.id;
       final isOfflineSavedDevice = provider.isSavedDevice(device) && !provider.isDeviceOnline(device);
 
-      final label = () {
-        final sameNameCount = provider.visibleDeviceList.where((d) => d.name == device.name).length;
-        return sameNameCount > 1 ? '${device.name} (${device.getShortId()})' : device.name;
-      }();
-      final onTap = !provider.isClicked && _es100ConnectingId == null
+      const label = 'Hollamuse';
+      final onTap = !provider.isClicked
           ? () async {
               OmiHaptics.selection();
               if (isOfflineSavedDevice) {
                 _showOffline(device);
                 return;
               }
-              if (device.type == DeviceType.appleWatch) {
-                await _handleAppleWatchOnboarding(device, provider);
-              } else if (device.type == DeviceType.raybanMeta) {
-                await _handleRayBanMetaOnboarding(device, provider);
-              } else {
-                // Handle other devices
-                await provider.handleTap(
-                  device: device,
-                  isFromOnboarding: widget.isFromOnboarding,
-                  goNext: widget.goNext,
-                );
+              await provider.handleTap(
+                device: device,
+                isFromOnboarding: widget.isFromOnboarding,
+                goNext: widget.goNext,
+              );
 
-                if (!mounted) return;
+              if (!mounted) return;
 
-                // Show firmware warning after successful connection
-                if (provider.isConnected) {
-                  final connectedDevice = provider.deviceProvider?.connectedDevice ?? device;
-                  await _showFirmwareWarningIfNeeded(connectedDevice);
-                }
+              if (provider.isConnected) {
+                final connectedDevice = provider.deviceProvider?.connectedDevice ?? device;
+                await _showFirmwareWarningIfNeeded(connectedDevice);
               }
             }
           : null;

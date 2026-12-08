@@ -96,8 +96,11 @@ void main() {
     await tester.tap(find.text('How to pair'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(ConnectionGuideSheet), findsOneWidget);
-    Navigator.of(tester.element(find.byType(ConnectionGuideSheet))).pop();
+    final guide = find.byType(ConnectionGuideSheet);
+    expect(guide, findsOneWidget);
+    expect(find.descendant(of: guide, matching: find.byType(InkWell)), findsOneWidget);
+    expect(find.descendant(of: guide, matching: find.text('Hollamuse')), findsOneWidget);
+    Navigator.of(tester.element(guide)).pop();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(ConnectionGuideSheet), findsNothing);

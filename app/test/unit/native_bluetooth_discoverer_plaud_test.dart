@@ -5,109 +5,44 @@ import 'package:omi/services/devices/discovery/native_bluetooth_discoverer.dart'
 import 'package:omi/services/devices/models.dart';
 
 void main() {
-  group('NativeBluetoothDiscoverer PLAUD and NotePin S discovery (#14376)', () {
-    test('identifies classic PLAUD NOTE device by prefix', () {
+  group('NativeBluetoothDiscoverer Hollamuse-only discovery', () {
+    test('accepts the Hollamuse service UUID and assigns the Hollamuse device type', () {
       final peripheral = BlePeripheral(
         uuid: '0000-1111-2222',
-        name: 'PLAUD NOTE',
+        name: 'Hollamuse Device',
         rssi: -55,
-        serviceUuids: [],
+        serviceUuids: [omiServiceUuid],
       );
 
-      expect(NativeBluetoothDiscoverer.isPlaud(peripheral), isTrue);
       expect(NativeBluetoothDiscoverer.isSupportedPeripheral(peripheral), isTrue);
 
       final device = NativeBluetoothDiscoverer.peripheralToDevice(peripheral);
-      expect(device.type, DeviceType.plaud);
-      expect(device.name, 'PLAUD NOTE');
+      expect(device.type, DeviceType.omi);
+      expect(device.name, 'Hollamuse Device');
       expect(device.id, '0000-1111-2222');
     });
 
-    test('identifies PLAUD NotePin S device (#14376)', () {
+    test('matches the Hollamuse service UUID without case sensitivity', () {
       final peripheral = BlePeripheral(
         uuid: '0000-2222-3333',
-        name: 'NotePin S',
+        name: 'Device',
+        rssi: -62,
+        serviceUuids: [omiServiceUuid.toUpperCase()],
+      );
+
+      expect(NativeBluetoothDiscoverer.isSupportedPeripheral(peripheral), isTrue);
+    });
+
+    test('does not discover other device brands even when their names match', () {
+      final peripheral = BlePeripheral(
+        uuid: '0000-2222-3333',
+        name: 'Bee',
         rssi: -62,
         serviceUuids: [],
       );
 
-      expect(NativeBluetoothDiscoverer.isPlaud(peripheral), isTrue);
-      expect(NativeBluetoothDiscoverer.isSupportedPeripheral(peripheral), isTrue);
-
-      final device = NativeBluetoothDiscoverer.peripheralToDevice(peripheral);
-      expect(device.type, DeviceType.plaud);
-      expect(device.name, 'NotePin S');
-    });
-
-    test('identifies uppercase NOTEPIN with suffix identifier', () {
-      final peripheral = BlePeripheral(
-        uuid: '0000-3333-4444',
-        name: 'NOTEPIN-B892',
-        rssi: -48,
-        serviceUuids: [],
-      );
-
-      expect(NativeBluetoothDiscoverer.isPlaud(peripheral), isTrue);
-      expect(NativeBluetoothDiscoverer.isSupportedPeripheral(peripheral), isTrue);
-
-      final device = NativeBluetoothDiscoverer.peripheralToDevice(peripheral);
-      expect(device.type, DeviceType.plaud);
-      expect(device.name, 'NOTEPIN-B892');
-    });
-
-    test('identifies PLAUD device via plaudServiceUuid even if name is customized', () {
-      final peripheral = BlePeripheral(
-        uuid: '0000-4444-5555',
-        name: 'My Audio Recorder',
-        rssi: -70,
-        serviceUuids: [plaudServiceUuid],
-      );
-
-      expect(NativeBluetoothDiscoverer.isPlaud(peripheral), isTrue);
-      expect(NativeBluetoothDiscoverer.isSupportedPeripheral(peripheral), isTrue);
-
-      final device = NativeBluetoothDiscoverer.peripheralToDevice(peripheral);
-      expect(device.type, DeviceType.plaud);
-    });
-
-    test('identifies PLAUD device with case-insensitive service UUID', () {
-      final peripheral = BlePeripheral(
-        uuid: '0000-5555-6666',
-        name: 'Custom Wearable',
-        rssi: -68,
-        serviceUuids: [plaudServiceUuid.toUpperCase()],
-      );
-
-      expect(NativeBluetoothDiscoverer.isPlaud(peripheral), isTrue);
-      expect(NativeBluetoothDiscoverer.isSupportedPeripheral(peripheral), isTrue);
-
-      final device = NativeBluetoothDiscoverer.peripheralToDevice(peripheral);
-      expect(device.type, DeviceType.plaud);
-    });
-
-    test('does not misidentify unrelated peripherals as PLAUD', () {
-      final headphone = BlePeripheral(
-        uuid: '0000-9999-0000',
-        name: 'AirPods Pro',
-        rssi: -40,
-        serviceUuids: ['0000180a-0000-1000-8000-00805f9b34fb'],
-      );
-
-      expect(NativeBluetoothDiscoverer.isPlaud(headphone), isFalse);
-      expect(NativeBluetoothDiscoverer.isSupportedPeripheral(headphone), isFalse);
-    });
-
-    test('does not conflict with other supported peripherals', () {
-      final beeDevice = BlePeripheral(
-        uuid: '0000-8888-1111',
-        name: 'Bee Device',
-        rssi: -50,
-        serviceUuids: [],
-      );
-
-      expect(NativeBluetoothDiscoverer.isPlaud(beeDevice), isFalse);
-      expect(NativeBluetoothDiscoverer.isSupportedPeripheral(beeDevice), isTrue);
-      expect(NativeBluetoothDiscoverer.peripheralToDevice(beeDevice).type, DeviceType.bee);
+      expect(NativeBluetoothDiscoverer.isSupportedPeripheral(peripheral), isFalse);
+      expect(NativeBluetoothDiscoverer.isPlaud(peripheral), isFalse);
     });
   });
 }

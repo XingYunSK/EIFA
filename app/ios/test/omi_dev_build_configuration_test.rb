@@ -26,12 +26,11 @@ class OmiDevBuildConfigurationTest < Minitest::Test
     end
   end
 
-  def test_watch_signing_keeps_simulator_debug_account_free_and_device_builds_installable
-    configs = dev_extension_configurations('omiWatchApp-Info.plist')
-
-    assert_includes configs.fetch('Debug-dev'), 'CODE_SIGNING_ALLOWED = NO;'
-    refute_includes configs.fetch('Profile-dev'), 'CODE_SIGNING_ALLOWED = NO;'
-    refute_includes configs.fetch('Release-dev'), 'CODE_SIGNING_ALLOWED = NO;'
+  def test_runner_does_not_build_or_embed_the_watch_app
+    refute_match(/\/\* omiWatchApp \*\/ = \{\n\t\t\tisa = PBXNativeTarget;/, @project)
+    refute_includes @project, 'omiWatchApp.app in Embed Watch Content'
+    refute_includes @project, 'Embed Watch Content'
+    refute File.exist?(File.join(IOS_ROOT, 'Runner.xcodeproj', 'xcshareddata', 'xcschemes', 'omiWatchApp.xcscheme'))
   end
 
   def test_dev_widget_derives_its_identifier_from_the_dev_app_once

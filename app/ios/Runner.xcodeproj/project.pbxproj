@@ -40,7 +40,6 @@
 		4177FE2DA51D5720F8F5D01E /* OmiCaptureAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39E21825B797F6BEAD08E6C3 /* OmiCaptureAttributes.swift */; };
 		4255287D2E7C4B8300FD5CFB /* RecorderHostApiImpl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4255287C2E7C4B8300FD5CFB /* RecorderHostApiImpl.swift */; };
 		426B89AD2C46919D00E24442 /* Config in Resources */ = {isa = PBXBuildFile; fileRef = 426B89AC2C46919D00E24442 /* Config */; };
-		42A7BA3E2E788BD400138969 /* omiWatchApp.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 42A7BA342E788BD300138969 /* omiWatchApp.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); platformFilter = iphoneos; }; };
 		42A7BA4C2E788F0100138969 /* WatchConnectivity.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 42A7BA4B2E788F0100138969 /* WatchConnectivity.framework */; };
 		42B17C622F69B9CF00BFDA9D /* OmiBleManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42B17C612F69B9CF00BFDA9D /* OmiBleManager.swift */; };
 		42B17C642F69B9E100BFDA9D /* BleHostApiImpl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42B17C632F69B9E100BFDA9D /* BleHostApiImpl.swift */; };
@@ -218,13 +217,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		42A7BA3C2E788BD400138969 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 42A7BA332E788BD300138969;
-			remoteInfo = omiWatchApp;
-		};
 		96FE7F95A8A9AF1E9D2E5376 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
@@ -258,17 +250,6 @@
 				A0A492964674B881B8E56B3E /* BatteryWidget.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		422906722E75A21E00F49E67 /* Embed Watch Content */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
-			dstSubfolderSpec = 16;
-			files = (
-				42A7BA3E2E788BD400138969 /* omiWatchApp.app in Embed Watch Content */,
-			);
-			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		84317A1F9CC5D75F9718DFFF /* Embed Frameworks */ = {
@@ -320,7 +301,6 @@
 		42476A832C5E369200426330 /* libsqlite3.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libsqlite3.tbd; path = usr/lib/libsqlite3.tbd; sourceTree = SDKROOT; };
 		4255287C2E7C4B8300FD5CFB /* RecorderHostApiImpl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecorderHostApiImpl.swift; sourceTree = "<group>"; };
 		426B89AC2C46919D00E24442 /* Config */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Config; sourceTree = "<group>"; };
-		42A7BA342E788BD300138969 /* omiWatchApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = omiWatchApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		42A7BA4B2E788F0100138969 /* WatchConnectivity.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WatchConnectivity.framework; path = System/Library/Frameworks/WatchConnectivity.framework; sourceTree = SDKROOT; };
 		42B17C612F69B9CF00BFDA9D /* OmiBleManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OmiBleManager.swift; sourceTree = "<group>"; };
 		42B17C632F69B9E100BFDA9D /* BleHostApiImpl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BleHostApiImpl.swift; sourceTree = "<group>"; };
@@ -449,23 +429,9 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		42A7BA352E788BD300138969 /* omiWatchApp */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-			);
-			path = omiWatchApp;
-			sourceTree = "<group>";
-		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		42A7BA312E788BD300138969 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		742AEDCC712DA46E080EECEA /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -655,7 +621,6 @@
 				9740EEB11CF90186004384FC /* Flutter */,
 				97C146F01CF9000F007C117D /* Runner */,
 				07ABC8406B3E445D8A83A802 /* BatteryWidget/PrivacyInfo.xcprivacy */,
-				42A7BA352E788BD300138969 /* omiWatchApp */,
 				97C146EF1CF9000F007C117D /* Products */,
 				68E21E60C4FBF7F520F1D656 /* Pods */,
 				20C35A59F6DEFF5646F302D3 /* Frameworks */,
@@ -672,7 +637,6 @@
 			isa = PBXGroup;
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
-				42A7BA342E788BD300138969 /* omiWatchApp.app */,
 				90E45FFB3093C995950509B7 /* BatteryWidget.appex */,
 				8AF672E55033617EF994D1BD /* Runner.app */,
 				E92325919D0DC3CE5C5D508B /* OnDeviceParakeet.framework */,
@@ -837,26 +801,6 @@
 			productReference = 8AF672E55033617EF994D1BD /* Runner.app */;
 			productType = "com.apple.product-type.application";
 		};
-		42A7BA332E788BD300138969 /* omiWatchApp */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 42A7BA3F2E788BD400138969 /* Build configuration list for PBXNativeTarget "omiWatchApp" */;
-			buildPhases = (
-				42A7BA302E788BD300138969 /* Sources */,
-				42A7BA312E788BD300138969 /* Frameworks */,
-				42A7BA322E788BD300138969 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				42A7BA352E788BD300138969 /* omiWatchApp */,
-			);
-			name = omiWatchApp;
-			productName = omiWatchApp;
-			productReference = 42A7BA342E788BD300138969 /* omiWatchApp.app */;
-			productType = "com.apple.product-type.application";
-		};
 		506967ADB2ABD96BEACF9D4A /* OnDeviceParakeet */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 9DDF621C8C83D6A111082F99 /* Build configuration list for PBXNativeTarget "OnDeviceParakeet" */;
@@ -907,7 +851,6 @@
 				97C146EC1CF9000F007C117D /* Resources */,
 				42127D8A2C2839B60005AB40 /* Embed Foundation Extensions */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
-				422906722E75A21E00F49E67 /* Embed Watch Content */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				9C6C2D7BBD98EAE8F1805354 /* [CP] Embed Pods Frameworks */,
 				17C44C533F30F583ABA829D2 /* [CP] Copy Pods Resources */,
@@ -916,7 +859,6 @@
 			);
 			dependencies = (
 				468E5B26D379E32080A67B11 /* PBXTargetDependency */,
-				42A7BA3D2E788BD400138969 /* PBXTargetDependency */,
 				1B68AB4818069364EC004248 /* PBXTargetDependency */,
 			);
 			name = Runner;
@@ -937,9 +879,6 @@
 				LastUpgradeCheck = 1510;
 				ORGANIZATIONNAME = "";
 				TargetAttributes = {
-					42A7BA332E788BD300138969 = {
-						CreatedOnToolsVersion = 16.4;
-					};
 					97C146ED1CF9000F007C117D = {
 						CreatedOnToolsVersion = 7.3.1;
 						LastSwiftMigration = 1100;
@@ -967,7 +906,6 @@
 			projectRoot = "";
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
-				42A7BA332E788BD300138969 /* omiWatchApp */,
 				58BC30995C676AAADF2F0F6A /* BatteryWidget */,
 				3694FB15CC003101A7A13878 /* RunnerRayBanDat */,
 				506967ADB2ABD96BEACF9D4A /* OnDeviceParakeet */,
@@ -1423,11 +1361,6 @@
 			name = OnDeviceParakeet;
 			target = 506967ADB2ABD96BEACF9D4A /* OnDeviceParakeet */;
 			targetProxy = E240497DAB24184852DC60F8 /* PBXContainerItemProxy */;
-		};
-		42A7BA3D2E788BD400138969 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 42A7BA332E788BD300138969 /* omiWatchApp */;
-			targetProxy = 42A7BA3C2E788BD400138969 /* PBXContainerItemProxy */;
 		};
 		468E5B26D379E32080A67B11 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
