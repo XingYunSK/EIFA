@@ -203,6 +203,7 @@ flutter_launcher_icons:
   image_path: "assets/images/app_launcher_icon.png"
 
 flutter:
+  default-flavor: dev
   # Flutter 3.44 turned Swift Package Manager on by default for iOS/macOS.
   # firebase_crashlytics 4.3.2 is built against firebase_core 3.11.0 while
   # firebase_messaging 15.2.5 is built against 3.13.0, so SPM cannot resolve a
