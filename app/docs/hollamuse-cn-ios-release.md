@@ -6,7 +6,7 @@
 
 | Codemagic 变量或凭据 | 来源 |
 | --- | --- |
-| `HOLLAMUSE_IOS_BUNDLE_ID` | 在 Hollamuse 所属的 Apple Developer 团队打开 Certificates, Identifiers & Profiles → Identifiers，注册明确的 App ID。同一团队下还需注册主 ID 加 `.widget` 和 `.watchapp`。主 App 开启 Sign in with Apple、Push Notifications、Associated Domains、App Groups、HealthKit、Hotspot Configuration 和 Access Wi-Fi Information。主 App 和 Widget 加入 `group.<Bundle ID>`。|
+| `HOLLAMUSE_IOS_BUNDLE_ID` | 在 Hollamuse 所属的 Apple Developer 团队打开 Certificates, Identifiers & Profiles → Identifiers，注册明确的 App ID。同一团队下还需注册主 ID 加 `.widget`。主 App 开启 Sign in with Apple、Push Notifications、Associated Domains、App Groups、HealthKit、Hotspot Configuration 和 Access Wi-Fi Information。主 App 和 Widget 加入 `group.<Bundle ID>`。|
 | `HOLLAMUSE_APPLE_TEAM_ID` | Apple Developer → Account → Membership details 中的 10 位 Team ID。|
 | `HOLLAMUSE_APP_STORE_ID` | 使用正式 Bundle ID 在 App Store Connect → Apps 创建 Hollamuse 后，从 App Information 复制数字 Apple ID。|
 | `HOLLAMUSE_API_BASE_URL` | 从国内生产部署、网关和 DNS 配置取面向 iOS 的 HTTPS API 根地址。它同时用于 REST 和语音 WebSocket。后端要信任此 App 所用的 Firebase 项目。|
@@ -17,7 +17,7 @@
 | `HOLLAMUSE_AI_DISCLOSURE_ZH`、`HOLLAMUSE_AI_DISCLOSURE_EN`、`HOLLAMUSE_AI_CONSENT_VERSION` | 根据生产路由和服务商合同确认中英文告知。写清录音、转写文本和聊天内容会发给谁、用于什么，以及生产启用的回退服务。服务商或用途变化时更新告知并提升版本，应用会重新征求同意。|
 | `HOLLAMUSE_ES100_HEALTH_METRICS` | 从 [ES100 真机验收记录](../lib/services/es100/DEVICE_API_COVERAGE.md) 取已通过的指标，逗号分隔。留空则关闭 ES100 健康指标。可填 `heart,oxygen,bloodPressure,stress,mood,hrv,steps,calories,sleep` 中已验收的项目。|
 | `HOLLAMUSE_BUILD_VERSION`、`HOLLAMUSE_BUILD_NUMBER` | 填计划发布的三段式版本号和新的正整数构建号。后续构建号参考 App Store Connect 的 TestFlight 构建列表递增。|
-| App Store Connect 集成和分发签名 | 在 Codemagic 配置名为 `hollamuse` 的 App Store Connect 集成。分发证书引用名用 `hollamuse_cn_distribution`，三个 App Store 分发描述文件引用名分别用 `hollamuse_cn_app`、`hollamuse_cn_widget`、`hollamuse_cn_watch`。私钥和证书密码保存在 Codemagic 凭据中。|
+| App Store Connect 集成和分发签名 | 在 Codemagic 配置名为 `hollamuse` 的 App Store Connect 集成。分发证书引用名用 `hollamuse_cn_distribution`，App Store 分发描述文件引用名分别用 `hollamuse_cn_app`、`hollamuse_cn_widget`。首包只包含 iPhone App 和 Widget，不包含 Watch App。|
 
 ## 首包验收
 

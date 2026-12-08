@@ -10,6 +10,20 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 
+def app_targets(payload, bundle):
+    apps = list(payload.glob('*.app'))
+    if len(apps) != 1:
+        raise ValueError(f'Expected one iOS app in Payload, found {len(apps)}')
+    app = apps[0]
+    widgets = list(app.glob('PlugIns/*.appex'))
+    if len(widgets) != 1:
+        raise ValueError(f'Expected one Hollamuse widget extension, found {len(widgets)}')
+    watch_apps = list(app.glob('Watch/*.app'))
+    if watch_apps:
+        raise ValueError(f'Unexpected Watch app in the iPhone-only Hollamuse IPA: {watch_apps[0].name}')
+    return {bundle: app, bundle + '.widget': widgets[0]}
+
+
 def verify(ipa):
     bundle = os.environ['HOLLAMUSE_IOS_BUNDLE_ID']
     team = os.environ['HOLLAMUSE_APPLE_TEAM_ID']
@@ -17,11 +31,8 @@ def verify(ipa):
     build = os.environ['HOLLAMUSE_BUILD_NUMBER']
     with tempfile.TemporaryDirectory() as directory:
         subprocess.run(['ditto', '-x', '-k', ipa, directory], check=True)
-        (app,) = Path(directory, 'Payload').glob('*.app')
-        targets = {bundle: app}
-        for suffix, pattern in (('.widget', 'PlugIns/*.appex'), ('.watchapp', 'Watch/*.app')):
-            (target,) = app.glob(pattern)
-            targets[bundle + suffix] = target
+        targets = app_targets(Path(directory, 'Payload'), bundle)
+        app = targets[bundle]
 
         for identifier, target in targets.items():
             manifest = plistlib.loads((target / 'PrivacyInfo.xcprivacy').read_bytes())

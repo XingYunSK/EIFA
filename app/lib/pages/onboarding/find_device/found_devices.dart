@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_provider_utilities/flutter_provider_utilities.dart';
 import 'package:provider/provider.dart';
@@ -9,6 +10,7 @@ import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/gen/pigeon_communicator.g.dart';
 import 'package:omi/pages/onboarding/apple_watch_permission_page.dart';
+import 'package:omi/services/es100/bridge.dart';
 import 'package:omi/providers/device_provider.dart';
 import 'package:omi/providers/onboarding_provider.dart';
 import 'package:omi/services/devices/connectors/apple_watch_connection.dart';
@@ -35,11 +37,15 @@ class FoundDevices extends StatefulWidget {
     required this.isFromOnboarding,
     this.onRescan,
     this.showStatus = true,
+    this.es100Devices = const {},
+    this.onEs100Selected,
   });
 
   /// Draws the "Searching for devices" / "N devices found" line. Off once a scan has ended with
   /// nothing found, where the page shows its own empty state instead.
   final bool showStatus;
+  final Map<String, String> es100Devices;
+  final Future<void> Function()? onEs100Selected;
 
   /// Scans again; offered on an offline saved device's "Try Again".
   final Future<void> Function()? onRescan;
@@ -49,6 +55,34 @@ class FoundDevices extends StatefulWidget {
 }
 
 class _FoundDevicesState extends State<FoundDevices> {
+  String? _es100ConnectingId;
+  String? _es100Error;
+
+  Future<void> _pairEs100(String id) async {
+    OmiHaptics.selection();
+    setState(() {
+      _es100ConnectingId = id;
+      _es100Error = null;
+    });
+    try {
+      await widget.onEs100Selected?.call();
+      if (!mounted) return;
+      await pairEs100(id);
+    } catch (error) {
+      if (!mounted) return;
+      final message =
+          error is PlatformException ? es100ConnectionMessage(error) ?? readableError(error) : readableError(error);
+      setState(() {
+        _es100ConnectingId = null;
+        _es100Error = message;
+      });
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _es100ConnectingId = null);
+    widget.goNext();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -243,7 +277,7 @@ class _FoundDevicesState extends State<FoundDevices> {
     return Consumer<OnboardingProvider>(
       builder: (context, provider, child) {
         final visibleDevices = provider.visibleDeviceList.where((device) => device.type == DeviceType.omi).toList();
-        final nearbyCount = visibleDevices.length;
+        final nearbyCount = provider.nearbyDeviceCount + widget.es100Devices.length;
         return MessageListener<OnboardingProvider>(
           showError: (error) {
             // The inline card owns connect-failure recovery and its shown event.
@@ -286,8 +320,25 @@ class _FoundDevicesState extends State<FoundDevices> {
                     onGuide: () => ConnectionGuideSheet.show(context),
                   ),
                 ),
-              if (visibleDevices.isNotEmpty) const SizedBox(height: 16),
+              if (_es100Error != null)
+                Padding(
+                  padding: const EdgeInsets.all(OmiSpacing.sm),
+                  child: Text(_es100Error!, style: OmiType.subhead.copyWith(color: OmiColors.danger)),
+                ),
+              if (visibleDevices.isNotEmpty || widget.es100Devices.isNotEmpty) const SizedBox(height: 16),
               if (!provider.isConnected) ..._devicesList(provider),
+              if (!provider.isConnected)
+                for (final device in widget.es100Devices.entries)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.xl, vertical: OmiSpacing.xs),
+                    child: OmiButton(
+                      key: ValueKey('hollamuse_es100_${device.key}'),
+                      label: device.value,
+                      isLoading: _es100ConnectingId == device.key,
+                      icon: Icons.watch_outlined,
+                      onPressed: provider.isClicked || _es100ConnectingId != null ? null : () => _pairEs100(device.key),
+                    ),
+                  ),
               if (provider.isConnected)
                 Text(
                   () {

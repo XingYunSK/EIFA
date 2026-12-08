@@ -409,7 +409,6 @@ workflows:
         provisioning_profiles:
           - hollamuse_cn_app
           - hollamuse_cn_widget
-          - hollamuse_cn_watch
         certificates:
           - hollamuse_cn_distribution
       groups:
