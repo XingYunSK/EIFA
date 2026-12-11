@@ -232,8 +232,12 @@ def _stop_single_service(cfg: config.HarnessConfig, record: dict[str, object]) -
     descendants = safety.descendant_pids(pid)
     try:
         safety.validate_owned_pid(pid, process_manifest=cfg.layout.process_manifest, service=service)
+        if service == "firestore":
+            _export_firebase_state(cfg, pid)
         _signal_owned_process_group(pid, service)
     except safety.SafetyError as exc:
+        if service == "firestore":
+            raise
         print(f"{service}: not stopped before restart: {exc}")
         return
     if service == "typesense":
@@ -703,9 +707,57 @@ def _firebase_command(cfg: config.HarnessConfig) -> list[str]:
         cfg.project_id,
         "--import",
         str(cfg.layout.services_dir / "firebase-export"),
-        "--export-on-exit",
-        str(cfg.layout.services_dir / "firebase-export"),
     ]
+
+
+def _export_firebase_state(cfg: config.HarnessConfig, pid: int) -> None:
+    """Export emulator data while Firestore and Auth are still alive."""
+    descendants = set(safety.descendant_pids(pid)) | {pid}
+    for port in (cfg.firestore_port, cfg.auth_port):
+        listeners = set(safety.listening_pids(port))
+        if not listeners or not listeners <= descendants:
+            raise safety.SafetyError(f"Cannot prove Firebase emulator ownership on port {port}; shutdown aborted")
+    package = _load_json(cfg.repo_root / "package.json", {})
+    dev_dependencies = package.get("devDependencies", {})
+    pinned = dev_dependencies.get("firebase-tools") if isinstance(dev_dependencies, dict) else None
+    if not isinstance(pinned, str) or not pinned or any(marker in pinned for marker in ("^", "~", "*", ">", "<")):
+        raise RuntimeError("package.json must pin an exact firebase-tools version")
+
+    services = cfg.layout.services_dir
+    export_path = services / "firebase-export"
+    staging_path = services / f"firebase-export-staging-{os.getpid()}"
+    previous_path = services / f"firebase-export-previous-{os.getpid()}"
+    if staging_path.exists() or previous_path.exists():
+        raise RuntimeError("A Firebase export staging path already exists; inspect the local harness state")
+    command = [
+        "npx", "--prefix", str(cfg.repo_root), "--yes", f"firebase-tools@{pinned}",
+        "emulators:export", str(staging_path), "--project", cfg.project_id,
+        "--only", "firestore,auth",
+    ]
+    result = subprocess.run(command, cwd=cfg.repo_root, text=True, capture_output=True, timeout=180, check=False)
+    if result.returncode != 0:
+        shutil.rmtree(staging_path, ignore_errors=True)
+        raise RuntimeError(f"Firebase export failed before shutdown: {result.stderr[-2000:] or result.stdout[-2000:]}")
+
+    metadata = _load_json(staging_path / "firebase-export-metadata.json", {})
+    firestore = staging_path / "firestore_export" / "firestore_export.overall_export_metadata"
+    auth_accounts = staging_path / "auth_export" / "accounts.json"
+    if not metadata.get("firestore") or not metadata.get("auth") or not firestore.is_file() or not auth_accounts.is_file():
+        shutil.rmtree(staging_path, ignore_errors=True)
+        raise RuntimeError("Firebase export completed without valid Firestore and Auth snapshots")
+
+    moved_previous = False
+    try:
+        if export_path.exists():
+            export_path.rename(previous_path)
+            moved_previous = True
+        staging_path.rename(export_path)
+    except OSError:
+        if moved_previous and previous_path.exists() and not export_path.exists():
+            previous_path.rename(export_path)
+        raise
+    if moved_previous:
+        shutil.rmtree(previous_path)
 
 
 def _typesense_container_name(cfg: config.HarnessConfig) -> str:
@@ -1158,8 +1210,12 @@ def _reap_detached_port_holders(record: dict[str, object], descendants: tuple[in
             print(f"{service}: detached child {pid} still holds port {port}: {exc}")
 
 
-def _stop_owned(cfg: config.HarnessConfig) -> None:
+def _stop_owned(cfg: config.HarnessConfig, *, preserve_firebase: bool = True) -> None:
     records = _process_records(cfg)
+    if preserve_firebase and (record := _service_record(cfg, "firestore")) is not None:
+        pid = int(record["pid"])
+        safety.validate_owned_pid(pid, process_manifest=cfg.layout.process_manifest, service="firestore")
+        _export_firebase_state(cfg, pid)
     # Capture the tree while the supervisors are alive; detached children (the
     # Firestore emulator JVM) are unreachable through the process group.
     descendants = {int(record.get("pid", -1)): safety.descendant_pids(int(record.get("pid", -1))) for record in records}
@@ -1221,7 +1277,7 @@ def cmd_reset(args: argparse.Namespace) -> int:
     cfg = config.load_config(_repo_root(), create_layout=True)
     print(f"Resetting harness-owned state only: {cfg.layout.state_root}")
     safety.read_and_validate_sentinel(cfg.layout.state_root, repo_root=cfg.repo_root, instance=cfg.instance)
-    _stop_owned(cfg)
+    _stop_owned(cfg, preserve_firebase=False)
     _clear_state(cfg)
     print("Reset complete.")
     return 0

@@ -423,6 +423,14 @@ def child_env_for(cfg: HarnessConfig) -> dict[str, str]:
                 extra["DYLD_FALLBACK_LIBRARY_PATH"] = str(brew_lib)
     if cfg.provider_mode != "offline":
         extra["OMI_HARNESS_INLINE_BACKFILL"] = "1"
+        for key in (
+            "HOLLAMUSE_AUTH_ORIGIN",
+            "HOLLAMUSE_OMI_SERVICE_SECRET",
+            "HOLLAMUSE_OMI_CLIP_SIGNING_KEY",
+            "OMI_LOCAL_STORAGE_BASE_URL",
+        ):
+            if value := os.getenv(key):
+                extra[key] = value
         extra.update(provider_secrets_from_file(cfg))
         if extra.get("LLM_BINDING_HOST"):
             extra["OPENAI_API_KEY"] = extra["LLM_BINDING_API_KEY"]
