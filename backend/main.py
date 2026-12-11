@@ -75,6 +75,7 @@ from services.conversation_finalization import reconcile_stale_processing_conver
 from database.durable_queue_age import publish_all_queue_oldest_ready_ages
 from services.users.account_deletion import reconcile_pending_deletion_wipes
 from utils.other.local_storage import local_storage_root_from_env
+from utils.conversations.conversation_graph import run_recording_graph_worker
 
 # Log LangSmith tracing status at startup
 log_langsmith_status()
@@ -178,6 +179,9 @@ app.add_middleware(TimeoutMiddleware, methods_timeout=methods_timeout, paths_tim
 from utils.byok import BYOKMiddleware
 from utils.llm.desktop_proxy_lifetime import DesktopProxyDeadlineMiddleware
 
+from utils.hollamuse_identity import HollaMuseWebSocketMiddleware
+
+app.add_middleware(HollaMuseWebSocketMiddleware)
 app.add_middleware(BYOKMiddleware)
 
 from database.firestore_tier_context import FirestoreTierMiddleware
@@ -257,6 +261,7 @@ async def startup_event():
     )
     start_background_task(_periodic_listen_finalization_reconcile(), name='periodic_listen_finalization_reconcile')
     start_background_task(_periodic_durable_queue_age_publish(), name='periodic_durable_queue_age_publish')
+    start_background_task(run_recording_graph_worker(), name='recording_graph_worker')
     start_background_task(
         proactive_message_dispatcher(),
         name='proactive_message_dispatcher',

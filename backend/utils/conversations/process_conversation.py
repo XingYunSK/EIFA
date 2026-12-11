@@ -27,6 +27,7 @@ import database._client as db_client_module
 from database import redis_db
 from database.firestore_read_metrics import FirestoreReadSite
 from database.auth import get_user_name
+from database import conversation_graph as recording_graph_db
 from database.voice_profiles import use_voiceprint_to_identify_me
 from utils.conversations.transcript_for_llm import (
     conversation_transcript_and_speaker_map,
@@ -1077,10 +1078,9 @@ def extract_memories(uid: str, conversation: Conversation) -> None:
     db_client = getattr(db_client_module, 'db', None)
     MemoryService(db_client=db_client).ensure_canonical_mutation_ready(uid)
     is_transcript = conversation.source != ConversationSource.external_integration
-    manual_only = is_transcript and not use_voiceprint_to_identify_me(uid, firestore_client=db_client)
-    if is_transcript and (manual_only or serving_for('SPEAKER_EVIDENCE_MODE', uid)):
+    if is_transcript:
         segments = conversation.transcript_segments
-        if manual_only:
+        if not use_voiceprint_to_identify_me(uid, firestore_client=db_client):
             segments = [row for row in segments if row.speaker_label_source == 'manual']
         owner_segments = confident_owner_segments(segments)
         observe_owner_memory_admission(len(conversation.transcript_segments), len(owner_segments))
@@ -2943,6 +2943,18 @@ def process_conversation(
         payload[RELEVANCE_DECISION_FIELD] = relevance.as_record()
     if recovery_minimum_fallback or silent_backfill:
         payload[TERMINAL_NO_DERIVED_EFFECTS_FIELD] = True
+    if (
+        not discarded
+        and not recovery_minimum_fallback
+        and not silent_backfill
+        and not content_excluded
+        and not defer_derived_effects
+        and not is_server_minimum(conversation)
+        and conversation.transcript_segments
+    ):
+        payload[recording_graph_db.PROCESSING_INPUT] = derived_effects_transcript_digest(
+            conversation.transcript_segments
+        )
     if conversation.processing_state is not None:
         # The payload merge-clears the stale state (an upgraded-then-reprocessed
         # minimum's local_pending); the object the caller returns must agree,
@@ -3018,6 +3030,15 @@ def process_conversation(
     result_contract = user_reprocess and reprocess_result_contract_enabled()
 
     def _emit_derived_effects() -> None:
+        if (
+            defer_derived_effects
+            and not discarded
+            and not is_server_minimum(conversation)
+            and conversation.transcript_segments
+        ):
+            recording_graph_db.enqueue(
+                uid, conversation.id, input_digest=derived_effects_transcript_digest(conversation.transcript_segments)
+            )
         assigned_folder_id = None
         if not discarded and not is_reprocess and not conversation.folder_id and not is_server_minimum(conversation):
             try:

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:omi/backend/http/api/conversations.dart';
+import 'package:omi/backend/http/api_result.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/http/api/messages.dart';
 import 'package:omi/env/env.dart';
@@ -24,6 +25,7 @@ import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/conversations/capture_groups.dart';
 import 'package:omi/utils/conversations/conversation_title.dart';
 import 'package:omi/utils/l10n_extensions.dart';
+import 'package:omi/utils/logger.dart';
 import 'package:omi/utils/other/temp.dart';
 
 Future<void> editEs100ActivityGoals(BuildContext context, Es100HealthController health) async {
@@ -81,10 +83,12 @@ class Es100HealthController extends ChangeNotifier {
     _device = pairedEs100.value;
     pairedEs100.addListener(_deviceChanged);
     es100LinkState.addListener(_linkChanged);
+    _recordingEvents = es100Events.listen(_onRecordingEvent);
   }
 
   final _snapshots = <DateTime, ({Es100HealthSnapshot data, DateTime readAt})>{};
   final _errors = <DateTime, Exception>{};
+  late final StreamSubscription<MethodCall> _recordingEvents;
   final _owner = SharedPreferencesUtil().uid;
   Es100ActivityGoals _goals = defaultEs100ActivityGoals;
   Es100ActivityGoals get goals => _goals;
@@ -121,7 +125,6 @@ class Es100HealthController extends ChangeNotifier {
   static DateTimeRange? recordingWindow(ServerConversation conversation) {
     final start = conversation.startedAt?.toLocal();
     if (start == null) return null;
-    final occurredAt = conversation.occurredAt.toLocal();
     final end = conversation.recordedEnd ??
         conversation.finishedAt ??
         conversation.transcriptSegments.fold<DateTime?>(null, (latest, segment) {
@@ -129,11 +132,11 @@ class Es100HealthController extends ChangeNotifier {
           final candidate = start.add(Duration(milliseconds: (segment.end * 1000).round()));
           return latest == null || candidate.isAfter(latest) ? candidate : latest;
         });
-    if (end?.isBefore(occurredAt) == true) return null;
+    if (end == null || !end.isAfter(start)) return null;
     // Health samples and the detail player's wall clock are both mapped from
     // startedAt. Keep the sample window on that same recording clock so
     // silence before the first transcript segment does not discard readings.
-    return DateTimeRange(start: start, end: end?.toLocal() ?? start);
+    return DateTimeRange(start: start, end: end.toLocal());
   }
 
   List<Es100HealthSample> samplesDuring(ServerConversation conversation, Es100HealthMetric metric) {
@@ -180,6 +183,19 @@ class Es100HealthController extends ChangeNotifier {
     refreshIfNeeded();
   }
 
+  void _onRecordingEvent(MethodCall event) {
+    if (!connected || event.method != 'recording') return;
+    if (event.arguments case {'id': final String id, 'active': false} when id == _device) {
+      final deferred = [
+        for (final entry in _errors.entries)
+          if (entry.value case PlatformException(code: 'es100_busy')) entry.key,
+      ];
+      for (final day in deferred) {
+        unawaited(refreshDay(day));
+      }
+    }
+  }
+
   void refreshIfNeeded() {
     if (_disposed || !_active) return;
     ensureDay(_day);
@@ -217,12 +233,23 @@ class Es100HealthController extends ChangeNotifier {
     final request = _queue.then((_) async {
       if (!current()) return;
       try {
-        if (!await ownsEs100(id, _owner) || !current()) return;
+        final owned = await ownsEs100(id, _owner);
+        if (!current()) return;
+        if (!owned) throw PlatformException(code: 'es100_pairing_required');
         final readAt = DateTime.now();
+        final previous = recordFor(day);
         final snapshot = await readEs100Health(
           id,
           day: day,
           isCurrent: current,
+          onProgress: (snapshot) {
+            if (!current() || snapshot.readings.isEmpty) return;
+            _snapshots[day] = (
+              data: snapshot.withPrevious(previous?.data, partial: true),
+              readAt: previous?.readAt ?? readAt,
+            );
+            _notify();
+          },
           beforeRead: () async {
             if (!current()) throw const FormatException('ES100 health request ended');
             final status =
@@ -231,9 +258,22 @@ class Es100HealthController extends ChangeNotifier {
             if (status != 1) throw PlatformException(code: 'es100_busy');
           },
         );
-        if (current()) _snapshots[day] = (data: snapshot, readAt: readAt);
+        if (current()) {
+          _snapshots[day] = (data: snapshot.withPrevious(previous?.data, partial: false), readAt: readAt);
+          Logger.info('ES100 health ${day.toIso8601String()}: '
+              'heart samples=${snapshot.samplesFor(Es100HealthMetric.heart).length}');
+          if (snapshot.errors.isNotEmpty) {
+            final failures =
+                snapshot.errors.entries.map((entry) => '${entry.key.name}:${_healthErrorCode(entry.value)}').join(',');
+            Logger.warning('ES100 health ${day.toIso8601String()} failed metrics=$failures');
+          }
+        }
       } on Exception catch (error) {
-        if (current()) _errors[day] = error;
+        if (current()) {
+          _errors[day] = error;
+          Logger.info(
+              'ES100 health ${day.toIso8601String()}: ${error is PlatformException ? error.code : error.runtimeType}');
+        }
       }
     }).whenComplete(() {
       if (revision != _requestRevision) return;
@@ -245,6 +285,9 @@ class Es100HealthController extends ChangeNotifier {
     _notify();
     return request;
   }
+
+  String _healthErrorCode(Exception error) =>
+      error is PlatformException ? '${error.code}:${error.details ?? ''}' : error.runtimeType.toString();
 
   Future<void> chooseDate(BuildContext context) async {
     final today = DateUtils.dateOnly(DateTime.now());
@@ -270,6 +313,7 @@ class Es100HealthController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    unawaited(_recordingEvents.cancel());
     pairedEs100.removeListener(_deviceChanged);
     es100LinkState.removeListener(_linkChanged);
     super.dispose();
@@ -456,9 +500,12 @@ class _Es100HealthPageState extends State<Es100HealthPage> {
                                   : 'Connect your ES100 band to view activity, sleep, and heart rate.',
                               onTap: () => routeToPage(context, const ConnectedDevice()),
                             ),
-                          if (_health.error != null || (record?.data.errors.isNotEmpty ?? false))
+                          if (!_health.loading && (_health.error != null || (record?.data.errors.isNotEmpty ?? false)))
                             HmCard(
-                              child: OmiErrorState(message: l10n.failedTryAgain, onRetry: _health.refresh),
+                              child: OmiErrorState(
+                                message: chinese ? '手环健康数据同步失败' : 'Could not sync health data from the band',
+                                onRetry: _health.connected ? _health.refresh : null,
+                              ),
                             ),
                           if (heartSamples.isNotEmpty)
                             _HealthRecordingMatches(
@@ -523,7 +570,7 @@ class _HealthRecordingMatches extends StatefulWidget {
 
 class _HealthRecordingMatchesState extends State<_HealthRecordingMatches> {
   final _owner = SharedPreferencesUtil().uid;
-  late final _fetch = fetchDayConversations(ConversationApi(baseUrl: Env.apiBaseUrl ?? ''));
+  late final _api = ConversationApi(baseUrl: Env.apiBaseUrl ?? '');
   late var _request = _load();
   int _loadRevision = 0;
 
@@ -545,17 +592,24 @@ class _HealthRecordingMatchesState extends State<_HealthRecordingMatches> {
     var offset = 0;
     try {
       while (mounted && _owner == SharedPreferencesUtil().uid && revision == _loadRevision) {
-        final page = await _fetch(startDate: previous, endDate: end, limit: limit, offset: offset)
+        final result = await _api
+            .list(startDate: previous, endDate: end, limit: limit, offset: offset)
             .timeout(const Duration(seconds: 15));
-        if (!page.ok) break;
-        items.addEntries(page.items.map((item) => MapEntry(item.id, item)));
-        if (page.truncated || page.items.length < limit) {
-          return (items: items.values.toList(), ok: true, truncated: page.truncated);
+        if (result is ApiFailure<List<ServerConversation>>) {
+          Logger.warning('ES100 recording matches: ${result.problem}');
+          break;
         }
-        offset += page.items.length;
+        final page = result as ApiSuccess<List<ServerConversation>>;
+        final truncated = page.truncated || page.rejectedRows > 0;
+        items.addEntries(page.data.map((item) => MapEntry(item.id, item)));
+        if (truncated || page.data.length < limit) {
+          return (items: items.values.toList(), ok: true, truncated: truncated);
+        }
+        offset += page.data.length;
       }
-    } on Exception {
+    } on Exception catch (error) {
       // Keep completed pages available if a later request times out.
+      Logger.warning('ES100 recording matches: ${error.runtimeType}');
     }
     return (items: items.values.toList(), ok: items.isNotEmpty, truncated: items.isNotEmpty);
   }
@@ -567,7 +621,6 @@ class _HealthRecordingMatchesState extends State<_HealthRecordingMatches> {
         future: _request,
         builder: (context, result) {
           if (_owner != SharedPreferencesUtil().uid) return const SizedBox.shrink();
-          final l10n = context.l10n;
           final chinese = Localizations.localeOf(context).languageCode == 'zh';
           final data = result.data;
           if (result.connectionState != ConnectionState.done) {
@@ -577,7 +630,12 @@ class _HealthRecordingMatchesState extends State<_HealthRecordingMatches> {
             );
           }
           if (data == null || !data.ok) {
-            return HmCard(child: OmiErrorState(message: l10n.failedTryAgain, onRetry: _retry));
+            return HmCard(
+              child: OmiErrorState(
+                message: chinese ? '无法加载心率关联的录音' : 'Could not load recordings for heart rate matching',
+                onRetry: _retry,
+              ),
+            );
           }
           final peakByRecording = <String, Es100HealthSample>{};
           final candidates = <ServerConversation>[];

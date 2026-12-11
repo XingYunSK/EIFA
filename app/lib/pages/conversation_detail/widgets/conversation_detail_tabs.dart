@@ -24,6 +24,7 @@ class ConversationDetailTabs extends StatelessWidget {
     required this.onTap,
     this.showVisibility = true,
     this.segmented = false,
+    this.showTranscript = true,
   });
 
   /// Index 0 is Summary, 1 is Transcript.
@@ -35,6 +36,7 @@ class ConversationDetailTabs extends StatelessWidget {
   /// The saved conversation's "Shared" label; a live episode has no saved conversation to share yet.
   final bool showVisibility;
   final bool segmented;
+  final bool showTranscript;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +44,18 @@ class ConversationDetailTabs extends StatelessWidget {
     final style = OmiType.subhead.copyWith(fontWeight: FontWeight.w600, height: 1.4);
     if (segmented) {
       final zh = Localizations.localeOf(context).languageCode == 'zh';
+      if (!showTranscript) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
+          child: DecoratedBox(
+            decoration: BoxDecoration(color: HmColors.track, borderRadius: OmiRadius.mdAll),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: OmiSpacing.sm),
+              child: Center(child: Text(zh ? '摘要与高光' : 'Summary & highlights', style: style)),
+            ),
+          ),
+        );
+      }
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
         child: Row(

@@ -15,6 +15,7 @@ import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/widgets/calendar_date_picker_sheet.dart';
 import 'package:omi/pages/conversations/widgets/conversation_list_item.dart';
+import 'package:omi/pages/home/widgets/today_health.dart';
 
 typedef DayConversationsFetcher = Future<({List<ServerConversation> items, bool ok, bool truncated})> Function({
   required DateTime startDate,
@@ -262,12 +263,16 @@ class _DayConversationsPageState extends State<DayConversationsPage> {
           return _buildFooter(context, l10n);
         }
         final conversation = conversations[index];
-        return ConversationListItem(
+        return TodayTimelineRow(
           key: ValueKey(conversation.id),
-          conversation: conversation,
-          date: conversationLocalDayKey(conversation.startedAt ?? conversation.createdAt),
-          conversationIdx: index,
-          allowSelection: false,
+          time: conversation.es100RecordingStart ?? conversation.occurredAt,
+          child: ConversationListItem(
+            conversation: conversation,
+            date: conversationLocalDayKey(conversation.startedAt ?? conversation.createdAt),
+            conversationIdx: index,
+            allowSelection: false,
+            showSummary: true,
+          ),
         );
       },
     );

@@ -108,15 +108,33 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
             item.occurredAt.isBefore(end) &&
             !item.isLocked &&
             !item.isHiddenFromDefaultList &&
-            item.structured.isHighlight));
+            (item.structured.isHighlight ||
+                (!item.structured.isBackground &&
+                    (item.structured.overview.trim().isNotEmpty || item.structured.sections.isNotEmpty)))));
         if (page.items.length < limit) break;
       }
-      items.sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+      items.sort((a, b) {
+        final salience = (b.structured.isHighlight ? 1 : 0).compareTo(a.structured.isHighlight ? 1 : 0);
+        return salience != 0 ? salience : b.occurredAt.compareTo(a.occurredAt);
+      });
       setState(() {
         _items = items;
         _details.clear();
         _busy = false;
+        if (!items.any((item) => item.id == _selectedId)) {
+          _selectedId = null;
+          _showReason = false;
+        }
       });
+      if (manual) {
+        final chinese = Localizations.localeOf(context).languageCode == 'zh';
+        OmiFeedback.info(
+          context,
+          items.isEmpty
+              ? (chinese ? '昨天还没有可用的会话纪要。' : 'No conversation notes are available for yesterday.')
+              : (chinese ? '已整理 ${items.length} 条昨日高光。' : 'Updated ${items.length} highlights from yesterday.'),
+        );
+      }
     } catch (_) {
       if (mounted && request == _request) {
         setState(() {
@@ -149,7 +167,7 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
                   ? (chinese ? '高光读取失败，请重试。' : 'Could not load highlights. Try again.')
                   : _requestedDay == null
                       ? (chinese ? '北京时间中午 12 点更新，也可以现在生成。' : 'Updates at noon Beijing time.')
-                      : (chinese ? '昨天暂无高光。' : 'No highlights yesterday.'),
+                      : (chinese ? '昨天还没有可用的会话纪要。' : 'No conversation notes are available for yesterday.'),
               style: HmType.caption,
             ),
         ],
@@ -165,72 +183,67 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        HmSectionTitle(
-          chinese ? '昨日高光' : 'Yesterday’s highlights',
-          trailing: items.length == 1
-              ? null
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (items.length <= 3)
-                      for (var page = 0; page < items.length; page++)
-                        Semantics(
-                          selected: page == selected,
-                          child: OmiIconButton(
-                            label: chinese ? '第 ${page + 1} 条高光' : 'Highlight ${page + 1}',
-                            onPressed: () => select(page),
-                            icon: Container(
-                              height: OmiSpacing.xs,
-                              width: page == selected ? OmiSpacing.lg : OmiSpacing.xs,
-                              decoration: BoxDecoration(
-                                borderRadius: OmiRadius.pillAll,
-                                color: page == selected ? HmColors.primaryFill : HmColors.textTertiary,
-                              ),
-                            ),
+        HmSectionTitle(chinese ? '昨日高光' : 'Yesterday’s highlights', trailing: refresh),
+        if (items.length > 1)
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (items.length <= 3)
+                  for (var page = 0; page < items.length; page++)
+                    Semantics(
+                      selected: page == selected,
+                      child: OmiIconButton(
+                        label: chinese ? '第 ${page + 1} 条高光' : 'Highlight ${page + 1}',
+                        onPressed: () => select(page),
+                        icon: Container(
+                          height: OmiSpacing.xs,
+                          width: page == selected ? OmiSpacing.lg : OmiSpacing.xs,
+                          decoration: BoxDecoration(
+                            borderRadius: OmiRadius.pillAll,
+                            color: page == selected ? HmColors.primaryFill : HmColors.textTertiary,
                           ),
-                        )
-                    else ...[
-                      OmiIconButton(
-                        label: MaterialLocalizations.of(context).previousPageTooltip,
-                        icon: const Icon(Icons.chevron_left_rounded),
-                        onPressed: selected > 0 ? () => select(selected - 1) : null,
+                        ),
                       ),
-                      Text('${selected + 1} / ${items.length}', style: HmType.caption),
-                      OmiIconButton(
-                        label: MaterialLocalizations.of(context).nextPageTooltip,
-                        icon: const Icon(Icons.chevron_right_rounded),
-                        onPressed: selected + 1 < items.length ? () => select(selected + 1) : null,
-                      ),
-                    ],
-                  ],
-                ),
-        ),
-        Align(alignment: AlignmentDirectional.centerEnd, child: refresh),
+                    )
+                else ...[
+                  OmiIconButton(
+                    label: MaterialLocalizations.of(context).previousPageTooltip,
+                    icon: const Icon(Icons.chevron_left_rounded),
+                    onPressed: selected > 0 ? () => select(selected - 1) : null,
+                  ),
+                  Text('${selected + 1} / ${items.length}', style: HmType.caption),
+                  OmiIconButton(
+                    label: MaterialLocalizations.of(context).nextPageTooltip,
+                    icon: const Icon(Icons.chevron_right_rounded),
+                    onPressed: selected + 1 < items.length ? () => select(selected + 1) : null,
+                  ),
+                ],
+              ],
+            ),
+          ),
         if (_busy) const LinearProgressIndicator(),
         if (_failed) Text(chinese ? '高光读取失败，请重试。' : 'Could not load highlights. Try again.', style: HmType.caption),
         FutureBuilder(
           key: ValueKey(item.id),
           future: _details.putIfAbsent(item.id, () => getConversationByIdResult(item.id)),
           builder: (context, snapshot) {
-            final details = snapshot.data?.item;
-            final origin = details?.startedAt;
-            final heart = details == null
-                ? const <Es100HealthSample>[]
-                : widget.health.samplesDuring(details, Es100HealthMetric.heart);
+            final details = snapshot.data?.item ?? item;
+            final origin = details.startedAt;
+            final heart = widget.health.samplesDuring(details, Es100HealthMetric.heart);
             final peak = heart.isEmpty ? null : heart.reduce((a, b) => b.value > a.value ? b : a);
-            final evidence = details == null
-                ? null
-                : selectRecordingHighlight(
-                    details,
-                    preferredOffset:
-                        peak == null || origin == null ? null : peak.timestamp - origin.millisecondsSinceEpoch / 1000,
-                  );
+            final evidence = selectRecordingHighlight(
+              details,
+              preferredOffset:
+                  peak == null || origin == null ? null : peak.timestamp - origin.millisecondsSinceEpoch / 1000,
+            );
             final source = evidence?.segment;
             final time = source == null || origin == null
                 ? item.occurredAt
                 : origin.add(Duration(milliseconds: (source.start * 1000).round()));
             Es100HealthSample? nearbySample(Es100HealthMetric metric) {
-              if (source == null || details == null || origin == null) return null;
+              if (source == null || origin == null) return null;
               final target = time.millisecondsSinceEpoch / 1000;
               return widget.health
                   .samplesDuring(details, metric)
@@ -245,7 +258,7 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
             void open({bool play = false}) => routeToPage(
                   context,
                   ConversationDetailPage(
-                    conversation: details ?? item,
+                    conversation: details,
                     initialSeekStart: play ? source?.start : null,
                     initialSeekEnd: play ? source?.end : null,
                     stopAtInitialSeekEnd: play,
@@ -351,13 +364,12 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
                         SizedBox(
                           width: double.infinity,
                           child: Wrap(
-                            alignment: source != null && details?.hasAudio() == true
-                                ? WrapAlignment.spaceBetween
-                                : WrapAlignment.end,
+                            alignment:
+                                source != null && details.hasAudio() ? WrapAlignment.spaceBetween : WrapAlignment.end,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             spacing: OmiSpacing.xs,
                             children: [
-                              if (source != null && details?.hasAudio() == true && details?.isLocked == false)
+                              if (source != null && details.hasAudio() && !details.isLocked)
                                 TextButton.icon(
                                   onPressed: () => open(play: true),
                                   style: TextButton.styleFrom(foregroundColor: Colors.white),

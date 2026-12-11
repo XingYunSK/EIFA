@@ -1,6 +1,15 @@
 {
   "indexes": [
     {
+      "collectionGroup": "recording_graph_jobs",
+      "queryScope": "COLLECTION_GROUP",
+      "fields": [
+        {"fieldPath": "owner_uid", "order": "ASCENDING"},
+        {"fieldPath": "touched_at", "order": "DESCENDING"},
+        {"fieldPath": "__name__", "order": "DESCENDING"}
+      ]
+    },
+    {
       "collectionGroup": "conversations",
       "queryScope": "COLLECTION_GROUP",
       "fields": [
@@ -4802,6 +4811,23 @@
     }
   ],
   "fieldOverrides": [
+    {
+      "collectionGroup": "recording_graph_jobs",
+      "fieldPath": "due_at",
+      "ttl": false,
+      "indexes": [
+        {
+          "queryScope": "COLLECTION_GROUP",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "recording_graph_jobs",
+      "fieldPath": "projection",
+      "ttl": false,
+      "indexes": []
+    },
     {
       "collectionGroup": "channel_waitlist",
       "fieldPath": "expires_at",

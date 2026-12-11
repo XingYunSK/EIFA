@@ -70,7 +70,7 @@ List<TodayHealthEvent> todayHealthEvents(Es100HealthController health, DateTime 
         stepGoalAt: null,
         activeGoalAt: null,
       ),
-    if (minutes != null || steps != null || calories != null)
+    if ((minutes ?? 0) > 0 || (steps ?? 0) > 0 || (data.activeCaloriesMilliKcal ?? 0) > 0)
       (
         // A historical day's read can happen later. Keep that date in the
         // card's "as of" label without placing it on the day's time rail.
@@ -185,7 +185,22 @@ class TodayHealthOverview extends StatelessWidget {
       for (final recording in recordings) _recordingMarker(recording, heart),
     ]..sort((left, right) => left.timestamp.compareTo(right.timestamp));
     final peak = heart.isEmpty ? null : heart.reduce((left, right) => left.value >= right.value ? left : right);
-    final chart = HmTrendPainter(samples: heart, color: HmColors.primaryFill, start: window.start, end: chartEnd);
+    final chart = HmTrendPainter(
+      samples: heart,
+      color: HmColors.primaryFill,
+      start: window.start,
+      end: chartEnd,
+      lineGradient: const LinearGradient(
+        colors: [
+          HmColors.mint,
+          HmColors.primaryFill,
+          HmColors.recordingHeartTrace,
+          HmColors.mint,
+          HmColors.primaryFill
+        ],
+        stops: [0, .32, .54, .78, 1],
+      ),
+    );
 
     Future<void> openRecordings(List<_RecordingMarker> items) async {
       final selected = items.length == 1
@@ -297,26 +312,41 @@ class TodayHealthOverview extends StatelessWidget {
                 return Stack(
                   children: [
                     for (final group in groups)
-                      for (final item in group)
+                      for (final item in [group.first])
                         Positioned(
-                          left: (point(item).dx - 7).clamp(0.0, size.width - 14),
-                          top: (point(item).dy - 7).clamp(0.0, size.height - 14),
+                          left: group.length == 1
+                              ? (point(item).dx - 7).clamp(0.0, size.width - 14)
+                              : (point(item).dx - 11).clamp(0.0, size.width - 22),
+                          top: group.length == 1
+                              ? (point(item).dy - 7).clamp(0.0, size.height - 14)
+                              : (point(item).dy - 9).clamp(0.0, size.height - 18),
                           child: IgnorePointer(
                             child: Container(
-                              width: 14,
-                              height: 14,
+                              width: group.length == 1 ? 14 : 22,
+                              height: group.length == 1 ? 14 : 18,
+                              alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: item.heart == null
-                                    ? HmColors.card
-                                    : (item.heart?.timestamp == peak?.timestamp
-                                        ? HmColors.recordingHeartTrace
-                                        : HmColors.mint),
+                                borderRadius: OmiRadius.pillAll,
+                                color: group.length > 1
+                                    ? HmColors.primarySoft
+                                    : item.heart == null
+                                        ? HmColors.card
+                                        : (item.heart?.timestamp == peak?.timestamp
+                                            ? HmColors.recordingHeartTrace
+                                            : HmColors.mint),
                                 border: Border.all(
-                                  color: item.heart == null ? HmColors.recordingLink : HmColors.card,
-                                  width: 2,
+                                  color:
+                                      group.length > 1 || item.heart == null ? HmColors.recordingLink : HmColors.card,
+                                  width: group.length > 1 ? 1 : 2,
                                 ),
                               ),
+                              child: group.length == 1
+                                  ? null
+                                  : Text(
+                                      group.length > 9 ? '9+' : '${group.length}',
+                                      style: HmType.caption.copyWith(
+                                          fontSize: 9, color: HmColors.recordingLink, fontWeight: FontWeight.w700),
+                                    ),
                             ),
                           ),
                         ),
@@ -352,7 +382,7 @@ class TodayHealthOverview extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsetsDirectional.only(end: OmiSpacing.xs),
                       child: ActionChip(
-                        backgroundColor: HmColors.track,
+                        backgroundColor: item.heart == null ? HmColors.track : HmColors.primarySoft,
                         side: BorderSide.none,
                         onPressed: () => openRecordings([item]),
                         label: ConstrainedBox(
@@ -365,7 +395,9 @@ class TodayHealthOverview extends StatelessWidget {
                             ].join(' · '),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: HmType.secondary,
+                            style: HmType.caption.copyWith(
+                              color: item.heart == null ? HmColors.textSecondary : HmColors.recordingLink,
+                            ),
                           ),
                         ),
                       ),
@@ -400,8 +432,16 @@ class TodayHealthOverview extends StatelessWidget {
               },
             ),
           if (health.loadingFor(day)) const LinearProgressIndicator(),
-          if (health.errorFor(day) != null || (data?.errors.isNotEmpty ?? false))
-            OmiErrorState(message: l10n.failedTryAgain, onRetry: () => health.refreshDay(day))
+          if (!health.loadingFor(day) && (health.errorFor(day) != null || (data?.errors.isNotEmpty ?? false)))
+            OmiErrorState(
+              message: chinese ? '手环健康数据同步失败' : 'Could not sync health data from the band',
+              onRetry: health.connected ? () => health.refreshDay(day) : null,
+            )
+          else if (data != null &&
+              !health.loadingFor(day) &&
+              data.readings.keys.every((metric) => metric == Es100HealthMetric.calories) &&
+              (data.activeCaloriesMilliKcal ?? 0) == 0)
+            Text(chinese ? '当天暂无健康记录' : 'No health records for this day', style: HmType.secondary)
           else if (data == null && !health.loadingFor(day))
             Text(
               health.device == null ? l10n.connectDevice : (health.connected ? l10n.refresh : l10n.disconnected),

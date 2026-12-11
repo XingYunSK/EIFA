@@ -18,6 +18,7 @@ import 'package:omi/app_globals.dart';
 import 'package:omi/providers/base_provider.dart';
 import 'package:omi/services/account_cutover/account_cutover_runtime.dart';
 import 'package:omi/services/auth_service.dart';
+import 'package:omi/services/hollamuse_session.dart';
 import 'package:omi/services/siri_integration.dart';
 import 'package:omi/services/auth/auth_token_result.dart';
 import 'package:omi/services/notifications.dart';
@@ -131,12 +132,13 @@ class AuthenticationProvider extends BaseProvider {
         }
         // Only update SharedPreferences if Firebase has a user
         // Don't clear cached credentials - allows fallback for dev builds
-        if (user != null) {
+        if (user != null && AuthService.instance.allowsSignedInOwner(user.uid)) {
           SharedPreferencesUtil().uid = user.uid;
           SharedPreferencesUtil().email = user.email ?? '';
           SharedPreferencesUtil().givenName = user.displayName?.split(' ')[0] ?? '';
         }
-        final cutoverOwner = (user != null && !user.isAnonymous) ? user.uid : null;
+        final cutoverOwner =
+            (user != null && !user.isAnonymous && AuthService.instance.allowsSignedInOwner(user.uid)) ? user.uid : null;
         unawaited(AccountCutoverRuntime.instance.bindAuthenticatedOwner(cutoverOwner));
         notifyListeners();
         await SiriIntegration.instance.accountChanged(user);
@@ -189,7 +191,7 @@ class AuthenticationProvider extends BaseProvider {
   }
 
   bool isSignedIn() {
-    return !_requiresReauthentication && _auth.currentUser != null && !_auth.currentUser!.isAnonymous;
+    return !_requiresReauthentication && AuthService.instance.isSignedIn();
   }
 
   bool get _hasFirebaseUser => _auth.currentUser != null && !_auth.currentUser!.isAnonymous;
@@ -211,6 +213,29 @@ class AuthenticationProvider extends BaseProvider {
   /// True only for a local_dev build. Drives whether the dev sign-in affordance
   /// is offered at all; the authoritative gate is server-side.
   bool get isLocalDevProfile => Env.profile == AppEnvironmentProfile.localDev;
+
+  Future<void> onHollaMuseSignIn(Function() onSignIn) async {
+    if (loading) return;
+    setLoadingState(true);
+    try {
+      final saved = await HollaMuseSession.instance.saved();
+      final nextUid = saved == null ? null : 'hm_${saved['account_id']}';
+      final currentUid = _auth.currentUser?.uid;
+      final rootContext = globalNavigatorKey.currentContext;
+      if (nextUid != null &&
+          currentUid != null &&
+          currentUid != nextUid &&
+          rootContext != null &&
+          rootContext.mounted) {
+        clearAllUserState(rootContext);
+      }
+      final credential = await AuthService.instance.signInWithHollaMuse();
+      await AccountCutoverRuntime.instance.bindAuthenticatedOwner(credential.user!.uid);
+      await _signIn(onSignIn, credential: credential, authProvider: 'hollamuse');
+    } finally {
+      setLoadingState(false);
+    }
+  }
 
   Future<void> onLocalDevSignIn(Function() onSignIn) async {
     if (loading) return;
@@ -358,6 +383,7 @@ class AuthenticationProvider extends BaseProvider {
       notifyListeners();
       onSignIn();
     } else {
+      if (authProvider == 'hollamuse') throw StateError('Recording identity is unavailable');
       AppSnackbar.showSnackbarError(
         globalNavigatorKey.currentContext?.l10n.authUnexpectedError ?? 'Unexpected error signing in, please try again',
       );

@@ -4,10 +4,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:omi/backend/preferences.dart';
+import 'package:omi/env/env.dart';
+import 'package:omi/env/environment_profile.dart';
 import 'package:omi/utils/logger.dart';
 
 const es100Channel = MethodChannel('com.omi/es100');
 const es100PairedDeviceKey = 'es100.connected';
+const es100OwnerKeyPrefix = 'es100.owner.';
 
 final _events = StreamController<MethodCall>.broadcast();
 final _pairedEs100 = ValueNotifier<String?>(null);
@@ -45,7 +48,7 @@ void _setLinkState(Es100LinkState state) {
   _linkState.value = state;
 }
 
-Future<int> readEs100Battery(String id) {
+Future<int> readEs100Battery(String id, {bool force = false}) {
   final owner = SharedPreferencesUtil().uid;
   final connection = _batteryConnection;
   final key = (owner, id, connection);
@@ -56,7 +59,8 @@ Future<int> readEs100Battery(String id) {
       await checkEs100Owner(id, owner);
       if (!current()) throw StateError('ES100 connection changed');
       final cached = _batteryReading.value;
-      if (cached != null &&
+      if (!force &&
+          cached != null &&
           cached.owner == owner &&
           cached.device == id &&
           DateTime.now().difference(cached.readAt) < const Duration(minutes: 2)) {
@@ -88,15 +92,37 @@ Future<T> runEs100Operation<T>(Future<T> Function() action) {
   return next;
 }
 
-String _ownerKey(String id) => 'es100.owner.$id';
+String _ownerKey(String id) => '$es100OwnerKeyPrefix$id';
 
 Future<bool> ownsEs100(String id, String owner) async =>
     owner.isNotEmpty && (await SharedPreferences.getInstance()).getString(_ownerKey(id)) == owner;
 
-Future<void> checkEs100Owner(String id, String owner) async {
+Future<bool> hasSavedEs100Pairing(String owner) async {
+  if (owner.isEmpty) return false;
+  final prefs = await SharedPreferences.getInstance();
+  final id = prefs.getString(es100PairedDeviceKey);
+  return id != null && id.isNotEmpty && prefs.getString(_ownerKey(id)) == owner;
+}
+
+bool _canReplaceDevelopmentBinding(String? boundOwner, String owner) =>
+    Env.usesHollaMuseGateway &&
+    Env.profile == AppEnvironmentProfile.localDev &&
+    owner.startsWith('hm_') &&
+    boundOwner == 'local-dev-user';
+
+Future<bool> hasEs100DevelopmentBinding(String id, String owner) async {
+  final boundOwner = (await SharedPreferences.getInstance()).getString(_ownerKey(id));
+  return owner == SharedPreferencesUtil().uid && _canReplaceDevelopmentBinding(boundOwner, owner);
+}
+
+Future<void> checkEs100Owner(String id, String owner, {bool replaceDevelopmentBinding = false}) async {
   final boundOwner = (await SharedPreferences.getInstance()).getString(_ownerKey(id));
   if (owner.isEmpty || owner != SharedPreferencesUtil().uid) throw StateError('请先登录');
-  if (boundOwner != null && boundOwner != owner) throw StateError('这台手环已关联到其他账号');
+  if (boundOwner != null &&
+      boundOwner != owner &&
+      !(replaceDevelopmentBinding && _canReplaceDevelopmentBinding(boundOwner, owner))) {
+    throw StateError('这台手环已关联到其他账号');
+  }
 }
 
 Future<void> loadPairedEs100() async {
@@ -169,15 +195,19 @@ Future<List<Map>> readEs100Directory(String id, {required String owner}) async {
   return files;
 }
 
-Future<void> pairEs100(String id, {bool reconnectOnly = false}) async {
-  final owner = SharedPreferencesUtil().uid;
-  await checkEs100Owner(id, owner);
-  final connected = await _connectEs100(id, owner, reconnectOnly: reconnectOnly);
+Future<void> pairEs100(String id, {bool reconnectOnly = false, String? replaceDevelopmentBindingForOwner}) async {
+  final owner = replaceDevelopmentBindingForOwner ?? SharedPreferencesUtil().uid;
+  final replaceDevelopmentBinding = !reconnectOnly && replaceDevelopmentBindingForOwner != null;
+  await checkEs100Owner(id, owner, replaceDevelopmentBinding: replaceDevelopmentBinding);
+  final connected = await _connectEs100(id, owner,
+      reconnectOnly: reconnectOnly, replaceDevelopmentBinding: replaceDevelopmentBinding);
   if (reconnectOnly) return;
   // An automatic attempt can yield to discovery before it starts scanning.
-  if (!connected) await _connectEs100(id, owner, reconnectOnly: false);
+  if (!connected) {
+    await _connectEs100(id, owner, reconnectOnly: false, replaceDevelopmentBinding: replaceDevelopmentBinding);
+  }
   return runEs100Operation(() async {
-    await checkEs100Owner(id, owner);
+    await checkEs100Owner(id, owner, replaceDevelopmentBinding: replaceDevelopmentBinding);
     if (!await isEs100Connected(id)) throw StateError('手环连接已断开，请重试');
     if (owner != SharedPreferencesUtil().uid) throw StateError('账号已切换，已停止连接');
     final prefs = await SharedPreferences.getInstance();
@@ -192,6 +222,7 @@ Future<void> pairEs100(String id, {bool reconnectOnly = false}) async {
 /// Forgets the band for this phone: drops the pairing and account link, then disconnects. The
 /// recordings already copied to the phone stay in the sync queue.
 Future<void> unpairEs100(String id) async {
+  await checkEs100Owner(id, SharedPreferencesUtil().uid);
   final prefs = await SharedPreferences.getInstance();
   if (prefs.getString(es100PairedDeviceKey) == id) await prefs.remove(es100PairedDeviceKey);
   await prefs.remove(_ownerKey(id));
@@ -207,12 +238,13 @@ Future<void> unpairEs100(String id) async {
   }
 }
 
-Future<bool> _connectEs100(String id, String owner, {required bool reconnectOnly}) {
+Future<bool> _connectEs100(String id, String owner,
+    {required bool reconnectOnly, required bool replaceDevelopmentBinding}) {
   final key = (owner, id);
   return _connectionAttempts.putIfAbsent(
     key,
     () => runEs100Operation(() async {
-      await checkEs100Owner(id, owner);
+      await checkEs100Owner(id, owner, replaceDevelopmentBinding: replaceDevelopmentBinding);
       if (await isEs100Connected(id)) return true;
       if (reconnectOnly && (!await ownsEs100(id, owner) || es100DiscoveryOpen || pairedEs100.value != id)) {
         return false;

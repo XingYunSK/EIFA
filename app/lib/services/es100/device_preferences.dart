@@ -8,20 +8,26 @@ class Es100DevicePreferences {
   final errors = <String, Exception>{};
 }
 
-Future<Es100DevicePreferences> readEs100DevicePreferences(String id, {required bool Function() isCurrent}) =>
+Future<Es100DevicePreferences> readEs100DevicePreferences(
+  String id, {
+  required bool Function() isCurrent,
+  bool incomingCallsOnly = false,
+}) =>
     runEs100Operation(() async {
       final state = Es100DevicePreferences();
       Future<void> read<T>(String method, void Function(T) accept) async {
         if (!isCurrent()) return;
         try {
           final value = await es100Channel.invokeMethod<T>(method, {'id': id}).timeout(const Duration(seconds: 10));
-          if (value != null) accept(value);
+          if (value == null) throw FormatException('ES100 returned no value for $method');
+          accept(value);
         } on Exception catch (error) {
           state.errors[method] = error;
         }
       }
 
       await read<bool>('incomingCalls', (enabled) => state.incomingCalls = enabled);
+      if (incomingCallsOnly) return state;
       await read<Map<Object?, Object?>>('notificationTypes', (values) {
         if (values['sms'] case final bool enabled) state.sms = enabled;
         if (values['other'] case final bool enabled) state.otherApps = enabled;

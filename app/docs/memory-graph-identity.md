@@ -69,3 +69,24 @@ not evidence that memories exist; a queued legacy rebuild keeps bounded polling.
 - [ ] Merge and release the mobile change for #20481. This client-only change
       requires no additional backend deployment and does not prove recovery
       of an affected account's map.
+
+## iOS recording sources
+
+The iOS constellation reads the original graph and recording evidence through
+`GET /v1/knowledge-graph/mobile`. It does not use the canonical/enrichment
+routes. Other clients keep their existing routes. iOS onboarding does not
+start a memory-based rebuild.
+
+Recording extraction uses all readable speakers and binds nodes and relations
+to transcript segment IDs. Conversation-derived personal memories independently
+require a confirmed owner quote. A recording build writes only an encrypted,
+source-owned graph contribution; it does not create a memory. A successful
+retry replaces that recording's contribution; a failed one preserves it.
+Graph reads exclude inaccessible/removed recordings before merging sources.
+The overview is bounded and marks partial results.
+
+Recording detail reads the job receipt and can queue a historical recording or
+retry a failed job. The backend sweeps due receipts and recovers expired leases
+on restart. Firestore needs the `recording_graph_jobs` indexes in the repo
+manifest. Receipts live under the recording so their writes do not change its
+revision or leave evidence under a physically deleted recording.

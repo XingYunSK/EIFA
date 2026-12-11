@@ -7,6 +7,7 @@ typedef Es100HealthSample = ({int timestamp, int value, int? secondary});
 typedef Es100SleepSegment = ({int timestamp, int minutes, int stage});
 
 class Es100HealthSnapshot {
+  int? activeCaloriesMilliKcal;
   final readings = <Es100HealthMetric, Es100HealthReading>{};
   final errors = <Es100HealthMetric, Exception>{};
   final _samples = <Es100HealthMetric, Map<int, Es100HealthSample>>{};
@@ -15,6 +16,34 @@ class Es100HealthSnapshot {
 
   List<Es100HealthSample> samplesFor(Es100HealthMetric metric) =>
       (_samples[metric]?.values.toList() ?? <Es100HealthSample>[])..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+
+  Es100HealthSnapshot withPrevious(Es100HealthSnapshot? previous, {required bool partial}) {
+    if (previous == null && !partial) return this;
+    final merged = Es100HealthSnapshot()..errors.addAll(errors);
+    merged.activeCaloriesMilliKcal = activeCaloriesMilliKcal ??
+        (partial || errors.containsKey(Es100HealthMetric.calories) ? previous?.activeCaloriesMilliKcal : null);
+    for (final metric in Es100HealthMetric.values) {
+      final keepPrevious = partial || errors.containsKey(metric);
+      final oldReading = keepPrevious ? previous?.readings[metric] : null;
+      final reading = readings[metric];
+      final latest =
+          reading == null || (oldReading?.timestamp ?? -1) > (reading.timestamp ?? -1) ? oldReading : reading;
+      if (latest != null) merged.readings[metric] = latest;
+      final samples = {
+        if (keepPrevious) ...?previous?._samples[metric],
+        ...?_samples[metric],
+      };
+      if (samples.isNotEmpty) merged._samples[metric] = samples;
+      if (metric == Es100HealthMetric.steps && samples.isNotEmpty) {
+        final total = samples.values.fold(0, (sum, sample) => sum + sample.value);
+        merged.readings[metric] = (value: '$total', timestamp: null);
+      }
+    }
+    final sleepSource = sleep.isEmpty && (partial || errors.containsKey(Es100HealthMetric.sleep)) ? previous : this;
+    merged.sleep = sleepSource?.sleep ?? const [];
+    merged.sleepEndedAt = sleepSource?.sleepEndedAt;
+    return merged;
+  }
 
   void _recordSample(Es100HealthMetric metric, int timestamp, int value, [int? secondary]) {
     (_samples[metric] ??= {})[timestamp] = (timestamp: timestamp, value: value, secondary: secondary);
@@ -26,10 +55,15 @@ Future<Es100HealthSnapshot> readEs100Health(
   required bool Function() isCurrent,
   DateTime? day,
   Future<void> Function()? beforeRead,
+  void Function(Es100HealthSnapshot)? onProgress,
 }) =>
     runEs100Operation(() async {
       if (beforeRead != null) await beforeRead();
       final result = Es100HealthSnapshot();
+      void publish() {
+        if (isCurrent()) onProgress?.call(result);
+      }
+
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
       final selected = day == null ? today : DateTime(day.year, day.month, day.day);
@@ -52,6 +86,7 @@ Future<Es100HealthSnapshot> readEs100Health(
             result.errors[metric] = error;
           }
         }
+        publish();
       }
 
       void record(Es100HealthMetric metric, String value, [int? timestamp]) {
@@ -71,6 +106,7 @@ Future<Es100HealthSnapshot> readEs100Health(
         await read(activityMetrics, () async {
           final summary = await call<Map<Object?, Object?>>('healthActivity');
           if (summary case {'calories': final int calories} when calories >= 0) {
+            result.activeCaloriesMilliKcal = calories;
             record(Es100HealthMetric.calories, '${calories / 1000} kcal');
           }
           if (summary case {'heart': final int heart, 'timestamp': final int time}
@@ -95,9 +131,13 @@ Future<Es100HealthSnapshot> readEs100Health(
           throw const FormatException('Invalid ES100 health frame count');
         }
         final steps = <int, int>{};
+        FormatException? incomplete;
         for (var index = 0; index < count; index++) {
           final rows = await call<List<Object?>>('healthFrame', {...range, 'index': index});
-          if (rows == null) throw const FormatException('Missing ES100 health frame');
+          if (rows == null) {
+            incomplete = const FormatException('Missing ES100 health frame');
+            continue;
+          }
           for (final row in rows.whereType<Map>()) {
             final timestamp = row['timestamp'];
             if (timestamp is! int || timestamp < range['start']! || timestamp >= end) continue;
@@ -123,10 +163,12 @@ Future<Es100HealthSnapshot> readEs100Health(
               result._recordSample(Es100HealthMetric.steps, minute * 60, step);
             }
           }
+          if (steps.isNotEmpty) {
+            record(Es100HealthMetric.steps, '${steps.values.reduce((a, b) => a + b)}');
+          }
+          if (index == 0 || index % 8 == 7) publish();
         }
-        if (steps.isNotEmpty) {
-          record(Es100HealthMetric.steps, '${steps.values.reduce((a, b) => a + b)}');
-        }
+        if (incomplete != null) throw incomplete;
       });
 
       final recent = day == null ? window(DateTime(today.year, today.month, today.day - 7)) : window(selected);
@@ -161,8 +203,7 @@ Future<Es100HealthSnapshot> readEs100Health(
             if (stage == 8) {
               sleepEnds.update(dayKey, (previous) => time > previous ? time : previous, ifAbsent: () => time);
             } else if (minutes > 0 && stage >= 1 && stage <= 5) {
-              (days[dayKey] ??= {})
-                  .putIfAbsent((time, stage), () => (timestamp: time, minutes: minutes, stage: stage));
+              (days[dayKey] ??= {}).putIfAbsent((time, stage), () => (timestamp: time, minutes: minutes, stage: stage));
             }
           }
         }

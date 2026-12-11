@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:omi/backend/preferences.dart';
+import 'package:omi/env/env.dart';
 import 'package:omi/pages/home/page.dart';
 import 'package:omi/pages/settings/developer.dart';
 import 'package:omi/pages/settings/restore_account.dart';
@@ -49,7 +50,7 @@ class _MobileAppState extends State<MobileApp> {
     return Consumer<AuthenticationProvider>(
       builder: (context, authProvider, child) {
         final localDev = authProvider.isLocalDevProfile;
-        if (localDev && !authProvider.isSignedIn()) {
+        if (localDev && !Env.usesHollaMuseGateway && !authProvider.isSignedIn()) {
           return _LocalDevEntry(
             message: authProvider.requiresReauthentication
                 ? context.l10n.sessionExpiredSignInAgain

@@ -18,6 +18,7 @@ import 'package:omi/utils/jwt_expiry.dart';
 import 'package:omi/services/account_cutover/account_cutover_runtime.dart';
 import 'package:omi/services/auth/auth_token_result.dart';
 import 'package:omi/services/auth_service.dart';
+import 'package:omi/services/hollamuse_session.dart';
 import 'package:omi/utils/logger.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
 
@@ -291,6 +292,10 @@ bool shouldAttachOmiCredentials(String url) {
   if (uri == null || uri.host.isEmpty) return false;
   if (Env.debugTrustedFixtureAuthority(uri)) return true;
   if (!{'https', 'wss'}.contains(uri.scheme.toLowerCase())) return false;
+  if (Env.usesHollaMuseGateway) {
+    final gateway = Uri.parse(Env.hollamuseApiBaseUrl);
+    if (uri.host == gateway.host && uri.port == gateway.port && uri.path.startsWith(gateway.path)) return true;
+  }
   return {'api.omi.me', 'api.omiapi.com'}.contains(uri.host.toLowerCase());
 }
 
@@ -912,7 +917,7 @@ Future<http.Response> makeMultipartApiCallUnpooled({
   String fileFieldName = 'files',
   String method = 'POST',
 }) async {
-  final client = http.Client();
+  final client = HollaMuseSession.createClient();
   try {
     final bool requireAuthCheck = _isRequiredAuthCheck(url);
     Map<String, String> builtHeaders = await buildHeaders(

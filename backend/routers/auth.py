@@ -15,6 +15,9 @@ from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 import pathlib
 import firebase_admin.auth
+from fastapi.responses import JSONResponse
+from utils.hollamuse_identity import check_session as check_hollamuse_session, get_mobile_identity
+from utils.other.endpoints import enforce_account_deletion_http_access
 from database.referrals import claim_referral_trial
 from database.redis_db import set_auth_session, get_auth_session, set_auth_code, get_auth_code, delete_auth_code
 from utils.executors import critical_executor, db_executor, run_blocking
@@ -1264,6 +1267,32 @@ async def _verify_apple_id_token(id_token: str, client_id: str) -> Dict[str, Any
 # advertises itself on a production deployment.
 
 _LOCAL_DEV_AUTH_EMULATOR_ENV = "FIREBASE_AUTH_EMULATOR_HOST"
+
+
+@router.post("/session")
+async def hollamuse_session(request: Request):
+    bearer = request.headers.get("authorization", "")
+    if not bearer.startswith("Bearer "):
+        raise HTTPException(401, "请先登录 HollaMuse")
+    result = await run_blocking(critical_executor, get_mobile_identity, bearer)
+    try:
+        identity = result.json()
+        account_id = identity["account_id"]
+        session_id = identity["session_id"]
+        if not isinstance(account_id, str) or not account_id or len(account_id) > 125:
+            raise ValueError("Invalid account ID")
+        if not isinstance(session_id, str) or not session_id:
+            raise ValueError("Invalid session ID")
+    except (ValueError, KeyError, TypeError) as error:
+        raise HTTPException(502, "账号服务返回无效身份") from error
+    uid = "hm_" + account_id
+    try:
+        await run_blocking(critical_executor, check_hollamuse_session, uid, session_id)
+    except firebase_admin.auth.RevokedIdTokenError as error:
+        raise HTTPException(401, "请重新登录 HollaMuse") from error
+    await run_blocking(db_executor, enforce_account_deletion_http_access, uid)
+    token = await run_blocking(critical_executor, firebase_admin.auth.create_custom_token, uid, {"hm_sid": session_id})
+    return JSONResponse({"uid": uid, "custom_token": token.decode()}, headers={"Cache-Control": "no-store"})
 
 
 def local_dev_auth_enabled() -> bool:

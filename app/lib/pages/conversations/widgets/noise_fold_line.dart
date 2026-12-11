@@ -6,17 +6,30 @@ import 'package:omi/utils/l10n_extensions.dart';
 /// The end of a day group on Home when the server folded noise clips away: one quiet line,
 /// aligned with the day header, that reveals them in place and folds them back.
 class NoiseFoldLine extends StatelessWidget {
-  const NoiseFoldLine({super.key, required this.count, required this.revealed, required this.onTap});
+  const NoiseFoldLine({
+    super.key,
+    required this.count,
+    required this.revealed,
+    required this.onTap,
+    this.shortRecordings = false,
+  });
 
   final int count;
   final bool revealed;
   final VoidCallback onTap;
+  final bool shortRecordings;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final summary = l10n.homeNoiseFoldHidden(count);
-    final action = revealed ? l10n.homeNoiseFoldHide(count) : l10n.homeNoiseFoldShow;
+    final chinese = Localizations.localeOf(context).languageCode == 'zh';
+    final summary =
+        shortRecordings ? (chinese ? '$count 条录音碎片' : '$count recording fragments') : l10n.homeNoiseFoldHidden(count);
+    final action = shortRecordings && revealed
+        ? (chinese ? '收起录音碎片' : 'Hide recording fragments')
+        : revealed
+            ? l10n.homeNoiseFoldHide(count)
+            : l10n.homeNoiseFoldShow;
     final quiet = OmiType.footnote.copyWith(color: OmiColors.textTertiary);
     return Semantics(
       button: true,

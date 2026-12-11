@@ -407,6 +407,12 @@ def background_wipe_user_data(
         current_operation = 'api_credentials'
         heartbeat()
         delete_account_credentials(uid)
+        if uid.startswith('hm_'):
+            from utils.hollamuse_identity import disable_account
+
+            current_operation = 'hollamuse_disable'
+            heartbeat()
+            disable_account(uid)
         current_operation = 'firebase_auth'
         heartbeat()
         try:
@@ -443,6 +449,12 @@ def background_wipe_user_data(
         current_operation = 'memory_maintenance_registry'
         heartbeat()
         _delete_memory_maintenance_registry(uid)
+        if uid.startswith('hm_'):
+            from utils.hollamuse_identity import erase_account
+
+            current_operation = 'hollamuse_account'
+            heartbeat()
+            erase_account(uid)
         logger.info('delete_account background wipe complete')
     except Exception as e:
         logger.error(f'delete_account background wipe failed for {uid}: {sanitize(str(e))}')
@@ -660,7 +672,13 @@ def start_account_deletion(
     # action receipt are both present. Immediate requests keep the established
     # durable queue claim and worker as the destructive executor.
     grace_window = account_deletion_grace_window()
-    use_grace = account_deletion_grace_enabled() and grace and not erase_now and grace_window.total_seconds() > 0
+    use_grace = (
+        not uid.startswith('hm_')
+        and account_deletion_grace_enabled()
+        and grace
+        and not erase_now
+        and grace_window.total_seconds() > 0
+    )
     wipe_due_at: datetime | None = None
     if use_grace:
         wipe_due_at = datetime.now(timezone.utc) + grace_window
@@ -757,7 +775,11 @@ def account_deletion_status(uid: str) -> dict[str, Any]:
         'status': status,
         'pending_deletion': status == 'pending_deletion',
         'wipe_at': wipe_at,
-        'grace_period_days': account_deletion_grace_window_days() if account_deletion_grace_enabled() else 0,
+        'grace_period_days': (
+            account_deletion_grace_window_days()
+            if not uid.startswith('hm_') and account_deletion_grace_enabled()
+            else 0
+        ),
         'loss_summary': {
             'held_recordings': _summary_count(held.get('count')),
             'held_audio_seconds': _summary_count(held.get('seconds')),

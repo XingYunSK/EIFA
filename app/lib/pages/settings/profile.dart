@@ -7,6 +7,7 @@ import 'package:omi/pages/settings/change_name_widget.dart';
 import 'package:omi/pages/settings/settings_destinations.dart';
 import 'package:omi/pages/settings/settings_groups.dart';
 import 'package:omi/pages/settings/settings_search_index.dart';
+import 'package:omi/services/hollamuse_session.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
@@ -58,12 +59,26 @@ class _ProfilePageState extends State<ProfilePage> {
                 value: _prefs.givenName.isEmpty ? l10n.notSet : _prefs.givenName,
                 onTap: _editName,
               ),
-              OmiSettingsRow(
-                key: const ValueKey('settings_row_email'),
-                leading: const FaIcon(FontAwesomeIcons.solidEnvelope),
-                title: l10n.email,
-                value: _prefs.email.isEmpty ? l10n.notSet : _prefs.email,
-              ),
+              if (uid.startsWith('hm_'))
+                FutureBuilder<Map<String, dynamic>?>(
+                  future: HollaMuseSession.instance.saved(),
+                  builder: (context, snapshot) {
+                    final account = snapshot.data;
+                    if (account == null || 'hm_${account['account_id']}' != uid) return const SizedBox.shrink();
+                    return OmiSettingsRow(
+                      leading: const Icon(Icons.phone_outlined),
+                      title: l10n.phone,
+                      value: account['masked_phone'] as String,
+                    );
+                  },
+                )
+              else
+                OmiSettingsRow(
+                  key: const ValueKey('settings_row_email'),
+                  leading: const FaIcon(FontAwesomeIcons.solidEnvelope),
+                  title: l10n.email,
+                  value: _prefs.email.isEmpty ? l10n.notSet : _prefs.email,
+                ),
               OmiSettingsRow(
                 key: const ValueKey('settings_row_userId'),
                 leading: const FaIcon(FontAwesomeIcons.solidClipboard),

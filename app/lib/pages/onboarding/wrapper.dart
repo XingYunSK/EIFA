@@ -51,6 +51,7 @@ import 'package:omi/app_globals.dart';
 import 'package:omi/core/app_shell.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/auth/clear_user_state.dart';
+import 'package:omi/pages/settings/sign_out.dart';
 
 class OnboardingWrapper extends StatefulWidget {
   const OnboardingWrapper({super.key, this.forceAuthPage = false});
@@ -500,8 +501,11 @@ class _OnboardingWrapperState extends State<OnboardingWrapper> with TickerProvid
     _voiceController = null;
     final navigator = Navigator.of(context, rootNavigator: true);
     final rootContext = globalNavigatorKey.currentContext;
-    if (rootContext != null && rootContext.mounted) clearAllUserState(rootContext);
-    await SharedPreferencesUtil().clear();
+    if (rootContext != null && rootContext.mounted) {
+      await finishCaptureForSignOut(rootContext);
+      if (rootContext.mounted) clearAllUserState(rootContext);
+    }
+    await clearPreferencesForSignOut();
     await AuthService.instance.signOut();
     navigator.pushAndRemoveUntil(omiPageRoute(builder: (_) => const AppShell()), (_) => false);
   }

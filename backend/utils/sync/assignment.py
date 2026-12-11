@@ -863,10 +863,7 @@ def assign_in_transaction(
             external.update(
                 {
                     key: incoming['external_data'][key]
-                    for key in (
-                        'es100_recording_id',
-                        'es100_recording_started_at',
-                    )
+                    for key in ('es100_recording_id', 'es100_recording_started_at')
                     if key in incoming.get('external_data', {})
                 }
             )

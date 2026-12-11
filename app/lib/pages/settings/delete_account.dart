@@ -1,4 +1,5 @@
 import 'package:omi/utils/platform/platform_manager.dart';
+import 'package:omi/backend/preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -358,8 +359,13 @@ class _DeleteConfirmStepState extends State<_DeleteConfirmStep> {
       step: _flow.stepCount - 1,
       stepCount: _flow.stepCount,
       title: context.l10n.deleteFlowConfirmTitle,
-      subtitle:
-          _pending?.hasGrace != true ? context.l10n.deleteFlowConfirmSubtitle : context.l10n.deleteConfirmGraceSubtitle,
+      subtitle: SharedPreferencesUtil().uid.startsWith('hm_')
+          ? (Localizations.localeOf(context).languageCode == 'zh'
+              ? '此操作将注销 HollaMuse 网页与手机共用账号，并删除稿件、排期、录音、健康记录和记忆。提交后无法撤回。'
+              : 'This permanently deletes your HollaMuse web and mobile account, drafts, schedule, recordings, health records and memories.')
+          : _pending?.hasGrace != true
+              ? context.l10n.deleteFlowConfirmSubtitle
+              : context.l10n.deleteConfirmGraceSubtitle,
       canPop: !_isDeleting,
       // Keep typed confirmation with the buttons, above the keyboard.
       body: ListView(

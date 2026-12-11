@@ -43,11 +43,12 @@ class RecordingListItem extends StatelessWidget {
         final (statusColor, statusLabel) = _status(context);
         final isPlaying = provider.isPlaying(recording);
         final timeStr = OmiDateFormat.of(context).time(recording.startedAt);
+        final duration = OmiDuration.compact(recording.seconds, context.l10n);
         final needsAttention = todayTimeline &&
             (recording.state == LocalRecordingState.pending || recording.state == LocalRecordingState.failed);
 
         return Padding(
-          padding: const EdgeInsets.only(top: 12, left: 16, right: 16),
+          padding: todayTimeline ? const EdgeInsets.only(top: 12) : const EdgeInsets.only(top: 12, left: 16, right: 16),
           child: Container(
             width: double.maxFinite,
             decoration: BoxDecoration(
@@ -105,7 +106,7 @@ class RecordingListItem extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '$timeStr · ${OmiDuration.compact(recording.seconds, context.l10n)}',
+                                todayTimeline ? duration : '$timeStr · $duration',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: OmiType.callout.copyWith(fontWeight: FontWeight.w600),

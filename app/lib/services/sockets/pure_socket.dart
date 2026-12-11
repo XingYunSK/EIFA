@@ -1,3 +1,4 @@
+import 'package:omi/services/hollamuse_session.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -96,12 +97,16 @@ class PureSocket implements IPureSocket {
     }
     if (generation != _connectionGeneration) return false;
 
+    final context = HollaMuseSession.securityContext();
+    final client = context == null ? null : HttpClient(context: context);
     final channel = IOWebSocketChannel.connect(
       url,
       headers: headers,
+      customClient: client,
       pingInterval: const Duration(seconds: 20),
       connectTimeout: const Duration(seconds: 15),
     );
+    unawaited(channel.ready.then<void>((_) => client?.close(), onError: (Object _, StackTrace __) => client?.close()));
     _channel = channel;
     // Consume connection errors even when this attempt has been retired.
     _subscription = channel.stream.listen(

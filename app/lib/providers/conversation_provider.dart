@@ -214,6 +214,13 @@ class ConversationProvider extends ChangeNotifier with ConversationNoiseFold {
   final ConversationApi? _conversationApi;
   ApiViewState<List<ServerConversation>> _listViewState = const ApiViewState(phase: ApiViewPhase.data);
   final Map<String, ApiViewState<ServerConversation>> _typedDetailStates = {};
+  bool get _canPersistUnfilteredConversationCache =>
+      selectedFolderId == null &&
+      selectedStartDate == null &&
+      selectedEndDate == null &&
+      selectedSpeakerId == null &&
+      !showStarredOnly &&
+      !showDiscardedConversations;
   int _searchRequestGeneration = 0;
 
   /// The latest search attempt, including an empty successful result or a
@@ -876,6 +883,23 @@ class ConversationProvider extends ChangeNotifier with ConversationNoiseFold {
     }
     conversations.sort((a, b) => (b.startedAt ?? b.createdAt).compareTo(a.startedAt ?? a.createdAt));
 
+    if (_canPersistUnfilteredConversationCache) {
+      final cacheRows = List<ServerConversation>.of(conversations);
+      final owner = SharedPreferencesUtil().uid;
+      unawaited(_queueConversationPersistence(() async {
+        if (generation != _sessionGeneration ||
+            fetchRevision != _conversationFetchRevision ||
+            !_isSignedIn() ||
+            SharedPreferencesUtil().uid != owner) {
+          return;
+        }
+        await SharedPreferencesUtil()
+            .cacheConversations(cacheRows.where((row) => !_mergedAwayConversationIds.contains(row.id)).toList());
+      }).catchError((Object e) {
+        Logger.debug('ConversationProvider: caching refreshed conversations failed: $e');
+      }));
+    }
+
     _groupConversationsByDateWithoutNotify();
     // Keep pagination blocked until lifecycle reconciliation and the final
     // list assignment are complete. [getMoreConversationsFromServer] uses
@@ -1019,12 +1043,12 @@ class ConversationProvider extends ChangeNotifier with ConversationNoiseFold {
     conversations = completedById.values.toList()
       ..sort((a, b) => (b.startedAt ?? b.createdAt).compareTo(a.startedAt ?? a.createdAt));
     // Only use cache when no folder filter is applied
-    if (conversations.isEmpty && selectedFolderId == null) {
+    if (conversations.isEmpty && _canPersistUnfilteredConversationCache) {
       if (!await _restoreCacheForFetch(generation, fetchRevision)) {
         if (_conversationLoadingRevision == fetchRevision) setLoadingConversations(false);
         return false;
       }
-    } else if (selectedFolderId == null) {
+    } else if (_canPersistUnfilteredConversationCache) {
       // Only cache when viewing all folders
       final cacheRows = List<ServerConversation>.of(conversations);
       final owner = SharedPreferencesUtil().uid;
@@ -1143,10 +1167,36 @@ class ConversationProvider extends ChangeNotifier with ConversationNoiseFold {
     // A manual/initial entry gets a fresh retry budget so pull-to-refresh
     // can recover even after the auto-retries were exhausted.
     _cancelInitialFetchRetry();
+    // Publish the last account-scoped snapshot before waiting on the network.
+    // The server refresh below remains authoritative, but a cold start should
+    // not make a returning user stare at an empty list while auth/network boot.
+    await restoreCachedConversations();
     final fetched = await fetchConversations();
     if (!fetched || !_isSignedIn()) return;
     unawaited(refreshFoldedNoiseCounts());
     await checkHasDailySummaries();
+  }
+
+  /// Restores the persisted list for the current account for immediate display.
+  /// This is intentionally separate from the fetch fallback: it runs before the
+  /// first request and leaves the existing rows in place while that request runs.
+  Future<bool> restoreCachedConversations() async {
+    if (!_isSignedIn() || selectedFolderId != null) return false;
+    final generation = _sessionGeneration;
+    final fetchRevision = _conversationFetchRevision;
+    final restored = await _restoreCacheForFetch(generation, fetchRevision);
+    if (!restored || generation != _sessionGeneration || fetchRevision != _conversationFetchRevision) return false;
+    conversations = conversations.map(OnDeviceTranscriptionController.instance.displayConversation).toList()
+      ..sort((a, b) => (b.startedAt ?? b.createdAt).compareTo(a.startedAt ?? a.createdAt));
+    for (final row in _phoneOnlyConversations.values) {
+      if (!conversations.any((c) => c.id == row.id) && _matchesActiveConversationFilters(row)) conversations.add(row);
+    }
+    if (conversations.isEmpty) return false;
+    if (!hasActiveSearch) searchedConversations = conversations;
+    _groupConversationsByDateWithoutNotify();
+    clearEmptyRecordingExplanation();
+    notifyListeners();
+    return true;
   }
 
   List<ServerConversation> _filterOutConvos(List<ServerConversation> convos) {
@@ -1706,6 +1756,18 @@ class ConversationProvider extends ChangeNotifier with ConversationNoiseFold {
               group.removeWhere((conversation) => conversation.id == conversationId);
             }
             groupedConversations.removeWhere((_, group) => group.isEmpty);
+            // Keep the next cold start from resurrecting a confirmed delete.
+            final cacheRows = List<ServerConversation>.of(conversations);
+            final owner = SharedPreferencesUtil().uid;
+            unawaited(_queueConversationPersistence(() async {
+              if (generation != _sessionGeneration ||
+                  !_canPersistUnfilteredConversationCache ||
+                  !_isSignedIn() ||
+                  SharedPreferencesUtil().uid != owner) return;
+              await SharedPreferencesUtil().cacheConversations(cacheRows);
+            }).catchError((Object e) {
+              Logger.debug('ConversationProvider: caching deleted conversations failed: $e');
+            }));
           } else {
             final deleted = memoriesToDelete[conversationId];
             if (deleted != null) await _restoreDeletedConversation(deleted);

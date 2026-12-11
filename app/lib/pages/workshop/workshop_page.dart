@@ -514,7 +514,12 @@ class _WorkshopPageState extends State<WorkshopPage> {
                 ],
               ),
               const SizedBox(height: OmiSpacing.sm),
-              if (!_connected) ...[
+              if (!_connected && _api.usesMainSession) ...[
+                HmCard(
+                    child: Text(label('账号连接尚未完成，请重试或在个人设置中重新登录。',
+                        'Account connection is incomplete. Retry or sign in from settings.'))),
+                TextButton(onPressed: _restore, child: Text(context.l10n.retry)),
+              ] else if (!_connected) ...[
                 HmCard(
                   child: HmRow(
                     icon: Icons.calendar_today_outlined,

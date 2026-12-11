@@ -1,11 +1,44 @@
 import 'dart:convert';
 
+import 'package:http/http.dart' as http;
 import 'package:omi/backend/http/api_result.dart';
+import 'package:omi/backend/http/http_pool_manager.dart';
 import 'package:omi/backend/http/shared.dart';
 import 'package:omi/backend/schema/gen/audio_wire.g.dart' as wire;
 import 'package:omi/env/env.dart';
+import 'package:omi/services/auth/auth_token_result.dart';
+import 'package:omi/services/auth_service.dart';
 import 'package:omi/utils/audio/audio_timeline_mapper.dart';
 import 'package:omi/utils/logger.dart';
+
+String? _playbackUrl(String? value) {
+  if (value == null || !value.startsWith('v1/sync/audio/')) return value;
+  return Uri.parse(Env.apiBaseUrl!).resolve(value).toString();
+}
+
+bool isHollaMusePlayback(Uri uri) {
+  if (!Env.usesHollaMuseGateway) return false;
+  final base = Uri.parse(Env.hollamuseApiBaseUrl);
+  return uri.origin == base.origin &&
+      uri.path.startsWith('${base.path}v1/sync/audio/') &&
+      uri.path.endsWith('/playback');
+}
+
+Future<http.StreamedResponse> openHollaMusePlayback(
+  Uri uri, {
+  String? range,
+  AuthSessionSnapshot? session,
+}) async {
+  if (!isHollaMusePlayback(uri)) throw ArgumentError('Expected a HollaMuse playback URL');
+  final auth = AuthService.instance;
+  session ??= auth.captureSessionSnapshot();
+  if (session == null || !auth.isSessionSnapshotCurrent(session)) throw StateError('Playback account changed');
+  final request = http.Request('GET', uri)..followRedirects = false;
+  request.headers.addAll(await buildHeaders(requireAuthCheck: true, url: uri.toString(), sessionSnapshot: session));
+  if (!auth.isSessionSnapshotCurrent(session)) throw StateError('Playback account changed');
+  if (range != null) request.headers['Range'] = range;
+  return HttpPoolManager.instance.sendStreaming(request);
+}
 
 /// Audio file info from signed URL endpoint
 class AudioFileUrlInfo {
@@ -25,7 +58,7 @@ class AudioFileUrlInfo {
     return AudioFileUrlInfo(
       id: generated.id,
       status: generated.status,
-      signedUrl: generated.signedUrl,
+      signedUrl: _playbackUrl(generated.signedUrl),
       contentType: generated.contentType,
       duration: generated.duration,
     );
@@ -59,7 +92,7 @@ class ConversationAudioUrlInfo {
   factory ConversationAudioUrlInfo.fromGenerated(wire.GeneratedConversationAudioUrlInfo generated) {
     return ConversationAudioUrlInfo(
       status: generated.status,
-      signedUrl: generated.signedUrl,
+      signedUrl: _playbackUrl(generated.signedUrl),
       contentType: generated.contentType,
       duration: generated.duration,
       capturedDuration: generated.capturedDuration,

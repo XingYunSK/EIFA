@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from typing import List, Dict, Any, Callable, Optional, cast
 
 from database import knowledge_graph as kg_db
+from database import conversation_graph as recording_graph_db
 from database._client import get_firestore_client
 from database.auth import get_user_name
 from utils.memory import canonical_graph as canonical_graph_service
@@ -18,6 +19,7 @@ from utils.executors import db_executor, llm_executor, run_blocking
 from utils.observability.fallback import record_fallback
 from utils.other import endpoints as auth
 from utils.subscription import is_trial_paywalled
+from utils.conversations.conversation_graph import get_mobile_graph
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -150,6 +152,48 @@ class KnowledgeGraphResponse(BaseModel):
     edge_count: int = 0
     node_limit: int | None = None
     edge_limit: int | None = None
+
+
+class MobileKnowledgeGraphResponse(KnowledgeGraphResponse):
+    generation_counts: dict[str, int]
+
+
+class RecordingGraphStatus(BaseModel):
+    status: str
+
+
+@router.get('/v1/knowledge-graph/mobile', tags=['knowledge_graph'], response_model=MobileKnowledgeGraphResponse)
+def get_mobile_knowledge_graph(uid: str = Depends(auth.get_current_user_uid)):
+    return get_mobile_graph(uid)
+
+
+@router.get(
+    '/v1/knowledge-graph/mobile/conversations/{conversation_id}',
+    tags=['knowledge_graph'],
+    response_model=RecordingGraphStatus,
+)
+def get_recording_graph_status(conversation_id: str, uid: str = Depends(auth.get_current_user_uid)):
+    receipt = recording_graph_db.get_receipt(uid, conversation_id)
+    if receipt is None:
+        raise HTTPException(status_code=404, detail='conversation_unavailable')
+    return RecordingGraphStatus(status=receipt['status'])
+
+
+@router.post(
+    '/v1/knowledge-graph/mobile/conversations/{conversation_id}',
+    tags=['knowledge_graph'],
+    response_model=RecordingGraphStatus,
+    status_code=202,
+)
+def queue_recording_graph(
+    conversation_id: str,
+    uid: str = Depends(with_rate_limit(auth.get_current_user_uid, 'knowledge_graph:recording')),
+):
+    require_generated_compute(uid, 'knowledge_graph')
+    receipt = recording_graph_db.enqueue(uid, conversation_id, force=True)
+    if receipt is None:
+        raise HTTPException(status_code=404, detail='conversation_unavailable')
+    return RecordingGraphStatus(status=receipt['status'])
 
 
 class CanonicalKnowledgeGraphResponse(BaseModel):

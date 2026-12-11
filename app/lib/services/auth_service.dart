@@ -13,6 +13,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:omi/services/onboarding_sync_runtime.dart';
+import 'package:omi/services/hollamuse_session.dart';
 import 'package:omi/backend/http/api/users.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/env/env.dart';
@@ -88,6 +89,13 @@ Future<ProviderLinkResult> resolveProviderCredentialCollision({
 class AuthService {
   static final AuthService _instance = AuthService._internal();
   static AuthService get instance => _instance;
+  String? _verifiedHollaMuseOwner;
+
+  bool allowsSignedInOwner(String uid) => !Env.usesHollaMuseGateway || _verifiedHollaMuseOwner == uid;
+
+  void acceptRestoredHollaMuseIdentity() {
+    if (Env.usesHollaMuseGateway) _verifiedHollaMuseOwner = _tokenGateway.currentUser?.uid;
+  }
 
   AuthService._internal()
       : _tokenGateway = _FirebaseAuthTokenGateway(),
@@ -191,7 +199,7 @@ class AuthService {
   AuthSessionSnapshot? captureSessionSnapshot({String? expectedUid}) {
     handleAuthUserChanged(_tokenGateway.currentUser?.uid);
     final user = _tokenGateway.currentUser;
-    if (_sessionExpired || user == null || user.isAnonymous) return null;
+    if (_sessionExpired || user == null || user.isAnonymous || !allowsSignedInOwner(user.uid)) return null;
     if (expectedUid != null && user.uid != expectedUid) return null;
     return AuthSessionSnapshot(ownerUid: user.uid, generation: _sessionGeneration);
   }
@@ -221,7 +229,7 @@ class AuthService {
   /// principal. No behavior change for real builds.
   bool isSignedIn() {
     final user = _tokenGateway.currentUser;
-    return user != null && !user.isAnonymous;
+    return user != null && !user.isAnonymous && allowsSignedInOwner(user.uid);
   }
 
   static const _pkceCodeVerifierLength = 64;
@@ -338,6 +346,8 @@ class AuthService {
   }
 
   Future<void> signOut() async {
+    if (Env.usesHollaMuseGateway) await HollaMuseSession.instance.logout();
+    _verifiedHollaMuseOwner = null;
     await _prepareSiriBestEffort();
     _invalidateRefreshes();
     _clearCachedIdentityAndAuth();
@@ -347,6 +357,7 @@ class AuthService {
   /// Credential collision and provider switching preserve their existing
   /// non-Siri cache behavior, while fencing native Siri before Firebase exits.
   Future<void> signOutForAccountSwitch() async {
+    _verifiedHollaMuseOwner = null;
     await _prepareSiriBestEffort();
     handleAuthUserChanged(null);
     await _tokenGateway.signOut();
@@ -428,6 +439,7 @@ class AuthService {
   /// must stay a failed refresh there, because silently re-authenticating would
   /// hide exactly the signal an expired or revoked session is meant to give.
   void _scheduleLocalDevRecovery() {
+    if (defaultTargetPlatform == TargetPlatform.iOS) return;
     if (Env.profile != AppEnvironmentProfile.localDev) return;
     if (_localDevRecoveryInFlight) return;
     _localDevRecoveryInFlight = true;
@@ -491,6 +503,7 @@ class AuthService {
       _clearCachedAuth();
       return const AuthTokenMissingUser();
     }
+    if (!allowsSignedInOwner(expectedUid)) return const AuthTokenMissingUser();
 
     AuthTokenResult? lastRetryableFailure;
     for (var attempt = 0; attempt < _maxRefreshAttempts; attempt++) {
@@ -517,6 +530,9 @@ class AuthService {
 
   Future<AuthTokenResult> _refreshIdTokenOnce(int generation, String expectedUid) async {
     try {
+      if (Env.usesHollaMuseGateway) {
+        await HollaMuseSession.instance.token(expectedUid);
+      }
       final refreshed = await _tokenGateway.forceRefresh().timeout(_refreshAttemptTimeout);
       if (generation != _sessionGeneration || _tokenGateway.currentUser?.uid != expectedUid) {
         return const AuthTokenMissingUser();
@@ -552,6 +568,11 @@ class AuthService {
       // Distinct class so a stalled refresh is distinguishable in telemetry from
       // one that actually failed — they have very different causes.
       return const AuthTokenTransientFailure(failureClass: 'refresh_timeout');
+    } on HollaMuseError catch (e) {
+      if (e.status == 401 || e.status == 403) {
+        return const AuthTokenTerminalFailure(code: 'hollamuse_session_expired');
+      }
+      return AuthTokenTransientFailure(failureClass: 'hollamuse_unavailable', code: '${e.status}');
     } on FirebaseAuthException catch (e) {
       if (generation != _sessionGeneration) return const AuthTokenMissingUser();
       Logger.debug('refreshIdToken: FirebaseAuthException: ${e.code}');
@@ -587,17 +608,24 @@ class AuthService {
     final inFlight = _expireSessionInFlight;
     if (_sessionExpired) return inFlight ?? Future<void>.value();
 
+    final forgetHollaMuse = Env.usesHollaMuseGateway && event.reason == AuthSessionExpirationReason.accountDeleted;
     _sessionExpired = true;
     _invalidateRefreshes();
     _clearCachedIdentityAndAuth();
     _sessionExpiredController.add(event);
-    final expiration = _runSessionExpiration();
+    final expiration = _runSessionExpiration(forgetHollaMuse: forgetHollaMuse);
     _expireSessionInFlight = expiration;
     return expiration;
   }
 
-  Future<void> _runSessionExpiration() async {
+  Future<void> _runSessionExpiration({required bool forgetHollaMuse}) async {
+    _verifiedHollaMuseOwner = null;
     await _prepareSiriBestEffort();
+    try {
+      if (forgetHollaMuse) await HollaMuseSession.instance.forget();
+    } catch (e) {
+      Logger.debug('expireSession: removing the HollaMuse session failed: ${e.runtimeType}');
+    }
     try {
       await _tokenGateway.signOut();
     } catch (e) {
@@ -829,6 +857,69 @@ class AuthService {
       return await FirebaseAuth.instance.signInWithCredential(credential);
     } else {
       throw Exception('Unsupported provider: $provider');
+    }
+  }
+
+  Future<UserCredential> signInWithHollaMuse() async {
+    final session = HollaMuseSession.instance;
+    final saved = await session.saved();
+    if (saved == null) throw const HollaMuseError(401, '请重新登录');
+    final uid = 'hm_${saved['account_id']}';
+    if (_tokenGateway.currentUser?.uid != null && _tokenGateway.currentUser?.uid != uid) {
+      await signOutForAccountSwitch();
+    }
+    final preferences = SharedPreferencesUtil();
+    if (preferences.uid.isNotEmpty && preferences.uid != uid) {
+      _clearCachedIdentityAndAuth();
+      preferences.onboardingCompleted = false;
+      preferences.deviceOnboardingCompleted = false;
+      preferences.aiConsentGiven = false;
+    }
+    final access = await session.token(uid);
+    Map<String, dynamic> bridge;
+    try {
+      bridge = await session.request('/omi/auth/session', body: {}, bearer: access);
+    } on HollaMuseError catch (error) {
+      if (error.status == 403) await session.forget();
+      if (error.status != 401) rethrow;
+      final refreshed = await session.token(uid, rejected: access);
+      try {
+        bridge = await session.request('/omi/auth/session', body: {}, bearer: refreshed);
+      } on HollaMuseError catch (retryError) {
+        if (retryError.status == 401 || retryError.status == 403) await session.forget();
+        rethrow;
+      }
+    }
+    if (bridge['uid'] != uid) throw StateError('录音账号不匹配');
+    final credential = await FirebaseAuth.instance.signInWithCustomToken(bridge['custom_token'] as String);
+    if (credential.user?.uid != uid) {
+      await signOutForAccountSwitch();
+      throw StateError('录音账号不匹配');
+    }
+    _verifiedHollaMuseOwner = uid;
+    await _updateUserPreferences(credential, 'hollamuse');
+    return credential;
+  }
+
+  Future<String?> restoreHollaMuseIdentity() async {
+    if (!Env.usesHollaMuseGateway) return getIdToken();
+    final current = FirebaseAuth.instance.currentUser;
+    final saved = await HollaMuseSession.instance.saved();
+    if (current == null || saved == null || current.uid != 'hm_${saved['account_id']}') return null;
+    try {
+      final session = HollaMuseSession.instance;
+      final token = await session.token(current.uid);
+      final firebaseToken = await current.getIdTokenResult();
+      final identity = await session.request('/api/auth/mobile/identity', bearer: token);
+      if ('hm_${identity['account_id']}' != current.uid || identity['session_id'] != firebaseToken.claims?['hm_sid']) {
+        return null;
+      }
+      return firebaseToken.token;
+    } on HollaMuseError catch (error) {
+      if (error.status == 403) await HollaMuseSession.instance.forget();
+      return null;
+    } catch (_) {
+      return null;
     }
   }
 

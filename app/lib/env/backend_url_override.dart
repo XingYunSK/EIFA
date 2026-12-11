@@ -26,7 +26,7 @@ final class BackendUrlOverride {
   }
 
   static bool restore(String persistedUrl, {bool runtimeAllowed = !kReleaseMode}) {
-    if (!runtimeAllowed) {
+    if (!runtimeAllowed || Env.usesHollaMuseGateway) {
       Env.clearApiBaseUrlOverride();
       return false;
     }

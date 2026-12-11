@@ -82,6 +82,7 @@ from utils.conversations.mcp_transcript_search import (
 from models.conversation_enums import ConversationSource, ConversationStatus, ConversationVisibility
 from models.conversation_photo import ConversationPhoto
 from models.geolocation import Geolocation
+from config.summary_templates import builtin_summary_template
 from models.app import App
 from pydantic import BaseModel, Field, ValidationError
 from models.transcript_segment import TranscriptSegment
@@ -938,6 +939,10 @@ def _validate_reprocess_app_selection(uid: str, app_id: str) -> App:
     from database.apps import get_app_by_id_db
     from utils.apps import get_available_app_model_by_id, is_user_app_enabled
 
+    builtin = builtin_summary_template(app_id)
+    if builtin is not None:
+        return App(**builtin)
+
     if get_app_by_id_db(app_id) is None:
         raise HTTPException(status_code=404, detail='App not found')
 
@@ -1168,6 +1173,9 @@ def get_conversation_by_id(
     # enriched on first open. Other conversations are returned unchanged.
     if conversation.get('deferred') and not conversation.get('processing_deferred'):
         conversation = _enrich_deferred_conversation(uid, conversation)
+    for index, row in enumerate(conversation.get('transcript_segments') or []):
+        if not row.get('id'):
+            row['id'] = conversations_db.legacy_conversation_segment_id(conversation['id'], index)
     if include_translations is True:
         try:
             conversation, translation_status, next_cursor = translate_open_page(uid, conversation, translation_cursor)
@@ -1204,6 +1212,8 @@ class WorkshopClipRequest(BaseModel):
 def issue_workshop_clip(
     conversation_id: str, body: WorkshopClipRequest, uid: str = Depends(auth.get_current_user_uid)
 ):
+    if uid.startswith('hm_') and body.account_id != uid[3:]:
+        raise HTTPException(status_code=403, detail='Workshop account does not match recording owner')
     secret = os.environ.get('HOLLAMUSE_OMI_CLIP_SIGNING_KEY')
     if not secret:
         raise HTTPException(status_code=503, detail="Workshop clip sharing is unavailable")

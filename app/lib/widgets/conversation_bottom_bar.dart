@@ -16,6 +16,8 @@ import 'package:omi/backend/schema/transcript_segment.dart';
 import 'package:omi/l10n/app_localizations.dart';
 import 'package:omi/pages/es100/health_charts.dart';
 import 'package:omi/services/es100/health.dart';
+import 'package:omi/services/auth_service.dart';
+import 'package:omi/services/auth/auth_token_result.dart';
 import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/utils/analytics/analytics_manager.dart';
 import 'package:omi/utils/l10n_extensions.dart';
@@ -34,6 +36,42 @@ enum ConversationBottomBarMode {
 
 /// The conversation page's tabs, in no particular order (the page owns the order).
 enum ConversationTab { transcript, summary }
+
+class _HollaMusePlaybackSource extends StreamAudioSource {
+  _HollaMusePlaybackSource(this.uri) : _session = AuthService.instance.captureSessionSnapshot();
+
+  final Uri uri;
+  final AuthSessionSnapshot? _session;
+
+  @override
+  Future<StreamAudioResponse> request([int? start, int? end]) async {
+    final session = _session;
+    if (session == null || !AuthService.instance.isSessionSnapshotCurrent(session)) {
+      throw StateError('Playback account changed');
+    }
+    final range = start == null ? null : 'bytes=$start-${end == null ? '' : end - 1}';
+    final response = await openHollaMusePlayback(uri, range: range, session: session);
+    if (response.statusCode != 200 && response.statusCode != 206) {
+      await response.stream.drain<void>();
+      throw StateError('Audio request failed (${response.statusCode})');
+    }
+    final contentRange = response.headers['content-range'];
+    final partial = contentRange == null ? null : RegExp(r'^bytes (\d+)-\d+/(\d+)$').firstMatch(contentRange);
+    return StreamAudioResponse(
+      sourceLength: partial == null ? null : int.parse(partial[2]!),
+      offset: partial == null ? null : int.parse(partial[1]!),
+      contentLength: response.contentLength,
+      rangeRequestsSupported: partial != null || response.headers['accept-ranges'] == 'bytes',
+      contentType: response.headers['content-type'] ?? 'application/octet-stream',
+      stream: response.stream,
+    );
+  }
+}
+
+IndexedAudioSource _recordingAudioSource(String url) {
+  final uri = Uri.parse(url);
+  return isHollaMusePlayback(uri) ? _HollaMusePlaybackSource(uri) : AudioSource.uri(uri);
+}
 
 /// Bars in the detail player's waveform.
 const int _waveformBars = 36;
@@ -72,6 +110,7 @@ class ConversationBottomBar extends StatefulWidget {
   final bool hasSegments;
   final ServerConversation? conversation;
   final List<Es100HealthSample> heart;
+  final Widget? heartStatus;
   final ValueChanged<ConversationSegmentPlayer>? onSeekFunctionReady;
   final VoidCallback? onAudioInteraction;
 
@@ -94,6 +133,7 @@ class ConversationBottomBar extends StatefulWidget {
     this.hasSegments = true,
     this.conversation,
     this.heart = const [],
+    this.heartStatus,
     this.onSeekFunctionReady,
     this.onAudioInteraction,
     this.onAskOmi,
@@ -636,10 +676,10 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
     try {
       await player.setAudioSource(
         plan.singleUrl != null
-            ? AudioSource.uri(Uri.parse(plan.singleUrl!))
+            ? _recordingAudioSource(plan.singleUrl!)
             : ConcatenatingAudioSource(
                 useLazyPreparation: true,
-                children: [for (final part in plan.parts) AudioSource.uri(Uri.parse(part.url))],
+                children: [for (final part in plan.parts) _recordingAudioSource(part.url)],
               ),
         preload: true,
       );
@@ -1157,7 +1197,12 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
                   ExcludeSemantics(child: Icon(Icons.favorite_rounded, size: 14, color: HmColors.recordingPeak)),
                   const SizedBox(width: OmiSpacing.xs),
                   Flexible(
-                    child: Text(zh ? '录音与心率变化' : 'Recording and heart rate', style: HmType.secondary),
+                    child: Text(
+                      peak == null
+                          ? (zh ? '录音波形' : 'Recording waveform')
+                          : (zh ? '录音与心率变化' : 'Recording and heart rate'),
+                      style: HmType.secondary,
+                    ),
                   ),
                 ],
               ),
@@ -1174,6 +1219,7 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
             ],
           ),
           _buildWaveform(speed: speed, playPause: _buildPlayPauseButton(), peak: peak),
+          if (widget.heartStatus case final status?) status,
         ],
       ),
     );

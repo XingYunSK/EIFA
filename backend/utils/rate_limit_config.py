@@ -216,6 +216,7 @@ RATE_POLICIES: dict[str, tuple[int, int]] = {
     "conversations:search": (60, 3600),
     # Expensive background ops
     "knowledge_graph:rebuild": (2, 3600),
+    "knowledge_graph:recording": (12, 3600),
     # Return-only SSOT extract for desktop onboarding / local graph writers
     "knowledge_graph:extract": (30, 3600),
     # Return-only SSOT memory-log extract (onboarding ChatGPT/Claude paste import)

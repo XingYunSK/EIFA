@@ -59,6 +59,12 @@ class _RecordingSceneState extends State<RecordingScene> {
         builder: (context, snapshot) {
           final scene = snapshot.data;
           final label = scene?.label ?? widget.conversation.geolocation?.address;
+          final geolocation = widget.conversation.geolocation;
+          final hasCoordinates = geolocation?.latitude != null && geolocation?.longitude != null;
+          final locationText = label ??
+              (hasCoordinates
+                  ? (chinese ? '已定位，暂无地址' : 'Located, address unavailable')
+                  : (chinese ? '未获取录音位置' : 'Recording location unavailable'));
           final memories = scene?.memories ?? const [];
           return HmCard(
             child: Column(
@@ -85,7 +91,13 @@ class _RecordingSceneState extends State<RecordingScene> {
                 else if (snapshot.connectionState == ConnectionState.done)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(label ?? (chinese ? '添加录音地点' : 'Add recording location'), style: HmType.secondary),
+                    title: Text(locationText, style: HmType.secondary),
+                    subtitle: hasCoordinates && label == null
+                        ? Text(
+                            '${geolocation!.latitude!.toStringAsFixed(5)}, ${geolocation.longitude!.toStringAsFixed(5)}',
+                            style: HmType.caption,
+                          )
+                        : null,
                     trailing:
                         TextButton(onPressed: _saving ? null : () => _edit(label, editTitle), child: Text(editTitle)),
                   ),

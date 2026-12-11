@@ -16,6 +16,7 @@ from fastapi.responses import HTMLResponse
 
 from langchain_core.messages import SystemMessage, HumanMessage
 from utils.apps import _clamp_review_score, fetch_app_chat_tools_from_manifest
+from config.summary_templates import builtin_summary_template_records
 from utils.executors import (
     critical_executor,
     db_executor,
@@ -719,9 +720,19 @@ def search_apps(
         installed_apps=installed_apps or False,
         enabled_app_ids=enabled_app_ids,
     )
+    if installed_apps:
+        # First-party summary templates are always available to the signed-in
+        # user and use the same App response as installed marketplace apps.
+        builtin = builtin_summary_template_records()
+        if capability:
+            builtin = [app for app in builtin if capability in app.get('capabilities', [])]
+        if category:
+            builtin = [app for app in builtin if app.get('category') == category]
+        apps_data.extend(builtin)
     apps_data = active_app_creator_records(apps_data)
 
     user_enabled = set(get_enabled_apps(uid))
+    user_enabled.update(app['id'] for app in builtin_summary_template_records())
 
     # Drop any malformed record missing an id before enrichment: id drives the installs/reviews/
     # enabled lookups below and the pre-loop app_ids list, so a missing id would KeyError before the

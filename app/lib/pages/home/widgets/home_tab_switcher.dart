@@ -29,21 +29,21 @@ class HomeTabSwitcher extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(OmiSpacing.md, 0, OmiSpacing.sm, OmiSpacing.xxs),
         child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: .7),
-                borderRadius: const BorderRadius.all(Radius.circular(22)),
+            KeyedSubtree(
+              key: OmiKeys.homeTabConversations,
+              child: OmiBackButton(
+                key: OmiKeys.homeTabHome,
+                label: l10n.recordings,
+                color: HmColors.recordingLink,
+                onPressed: () => onTabTap(HomeProvider.homeTab, false),
               ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                KeyedSubtree(
-                  key: OmiKeys.homeTabConversations,
-                  child: _tab(context, selected, HomeProvider.homeTab, l10n.recordings, 'Home', OmiKeys.homeTabHome),
-                ),
-                _tab(context, selected, HomeProvider.tasksTab, l10n.tasks, 'Tasks', OmiKeys.homeTabTasks),
-              ]),
             ),
-            const Spacer(),
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(l10n.tasks, key: OmiKeys.homeTabTasks, style: HmType.section),
+              ),
+            ),
             if (trailing != null) trailing!,
           ],
         ),
@@ -90,27 +90,7 @@ class HomeTabSwitcher extends StatelessWidget {
         key: key,
         behavior: HitTestBehavior.opaque,
         onTap: select,
-        child: PlatformService.isIOS
-            ? AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                constraints: const BoxConstraints(minHeight: 38),
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: isSelected ? HmColors.primary : Colors.transparent,
-                  borderRadius: const BorderRadius.all(Radius.circular(19)),
-                ),
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: isSelected ? Colors.white : HmColors.textSecondary,
-                  ),
-                ),
-              )
-            : ConstrainedBox(
+        child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: kOmiMinTapTarget),
           child: Align(
             alignment: Alignment.centerLeft,

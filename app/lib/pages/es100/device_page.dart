@@ -16,6 +16,7 @@ import 'package:omi/ui/format/omi_date_format.dart';
 import 'package:omi/l10n/app_localizations.dart';
 import 'package:omi/utils/audio/wav_bytes.dart';
 import 'package:omi/utils/l10n_extensions.dart';
+import 'package:omi/utils/logger.dart';
 
 class Es100DevicePage extends StatefulWidget {
   const Es100DevicePage({super.key, required this.deviceId});
@@ -31,8 +32,8 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
   bool busy = false;
   bool connecting = false;
   int? battery;
+  bool loadingBattery = false;
   bool batteryUnavailable = false;
-  int batteryRequest = 0;
   int? activeSession;
   int connectionRevision = 0;
   Es100DevicePreferences? devicePreferences;
@@ -49,10 +50,12 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
   void initState() {
     super.initState();
     events = es100Events.listen(onEvent);
-    unawaited(run(connect).then((_) async {
-      // Show the band's reminder settings without a separate tap once it is connected.
-      if (mounted && connectedId != null) await readDevicePreferences();
-    }));
+    unawaited(connectAndReadPreferences());
+  }
+
+  Future<void> connectAndReadPreferences() async {
+    await run(connect);
+    if (mounted && connectedId != null && devicePreferences == null) await readDevicePreferences();
   }
 
   Future<void> connect() async {
@@ -85,10 +88,14 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
           });
     } else if (event.method == 'connection') {
       if (data['connected'] == true && data['id'] != widget.deviceId) return;
+      if (data['connected'] == true && connectedId == widget.deviceId) {
+        setState(() => device = {...device, ...data});
+        return;
+      }
       connectionRevision++;
-      batteryRequest++;
       setState(() {
-        battery = null;
+        battery = data['connected'] == true ? es100BatteryPercentFor(widget.deviceId) : null;
+        loadingBattery = false;
         batteryUnavailable = false;
         device = data;
         devicePreferences = null;
@@ -121,6 +128,7 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
       });
       if (connectedId != null) {
         unawaited(readBattery());
+        if (!busy) unawaited(readDevicePreferences());
       }
     } else if (event.method == 'recording' && data['id'] == connectedId && connectedId != null) {
       setState(() {
@@ -234,14 +242,29 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
 
   bool isClockTime(Object? value) => value is String && RegExp(r'^(?:[01][0-9]|2[0-3]):[0-5][0-9]$').hasMatch(value);
 
-  Future<void> readDevicePreferences() async {
+  Future<void> readDevicePreferences({bool incomingCallsOnly = false}) async {
+    if (connectedId == null || activeSession != null) return;
     final revision = connectionRevision;
     await run(() async {
       setState(() => loadingDevicePreferences = true);
       try {
-        final preferences = await readEs100DevicePreferences(widget.deviceId,
-            isCurrent: () => isSameConnection(revision) && activeSession == null);
-        if (isSameConnection(revision)) setState(() => devicePreferences = preferences);
+        final preferences = await readEs100DevicePreferences(
+          widget.deviceId,
+          isCurrent: () => isSameConnection(revision) && activeSession == null,
+          incomingCallsOnly: incomingCallsOnly,
+        );
+        if (!isSameConnection(revision) || activeSession != null) return;
+        setState(() {
+          if (!incomingCallsOnly || devicePreferences == null) {
+            devicePreferences = preferences;
+            return;
+          }
+          final current = devicePreferences!;
+          current.incomingCalls = preferences.incomingCalls;
+          current.errors.remove('incomingCalls');
+          final error = preferences.errors['incomingCalls'];
+          if (error != null) current.errors['incomingCalls'] = error;
+        });
       } finally {
         if (mounted) setState(() => loadingDevicePreferences = false);
       }
@@ -300,17 +323,23 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
     if (actual != selected) throw StateError(l10n.failedTryAgain);
   }
 
-  Future<void> readBattery() async {
-    final request = ++batteryRequest;
-    setState(() => batteryUnavailable = false);
+  Future<void> readBattery({bool force = false}) async {
+    if (loadingBattery || connectedId == null || activeSession != null) return;
+    final revision = connectionRevision;
+    setState(() {
+      loadingBattery = true;
+      batteryUnavailable = false;
+    });
     try {
-      final value = await readEs100Battery(widget.deviceId);
-      if (!mounted || request != batteryRequest) return;
-      setState(() {
-        battery = value;
-      });
-    } on Object {
-      if (mounted && request == batteryRequest) setState(() => batteryUnavailable = true);
+      final value = await readEs100Battery(widget.deviceId, force: force);
+      if (isSameConnection(revision)) setState(() => battery = value);
+    } catch (error) {
+      Logger.debug('ES100 device page battery read failed: $error');
+      if (isSameConnection(revision)) {
+        setState(() => batteryUnavailable = true);
+      }
+    } finally {
+      if (isSameConnection(revision)) setState(() => loadingBattery = false);
     }
   }
 
@@ -410,6 +439,7 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
 
   Widget _header() {
     final connected = connectedId != null;
+    final canRetryBattery = connected && batteryUnavailable && !busy && !loadingBattery && activeSession == null;
     final status = connected
         ? context.l10n.connected
         : busy || connecting
@@ -450,9 +480,10 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
                   children: [
                     if (connected)
                       Semantics(
-                        button: batteryUnavailable,
+                        label: context.l10n.batteryLevel,
+                        button: canRetryBattery,
                         child: InkWell(
-                          onTap: batteryUnavailable && !busy ? readBattery : null,
+                          onTap: canRetryBattery ? () => readBattery(force: true) : null,
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             Icon(
                               battery == null
@@ -461,15 +492,19 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
                                       ? Icons.battery_full_rounded
                                       : Icons.battery_alert_rounded,
                               size: 18,
-                              color: battery != null && battery! <= 20 ? HmColors.danger : HmColors.success,
+                              color: battery == null
+                                  ? HmColors.textTertiary
+                                  : battery! <= 20
+                                      ? HmColors.danger
+                                      : HmColors.success,
                             ),
                             const SizedBox(width: 2),
                             Text(
-                              battery != null
-                                  ? '$battery%'
-                                  : batteryUnavailable
-                                      ? '重新读取电量'
-                                      : '…',
+                              batteryUnavailable
+                                  ? context.l10n.failedTryAgain
+                                  : battery != null
+                                      ? '$battery%'
+                                      : context.l10n.loading,
                               style: HmType.secondary,
                             ),
                           ]),
@@ -497,9 +532,15 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
 
   Widget _tile(String title, IconData icon, Color color, String? value, {String? method, VoidCallback? onTap}) {
     final error = method == null ? null : devicePreferences?.errors[method];
-    final shown = error != null
-        ? deviceCommandError(context.l10n, error, error is PlatformException && error.code == 'unsupported')
-        : value ?? (loadingDevicePreferences ? context.l10n.loading : '--');
+    final l10n = context.l10n;
+    final unsupported = error is PlatformException && error.code == 'unsupported';
+    final shown = loadingDevicePreferences && value == null
+        ? l10n.loading
+        : unsupported
+            ? '${l10n.statusLabel} · ${l10n.unknown}'
+            : error != null
+                ? deviceCommandError(l10n, error, false)
+                : value ?? l10n.unknown;
     return HmCard(
       margin: EdgeInsets.zero,
       onTap: onTap,
@@ -541,6 +582,9 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
     final l10n = context.l10n;
     final connected = connectedId != null;
     final idle = connected && !busy && activeSession == null;
+    final callError = devicePreferences?.errors['incomingCalls'];
+    final canRetryCalls =
+        idle && callError != null && !(callError is PlatformException && callError.code == 'unsupported');
     return Scaffold(
       backgroundColor: HmColors.page,
       body: HmBackground(
@@ -556,7 +600,12 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
                   HmCircleButton(
                     icon: Icons.refresh_rounded,
                     tooltip: l10n.refresh,
-                    onTap: idle ? () => unawaited(readDevicePreferences()) : null,
+                    onTap: idle
+                        ? () {
+                            unawaited(readBattery(force: true));
+                            unawaited(readDevicePreferences());
+                          }
+                        : null,
                   ),
                 ],
               ),
@@ -575,17 +624,18 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
               if (!connected && !busy && !connecting)
                 Padding(
                   padding: const EdgeInsets.only(bottom: OmiSpacing.md),
-                  child: HmPrimaryButton(label: l10n.captureBannerTryReconnect, onPressed: () => run(connect)),
+                  child: HmPrimaryButton(label: l10n.captureBannerTryReconnect, onPressed: connectAndReadPreferences),
                 ),
               if (connected) ...[
                 _grid([
-                  _tile(l10n.es100SmsAlerts, Icons.sms_rounded, HmColors.danger,
-                      preferenceSwitch(devicePreferences?.sms),
+                  _tile(
+                      l10n.es100SmsAlerts, Icons.sms_rounded, HmColors.danger, preferenceSwitch(devicePreferences?.sms),
                       method: 'notificationTypes'),
                   _tile(l10n.es100Alarms, Icons.alarm_rounded, HmColors.warning, alarmTimes, method: 'alarms'),
                   _tile(l10n.es100CallAlerts, Icons.call_rounded, HmColors.steps,
                       preferenceSwitch(devicePreferences?.incomingCalls),
-                      method: 'incomingCalls'),
+                      method: 'incomingCalls',
+                      onTap: canRetryCalls ? () => unawaited(readDevicePreferences(incomingCallsOnly: true)) : null),
                   _tile(l10n.es100OtherAppAlerts, Icons.phone_iphone_rounded, HmColors.primary,
                       preferenceSwitch(devicePreferences?.otherApps),
                       method: 'notificationTypes'),

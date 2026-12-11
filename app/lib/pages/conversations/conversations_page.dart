@@ -73,6 +73,7 @@ enum _ConversationListRowKind {
   recording,
   health,
   noiseFold,
+  shortRecordingFold,
   groupSpacer
 }
 
@@ -183,6 +184,7 @@ List<_ConversationListRow> _buildConversationListRows({
   Map<DateTime, int> foldedNoiseCounts = const {},
   Map<DateTime, List<ServerConversation>> foldedNoiseByDate = const {},
   Set<DateTime> revealedNoiseDates = const {},
+  Set<DateTime> revealedShortRecordingDates = const {},
   Map<DateTime, List<TodayHealthEvent>> healthEventsByDay = const {},
   bool useEs100RecordingStart = false,
 }) {
@@ -193,15 +195,21 @@ List<_ConversationListRow> _buildConversationListRows({
     final date = dates[dateIndex];
     final folded = foldedNoiseByDate[date] ?? const <ServerConversation>[];
     final shown = conversationsByDate[date] ?? const <ServerConversation>[];
+    final shortCount = useEs100RecordingStart
+        ? shown.where((c) => !processingIds.contains(c.id) && _isShortUnstructuredRecording(c)).length
+        : 0;
+    final visible = shortCount == 0 || revealedShortRecordingDates.contains(date)
+        ? shown
+        : shown.where((c) => processingIds.contains(c.id) || !_isShortUnstructuredRecording(c)).toList();
     // Revealed clips take their place in the day's timeline, not a pile at its end.
     final conversations = revealedNoiseDates.contains(date) && folded.isNotEmpty
         ? ([
-            ...shown,
+            ...visible,
             for (final c in folded)
               if (c.isFoldedNoise && !shown.any((s) => s.id == c.id)) c,
             // omi-perf-allow: sort-in-build -- one revealed day's rows, only while that day is revealed
           ]..sort((x, y) => y.createdAt.compareTo(x.createdAt)))
-        : shown;
+        : visible;
     final recordings = recordingsByDate[date] ?? const <LocalRecording>[];
     final entries = buildConversationGroupEntries(
       conversations: conversations,
@@ -213,7 +221,8 @@ List<_ConversationListRow> _buildConversationListRows({
     final conversationIndexes = <String, int>{
       for (var index = 0; index < conversations.length; index++) conversations[index].id: index,
     };
-    if (entries.isEmpty && dayHealth.isEmpty) continue;
+    final foldedCount = foldedNoiseCounts[date] ?? folded.length;
+    if (entries.isEmpty && dayHealth.isEmpty && foldedCount == 0 && shortCount == 0) continue;
 
     if (!hasRenderedDate) {
       rows.add((
@@ -284,7 +293,6 @@ List<_ConversationListRow> _buildConversationListRows({
       addHealthRow();
     }
 
-    final foldedCount = foldedNoiseCounts[date] ?? folded.length;
     if (foldedCount > 0) {
       rows.add((
         kind: _ConversationListRowKind.noiseFold,
@@ -293,6 +301,16 @@ List<_ConversationListRow> _buildConversationListRows({
         conversation: null,
         recording: null,
         conversationIndex: foldedCount,
+      ));
+    }
+    if (shortCount > 0) {
+      rows.add((
+        kind: _ConversationListRowKind.shortRecordingFold,
+        date: date,
+        isFirst: false,
+        conversation: null,
+        recording: null,
+        conversationIndex: shortCount,
       ));
     }
 
@@ -308,6 +326,26 @@ List<_ConversationListRow> _buildConversationListRows({
   }
 
   return rows;
+}
+
+bool _isShortUnstructuredRecording(ServerConversation conversation) {
+  final notes = conversation.structured;
+  if (conversation.status != ConversationStatus.completed ||
+      conversation.isLocked ||
+      conversation.isHiddenFromDefaultList ||
+      conversation.processingDeferred ||
+      conversation.calendarEvent != null ||
+      conversation.starred ||
+      notes.isHighlight ||
+      notes.overview.trim().isNotEmpty ||
+      notes.sections.isNotEmpty ||
+      notes.noteClaims.isNotEmpty ||
+      notes.actionItems.isNotEmpty ||
+      notes.events.isNotEmpty) {
+    return false;
+  }
+  final speech = conversation.transcriptSegments.where((segment) => segment.text.trim().isNotEmpty);
+  return speech.length == 1 && speech.single.text.trim().runes.length <= 8;
 }
 
 /// [rows] with the live episode right under today's header. With no today in the list,
@@ -382,6 +420,7 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
   String? _loadMoreFilterKey;
   String? _lastLoadMoreRequestKey;
   bool _isBootstrapping = true;
+  final _revealedShortRecordingDates = <DateTime>{};
 
   @override
   bool get wantKeepAlive => true;
@@ -747,6 +786,7 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
             !convoProvider.isSelectionModeActive &&
             !convoProvider.showDiscardedConversations;
         final onlyStarred = showToday && snapshot.showStarredOnly;
+        final useTimelineLayout = widget.todayHealth != null;
         final groupEs100 = showToday && !onlyStarred;
         final projectedEpisodes = <String, HomeRow>{};
         final projectedMemberIds = <String>{};
@@ -837,7 +877,10 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
           }
           visibleConversationsByDate = byRecordingStart;
         }
-        final timelineDays = {day, if (_timelineDay == null) yesterday};
+        final timelineDays = {
+          day,
+          if (_timelineDay == null) ...[yesterday, ...visibleConversationsByDate.keys, ...recordingsByDate.keys],
+        };
         final healthEventsByDay = <DateTime, List<TodayHealthEvent>>{
           if (showToday && !onlyStarred)
             for (final date in timelineDays) date: todayHealthEvents(health, date),
@@ -860,11 +903,13 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
         }.toList()
           ..sort((a, b) => b.compareTo(a));
         final folding = showRecordings &&
+            !convoProvider.hasActiveSearch &&
+            convoProvider.selectedFolderId == null &&
             !snapshot.showStarredOnly &&
             !convoProvider.isSelectionModeActive &&
             !convoProvider.showDiscardedConversations;
         final builtRows = _buildConversationListRows(
-          dates: onlyStarred ? [day] : mergedDates,
+          dates: mergedDates,
           conversationsByDate: visibleConversationsByDate,
           recordingsByDate: onlyStarred ? const {} : recordingsByDate,
           processingIds: processingIds,
@@ -873,6 +918,7 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
           foldedNoiseCounts: folding ? convoProvider.foldedNoiseCounts : const {},
           foldedNoiseByDate: folding ? convoProvider.foldedNoiseByDate : const {},
           revealedNoiseDates: folding ? convoProvider.revealedNoiseDates : const {},
+          revealedShortRecordingDates: _revealedShortRecordingDates,
           healthEventsByDay: healthEventsByDay,
           useEs100RecordingStart: groupEs100,
         );
@@ -934,7 +980,9 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                           TodayHealthOverview(
                             health: health,
                             day: day,
-                            conversations: conversationsByDate[day] ?? const [],
+                            conversations: (conversationsByDate[day] ?? const <ServerConversation>[])
+                                .where((conversation) => !_isShortUnstructuredRecording(conversation))
+                                .toList(),
                             onOpenSettings: widget.onOpenSettings,
                           ),
                         if (!onlyStarred)
@@ -1125,6 +1173,18 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                           revealed: convoProvider.revealedNoiseDates.contains(row.date),
                           onTap: () => convoProvider.toggleFoldedNoise(row.date),
                         );
+                      case _ConversationListRowKind.shortRecordingFold:
+                        return NoiseFoldLine(
+                          key: ValueKey(('short_recordings', row.date)),
+                          count: row.conversationIndex,
+                          shortRecordings: true,
+                          revealed: _revealedShortRecordingDates.contains(row.date),
+                          onTap: () => setState(() {
+                            if (!_revealedShortRecordingDates.remove(row.date)) {
+                              _revealedShortRecordingDates.add(row.date);
+                            }
+                          }),
+                        );
                       case _ConversationListRowKind.dateHeader:
                         if (showToday && row.date == day) {
                           return _timelineHeading(context, convoProvider, day, health);
@@ -1136,10 +1196,18 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                                 '${context.l10n.yesterday} · ${OmiDateFormat.of(context).date(yesterday)}'),
                           );
                         }
-                        return DateListItem(
+                        final header = DateListItem(
                           key: ValueKey('date_${row.date.toIso8601String()}'),
                           date: row.date,
                           isFirst: row.isFirst,
+                        );
+                        if (!showToday || onlyStarred || !health.needsDay(row.date)) return header;
+                        return VisibilityDetector(
+                          key: ValueKey(('health_day', row.date)),
+                          onVisibilityChanged: (info) {
+                            if (mounted && info.visibleFraction > 0) health.ensureDay(row.date);
+                          },
+                          child: header,
                         );
                       case _ConversationListRowKind.liveEpisode:
                         return Column(
@@ -1151,12 +1219,21 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                           ],
                         );
                       case _ConversationListRowKind.processing:
+                        final conversation = row.conversation!;
+                        final processing =
+                            ProcessingConversationRow(conversation: conversation, onTimeline: useTimelineLayout);
                         return Column(
-                          key: ValueKey('processing_${row.conversation!.id}'),
+                          key: ValueKey('processing_${conversation.id}'),
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             if (row.isFirst) DateListItem(date: row.date, isFirst: true),
-                            ProcessingConversationRow(conversation: row.conversation!),
+                            if (useTimelineLayout)
+                              TodayTimelineRow(
+                                time: conversation.es100RecordingStart ?? conversation.occurredAt,
+                                child: processing,
+                              )
+                            else
+                              processing,
                           ],
                         );
                       case _ConversationListRowKind.conversation:
@@ -1171,7 +1248,6 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                             date: row.date,
                           );
                         }
-                        final onTimeline = showToday && timelineDays.contains(row.date);
                         final chapters = es100ChaptersByPrimary[row.conversation!.id];
                         final item = ConversationListItem(
                           key: ValueKey(row.conversation!.id),
@@ -1180,25 +1256,33 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                           date: row.date,
                           fillingSeconds: filling[row.conversation!.id],
                           homeEpisode: projectedEpisodes[row.conversation!.id]?.episode,
-                          showSummary: onTimeline,
+                          showSummary: useTimelineLayout,
                           es100Chapters: chapters ?? const [],
                           health: health,
                         );
-                        return onTimeline
+                        return useTimelineLayout
                             ? TodayTimelineRow(
                                 key: ValueKey(('timeline', row.conversation!.id)),
-                                time: (groupEs100 ? row.conversation!.es100RecordingStart : null) ??
+                                time: row.conversation!.es100RecordingStart ??
                                     chapters?.first.occurredAt ??
                                     row.conversation!.occurredAt,
                                 child: item,
                               )
                             : item;
                       case _ConversationListRowKind.recording:
-                        return RecordingListItem(
-                          key: ValueKey('rec_${row.recording!.id}'),
-                          recording: row.recording!,
-                          todayTimeline: showToday && timelineDays.contains(row.date),
+                        final recording = row.recording!;
+                        final item = RecordingListItem(
+                          key: ValueKey('rec_${recording.id}'),
+                          recording: recording,
+                          todayTimeline: useTimelineLayout,
                         );
+                        return useTimelineLayout
+                            ? TodayTimelineRow(
+                                key: ValueKey(('timeline_recording', recording.id)),
+                                time: recording.startedAt,
+                                child: item,
+                              )
+                            : item;
                       case _ConversationListRowKind.health:
                         final event = healthEventsByDay[row.date]![row.conversationIndex];
                         return TodayTimelineRow(

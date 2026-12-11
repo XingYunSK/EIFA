@@ -37,6 +37,7 @@ class GraphNode3D {
   final Color baseColor;
   final bool isFixed;
   final List<String> memoryIds;
+  final List<RecordingGraphSource> recordings;
 
   v.Vector3 position;
   v.Vector3 velocity;
@@ -53,6 +54,7 @@ class GraphNode3D {
     required v.Vector3 initialPosition,
     this.isFixed = false,
     this.memoryIds = const [],
+    this.recordings = const [],
   })  : position = initialPosition,
         velocity = v.Vector3.zero(),
         force = v.Vector3.zero();
@@ -62,8 +64,9 @@ class GraphEdge3D {
   final String sourceId;
   final String targetId;
   final String label;
+  final List<RecordingGraphSource> recordings;
 
-  GraphEdge3D({required this.sourceId, required this.targetId, required this.label});
+  GraphEdge3D({required this.sourceId, required this.targetId, required this.label, this.recordings = const []});
 }
 
 class ForceDirectedSimulation3D {
@@ -309,6 +312,34 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
   Map<String, dynamic> _graphData = {'nodes': [], 'edges': []};
   int _loadGeneration = 0;
   bool _loadingMore = false;
+  Timer? _recordingGraphPoll;
+
+  Map get _generationCounts => _graphData['generation_counts'] as Map? ?? const {};
+
+  int _graphCount(String status) => _generationCounts[status] as int? ?? 0;
+
+  String get _recordingGraphMessage {
+    final pending = _graphCount('queued') + _graphCount('processing');
+    final failed = _graphCount('failed');
+    if (pending > 0) return _wikiLabel('$pending 条录音正在生成图谱', 'Building graph for $pending recordings');
+    if (failed > 0) {
+      return _wikiLabel('$failed 条录音生成失败，可在录音详情重试', '$failed recordings failed. Retry from their details.');
+    }
+    if (!_hasContent && _graphCount('empty') > 0) {
+      return _wikiLabel('处理完成，未提取到可展示的内容', 'Processing finished. No graph content was found.');
+    }
+    if (_graphData['truncated'] == true) {
+      return _wikiLabel('星云仅展示部分图谱内容', 'Showing part of your knowledge graph');
+    }
+    return '';
+  }
+
+  void _scheduleRecordingGraphPoll() {
+    _recordingGraphPoll?.cancel();
+    if (_graphCount('queued') + _graphCount('processing') > 0) {
+      _recordingGraphPoll = Timer(const Duration(seconds: 5), () => _loadGraph(silent: true));
+    }
+  }
 
   bool get _hasContent => simulation.nodes.length > 1 || (_graphData['catalog_nodes'] as List? ?? []).isNotEmpty;
 
@@ -393,6 +424,7 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
 
   @override
   void dispose() {
+    _recordingGraphPoll?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _ticker.dispose();
     _repaintNotifier.dispose();
@@ -433,6 +465,7 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
       final unchanged = jsonEncode(_graphData['nodes']) == jsonEncode(merged['nodes']) &&
           jsonEncode(_graphData['edges']) == jsonEncode(merged['edges']);
       setState(() => _graphData = merged);
+      if (KnowledgeGraphApi.usesRecordingGraph) _scheduleRecordingGraphPoll();
       if (!unchanged) {
         _populateGraph(merged);
         _hasFittedBounds = false;
@@ -469,6 +502,10 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
   }
 
   Future<void> _buildGraphFromMemories() async {
+    if (KnowledgeGraphApi.usesRecordingGraph) {
+      await _loadGraph();
+      return;
+    }
     if (!mounted || _isLoading) return;
     setState(() => _isLoading = true);
     try {
@@ -506,6 +543,7 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
   }
 
   void _clearGraph() {
+    _recordingGraphPoll?.cancel();
     setState(() {
       simulation.nodes.clear();
       simulation.edges.clear();
@@ -565,6 +603,7 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
         initialPosition: isUser ? v.Vector3.zero() : _randomPos3D(),
         isFixed: isUser,
         memoryIds: graphMemoryIds(nodeData),
+        recordings: graphRecordingSources(nodeData),
       );
 
       if (isUser) node.position.setZero();
@@ -587,12 +626,12 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
     }
 
     final edgeKeys = <String>{};
-    void addUniqueEdge(String sourceId, String targetId, String label) {
+    void addUniqueEdge(String sourceId, String targetId, String label, List<RecordingGraphSource> recordings) {
       if (sourceId.isEmpty || targetId.isEmpty || sourceId == targetId) return;
       final key = '$sourceId->$targetId::$label';
       if (edgeKeys.contains(key)) return;
       edgeKeys.add(key);
-      simulation.addEdge(GraphEdge3D(sourceId: sourceId, targetId: targetId, label: label));
+      simulation.addEdge(GraphEdge3D(sourceId: sourceId, targetId: targetId, label: label, recordings: recordings));
     }
 
     for (final rawEdgeData in edges) {
@@ -604,7 +643,7 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
           remappedIds[(edgeData['target_id'] ?? '').toString()] ?? (edgeData['target_id'] ?? '').toString();
       final label = (edgeData['label'] ?? '').toString();
       if (!addedNodeIds.contains(sourceId) || !addedNodeIds.contains(targetId)) continue;
-      addUniqueEdge(sourceId, targetId, label);
+      addUniqueEdge(sourceId, targetId, label, graphRecordingSources(edgeData));
     }
 
     if (widget.constellation) {
@@ -853,7 +892,12 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
       final emptyState = OmiEmptyState(
         icon: Icons.hub_outlined,
         title: context.l10n.noKnowledgeGraphYet,
-        message: context.l10n.knowledgeGraphWillBuildAutomatically,
+        message: KnowledgeGraphApi.usesRecordingGraph
+            ? (_recordingGraphMessage.isNotEmpty
+                ? _recordingGraphMessage
+                : _wikiLabel('新录音转录后会自动构图。历史录音可在详情的「更多」中生成。',
+                    'New recordings are processed automatically. Build from earlier recordings in their Details menu.'))
+            : context.l10n.knowledgeGraphWillBuildAutomatically,
         action: widget.preview
             ? null
             : (_loadMoreButton ??
@@ -903,6 +947,11 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
             key: const PageStorageKey('memory_constellation'),
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
+              if (_recordingGraphMessage.isNotEmpty)
+                SliverPadding(
+                  padding: const EdgeInsets.all(OmiSpacing.md),
+                  sliver: SliverToBoxAdapter(child: Text(_recordingGraphMessage, style: HmType.caption)),
+                ),
               if (showGraph)
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.sm, OmiSpacing.md, 0),
@@ -991,8 +1040,11 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
                                     children: [
                                       Text(selected.label, style: HmType.cardTitle),
                                       Text(
-                                        _wikiLabel('${selected.memoryIds.length} 条记忆',
-                                            '${selected.memoryIds.length} memories'),
+                                        selected.recordings.isNotEmpty
+                                            ? _wikiLabel('${selected.recordings.length} 条来源录音',
+                                                '${selected.recordings.length} source recordings')
+                                            : _wikiLabel('${selected.memoryIds.length} 条记忆',
+                                                '${selected.memoryIds.length} memories'),
                                         style: HmType.caption,
                                       ),
                                       TextButton.icon(
@@ -1002,18 +1054,42 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
                                       ),
                                     ],
                                   ),
-                                  if (selected.memoryIds.isNotEmpty) ...[
+                                  if (selected.memoryIds.isNotEmpty || selected.recordings.isNotEmpty) ...[
                                     Divider(height: 1, thickness: .5, color: HmColors.divider),
                                     TextButton.icon(
                                       onPressed: () => routeToPage(
                                         context,
-                                        MemoryGraphSources(title: selected.label, ids: selected.memoryIds),
+                                        MemoryGraphSources(
+                                          title: selected.label,
+                                          ids: selected.memoryIds,
+                                          recordings: selected.recordings,
+                                        ),
                                       ),
                                       iconAlignment: IconAlignment.end,
                                       icon: const Icon(Icons.north_east_rounded, size: 14),
                                       label: Text(_wikiLabel('关联记忆与录音', 'Linked memories and recordings')),
                                     ),
                                   ],
+                                  for (final edge in simulation.edges.where((edge) =>
+                                      edge.recordings.isNotEmpty &&
+                                      (edge.sourceId == selected.id || edge.targetId == selected.id)))
+                                    TextButton.icon(
+                                      onPressed: () {
+                                        final from = simulation.nodeMap[edge.sourceId]?.label ?? '';
+                                        final to = simulation.nodeMap[edge.targetId]?.label ?? '';
+                                        routeToPage(
+                                          context,
+                                          MemoryGraphSources(
+                                            title: '$from · ${edge.label} · $to',
+                                            ids: const [],
+                                            recordings: edge.recordings,
+                                          ),
+                                        );
+                                      },
+                                      icon: const Icon(Icons.link_rounded, size: 14),
+                                      label: Text('${edge.label} · '
+                                          '${simulation.nodeMap[edge.sourceId == selected.id ? edge.targetId : edge.sourceId]?.label ?? ''}'),
+                                    ),
                                 ],
                               ),
                             ),
@@ -1111,7 +1187,10 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
                 bottom: OmiSpacing.sm,
                 child: _buildZoomControls(),
               ),
-            if (!widget.constellation && !widget.preview && selected != null && selected.memoryIds.isNotEmpty)
+            if (!widget.constellation &&
+                !widget.preview &&
+                selected != null &&
+                (selected.memoryIds.isNotEmpty || selected.recordings.isNotEmpty))
               PositionedDirectional(
                 start: OmiSpacing.md,
                 end: OmiSpacing.md,
@@ -1121,7 +1200,8 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
                     label: selected.label,
                     onPressed: () => routeToPage(
                       context,
-                      MemoryGraphSources(title: selected.label, ids: selected.memoryIds),
+                      MemoryGraphSources(
+                          title: selected.label, ids: selected.memoryIds, recordings: selected.recordings),
                     ),
                   ),
                 ),

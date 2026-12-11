@@ -12,6 +12,7 @@ import 'package:pull_down_button/pull_down_button.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:omi/backend/http/api/conversations.dart';
+import 'package:omi/backend/http/api/knowledge_graph_api.dart';
 import 'package:omi/backend/http/api/messages.dart' show ChatPageContext;
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/conversation.dart';
@@ -55,6 +56,7 @@ import 'widgets/capture_recordings.dart';
 import 'widgets/conversation_activity_strip.dart';
 import 'widgets/conversation_detail_header.dart';
 import 'widgets/conversation_detail_tabs.dart';
+import 'widgets/conversation_graph_status.dart';
 import 'widgets/detail_search_bar.dart';
 import 'widgets/summary_tab.dart';
 import 'widgets/recording_state.dart';
@@ -1041,6 +1043,15 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
           onTap:
               provider.loadingReprocessConversation ? null : () => _handleMenuSelection(context, 'reprocess', provider),
         ),
+        if (KnowledgeGraphApi.usesRecordingGraph &&
+            conversation.status == ConversationStatus.completed &&
+            !conversation.isLocked &&
+            conversation.transcriptSegments.any((segment) => segment.text.trim().isNotEmpty))
+          PullDownMenuItem(
+            title: Localizations.localeOf(context).languageCode == 'zh' ? '本条录音图谱' : 'Recording graph',
+            iconWidget: const Icon(Icons.hub_outlined, size: 18),
+            onTap: () => showConversationGraphStatus(context, conversation.id),
+          ),
       ],
     ];
     final organizeGroup = <PullDownMenuEntry>[
@@ -1273,6 +1284,50 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     return ListenableBuilder(listenable: health, builder: (context, _) => _buildDetail(context));
   }
 
+  Widget _recordingHeartStatus(
+    BuildContext context,
+    Es100HealthController health,
+    Map<DateTime, DateTime> windows,
+  ) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final days = windows.keys;
+    final busy = days.any((day) => switch (health.errorFor(day)) {
+          PlatformException(code: 'es100_busy') => true,
+          _ => false,
+        });
+    final failed = days.any((day) =>
+        health.errorFor(day) != null ||
+        (health.recordFor(day)?.data.errors.containsKey(Es100HealthMetric.heart) ?? false));
+    final reading = windows.entries
+        .any((entry) => health.loadingFor(entry.key) || health.needsDay(entry.key, through: entry.value));
+    final String message;
+    if (days.isEmpty) {
+      message = zh ? '这段录音超出手环健康历史的读取范围。' : 'This recording is outside the band’s health history.';
+    } else if (!health.connected) {
+      message = zh ? '连接手环后可读取这段录音的心率。' : 'Connect the band to read heart rate for this recording.';
+    } else if (reading) {
+      message = zh ? '正在读取录音时段的心率…' : 'Reading heart rate for this recording…';
+    } else if (busy) {
+      message = zh ? '手环忙，录音结束后会重试读取。' : 'The band is busy. The app will retry when recording stops.';
+    } else if (failed) {
+      message = zh ? '心率同步失败。' : 'Could not sync heart rate.';
+    } else {
+      message = zh ? '手环未返回这段录音时段的心率采样。' : 'The band returned no heart-rate samples for this recording.';
+    }
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: OmiSpacing.sm,
+      children: [
+        Text(message, style: HmType.caption),
+        if (days.isNotEmpty && health.connected && !reading)
+          TextButton(
+            onPressed: () => Future.wait(days.map(health.refreshDay)),
+            child: Text(context.l10n.tryAgain),
+          ),
+      ],
+    );
+  }
+
   Widget _buildDetail(BuildContext context) {
     // Empty shell on first build (before initState's setCachedConversation
     // post-frame); after init, an unresolved conversation pops the route.
@@ -1295,19 +1350,23 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
         conversation.photos.isNotEmpty ||
         conversation.externalIntegration != null;
     final health = _recordingHealth;
-    if (health != null && !conversation.isLocked) {
-      final window = Es100HealthController.recordingWindow(conversation);
-      final start = window?.start ?? conversation.occurredAt.toLocal();
-      final end = window?.end;
-      final nextDay = DateTime(start.year, start.month, start.day + 1);
-      final lastDay = end != null && !DateUtils.isSameDay(start, end) ? end : null;
-      final startThrough = lastDay == null ? end : nextDay;
-      if (health.needsDay(start, through: startThrough) ||
-          (lastDay != null && health.needsDay(lastDay, through: end))) {
+    final window = conversation.isLocked ? null : Es100HealthController.recordingWindow(conversation);
+    final readWindows = <DateTime, DateTime>{};
+    if (health != null && window != null) {
+      final today = DateUtils.dateOnly(DateTime.now());
+      final earliest = DateTime(today.year, today.month, today.day - 7);
+      var date = DateUtils.dateOnly(window.start);
+      if (date.isBefore(earliest)) date = earliest;
+      for (; date.isBefore(window.end) && !date.isAfter(today); date = DateTime(date.year, date.month, date.day + 1)) {
+        final midnight = DateTime(date.year, date.month, date.day + 1);
+        readWindows[date] = midnight.isBefore(window.end) ? midnight : window.end;
+      }
+      if (readWindows.entries.any((entry) => health.needsDay(entry.key, through: entry.value))) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
-          health.ensureDay(start, through: startThrough);
-          if (lastDay != null) health.ensureDay(lastDay, through: end);
+          for (final entry in readWindows.entries) {
+            health.ensureDay(entry.key, through: entry.value);
+          }
         });
       }
     }
@@ -1337,6 +1396,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
         if (index == _transcriptTabIndex) _showTranscriptContent();
       },
       segmented: ios,
+      showTranscript: !ios,
     );
     final recordingState = ios && health != null
         ? RecordingState(
@@ -1508,6 +1568,9 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
                                     selectedTab: selectedTab,
                                     conversation: conversation,
                                     heart: heart,
+                                    heartStatus: health == null || heart.isNotEmpty || window == null
+                                        ? null
+                                        : _recordingHeartStatus(context, health, readWindows),
                                     playbackController: _playbackController,
                                     onAudioInteraction: onAudioInteraction,
                                     onSeekFunctionReady: seekReady,

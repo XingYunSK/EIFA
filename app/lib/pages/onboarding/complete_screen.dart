@@ -7,12 +7,15 @@ import 'package:omi/pages/capture/connect.dart';
 import 'package:omi/pages/shop/omi_shop.dart';
 import 'package:omi/branding/app_brand.dart';
 import 'package:omi/providers/onboarding_provider.dart';
+import 'package:omi/services/es100/bridge.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/analytics/registry/events.g.dart';
 import 'package:omi/utils/analytics/registry/typed_events.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
 import 'first_capture_layout.dart';
+
+enum _PairingResult { standard, es100 }
 
 /// The last onboarding step puts the device first: pair an Omi (the one main action), get one if
 /// the reader has none (the store, in-app), or skip and go straight to Home without waiting.
@@ -52,8 +55,17 @@ class _OnboardingCompleteScreenState extends State<OnboardingCompleteScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _emit(const OnboardingFirstCaptureShown());
+      if (!mounted) return;
+      _emit(const OnboardingFirstCaptureShown());
+      if (widget.pairDevice == null) _resumeCompletedEs100Pairing();
     });
+  }
+
+  Future<void> _resumeCompletedEs100Pairing() async {
+    final owner = SharedPreferencesUtil().uid;
+    if (!await hasSavedEs100Pairing(owner) || !mounted || _routing || owner != SharedPreferencesUtil().uid) return;
+    _choose(OnboardingFirstCaptureChoiceSelectedChoice.omi);
+    _complete();
   }
 
   void _choose(OnboardingFirstCaptureChoiceSelectedChoice choice) {
@@ -88,13 +100,19 @@ class _OnboardingCompleteScreenState extends State<OnboardingCompleteScreen> {
     if (widget.pairDevice != null) {
       paired = await widget.pairDevice!(context);
     } else {
-      final connected = await Navigator.of(context).push<bool>(omiPageRoute(
+      final connected = await Navigator.of(context).push<_PairingResult>(omiPageRoute(
         builder: (routeContext) => ConnectDevicePage(
-          onConnected: () => Navigator.of(routeContext).pop(true),
+          onConnected: () => Navigator.of(routeContext).pop(_PairingResult.standard),
+          onEs100Connected: () => Navigator.of(routeContext).pop(_PairingResult.es100),
         ),
       ));
       if (!mounted) return;
-      paired = connected == true &&
+      if (connected == _PairingResult.es100) {
+        setState(() => _routing = false);
+        _complete();
+        return;
+      }
+      paired = connected == _PairingResult.standard &&
           context.read<OnboardingProvider>().isConnected &&
           context.read<OnboardingProvider>().deviceType == DeviceType.omi;
     }

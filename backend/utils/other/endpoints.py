@@ -10,6 +10,7 @@ from starlette.websockets import WebSocket
 from firebase_admin import auth
 from firebase_admin.auth import CertificateFetchError, ExpiredIdTokenError, InvalidIdTokenError, RevokedIdTokenError
 import logging
+from utils.hollamuse_identity import check_session
 
 from config.rollout_cohorts import load_rollout_cohorts
 import redis as redis_pkg
@@ -117,7 +118,7 @@ def get_user(uid: str) -> Any:
     return auth.get_user(uid)  # type: ignore[reportUnknownVariableType,reportUnknownMemberType]  # firebase_admin auth untyped
 
 
-def verify_token(token: str) -> str:
+def verify_token(token: str, *, websocket: WebSocket | None = None) -> str:
     """
     Verify a Firebase token or ADMIN_KEY and return the uid.
 
@@ -154,7 +155,7 @@ def verify_token(token: str) -> str:
     # Verify Firebase token
     try:
         decoded_token = cast(Any, auth.verify_id_token(token))  # type: ignore[reportUnknownMemberType]  # firebase_admin auth untyped
-        return decoded_token['uid']
+        uid = decoded_token['uid']
     except InvalidIdTokenError:
         # Only honored when no real Firebase credential is configured — every
         # legitimate LOCAL_DEVELOPMENT=true path (hermetic e2e harness, the
@@ -171,9 +172,15 @@ def verify_token(token: str) -> str:
             or os.getenv('FIREBASE_AUTH_CREDENTIALS_PATH')
             or os.getenv('OMI_CUSTOMER_DATA_PROJECT')
         )
-        if os.getenv('LOCAL_DEVELOPMENT') == 'true' and no_real_credential:
+        if os.getenv('LOCAL_DEVELOPMENT') == 'true' and no_real_credential and not os.getenv('HOLLAMUSE_AUTH_ORIGIN'):
             return '123'
         raise
+    if uid.startswith('hm_'):
+        session_id = decoded_token.get('hm_sid')
+        check_session(uid, session_id)
+        if websocket is not None:
+            websocket.state.hollamuse_session = (uid, session_id)
+    return uid
 
 
 def get_current_user_uid_for_deletion_status(
@@ -348,7 +355,7 @@ def get_current_user_uid_no_byok_validation(
     return uid
 
 
-def _verify_ws_auth(authorization: str) -> str:
+def _verify_ws_auth(authorization: str, websocket: WebSocket | None = None) -> str:
     """Common WebSocket auth — verifies token, returns uid.
 
     Raises WebSocketException instead of HTTPException(401) so the ASGI server
@@ -363,7 +370,7 @@ def _verify_ws_auth(authorization: str) -> str:
 
     try:
         token = authorization.split(' ')[1]
-        uid = verify_token(token)
+        uid = verify_token(token, websocket=websocket)
         return uid
     except (InvalidIdTokenError, CertificateFetchError) as e:
         close_code, reason = _get_ws_auth_close(e)
@@ -371,6 +378,8 @@ def _verify_ws_auth(authorization: str) -> str:
         raise WebSocketException(code=close_code, reason=reason)
     except WebSocketException:
         raise
+    except HTTPException as e:
+        raise WebSocketException(code=1013, reason="Account service unavailable; retry later") from e
     except Exception as e:
         logger.error(f"WebSocket auth error: {e}")
         raise WebSocketException(code=1008, reason="Auth error")
@@ -445,7 +454,7 @@ async def get_current_user_uid_ws_listen(
         from utils.product_telemetry import bind_websocket_telemetry_context
 
         bind_websocket_telemetry_context(websocket.headers)
-    uid = await run_critical_ws(_verify_ws_auth, authorization)
+    uid = await run_critical_ws(_verify_ws_auth, authorization, websocket)
     await run_blocking(db_executor, enforce_account_deletion_ws_access, uid)
     if cutover_enforcement_enabled() and websocket is not None:  # pyright: ignore[reportUnnecessaryComparison]
         await run_blocking(
@@ -476,7 +485,7 @@ def get_current_user_uid_ws(
 
     Use for WebSocket endpoints that need retry-storm protection.
     """
-    uid = _verify_ws_auth(authorization)
+    uid = _verify_ws_auth(authorization, websocket)
     enforce_account_deletion_ws_access(uid)
     if cutover_enforcement_enabled() and websocket is not None:  # pyright: ignore[reportUnnecessaryComparison]
         enforce_account_cutover_ws_access(
@@ -498,7 +507,7 @@ def get_current_user_uid_ws(
     return uid
 
 
-def _verify_user_uid_from_ws_message(message: Dict[str, Any]) -> str:
+def _verify_user_uid_from_ws_message(message: Dict[str, Any], websocket: WebSocket | None = None) -> str:
     """
     Get user uid from WebSocket first-message auth.
 
@@ -532,7 +541,7 @@ def _verify_user_uid_from_ws_message(message: Dict[str, Any]) -> str:
     if not token:
         raise ValueError("Missing token")
 
-    uid = verify_token(token)
+    uid = verify_token(token, websocket=websocket)
     return uid
 
 
@@ -546,7 +555,7 @@ async def get_current_user_uid_from_ws_message(
     Pass ``websocket`` so account-cutover enforcement can fence product surfaces
     such as ``/v4/web/listen`` the same way header-auth listen does.
     """
-    uid = await run_critical_ws(_verify_user_uid_from_ws_message, message)
+    uid = await run_critical_ws(_verify_user_uid_from_ws_message, message, websocket)
     await run_blocking(db_executor, enforce_account_deletion_ws_access, uid)
     if cutover_enforcement_enabled() and websocket is not None:
         await run_blocking(

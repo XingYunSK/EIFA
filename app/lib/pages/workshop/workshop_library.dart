@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons, CupertinoSlidingSegmentedControl;
+import 'package:flutter/cupertino.dart' show CupertinoSlidingSegmentedControl;
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -251,10 +251,11 @@ class _WorkshopSettingsPageState extends State<WorkshopSettingsPage> {
           ),
           HmPrimaryButton(label: context.l10n.save, onPressed: _saving ? null : _save),
         ],
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.pop(context, true),
-          child: Text(label('解除连接', 'Disconnect')),
-        ),
+        if (!widget.api.usesMainSession)
+          TextButton(
+            onPressed: _saving ? null : () => Navigator.pop(context, true),
+            child: Text(label('解除连接', 'Disconnect')),
+          ),
       ],
     );
   }
@@ -304,65 +305,115 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
 
   Future<void> _edit([WorkshopJson? item]) async {
     if (_saving) return;
-    final title = TextEditingController(text: item?['title'] as String?);
-    final account = TextEditingController(text: item?['account_name'] as String?);
-    var platform = item?['platform'] as String? ?? 'xiaohongshu';
+    final originalTitle = item?['title'] as String? ?? '';
+    final originalAccount = item?['account_name'] as String? ?? '';
+    final originalPlatform = item?['platform'] as String? ?? 'xiaohongshu';
+    final originalDate = workshopScheduleDate(item ?? const {}) ?? DateTime(_day.year, _day.month, _day.day, 9);
+    var title = originalTitle;
+    var account = originalAccount;
+    var platform = originalPlatform;
+    var date = originalDate;
+    final form = GlobalKey<FormState>();
     final platforms = {'xiaohongshu', 'wechat', 'weibo', 'douyin', 'bilibili', 'general', platform};
-    final edit = await showOmiSheet<({String title, String account, String platform})>(
+    final edit = await showOmiEditSheet<({String title, String account, String platform, DateTime date})>(
       context: context,
-      title: context.l10n.edit,
       builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) => SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: OmiSpacing.md),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                    controller: title, decoration: InputDecoration(labelText: workshopLabel(context, '标题', 'Title'))),
-                TextField(
-                  controller: account,
-                  decoration: InputDecoration(labelText: workshopLabel(context, '发布账号', 'Publishing account')),
-                ),
-                DropdownButton<String>(
-                  value: platform,
-                  items: [for (final id in platforms) DropdownMenuItem(value: id, child: Text(workshopPlatform(id)))],
-                  onChanged: (next) {
-                    if (next != null) setSheetState(() => platform = next);
-                  },
-                ),
-                const SizedBox(height: OmiSpacing.md),
-                OmiButton(
-                  label: context.l10n.save,
-                  expand: true,
-                  onPressed: () {
-                    if (title.text.trim().isEmpty || (item == null && account.text.trim().isEmpty)) return;
-                    Navigator.pop(
-                      sheetContext,
-                      (title: title.text.trim(), account: account.text.trim(), platform: platform),
-                    );
-                  },
-                ),
-              ],
+        builder: (context, setSheetState) {
+          InputDecoration field(String label) => InputDecoration(
+                labelText: label,
+                filled: true,
+                fillColor: HmColors.track,
+                border: const OutlineInputBorder(borderRadius: OmiRadius.mdAll, borderSide: BorderSide.none),
+              );
+          String? requiredField(String? value) =>
+              value == null || value.trim().isEmpty ? workshopLabel(context, '请填写此项', 'Required') : null;
+          final formats = OmiDateFormat.of(context);
+          return OmiEditSheet(
+            title: item == null ? workshopLabel(context, '新增排期', 'New schedule') : context.l10n.edit,
+            isDirty: title != originalTitle ||
+                account != originalAccount ||
+                platform != originalPlatform ||
+                date != originalDate,
+            child: Form(
+              key: form,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextFormField(
+                    initialValue: originalTitle,
+                    decoration: field(workshopLabel(context, '标题', 'Title')),
+                    onChanged: (value) => setSheetState(() => title = value),
+                    validator: requiredField,
+                  ),
+                  const SizedBox(height: OmiSpacing.sm),
+                  TextFormField(
+                    initialValue: originalAccount,
+                    decoration: field(workshopLabel(context, '发布账号', 'Publishing account')),
+                    onChanged: (value) => setSheetState(() => account = value),
+                    validator: item == null ? requiredField : null,
+                  ),
+                  const SizedBox(height: OmiSpacing.sm),
+                  Text(workshopLabel(context, '发布平台', 'Platform'), style: HmType.unit),
+                  Wrap(
+                    spacing: OmiSpacing.xs,
+                    children: [
+                      for (final id in platforms)
+                        OmiFilterChip(
+                          label: workshopPlatform(id),
+                          selected: platform == id,
+                          selectedFill: HmColors.primaryFill,
+                          selectedInk: HmColors.primaryInk,
+                          idleFill: HmColors.track,
+                          idleInk: HmColors.textSecondary,
+                          borderRadius: OmiRadius.mdAll,
+                          onSelected: () => setSheetState(() => platform = id),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: OmiSpacing.xs),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.calendar_today_outlined),
+                    title: Text(workshopLabel(context, '发布时间', 'Publication time')),
+                    subtitle: Text('${formats.date(date)} · ${formats.time(date)}'),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () async {
+                      FocusScope.of(context).unfocus();
+                      final next = await pickWorkshopDateTime(context, initial: date);
+                      if (context.mounted && next != null) setSheetState(() => date = next);
+                    },
+                  ),
+                  const SizedBox(height: OmiSpacing.sm),
+                  SizedBox(
+                    width: double.infinity,
+                    child: HmPrimaryButton(
+                      label: item == null ? workshopLabel(context, '加入日历', 'Add to calendar') : context.l10n.save,
+                      onPressed: () {
+                        if (form.currentState?.validate() != true) return;
+                        Navigator.pop(sheetContext,
+                            (title: title.trim(), account: account.trim(), platform: platform, date: date));
+                      },
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
-    title.dispose();
-    account.dispose();
     if (edit == null || !mounted) return;
-    final date = await pickWorkshopDateTime(context, initial: item == null ? _day : workshopScheduleDate(item));
-    if (date == null || !mounted) return;
     await _write(
       () => widget.api.saveContent(
         id: item?['id'] as String?,
         title: edit.title,
         account: edit.account,
         platform: edit.platform,
-        date: date,
+        date: edit.date,
+        assignSchedule: item != null && workshopScheduleDate(item) == null && item['status'] != 'published',
       ),
-      showDate: date,
+      showDate: edit.date,
     );
   }
 
@@ -490,7 +541,7 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
                       children: [
                         statusText,
                         const SizedBox(width: OmiSpacing.sm),
-                        const Icon(CupertinoIcons.chevron_right, size: 14, color: HmColors.textTertiary),
+                        const Icon(Icons.chevron_right_rounded, size: 16, color: HmColors.textTertiary),
                       ],
                     ),
                   ),
@@ -533,10 +584,15 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
     final periodTitle = _view == _ScheduleView.week
         ? '${dates.formatShortMonthDay(week)} – ${dates.formatShortMonthDay(weekEnd)}'
         : dates.formatMonthYear(_day);
+    final items = _items ?? const <WorkshopJson>[];
+    final unscheduled = <WorkshopJson>[];
     final entries = <_ScheduleEntry>[
-      for (final item in _items ?? const <WorkshopJson>[])
+      for (final item in items)
         if (workshopScheduleDate(item) case final date?) (item: item, date: date),
     ]..sort((a, b) => a.date.compareTo(b.date));
+    for (final item in items) {
+      if (workshopScheduleDate(item) == null) unscheduled.add(item);
+    }
     final byDay = <DateTime, List<_ScheduleEntry>>{};
     final monthCounts = <Object?, int>{};
     for (final entry in entries) {
@@ -555,19 +611,23 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
     final periodControls = Row(children: [
       IconButton(
         onPressed: () => _move(-1),
-        icon: const Icon(CupertinoIcons.chevron_left, size: 16),
+        icon: const Icon(Icons.chevron_left_rounded, size: 20),
         color: HmColors.recordingLink,
         tooltip: dates.previousPageTooltip,
       ),
-      Flexible(child: Text(periodTitle, style: HmType.cardTitle.copyWith(fontFeatures: HmType.recordingDigits))),
+      Expanded(
+        child: Text(periodTitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: HmType.cardTitle.copyWith(fontFeatures: HmType.recordingDigits)),
+      ),
       IconButton(
         onPressed: () => _move(1),
-        icon: const Icon(CupertinoIcons.chevron_right, size: 16),
+        icon: const Icon(Icons.chevron_right_rounded, size: 20),
         color: HmColors.recordingLink,
         tooltip: dates.nextPageTooltip,
       ),
       if (_view != _ScheduleView.list) ...[
-        const Spacer(),
         _scheduleSwitch<_ScheduleView>(
           value: _view,
           labels: {_ScheduleView.week: label('周', 'Week'), _ScheduleView.month: label('月', 'Month')},
@@ -590,8 +650,7 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
               Wrap(spacing: OmiSpacing.sm, children: [
                 _scheduleStat(label('已发', 'Published'), monthCounts['published'] ?? 0, HmColors.methodologyInk),
                 _scheduleStat(label('排期', 'Scheduled'), monthCounts['scheduled'] ?? 0, HmColors.recordingLink),
-                _scheduleStat(label('待定', 'Pending'), (monthCounts['draft'] ?? 0) + (monthCounts['reviewing'] ?? 0),
-                    HmColors.recordingPeak),
+                _scheduleStat(label('未排期', 'Unscheduled'), unscheduled.length, HmColors.recordingPeak),
               ]),
             FilledButton.icon(
               onPressed: _saving ? null : _edit,
@@ -608,7 +667,7 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
             _scheduleSwitch<bool>(
               value: _view == _ScheduleView.list,
               labels: {false: label('日历', 'Calendar'), true: label('清单', 'List')},
-              icons: const {false: CupertinoIcons.calendar, true: CupertinoIcons.list_bullet},
+              icons: const {false: Icons.calendar_today_outlined, true: Icons.format_list_bulleted_rounded},
               onChanged: (list) => setState(() => _view = list ? _ScheduleView.list : _calendarView),
             ),
           ],
@@ -644,9 +703,31 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
         if (_error case final error?) WorkshopError(error: error, onRetry: _load),
         if (_items == null && _error == null) const LinearProgressIndicator(),
         if (_items != null && groups.isEmpty)
-          Text(label('暂无排期', 'No scheduled content'), style: HmType.secondary)
+          _scheduleEmpty(
+            label('当前日期范围内暂无排期', 'No schedules in this date range'),
+            otherDate: entries.isEmpty
+                ? null
+                : entries.firstWhere((entry) => !entry.date.isBefore(today), orElse: () => entries.last).date,
+          )
         else if (_items != null)
           for (final group in groups) _scheduleGroup(group, today),
+        if (unscheduled.isNotEmpty) ...[
+          HmSectionTitle(label('未排期', 'Unscheduled')),
+          HmCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (final item in unscheduled)
+                  ListTile(
+                    title: Text(item['title'] as String, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    subtitle: Text(workshopPlatform(item['platform'] as String)),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: _saving ? null : () => _edit(item),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -657,10 +738,22 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(OmiSpacing.xxs, OmiSpacing.xs, OmiSpacing.xxs, OmiSpacing.xs),
-        child: Semantics(header: true, child: Text(title, style: HmType.unit.copyWith(fontWeight: FontWeight.w600))),
+        child: Row(
+          children: [
+            Expanded(
+              child:
+                  Semantics(header: true, child: Text(title, style: HmType.unit.copyWith(fontWeight: FontWeight.w600))),
+            ),
+            if (_daySelected && group.key != today)
+              TextButton(
+                onPressed: () => setState(() => _day = today),
+                child: Text(context.l10n.today, style: HmType.unit.copyWith(color: HmColors.recordingPeak)),
+              ),
+          ],
+        ),
       ),
       if (group.value.isEmpty)
-        Text(workshopLabel(context, '暂无排期', 'No scheduled content'), style: HmType.secondary)
+        _scheduleEmpty(workshopLabel(context, '当日暂无排期', 'No schedules for this day'))
       else
         HmCard(
           padding: EdgeInsets.zero,
@@ -673,6 +766,34 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
         ),
     ]);
   }
+
+  Widget _scheduleEmpty(String message, {DateTime? otherDate}) => HmCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(message, style: HmType.secondary, textAlign: TextAlign.center),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: OmiSpacing.xs,
+              children: [
+                TextButton.icon(
+                  onPressed: _saving ? null : _edit,
+                  icon: const Icon(Icons.add_rounded, size: 16),
+                  label: Text(workshopLabel(context, '新建排期', 'New schedule')),
+                ),
+                if (otherDate != null)
+                  TextButton(
+                    onPressed: () => setState(() {
+                      _day = DateUtils.dateOnly(otherDate);
+                      _daySelected = false;
+                    }),
+                    child: Text(workshopLabel(context, '查看有排期的日期', 'View scheduled dates')),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      );
 
   Widget _scheduleSwitch<T extends Object>({
     required T value,
@@ -1034,7 +1155,7 @@ class _WorkshopSkillsPageState extends State<WorkshopSkillsPage> {
                   ExcludeSemantics(
                     child: Padding(
                       padding: const EdgeInsets.only(top: OmiSpacing.xxs),
-                      child: Icon(expanded ? CupertinoIcons.chevron_up : CupertinoIcons.chevron_down,
+                      child: Icon(expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
                           color: HmColors.textTertiary, size: 12),
                     ),
                   ),
@@ -1552,7 +1673,7 @@ class _WorkshopTrendsPageState extends State<WorkshopTrendsPage> {
                     ExcludeSemantics(
                       child: Padding(
                         padding: const EdgeInsets.only(top: OmiSpacing.xxs),
-                        child: Icon(expanded ? CupertinoIcons.chevron_up : CupertinoIcons.chevron_down,
+                        child: Icon(expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
                             color: HmColors.textTertiary, size: 12),
                       ),
                     ),

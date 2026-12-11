@@ -42,6 +42,7 @@ class FoundDevices extends StatefulWidget {
     this.showStatus = true,
     this.es100Devices = const {},
     this.onEs100Selected,
+    this.onEs100Connected,
   });
 
   /// Draws the "Searching for devices" / "N devices found" line. Off once a scan has ended with
@@ -49,6 +50,7 @@ class FoundDevices extends StatefulWidget {
   final bool showStatus;
   final Map<String, String> es100Devices;
   final Future<void> Function()? onEs100Selected;
+  final VoidCallback? onEs100Connected;
 
   /// Scans again; offered on an offline saved device's "Try Again".
   final Future<void> Function()? onRescan;
@@ -68,9 +70,27 @@ class _FoundDevicesState extends State<FoundDevices> {
       _es100Error = null;
     });
     try {
+      final owner = SharedPreferencesUtil().uid;
+      String? replaceDevelopmentBindingForOwner;
+      if (await hasEs100DevelopmentBinding(id, owner)) {
+        if (!mounted) return;
+        final confirmed = await showOmiConfirm(
+          context,
+          title: '将 ES100 关联到当前账号？',
+          message: '这台手环在本机仍关联旧开发账号。确认后，手环里尚未导入的录音可能同步到当前账号，已经存入手机的待传录音仍归原账号。',
+          confirmLabel: '关联到当前账号',
+        );
+        if (!mounted) return;
+        if (!confirmed) {
+          setState(() => _es100ConnectingId = null);
+          return;
+        }
+        replaceDevelopmentBindingForOwner = owner;
+      }
+      if (!mounted) return;
       await widget.onEs100Selected?.call();
       if (!mounted) return;
-      await pairEs100(id);
+      await pairEs100(id, replaceDevelopmentBindingForOwner: replaceDevelopmentBindingForOwner);
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -81,7 +101,7 @@ class _FoundDevicesState extends State<FoundDevices> {
     }
     if (!mounted) return;
     setState(() => _es100ConnectingId = null);
-    widget.goNext();
+    (widget.onEs100Connected ?? widget.goNext)();
   }
 
   @override

@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 from google.cloud import firestore
 
+from database import conversation_graph
 from database._client import run_transactional
 from utils.conversations.recorded_time import SPAN_FIELDS, span_fields, write_span
 
@@ -31,11 +32,13 @@ def create_if_absent(uid, payload, *, firestore_client):
             return False, False
         data = dict(payload)
         adopt_membership(transaction, root, data)
+        graph_write = conversation_graph.prepare_processing_write(transaction, ref, data, {})
         changed = False
         if data.get('processing_deferred'):
             changed = processing_backlog.stage_transition(
                 transaction, uid, data['id'], {}, data, firestore_client=firestore_client
             )
+        conversation_graph.stage_processing_write(transaction, graph_write)
         transaction.create(ref, data)
         return True, changed
 

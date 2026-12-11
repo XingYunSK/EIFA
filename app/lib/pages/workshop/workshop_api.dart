@@ -6,12 +6,14 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/io_client.dart';
 import 'package:intl/intl.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/http/api/conversations.dart';
 import 'package:omi/branding/app_brand.dart';
 import 'package:omi/env/env.dart';
+import 'package:omi/services/hollamuse_session.dart';
+import 'package:omi/services/auth_service.dart';
+import 'package:omi/services/auth/auth_token_result.dart';
 import 'package:omi/env/environment_profile.dart';
 
 typedef WorkshopJson = Map<String, dynamic>;
@@ -57,8 +59,6 @@ class WorkshopApi {
 
   final String owner;
   static final origin = Uri.parse(const String.fromEnvironment('HOLLAMUSE_ORIGIN', defaultValue: AppBrand.website));
-  static const _localCertificatePem = String.fromEnvironment('HOLLAMUSE_LOCAL_CA_PEM');
-  static const _localCertificateDer = String.fromEnvironment('HOLLAMUSE_LOCAL_CA_DER');
   static const _localWebOrigin = String.fromEnvironment('HOLLAMUSE_LOCAL_WEB_ORIGIN');
   static const _storage = FlutterSecureStorage(iOptions: IOSOptions(accessibility: KeychainAccessibility.unlocked));
   static const _notes = '/api/remmy/daily-notes';
@@ -71,27 +71,23 @@ class WorkshopApi {
 
   String get _storageKey => 'hollamuse.workshop.${origin.authority}.$owner';
   bool get _current => !_closed && owner.isNotEmpty && SharedPreferencesUtil().uid == owner;
-  Future<bool> hasCredentials() async => _current && await _storage.containsKey(key: _storageKey);
+  bool get usesMainSession => Platform.isIOS && owner.startsWith('hm_');
+
+  Future<bool> hasCredentials() async {
+    if (!_current) return false;
+    if (usesMainSession) {
+      final session = await HollaMuseSession.instance.saved();
+      return session != null && 'hm_${session['account_id']}' == owner;
+    }
+    return _storage.containsKey(key: _storageKey);
+  }
 
   static Uri? get localWebOrigin =>
       Env.profile == AppEnvironmentProfile.localDev && _localWebOrigin.isNotEmpty ? Uri.parse(_localWebOrigin) : null;
 
-  static http.Client _createClient() {
-    if (_localCertificatePem.isEmpty || Env.profile != AppEnvironmentProfile.localDev) return http.Client();
-
-    final context = SecurityContext(withTrustedRoots: false);
-    try {
-      context.setTrustedCertificatesBytes(base64Decode(_localCertificatePem));
-    } on TlsException {
-      if (_localCertificateDer.isEmpty) rethrow;
-      // Dart's native Apple trust implementation accepts a single DER certificate.
-      context.setTrustedCertificatesBytes(base64Decode(_localCertificateDer));
-    }
-    return IOClient(HttpClient(context: context));
-  }
-
-  static String businessDate() => DateFormat('yyyy-MM-dd', 'en') // omi-ux-allow: date-pattern -- HollaMuse business-date API format
-      .format(
+  static String businessDate() =>
+      DateFormat('yyyy-MM-dd', 'en') // omi-ux-allow: date-pattern -- HollaMuse business-date API format
+          .format(
         DateTime.now().toUtc().add(const Duration(hours: 8)),
       );
 
@@ -118,6 +114,7 @@ class WorkshopApi {
   }
 
   Future<void> disconnect() async {
+    if (usesMainSession) throw const WorkshopFailure(409, '请在个人设置中退出当前账号');
     final token = await _storage.read(key: _storageKey);
     if (token != null) await _send('POST', '$_link/revoke', body: {'refresh_token': token});
     await _storage.delete(key: _storageKey);
@@ -155,7 +152,7 @@ class WorkshopApi {
     request.followRedirects = false;
     request.headers['Accept'] = 'application/json';
     if (access != null) request.headers['Authorization'] = 'Bearer $access';
-    final client = _client ??= _createClient();
+    final client = _client ??= HollaMuseSession.createClient();
     final response = await client.send(request).then(http.Response.fromStream).timeout(const Duration(seconds: 35));
     if (!_current) throw const WorkshopFailure(401);
     final code = response.statusCode;
@@ -175,6 +172,31 @@ class WorkshopApi {
     WorkshopJson? body,
     Map<String, String>? form,
   }) async {
+    if (usesMainSession) {
+      Future<WorkshopJson> send(String access) async {
+        if (!_current) throw const WorkshopFailure(401);
+        accountId = owner.substring(3);
+        return (await _send(method, path, query: query, body: body, form: form, access: access)) as WorkshopJson;
+      }
+
+      try {
+        final session = HollaMuseSession.instance;
+        final access = await session.token(owner);
+        try {
+          return await send(access);
+        } on WorkshopFailure catch (error) {
+          if (error.status != 401) rethrow;
+          return await send(await session.token(owner, rejected: access));
+        }
+      } on HollaMuseError catch (error) {
+        if (_current && (error.status == 401 || error.status == 403)) {
+          await AuthService.instance.expireSession(
+            const AuthSessionExpiredEvent(reason: AuthSessionExpirationReason.terminalTokenFailure),
+          );
+        }
+        throw WorkshopFailure(error.status, error.message);
+      }
+    }
     if (_accessToken == null) await _refresh();
     final usedToken = _accessToken;
     Future<Object?> send() => _send(method, path, query: query, body: body, form: form, access: _accessToken);
@@ -215,12 +237,17 @@ class WorkshopApi {
     required String date,
     String? skillId,
   }) async {
-    if (accountId == null) await _refresh();
-    final proof = await issueWorkshopClip(conversationId, segmentIds, accountId!);
+    final targetAccount = usesMainSession ? owner.substring(3) : await _legacyAccountId();
+    final proof = await issueWorkshopClip(conversationId, segmentIds, targetAccount);
     return _request('POST', '$_notes/days/$date/recording-clip', body: {
       'proof': proof,
       if (skillId != null) 'skill_id': skillId,
     });
+  }
+
+  Future<String> _legacyAccountId() async {
+    if (accountId == null) await _refresh();
+    return accountId!;
   }
 
   ({WorkshopJson topic, WorkshopJson draft})? recordingDraft(
@@ -275,7 +302,8 @@ class WorkshopApi {
         'POST',
         '$_notes/drafts/${Uri.encodeComponent(id)}/schedule',
         query: {
-          'scheduled_at': DateFormat('yyyy-MM-dd HH:mm:ss', 'en').format(scheduledAt), // omi-ux-allow: date-pattern -- HollaMuse API wire format
+          'scheduled_at': DateFormat('yyyy-MM-dd HH:mm:ss', 'en')
+              .format(scheduledAt), // omi-ux-allow: date-pattern -- HollaMuse API wire format
         },
       );
 
@@ -298,7 +326,8 @@ class WorkshopApi {
   }
 
   Future<int> countScheduledContents() async {
-    final month = DateFormat('yyyy-MM', 'en').format(DateTime.now()); // omi-ux-allow: date-pattern -- HollaMuse calendar month query
+    final month = DateFormat('yyyy-MM', 'en')
+        .format(DateTime.now()); // omi-ux-allow: date-pattern -- HollaMuse calendar month query
     final response = await _request('GET', '/api/contents/schedule-count', query: {'month': month});
     return response['total'] as int;
   }
@@ -309,6 +338,7 @@ class WorkshopApi {
     required String platform,
     String? account,
     required DateTime date,
+    bool assignSchedule = false,
   }) =>
       _request(id == null ? 'POST' : 'PUT', id == null ? '/api/contents/' : '/api/contents/${Uri.encodeComponent(id)}',
           form: {
@@ -316,6 +346,7 @@ class WorkshopApi {
             'platform': platform,
             if (id == null || account != null) 'account_name': account ?? '',
             'scheduled_at': _scheduleTimestamp(date),
+            if (assignSchedule) 'status': 'scheduled',
           });
 
   Future<WorkshopJson> rescheduleContent(String id, DateTime date) =>

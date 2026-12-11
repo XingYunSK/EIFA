@@ -9,9 +9,10 @@ import 'package:omi/utils/l10n_extensions.dart';
 /// placeholder the app adds the moment the person ends a conversation is replaced by the server's
 /// row, then by the finished conversation.
 class ProcessingConversationRow extends StatelessWidget {
-  const ProcessingConversationRow({super.key, required this.conversation});
+  const ProcessingConversationRow({super.key, required this.conversation, this.onTimeline = false});
 
   final ServerConversation conversation;
+  final bool onTimeline;
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +21,7 @@ class ProcessingConversationRow extends StatelessWidget {
     final started = conversation.startedAt ?? conversation.createdAt;
     final time = MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(started.toLocal()));
     return Padding(
-      padding: const EdgeInsets.only(top: 8, left: 16, right: 16),
+      padding: onTimeline ? const EdgeInsets.only(top: 8) : const EdgeInsets.only(top: 8, left: 16, right: 16),
       child: Semantics(
         label: '${title.isEmpty ? l10n.wrappedProcessingDefault : title}, $time',
         excludeSemantics: true,
@@ -49,7 +50,7 @@ class ProcessingConversationRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 3),
-                    Text(time, style: OmiType.subhead.copyWith(color: OmiColors.textTertiary)),
+                    if (!onTimeline) Text(time, style: OmiType.subhead.copyWith(color: OmiColors.textTertiary)),
                   ],
                 ),
               ),

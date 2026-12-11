@@ -40,8 +40,9 @@ class RecordingState extends StatelessWidget {
     final days = [start, if (crossesMidnight) end];
     final stress = health.samplesDuring(conversation, Es100HealthMetric.stress);
     final mood = health.samplesDuring(conversation, Es100HealthMetric.mood);
-    final mean = heart.isEmpty ? null : (heart.fold(0, (total, point) => total + point.value) / heart.length).round();
-    final peak = heart.isEmpty ? null : heart.reduce((a, b) => b.value > a.value ? b : a);
+    if (heart.isEmpty || stress.isEmpty || mood.isEmpty) return const SizedBox.shrink();
+    final mean = (heart.fold(0, (total, point) => total + point.value) / heart.length).round();
+    final peak = heart.reduce((a, b) => b.value > a.value ? b : a);
     final chinese = Localizations.localeOf(context).languageCode == 'zh';
     final hasWindow = end != null && end.isAfter(start);
     DateTime? through(DateTime date) => crossesMidnight && date == start ? nextDay : end;
@@ -54,39 +55,17 @@ class RecordingState extends StatelessWidget {
           (errors?.containsKey(Es100HealthMetric.stress) ?? false) ||
           (errors?.containsKey(Es100HealthMetric.mood) ?? false);
     }).toList();
-    final peakOffset = peak == null ? null : peak.timestamp - origin.millisecondsSinceEpoch / 1000;
+    final peakOffset = peak.timestamp - origin.millisecondsSinceEpoch / 1000;
     final quoted = conversation.structured.isHighlight
         ? selectRecordingHighlight(conversation, preferredOffset: peakOffset)?.segment
         : null;
-    final peakInQuote = quoted != null && peakOffset != null && quoted.start <= peakOffset && peakOffset < quoted.end;
-    final previous = peak == null
-        ? null
-        : heart.where((point) => point.timestamp == peak.timestamp - Duration.secondsPerMinute).firstOrNull;
-    final following = peak == null
-        ? null
-        : heart.where((point) => point.timestamp == peak.timestamp + Duration.secondsPerMinute).firstOrNull;
-    if (health.device == null && peak == null && quoted == null) return const SizedBox.shrink();
-    final hasReadings = peak != null || stress.isNotEmpty || mood.isNotEmpty;
-    final hasSnapshots = days.every((date) {
-      final cutoff = through(date);
-      final record = health.recordFor(date);
-      return record != null && (cutoff == null || !record.readAt.isBefore(cutoff));
-    });
-    final String emptyMessage;
-    if (!hasWindow) {
-      emptyMessage =
-          chinese ? '录音起止时间不完整，无法匹配健康采样' : 'Recording times are incomplete, so health samples cannot be matched.';
-    } else if (!hasSnapshots) {
-      emptyMessage = health.connected
-          ? (chinese ? '尚未读取这段录音的健康数据' : 'Health data for this recording has yet to be read.')
-          : (chinese ? '手环未连接，无法读取这段录音的健康数据' : 'Connect the band to read health data for this recording.');
-    } else {
-      emptyMessage = chinese ? '这段录音的时间范围内没有健康采样' : 'There are no health samples within this recording’s time range.';
-    }
+    final peakInQuote = quoted != null && quoted.start <= peakOffset && peakOffset < quoted.end;
+    final previous = heart.where((point) => point.timestamp == peak.timestamp - Duration.secondsPerMinute).firstOrNull;
+    final following = heart.where((point) => point.timestamp == peak.timestamp + Duration.secondsPerMinute).firstOrNull;
     final metrics = [
-      (chinese ? '心率 均／峰' : 'Heart rate avg/peak', peak == null ? '—' : '$mean/${peak.value}', HmColors.text),
-      (context.l10n.es100Stress, stress.isEmpty ? '—' : '${stress.last.value}', HmColors.text),
-      (context.l10n.es100Mood, mood.isEmpty ? '—' : es100MoodLabel(context, mood.last.value), HmColors.methodologyInk),
+      (chinese ? '心率 均／峰' : 'Heart rate avg/peak', '$mean/${peak.value}', HmColors.text),
+      (context.l10n.es100Stress, '${stress.last.value}', HmColors.text),
+      (context.l10n.es100Mood, es100MoodLabel(context, mood.last.value), HmColors.methodologyInk),
     ];
     return Padding(
       padding: const EdgeInsets.only(bottom: OmiSpacing.md),
@@ -138,54 +117,47 @@ class RecordingState extends StatelessWidget {
                   ),
               ],
             ),
-            if (hasReadings)
-              Padding(
-                padding: const EdgeInsets.only(top: OmiSpacing.sm),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final (index, (label, value, color)) in metrics.indexed)
-                      Expanded(
-                        child: Container(
-                          decoration: index == 0
-                              ? null
-                              : BoxDecoration(
-                                  border: BorderDirectional(start: BorderSide(color: HmColors.divider)),
-                                ),
-                          padding:
-                              EdgeInsetsDirectional.only(start: index == 0 ? 0 : OmiSpacing.sm, end: OmiSpacing.xs),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(label, style: HmType.caption),
-                              const SizedBox(height: OmiSpacing.xxs),
-                              Text(value,
-                                  style: HmType.cardTitle.copyWith(color: color, fontFeatures: HmType.recordingDigits)),
-                            ],
-                          ),
+            Padding(
+              padding: const EdgeInsets.only(top: OmiSpacing.sm),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final (index, (label, value, color)) in metrics.indexed)
+                    Expanded(
+                      child: Container(
+                        decoration: index == 0
+                            ? null
+                            : BoxDecoration(
+                                border: BorderDirectional(start: BorderSide(color: HmColors.divider)),
+                              ),
+                        padding: EdgeInsetsDirectional.only(start: index == 0 ? 0 : OmiSpacing.sm, end: OmiSpacing.xs),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(label, style: HmType.caption),
+                            const SizedBox(height: OmiSpacing.xxs),
+                            Text(value,
+                                style: HmType.cardTitle.copyWith(color: color, fontFeatures: HmType.recordingDigits)),
+                          ],
                         ),
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
+            ),
             if (loading)
               const LinearProgressIndicator()
             else if (failedDays.isNotEmpty)
               OmiErrorState(
                 message: context.l10n.failedTryAgain,
                 onRetry: () => Future.wait(failedDays.map(health.refreshDay)),
-              )
-            else if (health.device != null && !hasReadings)
-              Padding(
-                padding: const EdgeInsets.only(top: OmiSpacing.sm),
-                child: Text(emptyMessage, style: HmType.caption),
               ),
             if (quoted != null) ...[
               Divider(color: HmColors.divider, height: OmiSpacing.lg),
               Text(
                 [
                   '${OmiDateFormat.of(context).time(origin.toLocal().add(Duration(milliseconds: (quoted.start * 1000).round())))} · “${quoted.text.trim()}”',
-                  if (peakInQuote && peak != null && previous != null && previous.value < peak.value)
+                  if (peakInQuote && previous != null && previous.value < peak.value)
                     chinese
                         ? '心率由上一分钟的 ${previous.value} 升至 ${peak.value} BPM'
                             '${following == null ? '。' : '，下一分钟为 ${following.value} BPM。'}'

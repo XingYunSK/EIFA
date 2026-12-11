@@ -1,12 +1,19 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:omi/flavors.dart';
+import 'package:omi/branding/app_brand.dart';
 
 import 'environment_profile.dart';
 
 abstract class Env {
   static const productionApiBaseUrl = 'https://api.omi.me/';
   static const _apiBaseUrlFromDefine = String.fromEnvironment('OMI_API_BASE_URL');
+  static const hollamuseOrigin = String.fromEnvironment('HOLLAMUSE_ORIGIN', defaultValue: AppBrand.website);
+  static bool get usesHollaMuseGateway =>
+      defaultTargetPlatform == TargetPlatform.iOS &&
+      !kIsWeb &&
+      !const bool.fromEnvironment('OMI_PHYSICAL_QUALIFICATION');
+  static String get hollamuseApiBaseUrl => Uri.parse(hollamuseOrigin).resolve('/omi/').toString();
   static const firebaseAuthEmulatorHost = String.fromEnvironment(
     'OMI_FIREBASE_AUTH_EMULATOR_HOST',
     defaultValue: '127.0.0.1',
@@ -127,10 +134,12 @@ abstract class Env {
 
   // static String? get apiBaseUrl => 'https://omi-backend.ngrok.app/';
   static String? get apiBaseUrl {
+    if (usesHollaMuseGateway) return hollamuseApiBaseUrl;
     return _apiBaseUrlOverride ?? configuredApiBaseUrl;
   }
 
   static String get configuredApiBaseUrl {
+    if (usesHollaMuseGateway) return hollamuseApiBaseUrl;
     if (_apiBaseUrlFromDefine.isNotEmpty) return _apiBaseUrlFromDefine;
     final configuredApiBaseUrl = _instance.apiBaseUrl;
     if (configuredApiBaseUrl != null && configuredApiBaseUrl.isNotEmpty) {
@@ -150,6 +159,7 @@ abstract class Env {
   static String get authApiBaseUrl => authApiBaseUrlForProfile(profile, servingApiBaseUrl: apiBaseUrl);
 
   static String authApiBaseUrlForProfile(AppEnvironmentProfile configuredProfile, {String? servingApiBaseUrl}) {
+    if (usesHollaMuseGateway) return hollamuseApiBaseUrl;
     if (configuredProfile == AppEnvironmentProfile.mobileBeta) {
       return productionApiBaseUrl;
     }
@@ -187,6 +197,26 @@ abstract class Env {
     final effectiveProfile = configuredProfile ?? (productionFamily ? AppEnvironmentProfile.production : profile);
     final normalized = (configuredApiBaseUrl ?? apiBaseUrl ?? '').trim().replaceFirst(RegExp(r'/+$'), '');
     final expected = effectiveProfile.defaultApiBaseUrl.replaceFirst(RegExp(r'/+$'), '');
+    if (effectiveProfile == AppEnvironmentProfile.localProd && releaseBuild) {
+      throw StateError('Profile local_prod is only available in debug builds.');
+    }
+    if (usesHollaMuseGateway) {
+      final origin = Uri.tryParse(hollamuseOrigin);
+      if (origin == null ||
+          origin.scheme != 'https' ||
+          origin.host.isEmpty ||
+          origin.userInfo.isNotEmpty ||
+          origin.hasQuery ||
+          origin.hasFragment ||
+          (origin.path.isNotEmpty && origin.path != '/') ||
+          normalized != origin.resolve('/omi').toString()) {
+        throw StateError('HollaMuse requires a configured HTTPS gateway.');
+      }
+      if (effectiveProfile == AppEnvironmentProfile.localDev && !_isLocalDevelopmentApi(normalized)) {
+        throw StateError('HollaMuse local_dev requires a private-network gateway.');
+      }
+      return;
+    }
 
     if (effectiveProfile == AppEnvironmentProfile.localDev) {
       if (!_isLocalDevelopmentApi(normalized)) {
@@ -199,9 +229,6 @@ abstract class Env {
     }
 
     if (effectiveProfile == AppEnvironmentProfile.localProd) {
-      if (releaseBuild) {
-        throw StateError('Profile local_prod is only available in debug builds.');
-      }
       final uri = Uri.tryParse(normalized);
       if (uri == null || uri.host.isEmpty || (uri.scheme != 'http' && uri.scheme != 'https')) {
         throw StateError('Profile local_prod requires a valid http(s) API endpoint.');

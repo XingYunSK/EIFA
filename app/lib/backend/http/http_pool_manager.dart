@@ -1,3 +1,4 @@
+import 'package:omi/services/hollamuse_session.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -80,7 +81,7 @@ class HttpPoolManager {
 
   IOClient _newClient() => IOClient(
         _zone.run(
-          () => HttpClient()
+          () => HttpClient(context: HollaMuseSession.securityContext())
             ..maxConnectionsPerHost = 15
             ..idleTimeout = const Duration(seconds: 15)
             ..connectionTimeout = _connectionTimeout,

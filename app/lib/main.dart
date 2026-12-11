@@ -238,13 +238,14 @@ Future<void> _reportBootCrash(
   }
 }
 
+bool _environmentInitialized = false;
+
 Future _init() async {
   // Env. A rejected configuration cannot be fixed by retrying; the failure screen says so.
   try {
-    if (F.env == Environment.prod) {
-      Env.init(ProdEnv());
-    } else {
-      Env.init(DevEnv());
+    if (!_environmentInitialized) {
+      Env.init(F.env == Environment.prod ? ProdEnv() : DevEnv());
+      _environmentInitialized = true;
     }
     Env.validateProfilePairing();
     validateApplicationStartupRouting();
@@ -354,9 +355,12 @@ Future _init() async {
 
   bool isAuth = await PhysicalQualification.startupStage(
     'resolve_auth',
-    () => resolveStartupAuth(() => AuthService.instance.getIdToken()),
+    () => resolveStartupAuth(() => PhysicalQualification.enabled
+        ? AuthService.instance.getIdToken()
+        : AuthService.instance.restoreHollaMuseIdentity()),
   );
   if (isAuth) {
+    AuthService.instance.acceptRestoredHollaMuseIdentity();
     OnboardingSyncRuntime.wake();
     final firebaseUser = FirebaseAuth.instance.currentUser;
     PlatformManager.instance.analytics.identify(

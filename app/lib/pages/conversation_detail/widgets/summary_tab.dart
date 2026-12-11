@@ -255,7 +255,15 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
                         ),
                     ],
                     if (visibleActions.isEmpty && extra.isEmpty)
-                      Text(zh ? '这条记录暂无行动项' : 'No action items for this recording', style: HmType.caption),
+                      Padding(
+                        padding: const EdgeInsets.only(top: OmiSpacing.xs),
+                        child: Text(
+                          zh
+                              ? '行动项来自录音摘要和独立行动提取。当前没有识别到可执行事项，也可以手动添加。'
+                              : 'Action items come from the summary and the separate action extractor. None were found in this recording; you can add one manually.',
+                          style: HmType.caption,
+                        ),
+                      ),
                   ],
                 );
               },

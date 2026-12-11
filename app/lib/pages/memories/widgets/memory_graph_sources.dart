@@ -12,23 +12,130 @@ import 'package:omi/utils/other/temp.dart';
 
 List<String> graphMemoryIds(Map node) => (node['memory_ids'] as List?)?.whereType<String>().toSet().toList() ?? [];
 
+typedef RecordingGraphSource = ({String conversationId, List<String> segmentIds});
+
+List<RecordingGraphSource> graphRecordingSources(Map row) => [
+      for (final source in (row['conversation_sources'] as List? ?? const []).whereType<Map>())
+        (
+          conversationId: source['conversation_id'] as String,
+          segmentIds: (source['segment_ids'] as List).cast<String>(),
+        )
+    ];
+
 class MemoryGraphSources extends StatelessWidget {
-  const MemoryGraphSources({super.key, required this.title, required this.ids});
+  const MemoryGraphSources({super.key, required this.title, required this.ids, this.recordings = const []});
 
   final String title;
   final List<String> ids;
+  final List<RecordingGraphSource> recordings;
 
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(leading: const OmiBackButton(), title: Text(title)),
         body: HmBackground(
-          child: ListView.builder(
+          child: ListView(
             padding: const EdgeInsets.all(OmiSpacing.md),
-            itemCount: ids.length,
-            itemBuilder: (context, index) => MemoryGraphSourceCard(key: ValueKey(ids[index]), id: ids[index]),
+            children: [
+              for (final source in recordings)
+                RecordingGraphSourceCard(key: ValueKey(source.conversationId), source: source),
+              for (final id in ids) MemoryGraphSourceCard(key: ValueKey(id), id: id),
+            ],
           ),
         ),
       );
+}
+
+Future<void> _openGraphRecording(BuildContext context, String id, String? segmentId) async {
+  try {
+    final result = await getConversationByIdResult(id);
+    if (!context.mounted) return;
+    final item = result.item;
+    if (!result.ok || item == null || item.isLocked) {
+      OmiFeedback.error(context, context.l10n.failedTryAgain);
+      return;
+    }
+    final segment = item.transcriptSegments.where((line) => line.id == segmentId && line.end > line.start).firstOrNull;
+    if (segmentId != null && segment == null) {
+      OmiFeedback.error(context, context.l10n.failedTryAgain);
+      return;
+    }
+    await routeToPage(
+      context,
+      ConversationDetailPage(
+        conversation: item,
+        initialSeekStart: segment?.start,
+        initialSeekEnd: segment?.end,
+        stopAtInitialSeekEnd: segment != null,
+      ),
+    );
+  } catch (_) {
+    if (context.mounted) OmiFeedback.error(context, context.l10n.failedTryAgain);
+  }
+}
+
+class RecordingGraphSourceCard extends StatefulWidget {
+  const RecordingGraphSourceCard({super.key, required this.source});
+
+  final RecordingGraphSource source;
+
+  @override
+  State<RecordingGraphSourceCard> createState() => _RecordingGraphSourceCardState();
+}
+
+class _RecordingGraphSourceCardState extends State<RecordingGraphSourceCard> {
+  late var _recording = getConversationByIdResult(widget.source.conversationId);
+  bool _opening = false;
+
+  Future<void> _open(String? segment) async {
+    if (_opening) return;
+    setState(() => _opening = true);
+    await _openGraphRecording(context, widget.source.conversationId, segment);
+    if (mounted) setState(() => _opening = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: OmiSpacing.sm),
+      child: HmCard(
+        child: FutureBuilder(
+          future: _recording,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) return const LinearProgressIndicator();
+            final recording = snapshot.data?.item;
+            if (recording == null || snapshot.data?.ok != true || recording.isLocked) {
+              return TextButton(
+                onPressed: () => setState(() => _recording = getConversationByIdResult(widget.source.conversationId)),
+                child: Text(context.l10n.failedTryAgain),
+              );
+            }
+            final segments = recording.transcriptSegments.where((row) => widget.source.segmentIds.contains(row.id));
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextButton.icon(
+                  onPressed: _opening ? null : () => _open(null),
+                  icon: const Icon(Icons.graphic_eq_rounded),
+                  label: Text(recording.structured.title),
+                ),
+                for (final row in segments)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(row.text, style: HmType.secondary),
+                    trailing: IconButton(
+                      tooltip: zh ? '听原声' : 'Play excerpt',
+                      onPressed: _opening ? null : () => _open(row.id),
+                      icon: const Icon(Icons.play_circle_outline_rounded),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
 }
 
 class MemoryGraphSourceCard extends StatefulWidget {
@@ -48,26 +155,7 @@ class _SourceCardState extends State<MemoryGraphSourceCard> {
     if (_opening) return;
     setState(() => _opening = true);
     try {
-      final result = await getConversationByIdResult(id);
-      if (!mounted) return;
-      final item = result.item;
-      if (!result.ok || item == null || item.isLocked) {
-        OmiFeedback.error(context, context.l10n.failedTryAgain);
-        return;
-      }
-      final segment =
-          item.transcriptSegments.where((line) => line.id == segmentId && line.end > line.start).firstOrNull;
-      await routeToPage(
-        context,
-        ConversationDetailPage(
-          conversation: item,
-          initialSeekStart: segment?.start,
-          initialSeekEnd: segment?.end,
-          stopAtInitialSeekEnd: segment != null,
-        ),
-      );
-    } catch (_) {
-      if (mounted) OmiFeedback.error(context, context.l10n.failedTryAgain);
+      await _openGraphRecording(context, id, segmentId);
     } finally {
       if (mounted) setState(() => _opening = false);
     }

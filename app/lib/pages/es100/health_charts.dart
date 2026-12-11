@@ -192,6 +192,7 @@ class HmTrendPainter extends CustomPainter {
     this.drawBaseline = true,
     this.showPeakDot = false,
     this.fillArea = true,
+    this.lineGradient,
   });
 
   final List<Es100HealthSample> samples;
@@ -206,6 +207,7 @@ class HmTrendPainter extends CustomPainter {
   final bool drawBaseline;
   final bool showPeakDot;
   final bool fillArea;
+  final LinearGradient? lineGradient;
 
   late final _visible = samples.where((sample) => sample.timestamp >= start && sample.timestamp <= end).toList();
 
@@ -273,12 +275,16 @@ class HmTrendPainter extends CustomPainter {
           canvas.drawCircle(Offset(px, other), 2.5, brush);
         }
       case HmTrendStyle.line:
+        final bounds = Offset.zero & size;
+        final lineShader = lineGradient?.createShader(bounds);
+        final topColor = lineGradient?.colors.first ?? color;
         final shader = fillArea
             ? LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [color.withValues(alpha: .28), color.withValues(alpha: 0)],
-              ).createShader(Offset.zero & size)
+                colors: [topColor.withValues(alpha: .28), color.withValues(alpha: .12), color.withValues(alpha: 0)],
+                stops: const [0, .55, 1],
+              ).createShader(bounds)
             : null;
         void segment(List<Es100HealthSample> run) {
           final first = run.first;
@@ -301,6 +307,7 @@ class HmTrendPainter extends CustomPainter {
               line,
               Paint()
                 ..color = color
+                ..shader = lineShader
                 ..style = PaintingStyle.stroke
                 ..strokeWidth = 2
                 ..strokeJoin = StrokeJoin.round
@@ -387,6 +394,7 @@ class HmTrendPainter extends CustomPainter {
       oldDelegate.drawBaseline != drawBaseline ||
       oldDelegate.showPeakDot != showPeakDot ||
       oldDelegate.fillArea != fillArea ||
+      oldDelegate.lineGradient != lineGradient ||
       oldDelegate.style != style ||
       oldDelegate.markers != markers;
 }

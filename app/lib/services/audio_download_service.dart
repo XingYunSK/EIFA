@@ -143,10 +143,12 @@ class AudioDownloadService {
   }
 
   Future<File> _downloadFile(String url, String path, {void Function(double)? onProgress}) async {
-    final request = http.Request('GET', Uri.parse(url));
-    final response = await _client.send(request);
+    final uri = Uri.parse(url);
+    final response =
+        isHollaMusePlayback(uri) ? await openHollaMusePlayback(uri) : await _client.send(http.Request('GET', uri));
 
     if (response.statusCode != 200) {
+      await response.stream.drain<void>();
       throw Exception('Failed to download file: ${response.statusCode}');
     }
 

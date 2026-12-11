@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:omi/gen/assets.gen.dart';
+import 'package:omi/pages/onboarding/find_device/es100_discovery.dart';
 import 'package:omi/pages/onboarding/find_device/found_devices.dart';
 import 'package:omi/pages/shop/omi_shop.dart';
 import 'package:omi/providers/onboarding_provider.dart';
@@ -47,7 +48,7 @@ class ConnectOmiStep extends StatefulWidget {
   State<ConnectOmiStep> createState() => _ConnectOmiStepState();
 }
 
-class _ConnectOmiStepState extends State<ConnectOmiStep> with TickerProviderStateMixin {
+class _ConnectOmiStepState extends State<ConnectOmiStep> with TickerProviderStateMixin, Es100Discovery<ConnectOmiStep> {
   OnboardingProvider? _provider;
   bool _done = false;
 
@@ -136,6 +137,7 @@ class _ConnectOmiStepState extends State<ConnectOmiStep> with TickerProviderStat
       if (mounted) unawaited(BluetoothReadiness.instance.ensureReady(BluetoothUse.discovery));
     }
 
+    unawaited(scanEs100());
     await _provider?.scanDevices(onShowDialog: publishGuidance, onShowLocationDialog: publishGuidance);
   }
 
@@ -216,8 +218,8 @@ class _ConnectOmiStepState extends State<ConnectOmiStep> with TickerProviderStat
     return Consumer<OnboardingProvider>(
       builder: (context, provider, child) {
         final devices = provider.visibleDeviceList;
-        final found = provider.isConnected || devices.isNotEmpty;
-        final cantFind = !found && provider.enableInstructions;
+        final found = provider.isConnected || devices.isNotEmpty || es100Devices.isNotEmpty;
+        final cantFind = !found && !es100Scanning && provider.enableInstructions;
         final shown = devices.isNotEmpty ? devices.first : null;
         _feelProgress(found: found, connected: provider.isConnected);
 
@@ -336,6 +338,8 @@ class _ConnectOmiStepState extends State<ConnectOmiStep> with TickerProviderStat
                             goNext: _connected,
                             isFromOnboarding: true,
                             onRescan: _scanAgain,
+                            es100Devices: es100Devices,
+                            onEs100Selected: stopEs100Scan,
                             showStatus: false,
                           ),
                           if (cantFind) ...[

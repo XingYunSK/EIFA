@@ -7,6 +7,8 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 
 import 'package:omi/pages/onboarding/widgets/onboarding_card.dart';
+import 'package:omi/pages/onboarding/hollamuse_login.dart';
+import 'package:omi/env/env.dart';
 import 'package:omi/providers/auth_provider.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
@@ -23,6 +25,7 @@ class AuthComponent extends StatefulWidget {
 class _AuthComponentState extends State<AuthComponent> {
   @override
   Widget build(BuildContext context) {
+    if (Env.usesHollaMuseGateway) return HollaMuseLogin(onSignIn: widget.onSignIn);
     return Consumer<AuthenticationProvider>(
       builder: (context, provider, child) {
         return OnboardingStep(

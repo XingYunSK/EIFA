@@ -595,13 +595,20 @@ class _ConversationListItemState extends State<ConversationListItem> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: Text(conversationRowTitle(context, conversation), style: HmType.cardTitle)),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: OmiSpacing.sm),
-              child: Icon(
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: OmiSpacing.xs),
+                child: Text(conversationRowTitle(context, conversation),
+                    style: HmType.cardTitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+              ),
+            ),
+            OmiIconButton(
+              label: conversation.starred ? context.l10n.unstarConversation : context.l10n.starConversation,
+              onPressed: () => toggleConversationStarred(context, conversation),
+              icon: Icon(
                 conversation.starred ? Icons.star_rounded : Icons.star_outline_rounded,
                 color: conversation.starred ? HmColors.warning : HmColors.textTertiary,
-                semanticLabel: conversation.starred ? context.l10n.starred : null,
+                size: 18,
               ),
             ),
           ],
@@ -651,7 +658,7 @@ class _ConversationListItemState extends State<ConversationListItem> {
                         color: color,
                         start: heart.first.timestamp,
                         end: heart.last.timestamp,
-                        gapSeconds: Duration.secondsPerMinute,
+                        gapSeconds: heart.last.timestamp - heart.first.timestamp,
                         drawBaseline: false,
                       ),
                     ),

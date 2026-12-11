@@ -17,9 +17,11 @@ import uuid as _uuid
 from dataclasses import replace
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
+from urllib.parse import quote, unquote
 
+import httpx
 from fastapi import APIRouter, UploadFile, File, Depends, HTTPException, Query, Request, Response, Header
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
 from config.summary_guarantee import repair_enabled as summary_repair_enabled
@@ -485,6 +487,19 @@ def get_audio_signed_urls_endpoint(
     Returns:
         List of audio file info with signed_url (if cached) or status "pending"
     """
+    result = _get_owner_audio_urls(uid, conversation_id)
+    if uid.startswith('hm_'):
+        base = f'v1/sync/audio/{quote(conversation_id, safe="")}/playback'
+        for file in result['audio_files']:
+            if file.get('signed_url'):
+                file['signed_url'] = f'{base}?file_id={quote(file["id"], safe="")}'
+        artifact = result.get('conversation_audio')
+        if artifact and artifact.get('signed_url'):
+            artifact['signed_url'] = base
+    return result
+
+
+def _get_owner_audio_urls(uid: str, conversation_id: str):
     conversation = conversations_db.get_conversation(
         uid, conversation_id, read_site=FirestoreReadSite.SYNC_AUDIO_URLS_POLL
     )
@@ -496,6 +511,59 @@ def get_audio_signed_urls_endpoint(
     return sync_playback.get_audio_signed_urls(
         uid, conversation_id, conversation.get('audio_files', []), conversation=conversation
     )
+
+
+@router.get('/v1/sync/audio/{conversation_id}/playback', include_in_schema=False)
+def stream_owner_playback(
+    conversation_id: str,
+    request: Request,
+    file_id: str | None = None,
+    uid: str = Depends(auth.get_current_user_uid),
+):
+    result = _get_owner_audio_urls(uid, conversation_id)
+    artifact = (
+        result.get('conversation_audio') if file_id is None
+        else next((item for item in result['audio_files'] if item['id'] == file_id), None)
+    )
+    url = artifact.get('signed_url') if artifact else None
+    if not url:
+        raise HTTPException(404, 'Audio artifact not available')
+
+    local_root = local_storage_root_from_env()
+    if local_root is not None:
+        base = os.environ.get('OMI_LOCAL_STORAGE_BASE_URL', '').rstrip('/') + '/'
+        relative = url.removeprefix(base)
+        path = (local_root / unquote(relative)).resolve()
+        if relative == url or not path.is_relative_to(local_root.resolve()) or not path.is_file():
+            raise HTTPException(404, 'Audio artifact not available')
+        return FileResponse(path, media_type=artifact.get('content_type'), headers={'Cache-Control': 'private, no-store'})
+
+    headers = {'Range': request.headers['range']} if 'range' in request.headers else {}
+    client = httpx.Client(timeout=30, follow_redirects=False, trust_env=False)
+    try:
+        upstream = client.send(client.build_request('GET', url, headers=headers), stream=True)
+    except httpx.RequestError as error:
+        client.close()
+        raise HTTPException(502, 'Audio storage unavailable') from error
+    if upstream.status_code not in (200, 206, 416):
+        upstream.close()
+        client.close()
+        raise HTTPException(502, 'Audio storage unavailable')
+
+    def stream():
+        try:
+            yield from upstream.iter_raw()
+        finally:
+            upstream.close()
+            client.close()
+
+    response_headers = {
+        name: upstream.headers[name]
+        for name in ('content-length', 'content-range', 'accept-ranges', 'content-type')
+        if name in upstream.headers
+    }
+    response_headers['Cache-Control'] = 'private, no-store'
+    return StreamingResponse(stream(), status_code=upstream.status_code, headers=response_headers)
 
 
 # **********************************************

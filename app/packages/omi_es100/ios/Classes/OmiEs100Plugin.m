@@ -39,6 +39,7 @@
     dispatch_async(dispatch_get_main_queue(), ^{ [self.channel invokeMethod:name arguments:data]; });
 }
 - (void)uteBluetoothStatus:(UTEBluetoothStatus)status {
+    NSLog(@"[ES100] SDK Bluetooth status=%ld", (long)status);
     [self emit:@"bluetooth" data:@{@"status":@(status)}];
     if (status != UTEBluetoothStatusOpen) return;
     dispatch_async(dispatch_get_main_queue(), ^{
@@ -48,12 +49,16 @@
 }
 - (void)discover {
     UTEBluetoothMgr *ble = [UTEBluetoothMgr sharedInstance];
+    if (!ble.isOpenBluetooth || ble.isScanning) return;
+    NSLog(@"[ES100] Starting SDK discovery");
     [ble startScanDevices];
 }
 - (void)uteDiscoverDevices:(UTEModelDevice *)model {
-    if (!model.identifier.length || !model.mServicesUUID.count) return;
+    // The SDK already filters for ES100. Advertisement service UUIDs are optional.
+    if (!model.identifier.length) return;
     dispatch_async(dispatch_get_main_queue(), ^{
         if (self.scanRequested) {
+            NSLog(@"[ES100] SDK discovered a band, advertised services=%lu", (unsigned long)model.mServicesUUID.count);
             [self emit:@"discovered" data:@{@"id":model.identifier, @"name":model.name ?: @"", @"rssi":@(model.rssi)}];
         }
         if ([self.scanTarget isEqualToString:model.identifier]) [self connectDiscoveredDevice:model];
@@ -258,10 +263,10 @@ static void completeDeviceCommand(FlutterResult result, NSString *command, NSInt
     UTEBluetoothMgr *ble = [UTEBluetoothMgr sharedInstance];
     NSString *method = call.method;
     if (([method isEqualToString:@"scan"] || [method isEqualToString:@"connect"]) && !self.initialized) {
-        [ble initUTEMgr];
         ble.delegate = self;
         ble.filterName = @"ES100";
         self.initialized = YES;
+        [ble initUTEMgr];
     }
     if ([method isEqualToString:@"scan"]) {
         self.scanRequested = YES;
@@ -368,22 +373,42 @@ static void completeDeviceCommand(FlutterResult result, NSString *command, NSInt
             return;
         }
         if ([method isEqualToString:@"healthFrameCount"]) {
+            BOOL expanded = device.hasHealthExpansion;
             void (^completed)(NSInteger, NSInteger, NSDictionary *) = ^(NSInteger count, NSInteger code, NSDictionary *info) {
+                NSLog(@"[ES100] healthFrameCount rawCount=%ld expanded=%d code=%ld", (long)count, expanded, (long)code);
                 if (code == UTEDeviceErrorDataEmpty) {
                     completeDeviceCommand(result, method, UTEDeviceErrorNil, @0);
                 } else {
-                    completeDeviceCommand(result, method, code, @(count));
+                    // The expanded protocol reports a count. The legacy SDK documents an inclusive index.
+                    completeDeviceCommand(result, method, code, @(expanded ? count : count + 1));
                 }
             };
-            if (device.hasHealthExpansion) [manager getSampleFrameListNew:start endTime:end block:completed];
+            if (expanded) [manager getSampleFrameListNew:start endTime:end block:completed];
             else [manager getSampleFrameList:start endTime:end block:completed];
         } else if ([method isEqualToString:@"healthFrame"]) {
             NSInteger index = [call.arguments[@"index"] integerValue];
+            __block BOOL finished = NO;
+            void (^finish)(NSInteger, NSArray *) = ^(NSInteger code, NSArray *samples) {
+                if (finished) return;
+                finished = YES;
+                completeDeviceCommand(result, method, code, samples);
+            };
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 9 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+                if (finished) return;
+                NSLog(@"[ES100] healthFrame index=%ld timed out", (long)index);
+                finish(UTEDeviceErrorCmdTimeout, nil);
+            });
             [manager getSampleDetailData:start endTime:end index:index block:^(UTEModelMotionFrame *frame, NSInteger code, NSDictionary *info) {
+                if (code != UTEDeviceErrorNil) {
+                    dispatch_async(dispatch_get_main_queue(), ^{ finish(code, nil); });
+                    return;
+                }
+                // The SDK can deliver an empty completion before the requested frame arrives.
+                if (!frame || frame.index != index || frame.startTime <= 0) return;
                 NSMutableArray *samples = [NSMutableArray array];
                 for (UTEModelMotionFrameItem *item in frame.frameItemList) {
                     UTEModelMotionFrameItemContent *c = item.content;
-                    if (!c || frame.startTime <= 0 || item.offset < 0) continue;
+                    if (!c || item.offset < 0) continue;
                     NSInteger heart = c.dynamicHeartRate > 0 ? c.dynamicHeartRate : c.restingHeartRate;
                     if (heart <= 0) heart = c.heartRateAve;
                     if (heart <= 0 && c.isSupportHeartRateV3) heart = c.restingHeartRateV3;
@@ -392,7 +417,7 @@ static void completeDeviceCommand(FlutterResult result, NSString *command, NSInt
                         @"oxygen":@(c.bloodOxygen), @"systolic":@(c.systolicPressure), @"diastolic":@(c.diastolicPressure),
                         @"mood":@(c.mood), @"hrv":@(c.heartRateVariability), @"steps":@(c.step)}];
                 }
-                completeDeviceCommand(result, method, code, frame && frame.index == index ? samples : nil);
+                dispatch_async(dispatch_get_main_queue(), ^{ finish(code, samples); });
             }];
         } else if ([method isEqualToString:@"healthStress"]) {
             [manager downloadStressDataFileModel:start endTime:end filePath:nil block:^(CGFloat progress, BOOL success,
@@ -489,7 +514,7 @@ static void completeDeviceCommand(FlutterResult result, NSString *command, NSInt
                 });
                 return;
             }
-            complete(result, code, @(percent));
+            completeDeviceCommand(result, @"getBatteryInfo", code, @(percent));
         }];
     } else if ([method isEqualToString:@"range"]) {
         [self readRange:call.arguments record:record result:result];

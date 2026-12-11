@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:omi/app_globals.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/core/app_shell.dart';
+import 'package:omi/providers/capture_provider.dart';
 import 'package:omi/services/auth_service.dart';
+import 'package:omi/services/es100/bridge.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/auth/clear_user_state.dart';
 import 'package:omi/utils/l10n_extensions.dart';
@@ -31,6 +34,7 @@ const Set<String> kPreferencesKeptOnSignOut = {
   'omiButtonActionsEnabled',
   'companionAssociationPrompted',
   'autoSyncOfflineRecordings',
+  es100PairedDeviceKey,
   // Display and phone behaviour
   SharedPreferencesUtil.appearanceDefaultMigrationKey,
   SharedPreferencesUtil.appearanceModeKey,
@@ -49,7 +53,10 @@ const Set<String> kPreferencesKeptOnSignOut = {
 Future<void> clearPreferencesForSignOut() async {
   final prefs = await SharedPreferences.getInstance();
   final kept = <String, Object>{};
-  for (final key in kPreferencesKeptOnSignOut) {
+  for (final key in {
+    ...kPreferencesKeptOnSignOut,
+    ...prefs.getKeys().where((key) => key.startsWith(es100OwnerKeyPrefix))
+  }) {
     final value = prefs.get(key);
     if (value != null) kept[key] = value;
   }
@@ -70,6 +77,17 @@ Future<void> clearPreferencesForSignOut() async {
   }
 }
 
+Future<void> finishCaptureForSignOut(BuildContext context) async {
+  final capture = context.read<CaptureProvider>();
+  if (capture.isPhoneMicBatchRecording) {
+    await capture.finishPhoneBatchRecording(save: true);
+  } else if (capture.liveCaptureSource == 'phone') {
+    await capture.stopStreamRecording(reason: 'account_sign_out', resumeHandedOffPendant: false);
+  } else if (capture.liveCaptureSource != null) {
+    await capture.stopStreamDeviceRecording(cleanDevice: true);
+  }
+}
+
 /// Asks "Sign Out?" (destructive, confirmed every time) and, on confirm, signs out and returns to
 /// the auth screen. The message says what happens: sign in again; the paired device and app
 /// preferences stay on the phone.
@@ -85,7 +103,15 @@ Future<void> confirmAndSignOut(BuildContext context) async {
   // The caller's context (often the Settings sheet) may be gone after this; route through the
   // root navigator so we always land back on the auth screen.
   final rootCtx = globalNavigatorKey.currentContext;
-  if (rootCtx != null && rootCtx.mounted) clearAllUserState(rootCtx);
+  if (rootCtx != null && rootCtx.mounted) {
+    try {
+      await finishCaptureForSignOut(rootCtx);
+    } catch (_) {
+      if (rootCtx.mounted) OmiFeedback.error(rootCtx, rootCtx.l10n.failedTryAgain);
+      return;
+    }
+    if (rootCtx.mounted) clearAllUserState(rootCtx);
+  }
   await clearPreferencesForSignOut();
   await AuthService.instance.signOut();
   if (rootCtx != null && rootCtx.mounted) routeToPage(rootCtx, const AppShell(), replace: true);
