@@ -1,11 +1,15 @@
-import 'package:omi/env/physical_qualification.dart';
 import 'dart:async';
+import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
+import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:omi/env/env.dart';
 import 'package:omi/env/environment_profile.dart';
-import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
+import 'package:omi/env/physical_qualification.dart';
+import 'package:omi/services/hollamuse_session.dart';
 import 'package:omi/utils/logger.dart';
 
 class ConnectivityService {
@@ -40,6 +44,7 @@ class ConnectivityService {
     profile: Env.profile,
     apiBaseUrl: Env.apiBaseUrl!,
   );
+  late final SecurityContext? _securityContext = HollaMuseSession.securityContext();
   InternetConnection get internetConnection => _internetConnection;
   late final Connectivity _connectivity = Connectivity();
   StreamSubscription? _connectivitySubscription;
@@ -143,7 +148,11 @@ class ConnectivityService {
     }
     bool connected;
     try {
-      connected = await (_probeInternet?.call() ?? _internetConnection.hasInternetAccess);
+      connected = await (_probeInternet?.call() ??
+          probeConnectivityAccess(
+            _internetConnection,
+            securityContext: _securityContext,
+          ));
     } catch (error) {
       Logger.debug('Internet reachability probe failed: ${error.runtimeType}');
       connected = false;
@@ -180,6 +189,17 @@ InternetConnection createConnectivityChecker({
         apiBaseUrl: apiBaseUrl,
       ),
     );
+
+Future<bool> probeConnectivityAccess(
+  InternetConnection checker, {
+  SecurityContext? securityContext,
+}) {
+  if (securityContext == null) return checker.hasInternetAccess;
+  return http.runWithClient(
+    () => checker.hasInternetAccess,
+    () => IOClient(HttpClient(context: securityContext)),
+  );
+}
 
 List<InternetCheckOption> connectivityProbeOptions({
   required bool physicalQualification,

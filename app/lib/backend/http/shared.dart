@@ -917,7 +917,7 @@ Future<http.Response> makeMultipartApiCallUnpooled({
   String fileFieldName = 'files',
   String method = 'POST',
 }) async {
-  final client = HollaMuseSession.createClient();
+  final client = HollaMuseSession.createClient(target: Uri.tryParse(url));
   try {
     final bool requireAuthCheck = _isRequiredAuthCheck(url);
     Map<String, String> builtHeaders = await buildHeaders(

@@ -903,20 +903,35 @@ class AuthService {
 
   Future<String?> restoreHollaMuseIdentity() async {
     if (!Env.usesHollaMuseGateway) return getIdToken();
+    final session = HollaMuseSession.instance;
+    final saved = await session.saved();
+    if (saved == null) return null;
+    final expectedUid = 'hm_${saved['account_id']}';
     final current = FirebaseAuth.instance.currentUser;
-    final saved = await HollaMuseSession.instance.saved();
-    if (current == null || saved == null || current.uid != 'hm_${saved['account_id']}') return null;
-    try {
-      final session = HollaMuseSession.instance;
-      final token = await session.token(current.uid);
-      final firebaseToken = await current.getIdTokenResult();
-      final identity = await session.request('/api/auth/mobile/identity', bearer: token);
-      if ('hm_${identity['account_id']}' != current.uid || identity['session_id'] != firebaseToken.claims?['hm_sid']) {
-        return null;
+    if (current != null && current.uid == expectedUid) {
+      try {
+        final token = await session.token(current.uid);
+        final firebaseToken = await current.getIdTokenResult();
+        final identity = await session.request('/api/auth/mobile/identity', bearer: token);
+        if ('hm_${identity['account_id']}' == current.uid &&
+            identity['session_id'] == firebaseToken.claims?['hm_sid']) {
+          return firebaseToken.token;
+        }
+      } on HollaMuseError catch (error) {
+        if (error.status == 403) {
+          await session.forget();
+          return null;
+        }
+        if (error.status == 401) return null;
+      } catch (_) {
+        // Fall through to silent re-bridge below.
       }
-      return firebaseToken.token;
+    }
+    try {
+      final credential = await signInWithHollaMuse();
+      return await credential.user?.getIdToken();
     } on HollaMuseError catch (error) {
-      if (error.status == 403) await HollaMuseSession.instance.forget();
+      if (error.status == 403) await session.forget();
       return null;
     } catch (_) {
       return null;

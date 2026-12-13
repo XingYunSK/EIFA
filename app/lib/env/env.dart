@@ -13,7 +13,8 @@ abstract class Env {
       defaultTargetPlatform == TargetPlatform.iOS &&
       !kIsWeb &&
       !const bool.fromEnvironment('OMI_PHYSICAL_QUALIFICATION');
-  static String get hollamuseApiBaseUrl => Uri.parse(hollamuseOrigin).resolve('/omi/').toString();
+  static String get hollamuseApiBaseUrl =>
+      _apiBaseUrlFromDefine.isNotEmpty ? _apiBaseUrlFromDefine : Uri.parse(hollamuseOrigin).resolve('/omi/').toString();
   static const firebaseAuthEmulatorHost = String.fromEnvironment(
     'OMI_FIREBASE_AUTH_EMULATOR_HOST',
     defaultValue: '127.0.0.1',
@@ -202,6 +203,7 @@ abstract class Env {
     }
     if (usesHollaMuseGateway) {
       final origin = Uri.tryParse(hollamuseOrigin);
+      final apiUri = Uri.tryParse(normalized);
       if (origin == null ||
           origin.scheme != 'https' ||
           origin.host.isEmpty ||
@@ -209,7 +211,10 @@ abstract class Env {
           origin.hasQuery ||
           origin.hasFragment ||
           (origin.path.isNotEmpty && origin.path != '/') ||
-          normalized != origin.resolve('/omi').toString()) {
+          apiUri == null ||
+          apiUri.scheme != 'https' ||
+          apiUri.host.isEmpty ||
+          (_apiBaseUrlFromDefine.isEmpty && normalized != origin.resolve('/omi').toString())) {
         throw StateError('HollaMuse requires a configured HTTPS gateway.');
       }
       if (effectiveProfile == AppEnvironmentProfile.localDev && !_isLocalDevelopmentApi(normalized)) {

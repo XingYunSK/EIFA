@@ -133,4 +133,64 @@ void main() {
     expect(connected, isFalse);
     expect(seen, [Uri.parse('http://127.0.0.1:8000/v1/health')]);
   });
+
+  test('probeConnectivityAccess forwards custom SecurityContext to the HTTP probe client', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(server.close);
+    final seenPaths = <String>[];
+    server.listen((request) async {
+      seenPaths.add('${request.method} ${request.uri.path}');
+      request.response.statusCode = request.method == 'HEAD' && request.uri.path == '/omi/v1/health' ? 200 : 404;
+      await request.response.close();
+    });
+
+    final customContext = SecurityContext(withTrustedRoots: true);
+    final seenContexts = <SecurityContext?>[];
+    final checker = createConnectivityChecker(
+      physicalQualification: false,
+      profile: AppEnvironmentProfile.localDev,
+      apiBaseUrl: 'http://127.0.0.1:${server.port}/omi/',
+    );
+
+    final connected = await HttpOverrides.runWithHttpOverrides(
+      () => probeConnectivityAccess(checker, securityContext: customContext),
+      _RecordingHttpOverrides(seenContexts),
+    );
+
+    expect(connected, isTrue);
+    expect(seenPaths, ['HEAD /omi/v1/health']);
+    expect(seenContexts, isNotEmpty);
+    expect(seenContexts.every((ctx) => identical(ctx, customContext)), isTrue);
+  });
+
+  test('probeConnectivityAccess preserves ambient http client when no SecurityContext is set', () async {
+    final seen = <Uri>[];
+    final connected = await http.runWithClient(
+      () => probeConnectivityAccess(
+        createConnectivityChecker(
+          physicalQualification: false,
+          profile: AppEnvironmentProfile.localDev,
+          apiBaseUrl: 'http://127.0.0.1:8000/omi/',
+        ),
+      ),
+      () => MockClient((request) async {
+        seen.add(request.url);
+        return http.Response('', 200);
+      }),
+    );
+    expect(connected, isTrue);
+    expect(seen, [Uri.parse('http://127.0.0.1:8000/omi/v1/health')]);
+  });
+}
+
+class _RecordingHttpOverrides extends HttpOverrides {
+  _RecordingHttpOverrides(this.seenContexts);
+
+  final List<SecurityContext?> seenContexts;
+
+  @override
+  HttpClient createHttpClient(SecurityContext? context) {
+    seenContexts.add(context);
+    return super.createHttpClient(context);
+  }
 }

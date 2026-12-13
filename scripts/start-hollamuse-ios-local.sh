@@ -24,7 +24,8 @@ fi
 export OMI_DEV_BIND_HOST="$OMI_DEV_HOST"
 export OMI_LOCAL_API_BASE_URL="http://$OMI_DEV_HOST:$OMI_HARNESS_BACKEND_PORT/"
 gateway_origin="https://$OMI_DEV_HOST:15475"
-export HOLLAMUSE_AUTH_ORIGIN=http://127.0.0.1:9000
+export HOLLAMUSE_ORIGIN="${HOLLAMUSE_ORIGIN:-https://www.hollamuse.com}"
+export HOLLAMUSE_AUTH_ORIGIN="${HOLLAMUSE_AUTH_ORIGIN:-$HOLLAMUSE_ORIGIN}"
 export OMI_LOCAL_STORAGE_BASE_URL="$gateway_origin/omi/_local/storage"
 cd "$repo"
 
@@ -44,7 +45,7 @@ probe() {
 
 auth_url="http://$OMI_DEV_HOST:$OMI_HARNESS_AUTH_PORT/"
 if ! probe "$HOLLAMUSE_AUTH_ORIGIN/api/auth/policy"; then
-  echo "本地 HollaMuse 账号后端未在 9000 端口就绪。" >&2
+  echo "HollaMuse 账号后端 ($HOLLAMUSE_AUTH_ORIGIN) 未就绪。" >&2
   exit 1
 fi
 if ! probe "${OMI_LOCAL_API_BASE_URL}docs" || ! probe "$auth_url"; then
@@ -179,7 +180,7 @@ add_define "OMI_APP_PROFILE=local_dev"
 add_define "OMI_API_BASE_URL=$gateway_origin/omi/"
 add_define "OMI_FIREBASE_AUTH_EMULATOR_HOST=$OMI_DEV_HOST"
 add_define "OMI_FIREBASE_AUTH_EMULATOR_PORT=$OMI_HARNESS_AUTH_PORT"
-add_define "HOLLAMUSE_ORIGIN=$gateway_origin"
+add_define "HOLLAMUSE_ORIGIN=${HOLLAMUSE_ORIGIN:-https://www.hollamuse.com}"
 add_define "HOLLAMUSE_LOCAL_WEB_ORIGIN=http://localhost:3000"
 add_define "HOLLAMUSE_LOCAL_CA_PEM=$(base64 < "$tls_dir/root.pem" | tr -d '\n')"
 add_define "OMI_GIT_SHA=$(git rev-parse HEAD)"
