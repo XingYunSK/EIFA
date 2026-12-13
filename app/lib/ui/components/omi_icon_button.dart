@@ -34,6 +34,8 @@ class OmiIconButton extends StatelessWidget {
     this.isDestructive = false,
   })  : filled = false,
         fillColor = null,
+        border = null,
+        boxShadow = null,
         diameter = kOmiIconCircleDiameter;
 
   const OmiIconButton.filled({
@@ -43,6 +45,8 @@ class OmiIconButton extends StatelessWidget {
     required this.onPressed,
     this.color,
     this.fillColor,
+    this.border,
+    this.boxShadow,
     this.diameter = kOmiIconCircleDiameter,
     this.isDestructive = false,
   }) : filled = true;
@@ -68,6 +72,12 @@ class OmiIconButton extends StatelessWidget {
   /// Circle colour for [OmiIconButton.filled]. Defaults to [OmiColors.surface1].
   final Color? fillColor;
 
+  /// Optional border painted around the [OmiIconButton.filled] circle.
+  final BoxBorder? border;
+
+  /// Optional drop shadow painted behind the [OmiIconButton.filled] circle.
+  final List<BoxShadow>? boxShadow;
+
   /// Diameter of the painted circle. The touch target stays [kOmiMinTapTarget].
   final double diameter;
 
@@ -86,7 +96,12 @@ class OmiIconButton extends StatelessWidget {
         width: diameter,
         height: diameter,
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: fillColor ?? OmiColors.surface1, shape: BoxShape.circle),
+        decoration: BoxDecoration(
+          color: fillColor ?? OmiColors.surface1,
+          shape: BoxShape.circle,
+          border: border,
+          boxShadow: boxShadow,
+        ),
         child: glyph,
       );
     }

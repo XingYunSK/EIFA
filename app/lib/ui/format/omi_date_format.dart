@@ -67,6 +67,12 @@ class OmiDateFormat {
   /// A date standing alone: "Sep 23, 2026".
   String weekdayDate(DateTime value) => DateFormat.MMMEd(localeName).format(value);
 
+  /// Short month and day (plus the year when not the current one): "Dec 8" / "12月8日".
+  String monthDay(DateTime value) {
+    final today = _dayOnly(_clock());
+    return (value.year == today.year ? DateFormat.MMMd(localeName) : DateFormat.yMMMd(localeName)).format(value);
+  }
+
   String date(DateTime value) => DateFormat.yMMMd(localeName).format(value);
 
   /// An absolute moment: "Sep 23, 2026 10:43 AM" (locale order and separators).

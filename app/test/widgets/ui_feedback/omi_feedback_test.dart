@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omi/app_globals.dart';
+import 'package:omi/l10n/app_localizations.dart';
 import 'package:omi/ui/feedback/omi_clipboard.dart';
 import 'package:omi/ui/feedback/omi_feedback.dart';
+import 'package:omi/ui/omi_theme.dart';
+import 'package:omi/ui/omi_tokens.dart';
 import 'package:omi/utils/alerts/app_snackbar.dart';
 
 import 'harness.dart';
@@ -103,6 +107,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(shownSnackBar(tester).backgroundColor, isNull, reason: 'the theme surface, colour lives on the icon');
     expect(shownSnackBar(tester).behavior, SnackBarBehavior.floating);
+  });
+
+  testWidgets('light-mode OmiFeedback.error inherits snackBarTheme.closeIconColor instead of Colors.white70',
+      (tester) async {
+    final previousPalette = OmiColors.active;
+    OmiColors.active = OmiPalette.light;
+    addTearDown(() => OmiColors.active = previousPalette);
+
+    late BuildContext captured;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildOmiTheme(brightness: Brightness.light),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => Center(
+              child: OutlinedButton(
+                onPressed: () {
+                  captured = context;
+                  OmiFeedback.error(context, 'Failed in light mode');
+                },
+                child: const Text('trigger'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tapTrigger(tester);
+
+    final snackBar = shownSnackBar(tester);
+    expect(snackBar.showCloseIcon, isTrue);
+    expect(snackBar.closeIconColor, isNull, reason: 'must inherit theme closeIconColor, not hardcode Colors.white70');
+    expect(Theme.of(captured).snackBarTheme.closeIconColor, OmiPalette.light.textSecondary);
+
+    final closeIcon = tester.widget<Icon>(find.descendant(of: find.byType(SnackBar), matching: find.byIcon(Icons.close)));
+    expect(closeIcon.color, isNot(Colors.white70));
   });
 
   testWidgets('clears the home shell tab bar only while the shell is the visible route', (tester) async {
