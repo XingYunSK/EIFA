@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:markdown/markdown.dart' as markdown;
 
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
@@ -54,13 +55,15 @@ String conversationRowTitle(BuildContext context, ServerConversation conversatio
     if (seconds <= 0) return l10n.discardedConversation;
     return l10n.discardedConversationTitle(OmiDuration.compact(seconds, l10n));
   }
-  return conversationDisplayTitle(
+  final cleanedStored = cleanConversationAsrStutter(conversation.structured.title.decodeString);
+  final display = conversationDisplayTitle(
     conversation,
     l10n,
     surface: ConversationUntitledRenderedSurface.list,
     dates: OmiDateFormat.of(context),
-    title: conversation.structured.title.decodeString,
+    title: cleanedStored,
   );
+  return cleanConversationAsrStutter(display);
 }
 
 /// A plain-text preview of what was said: the transcript words without timestamps or speaker
@@ -116,6 +119,7 @@ class ConversationListItem extends StatefulWidget {
   final bool showSummary;
   final List<ServerConversation> es100Chapters;
   final Es100HealthController? health;
+  final bool isFocused;
 
   const ConversationListItem({
     super.key,
@@ -133,6 +137,7 @@ class ConversationListItem extends StatefulWidget {
     this.showSummary = false,
     this.es100Chapters = const [],
     this.health,
+    this.isFocused = false,
   });
 
   @override
@@ -497,26 +502,40 @@ class _ConversationListItemState extends State<ConversationListItem> {
                           PlatformManager.instance.analytics.conversationSwipedToDelete(conversation);
                           unawaited(deleteConversationsWithUndo(context, [conversation]));
                         },
-                        child: AnimatedContainer(
-                          key: const ValueKey('conversation_card'),
-                          duration: const Duration(milliseconds: 200),
-                          width: double.maxFinite,
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? OmiColors.surface3
-                                : (isSelectionMode && !isEligible)
-                                    ? OmiColors.surface2
-                                    : OmiColors.surface1,
-                            borderRadius: OmiRadius.xlAll,
-                            boxShadow: PlatformService.isIOS && !isSelected ? HmColors.cardShadow : null,
-                            border: isSelected
-                                ? Border.all(
-                                    color: PlatformService.isIOS ? HmColors.primary : OmiColors.accent, width: 2)
-                                : (isSelectionMode && !isEligible)
-                                    ? Border.all(color: OmiColors.border, width: 1)
+                        child: Builder(
+                          builder: (context) {
+                            final ios = PlatformService.isIOS;
+                            final cardRadius = ios ? HmCard.radiusMd : OmiRadius.xlAll;
+                            final focused = ios && widget.isFocused && !isSelected;
+                            return AnimatedContainer(
+                              key: const ValueKey('conversation_card'),
+                              duration: const Duration(milliseconds: 200),
+                              width: double.maxFinite,
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? OmiColors.surface3
+                                    : (isSelectionMode && !isEligible)
+                                        ? OmiColors.surface2
+                                        : focused
+                                            ? HmColors.recordingHeartTrace.withValues(alpha: 0.12)
+                                            : (ios
+                                                ? (HmColors.isDark ? HmColors.card : HmColors.glassStrong)
+                                                : OmiColors.surface1),
+                                borderRadius: cardRadius,
+                                boxShadow: ios && !isSelected && Theme.of(context).brightness == Brightness.light
+                                    ? HmColors.cardShadow
                                     : null,
-                          ),
-                          child: ClipRRect(borderRadius: OmiRadius.xlAll, child: _buildCardContent(context, onTap)),
+                                border: isSelected
+                                    ? Border.all(color: ios ? HmColors.primary : OmiColors.accent, width: 2)
+                                    : focused
+                                        ? Border.all(color: HmColors.recordingHeartTrace, width: 2)
+                                        : (isSelectionMode && !isEligible)
+                                            ? Border.all(color: OmiColors.border, width: 1)
+                                            : (ios ? Border.all(color: HmColors.glassBorder, width: 1) : null),
+                              ),
+                              child: ClipRRect(borderRadius: cardRadius, child: _buildCardContent(context, onTap)),
+                            );
+                          },
                         ),
                       ),
                     ),
@@ -572,7 +591,9 @@ class _ConversationListItemState extends State<ConversationListItem> {
     final latestHeart = heart.lastOrNull;
     final mood = health?.samplesDuring(conversation, Es100HealthMetric.mood).lastOrNull;
     final origin = conversation.startedAt;
-    final color = notes.isHighlight || conversation.starred ? HmColors.warning : HmColors.steps;
+    final isPeak = (peak?.value ?? 0) >= 100 || notes.isHighlight || conversation.starred;
+    final bioInk = isPeak ? HmColors.recordingPeak : HmColors.methodologyInk;
+    final bioLine = isPeak ? HmColors.recordingHeartTrace : HmColors.mint;
     final location = conversation.geolocation?.address?.decodeString.trim();
     final participants = notes.participants.map((person) => person.name).whereType<String>().toSet().join(' · ');
     final meeting = recordingMeetingType(context, notes.meetingType);
@@ -581,6 +602,30 @@ class _ConversationListItemState extends State<ConversationListItem> {
     final seconds = end?.difference(start).inSeconds ?? conversation.getDurationInSeconds();
     final duration = seconds > 0 ? OmiDuration.compact(seconds, context.l10n) : '';
     final overview = notes.overview.trim();
+    final missingSummary = conversation.status == ConversationStatus.completed &&
+        !conversation.discarded &&
+        !conversation.isLocked &&
+        overview.isEmpty &&
+        notes.sections.isEmpty &&
+        conversation.appResults.isEmpty;
+    final compact = PlatformService.isIOS;
+    final metadata = [
+      if (compact) OmiDateFormat.of(context).time(start.toLocal()),
+      if (compact && duration.isNotEmpty) duration,
+      if (meeting != null) meeting,
+      if (location != null && location.isNotEmpty) location,
+      if (participants.isNotEmpty) participants,
+      if (widget.es100Chapters.length > 1) context.l10n.episodePartsCount(widget.es100Chapters.length),
+    ].join(' · ');
+    final star = OmiIconButton(
+      label: conversation.starred ? context.l10n.unstarConversation : context.l10n.starConversation,
+      onPressed: () => toggleConversationStarred(context, conversation),
+      icon: Icon(
+        conversation.starred ? Icons.star_rounded : Icons.star_outline_rounded,
+        color: conversation.starred ? HmColors.recordingPeak : HmColors.textTertiary,
+        size: 18,
+      ),
+    );
     String? highlightFor(ServerConversation source) => notes.isHighlight
         ? selectRecordingHighlight(source,
                 preferredOffset:
@@ -592,30 +637,60 @@ class _ConversationListItemState extends State<ConversationListItem> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(top: OmiSpacing.xs),
-                child: Text(conversationRowTitle(context, conversation),
-                    style: HmType.cardTitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+        if (compact) ...[
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  metadata,
+                  style: const TextStyle(fontSize: 11, color: HmColors.textTertiary, fontFeatures: HmType.recordingDigits),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-            ),
-            OmiIconButton(
-              label: conversation.starred ? context.l10n.unstarConversation : context.l10n.starConversation,
-              onPressed: () => toggleConversationStarred(context, conversation),
-              icon: Icon(
-                conversation.starred ? Icons.star_rounded : Icons.star_outline_rounded,
-                color: conversation.starred ? HmColors.warning : HmColors.textTertiary,
-                size: 18,
+              Semantics(
+                button: true,
+                label: conversation.starred ? context.l10n.unstarConversation : context.l10n.starConversation,
+                excludeSemantics: true,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => toggleConversationStarred(context, conversation),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 4, 2, 4),
+                    child: Icon(
+                      conversation.starred ? Icons.star_rounded : Icons.star_outline_rounded,
+                      color: conversation.starred ? HmColors.recordingPeak : HmColors.textTertiary,
+                      size: 18,
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            conversationRowTitle(context, conversation),
+            style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, height: 1.35, color: HmColors.text),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ] else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: OmiSpacing.xs),
+                  child: Text(conversationRowTitle(context, conversation),
+                      style: HmType.cardTitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+                ),
+              ),
+              star,
+            ],
+          ),
         if (latestHeart != null || mood != null)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: OmiSpacing.sm),
+            padding: EdgeInsets.symmetric(vertical: compact ? OmiSpacing.xxs : OmiSpacing.sm),
             child: Row(
               children: [
                 Expanded(
@@ -631,20 +706,36 @@ class _ConversationListItemState extends State<ConversationListItem> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.favorite_rounded, size: 12, color: color),
+                            Icon(Icons.favorite_rounded, size: 12, color: bioInk),
                             const SizedBox(width: OmiSpacing.xxs),
-                            Text('${latestHeart.value}', style: HmType.caption.copyWith(color: color)),
+                            Text(
+                              '${latestHeart.value}',
+                              style: HmType.caption.copyWith(
+                                color: bioInk,
+                                fontWeight: FontWeight.w600,
+                                fontFeatures: HmType.recordingDigits,
+                              ),
+                            ),
                           ],
                         ),
                       ),
                     if (mood != null)
                       DecoratedBox(
-                        decoration:
-                            BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: OmiRadius.pillAll),
+                        decoration: BoxDecoration(color: HmColors.chipBg, borderRadius: OmiRadius.pillAll),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.sm, vertical: OmiSpacing.xxs),
-                          child: Text(es100MoodLabel(context, mood.value),
-                              style: HmType.caption.copyWith(color: HmColors.text)),
+                          child: Text(
+                            es100MoodLabel(context, mood.value),
+                            style: HmType.caption.copyWith(color: HmColors.textSecondary, fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                      ),
+                    if (PlatformService.isIOS && widget.isFocused)
+                      Text(
+                        Localizations.localeOf(context).languageCode == 'zh' ? '· 已定位' : '· Focused',
+                        style: HmType.caption.copyWith(
+                          color: HmColors.recordingLink,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                   ],
@@ -655,7 +746,7 @@ class _ConversationListItemState extends State<ConversationListItem> {
                       size: const Size(54, 20),
                       painter: HmTrendPainter(
                         samples: heart,
-                        color: color,
+                        color: bioLine,
                         start: heart.first.timestamp,
                         end: heart.last.timestamp,
                         gapSeconds: heart.last.timestamp - heart.first.timestamp,
@@ -666,39 +757,45 @@ class _ConversationListItemState extends State<ConversationListItem> {
               ],
             ),
           ),
-        Padding(
-          padding: const EdgeInsets.only(top: OmiSpacing.xs),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  [
-                    if (meeting != null) meeting,
-                    if (location != null && location.isNotEmpty) location,
-                    if (participants.isNotEmpty) participants,
-                    if (widget.es100Chapters.length > 1) context.l10n.episodePartsCount(widget.es100Chapters.length),
-                  ].join(' · '),
-                  style: HmType.caption,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+        if (!compact)
+          Padding(
+            padding: const EdgeInsets.only(top: OmiSpacing.xs),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    metadata,
+                    style: HmType.caption,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
-              if (duration.isNotEmpty) Text(duration, style: HmType.caption),
-            ],
+                if (duration.isNotEmpty) Text(duration, style: HmType.caption),
+              ],
+            ),
           ),
-        ),
         if (overview.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: OmiSpacing.xs),
-            child: MarkdownBody(
-              data: overview.characters.take(160).toString(),
-              styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
-                p: HmType.secondary,
-                h1: HmType.secondary,
-                h2: HmType.secondary,
-                h3: HmType.secondary,
-              ),
-            ),
+            child: compact
+                ? Text(
+                    markdown.Document()
+                        .parseLines(overview.characters.take(240).toString().split('\n'))
+                        .map((node) => node.textContent)
+                        .join(' '),
+                    style: HmType.caption.copyWith(color: HmColors.textSecondary, height: 1.45),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  )
+                : MarkdownBody(
+                    data: overview.characters.take(160).toString(),
+                    styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
+                      p: HmType.secondary,
+                      h1: HmType.secondary,
+                      h2: HmType.secondary,
+                      h3: HmType.secondary,
+                    ),
+                  ),
           ),
         if (_highlightDetail case final detail?)
           FutureBuilder<ServerConversation?>(
@@ -711,6 +808,52 @@ class _ConversationListItemState extends State<ConversationListItem> {
           )
         else
           _highlightQuote(highlightFor(conversation)),
+        if (conversation.showsSummaryRetry)
+          Padding(
+            padding: const EdgeInsets.only(top: OmiSpacing.xs),
+            child: _buildSummaryRetry(context),
+          )
+        else if (missingSummary)
+          Padding(
+            padding: const EdgeInsets.only(top: OmiSpacing.xs),
+            child: Row(
+              children: [
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(color: HmColors.recordingPeak, shape: BoxShape.circle),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    Localizations.localeOf(context).languageCode == 'zh' ? '未生成摘要' : 'No summary yet',
+                    style: HmType.caption.copyWith(color: HmColors.textSecondary, fontWeight: FontWeight.w500),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () {},
+                  child: TextButton(
+                    key: const Key('conversation_unsummarized_retry_button'),
+                    onPressed: _reprocessing ? null : _onReprocess,
+                    style: TextButton.styleFrom(
+                      foregroundColor: HmColors.accent,
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      minimumSize: const Size(44, 34),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: _reprocessing
+                        ? const OmiSpinner(size: OmiSpinnerSize.small)
+                        : Text(
+                            Localizations.localeOf(context).languageCode == 'zh' ? '重新总结' : 'Summarize',
+                            style: HmType.caption.copyWith(color: HmColors.accent, fontWeight: FontWeight.w600),
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }
@@ -719,7 +862,8 @@ class _ConversationListItemState extends State<ConversationListItem> {
     if (highlight == null || highlight.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: OmiSpacing.xs),
-      child: Text('“$highlight”', style: HmType.caption, maxLines: 2, overflow: TextOverflow.ellipsis),
+      child: Text('“$highlight”',
+          style: HmType.caption, maxLines: PlatformService.isIOS ? 1 : 2, overflow: TextOverflow.ellipsis),
     );
   }
 

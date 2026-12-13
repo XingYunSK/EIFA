@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import 'package:omi/backend/http/api/knowledge_graph_api.dart';
 import 'package:omi/backend/schema/memory.dart';
 import 'package:omi/providers/home_provider.dart';
 import 'package:omi/providers/memories_provider.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/other/temp.dart';
@@ -184,9 +186,30 @@ class MemoriesPageState extends State<MemoriesPage> with AutomaticKeepAliveClien
         // memory. Take it once per build: reading it per row made each row
         // built during a scroll cost O(all memories).
         final visibleMemories = provider.filteredMemories;
-        return Scaffold(
-          backgroundColor: OmiColors.surface0,
-          appBar: AppBar(leading: const OmiBackButton(), title: Text(context.l10n.memories)),
+        final ios = Platform.isIOS;
+        final scaffold = Scaffold(
+          backgroundColor: ios ? Colors.transparent : OmiColors.surface0,
+          appBar: AppBar(
+            backgroundColor: ios ? Colors.transparent : null,
+            surfaceTintColor: ios ? Colors.transparent : null,
+            elevation: ios ? 0 : null,
+            scrolledUnderElevation: ios ? 0 : null,
+            leading: ios
+                ? Center(
+                    child: OmiBackButton.circled(
+                      color: HmColors.text,
+                      fillColor: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
+                      border: Border.all(
+                        color: HmColors.isDark ? HmColors.cardBorder : HmColors.glassBorder,
+                        width: 1,
+                      ),
+                      boxShadow: HmColors.cardShadowForTheme,
+                    ),
+                  )
+                : const OmiBackButton(),
+            leadingWidth: ios ? 56 : null,
+            title: Text(context.l10n.memories),
+          ),
           body: Stack(
             children: [
               RefreshIndicator(
@@ -206,8 +229,9 @@ class MemoriesPageState extends State<MemoriesPage> with AutomaticKeepAliveClien
                         controller: _scrollController,
                         physics: const AlwaysScrollableScrollPhysics(),
                         slivers: [
-                          // The mind map leads the page (it moved here from Home); tap to expand.
-                          if (widget.showMindMap && provider.searchQuery.isEmpty && provider.memories.isNotEmpty)
+                          // Show the graph preview as soon as memories page loads (the graph
+                          // reflects both conversation nodes and manually added memories).
+                          if (widget.showMindMap && provider.searchQuery.isEmpty && !provider.showLoadError)
                             SliverToBoxAdapter(child: MemoryMindMapPreview(loadGraph: widget.loadGraph)),
                           SliverToBoxAdapter(child: _buildHeader(provider, loading: false)),
                           if (provider.showPartialLoadError)
@@ -282,6 +306,7 @@ class MemoriesPageState extends State<MemoriesPage> with AutomaticKeepAliveClien
             ],
           ),
         );
+        return ios ? HmBackground(washHeight: 280, child: scaffold) : scaffold;
       },
     );
   }
@@ -347,7 +372,7 @@ class MemoryMindMapPreview extends StatelessWidget {
         trackOpenEvent: false,
         initialZoom: 0.6,
         loadGraph: loadGraph,
-        onOpen: () => routeToPage(context, const MemoryGraphPage(trackOpenEvent: false)),
+        onOpen: () => routeToPage(context, const MemoryGraphPage(constellation: true, trackOpenEvent: false)),
       ),
     );
   }

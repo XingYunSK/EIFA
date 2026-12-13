@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 
 import 'package:omi/backend/schema/conversation.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 
@@ -18,8 +20,11 @@ class ProcessingConversationRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final title = conversation.structured.title.trim();
-    final started = conversation.startedAt ?? conversation.createdAt;
-    final time = MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(started.toLocal()));
+    final compact = onTimeline && defaultTargetPlatform == TargetPlatform.iOS;
+    final time = compact
+        ? OmiDateFormat.of(context).time((conversation.es100RecordingStart ?? conversation.occurredAt).toLocal())
+        : MaterialLocalizations.of(context)
+            .formatTimeOfDay(TimeOfDay.fromDateTime((conversation.startedAt ?? conversation.createdAt).toLocal()));
     return Padding(
       padding: onTimeline ? const EdgeInsets.only(top: 8) : const EdgeInsets.only(top: 8, left: 16, right: 16),
       child: Semantics(
@@ -43,13 +48,17 @@ class ProcessingConversationRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (compact) ...[
+                      Text(time, style: HmType.caption),
+                      const SizedBox(height: OmiSpacing.xxs),
+                    ],
                     Text(
                       title.isEmpty ? l10n.wrappedProcessingDefault : title,
                       style: Theme.of(context).textTheme.titleMedium,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 3),
+                    if (!compact) const SizedBox(height: 3),
                     if (!onTimeline) Text(time, style: OmiType.subhead.copyWith(color: OmiColors.textTertiary)),
                   ],
                 ),

@@ -72,6 +72,12 @@ from utils.conversations.factory import deserialize_conversation
 from utils.conversations.processing_trigger import ProcessingTrigger
 from utils.conversations.reprocess_contract import DERIVED_EFFECTS_TRANSCRIPT_FIELD, FIRST_PARTY_SUMMARY_SOURCE
 from utils.conversations.analytics import build_conversation_analytics
+from utils.conversations.highlights import (
+    MAX_FALLBACK_DAYS,
+    MAX_HIGHLIGHT_LIMIT,
+    MAX_HIGHLIGHT_WINDOW_DAYS,
+    get_daily_highlights,
+)
 from utils.conversations.render import redact_conversations_for_list
 from utils.conversations.onopen_translation import translate_open_page
 from utils.conversations.mcp_transcript_search import (
@@ -475,6 +481,25 @@ class HiddenNoiseCountsResponse(BaseModel):
     days: List[HiddenNoiseDayCount]
     total: int
     truncated: bool
+
+
+class ConversationHighlightItem(BaseModel):
+    conversation_id: str
+    conversation: Conversation
+    quote: Optional[str] = None
+    reason: Optional[str] = None
+    segment_id: Optional[str] = None
+    segment_start: Optional[float] = None
+    segment_end: Optional[float] = None
+    score: float = 0.0
+
+
+class ConversationHighlightsResponse(BaseModel):
+    highlights: List[ConversationHighlightItem] = Field(default_factory=list)
+    total_candidates: int = 0
+    truncated: bool = False
+    resolved_date: Optional[str] = None
+    is_fallback: bool = False
 
 
 class ConversationRecordingResponse(BaseModel):
@@ -1134,6 +1159,50 @@ def get_conversations_count(
     return {'count': count}
 
 
+@router.get('/v1/conversations/highlights', tags=['conversations'], response_model=ConversationHighlightsResponse)
+def get_conversation_highlights(
+    request: Request = None,  # type: ignore[assignment]
+    response: Response = None,  # type: ignore[assignment]
+    start_date: datetime = Query(..., description='Inclusive local-day start instant (UTC/offset-aware)'),
+    end_date: datetime = Query(..., description='Exclusive local-day end instant (maximum window 7 days)'),
+    limit: int = Query(5, ge=1, le=MAX_HIGHLIGHT_LIMIT),
+    fallback_days: int = Query(0, ge=0, le=MAX_FALLBACK_DAYS),
+    tz_offset_minutes: Optional[int] = Query(None, ge=-840, le=840),
+    uid: str = Depends(auth.get_current_user_uid),
+):
+    start_utc = _ensure_aware(start_date).astimezone(timezone.utc)
+    end_utc = _ensure_aware(end_date).astimezone(timezone.utc)
+    if start_utc >= end_utc or (end_utc - start_utc) > timedelta(days=MAX_HIGHLIGHT_WINDOW_DAYS):
+        raise HTTPException(
+            status_code=400,
+            detail=f'start_date must be earlier than end_date and within {MAX_HIGHLIGHT_WINDOW_DAYS} days',
+        )
+    effective_fallback = fallback_days if isinstance(fallback_days, int) else 0
+    effective_tz_offset = tz_offset_minutes if isinstance(tz_offset_minutes, int) else None
+    budget = list_read_budget_for_request(request, route='conversations')
+    result = get_daily_highlights(
+        uid,
+        start_date=start_utc,
+        end_date=end_utc,
+        limit=limit,
+        fallback_days=effective_fallback,
+        tz_offset_minutes=effective_tz_offset,
+        budget=budget,
+        heal_locked=_heal_locked_conversations_if_eligible,
+    )
+    logger.info(
+        'get_conversation_highlights %s count=%s fallback=%s resolved_date=%s',
+        uid,
+        len(result.get('highlights') or []),
+        result.get('is_fallback'),
+        result.get('resolved_date'),
+    )
+    if result.get('truncated') and response is not None:
+        response.headers[OMI_LIST_TRUNCATED_HEADER] = OMI_LIST_TRUNCATED_VALUE
+    budget.observe('truncated' if budget.truncated else 'complete')
+    return result
+
+
 @router.get(
     "/v1/conversations/{conversation_id}",
     response_model=Conversation,
@@ -1208,6 +1277,50 @@ class WorkshopClipRequest(BaseModel):
     )
 
 
+class WorkshopAnalysisRequest(BaseModel):
+    account_id: str = Field(min_length=1, max_length=180)
+    analysis_key: str = Field(min_length=1, max_length=256)
+    content: str = Field(min_length=1, max_length=20000)
+
+
+@router.post("/v1/conversations/{conversation_id}/workshop-analysis", tags=['conversations'])
+def issue_workshop_analysis(
+    conversation_id: str, body: WorkshopAnalysisRequest, uid: str = Depends(auth.get_current_user_uid)
+):
+    if uid.startswith('hm_') and body.account_id != uid[3:]:
+        raise HTTPException(status_code=403, detail='Workshop account does not match recording owner')
+    secret = os.environ.get('HOLLAMUSE_OMI_CLIP_SIGNING_KEY')
+    if not secret:
+        raise HTTPException(status_code=503, detail="Workshop sharing is unavailable")
+    conversation = _get_valid_conversation_by_id(uid, conversation_id)
+    if not conversations_db.is_visible_conversation(conversation, include_discarded=False):
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    content = body.content.strip()
+    if not content:
+        raise HTTPException(status_code=422, detail="Analysis is empty")
+    if content != body.content:
+        raise HTTPException(status_code=422, detail="Analysis must be trimmed before sharing")
+    source = {
+        'system': 'omi_analysis',
+        'owner_id': uid,
+        'conversation_id': conversation_id,
+        'analysis_key': body.analysis_key,
+        'content_hash': hashlib.sha256(content.encode('utf-8')).hexdigest(),
+        'title': (conversation.get('structured') or {}).get('title', '')[:250],
+        'time': conversation['started_at'].isoformat() if conversation.get('started_at') else '',
+        'excerpt': content,
+    }
+    envelope = {
+        'type': 'omi-workshop-analysis-v1',
+        'account_id': body.account_id,
+        'exp': int((datetime.now(timezone.utc) + timedelta(minutes=5)).timestamp()),
+        'source': source,
+    }
+    payload = base64.urlsafe_b64encode(json.dumps(envelope, ensure_ascii=False, separators=(',', ':')).encode()).decode()
+    signature = hmac.new(secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
+    return {'proof': f'{payload}.{signature}', 'content_hash': source['content_hash']}
+
+
 @router.post("/v1/conversations/{conversation_id}/workshop-clip", tags=['conversations'])
 def issue_workshop_clip(
     conversation_id: str, body: WorkshopClipRequest, uid: str = Depends(auth.get_current_user_uid)
@@ -1233,6 +1346,8 @@ def issue_workshop_clip(
         segment = transcript.get(segment_id)
         if not segment or not segment.get('text', '').strip():
             raise HTTPException(status_code=404, detail="Transcript segment not found")
+        if len(segment['text'].strip()) > 8000:
+            raise HTTPException(status_code=422, detail="Transcript segment exceeds the workshop limit of 8000 characters")
         start, end = segment['start'], segment['end']
         if not (math.isfinite(start) and math.isfinite(end) and 0 <= start < end):
             raise HTTPException(status_code=409, detail="Transcript segment has no playable time range")
@@ -1245,7 +1360,7 @@ def issue_workshop_clip(
             'end_seconds': end,
             'title': title,
             'time': (clock_origin + timedelta(seconds=start)).isoformat() if clock_origin else '',
-            'excerpt': segment['text'].strip()[:8000],
+            'excerpt': segment['text'].strip(),
         })
     sources.sort(key=lambda source: (source['start_seconds'], source['segment_id']))
     envelope = {

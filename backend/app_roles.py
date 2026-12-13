@@ -90,6 +90,7 @@ from routers import (
     calendar_onboarding,
     imports,
     knowledge_graph,
+    wiki,
     wrapped,
     folders,
     search,
@@ -136,6 +137,7 @@ from routers import (
     email_preferences,
     mobile_feedback,
     device_diagnostics,
+    es100_devices,
     client_telemetry,
 )
 
@@ -252,6 +254,7 @@ ROUTER_MOUNTS: tuple[Mount, ...] = (
     Mount(folders),
     Mount(search),
     Mount(knowledge_graph),
+    Mount(wiki),
     Mount(goals),
     Mount(workstreams),
     Mount(announcements),
@@ -286,6 +289,7 @@ ROUTER_MOUNTS: tuple[Mount, ...] = (
     Mount(desktop_tts_updates),
     Mount(screen_frames),
     Mount(review),
+    Mount(es100_devices),
 )
 
 

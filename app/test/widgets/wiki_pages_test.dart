@@ -1,0 +1,228 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:omi/backend/http/api/wiki_api.dart';
+import 'package:omi/backend/preferences.dart';
+import 'package:omi/backend/schema/folder.dart';
+import 'package:omi/l10n/app_localizations.dart';
+import 'package:omi/pages/memories/widgets/wiki_pages.dart';
+import 'package:omi/ui/hm/hm_style.dart';
+import 'package:omi/utils/platform/platform_manager.dart';
+
+const _samplePages = [
+  WikiPageSummary(
+    id: 'wiki_hw',
+    title: '硬件采购方法论',
+    pageType: 'methodology',
+    summary: '硬件量产与供应商谈判的核心原则与清单。',
+    sourceCount: 3,
+    version: 2,
+    methodologyPoints: ['先谈500台起订量与打样测试，再签正式协议'],
+    keyFacts: ['硬件单机成本约85元'],
+  ),
+  WikiPageSummary(
+    id: 'wiki_band',
+    title: '手环',
+    pageType: 'entity',
+    summary: '自研穿戴手环产品，重点关注表带适配与APP联调。',
+    sourceCount: 2,
+    version: 1,
+  ),
+];
+
+const _sampleSuggestions = [
+  WikiSuggestion(
+    pageId: 'wiki_sdk',
+    nodeId: 'node_sdk',
+    title: '移动 SDK',
+    pageType: 'entity',
+    recordingCount: 2,
+    degree: 4,
+    hasPage: false,
+  ),
+];
+
+const _sampleDetail = WikiPageDetail(
+  id: 'wiki_sdk',
+  title: '移动 SDK',
+  pageType: 'entity',
+  summary: 'SDK 本身免费开放，技术对接需达到起订量要求。',
+  sourceCount: 1,
+  version: 2,
+  contentMd: '## 核心定位\n用于硬件与移动 App 对接 [1]。\n\n## 沉淀经验\n- 先确认商务起订量再排研发资源 [1]。',
+  keyFacts: ['移动 SDK 本身不收费 [1]', '技术对接需约定起订量 [1]'],
+  methodologyPoints: ['技术对接前先对齐起订量与交付边界'],
+  changeNote: '补充商务起订量条件',
+  citations: [],
+  linkedNodeIds: ['node_sdk'],
+  revisions: [
+    WikiRevision(version: 1, changeNote: '初始建页', summary: '初版概况'),
+  ],
+);
+
+Widget _wrap(Widget child) => MaterialApp(
+      locale: const Locale('zh'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: child,
+    );
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    await SharedPreferencesUtil.init();
+    PlatformManager.initializeForLocalHarness();
+  });
+
+  testWidgets('WikiLibraryPage filters by type and compiles suggested topic', (tester) async {
+    String? compiledTopic;
+    await tester.pumpWidget(
+      _wrap(
+        WikiLibraryPage(
+          loadLibrary: ({String? pageType}) async {
+            final filtered =
+                pageType == null ? _samplePages : _samplePages.where((p) => p.pageType == pageType).toList();
+            return WikiLibraryData(pages: filtered, suggestions: _sampleSuggestions);
+          },
+          loadPage: (_) async => _sampleDetail,
+          compileTopic: ({required String topic, String? pageType, String? nodeId, bool force = false}) async {
+            compiledTopic = topic;
+            return _sampleDetail;
+          },
+          distill: () async => const WikiDistillResult(compiledCount: 0, alreadyUpToDate: true, pages: [], errors: []),
+          deletePage: (_) async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('硬件采购方法论'), findsOneWidget);
+    expect(find.text('手环'), findsOneWidget);
+    expect(find.text('移动 SDK (2)'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('wiki_distill_button')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('知识库已是最新'), findsOneWidget);
+
+    await tester.tap(find.text('方法论').first);
+    await tester.pumpAndSettle();
+    expect(find.text('硬件采购方法论'), findsOneWidget);
+    expect(find.text('手环'), findsNothing);
+
+    await tester.tap(find.text('移动 SDK (2)'));
+    await tester.pumpAndSettle();
+    expect(compiledTopic, '移动 SDK');
+    expect(find.text('沉淀方法论 / 原则'), findsOneWidget);
+    expect(find.text('关键数据与事实'), findsOneWidget);
+  });
+
+  testWidgets('WikiPageDetailPage renders Markdown, principles, facts, and revisions sheet', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        WikiPageDetailPage(
+          pageId: 'wiki_sdk',
+          loadPage: (_) async => _sampleDetail,
+          compileTopic: ({required String topic, String? pageType, String? nodeId, bool force = false}) async =>
+              _sampleDetail,
+          deletePage: (_) async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('移动 SDK'), findsOneWidget);
+    expect(find.text('v2'), findsOneWidget);
+    expect(find.text('• 移动 SDK 本身不收费 [1]'), findsOneWidget);
+    expect(find.text('• 技术对接前先对齐起订量与交付边界'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.history_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('历史版本'), findsOneWidget);
+    expect(find.text('初始建页'), findsOneWidget);
+  });
+
+  testWidgets('WikiPageDetailPage folds long content/lists, greys citations, and localizes system folders',
+      (tester) async {
+    final longDetail = WikiPageDetail(
+      id: 'wiki_hw',
+      title: '硬件',
+      pageType: 'entity',
+      summary: '核心概述 [6][7][8]',
+      sourceCount: 3,
+      version: 2,
+      contentMd: List.generate(8, (i) => '## 章节 ${i + 1}\n这是第 ${i + 1} 段用于验证默认折叠与展开行为的详细正文内容 [${i + 1}]。').join('\n\n'),
+      keyFacts: const ['事实1 [1]', '事实2 [2]', '事实3 [3]', '事实4 [4]'],
+      methodologyPoints: const ['原则1', '原则2', '原则3', '原则4'],
+      changeNote: '',
+      citations: const [],
+      linkedNodeIds: const [],
+      revisions: const [],
+    );
+
+    final systemFolder = Folder(
+      id: 'f_work',
+      name: 'Work',
+      description: 'Work, business, professional, and career-related conversations',
+      color: '#3B82F6',
+      icon: '💼',
+      createdAt: DateTime(2026, 1, 1),
+      updatedAt: DateTime(2026, 1, 1),
+      order: 0,
+      isDefault: true,
+      isSystem: true,
+      categoryMapping: 'work',
+      conversationCount: 3,
+    );
+
+    late String localizedName;
+    late String? localizedDesc;
+
+    await tester.pumpWidget(
+      _wrap(
+        Builder(builder: (context) {
+          localizedName = systemFolder.localizedName(context);
+          localizedDesc = systemFolder.localizedDescription(context);
+          return WikiPageDetailPage(
+            pageId: 'wiki_hw',
+            initialPage: longDetail,
+            loadPage: (_) async => longDetail,
+            compileTopic: ({required String topic, String? pageType, String? nodeId, bool force = false}) async =>
+                longDetail,
+            deletePage: (_) async {},
+          );
+        }),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(localizedName, '工作');
+    expect(localizedDesc, '工作、商务、专业与职业相关对话');
+
+    // Long lists and long Markdown body start collapsed.
+    expect(find.text('• 事实4 [4]'), findsNothing);
+    expect(find.text('• 原则4'), findsNothing);
+    expect(find.text('展开完整内容 ▼'), findsOneWidget);
+
+    await tester.tap(find.text('展开全部 4 条 ▼').first);
+    await tester.pumpAndSettle();
+    expect(find.text('• 原则4'), findsOneWidget);
+
+    // Citation spans render with muted tertiary grey instead of bright link blue.
+    Iterable<TextSpan> flattenSpans(InlineSpan span) sync* {
+      if (span is TextSpan) {
+        yield span;
+        for (final child in span.children ?? const <InlineSpan>[]) {
+          yield* flattenSpans(child);
+        }
+      }
+    }
+
+    final summaryCard = find.byType(HmCard).first;
+    final richTexts = tester.widgetList<RichText>(find.descendant(of: summaryCard, matching: find.byType(RichText)));
+    final refSpan = richTexts.expand((r) => flattenSpans(r.text)).firstWhere((s) => (s.text ?? '').contains('[6]'));
+    expect(refSpan.style?.color, HmColors.textTertiary);
+  });
+}

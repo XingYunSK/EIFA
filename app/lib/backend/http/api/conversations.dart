@@ -146,6 +146,183 @@ List<ServerConversation> parseConversationListBody(List<dynamic> decoded) {
   return decoded.map((conversation) => ServerConversation.fromJson(conversation as Map<String, dynamic>)).toList();
 }
 
+class DailyHighlightEntry {
+  final ServerConversation conversation;
+  final String? quote;
+  final String? reason;
+  final String? segmentId;
+  final double? segmentStart;
+  final double? segmentEnd;
+  final double score;
+
+  const DailyHighlightEntry({
+    required this.conversation,
+    this.quote,
+    this.reason,
+    this.segmentId,
+    this.segmentStart,
+    this.segmentEnd,
+    this.score = 0.0,
+  });
+
+  factory DailyHighlightEntry.fromJson(Map<String, dynamic> json) {
+    final convMap = json['conversation'];
+    if (convMap is! Map) {
+      throw const FormatException('DailyHighlightEntry requires conversation');
+    }
+    final normalizedConv = convMap is Map<String, dynamic> ? convMap : Map<String, dynamic>.from(convMap);
+    return DailyHighlightEntry(
+      conversation: ServerConversation.fromJson(normalizedConv),
+      quote: json['quote'] is String && (json['quote'] as String).trim().isNotEmpty
+          ? (json['quote'] as String).trim()
+          : null,
+      reason: json['reason'] is String && (json['reason'] as String).trim().isNotEmpty
+          ? (json['reason'] as String).trim()
+          : null,
+      segmentId: json['segment_id'] is String && (json['segment_id'] as String).trim().isNotEmpty
+          ? (json['segment_id'] as String).trim()
+          : null,
+      segmentStart: (json['segment_start'] as num?)?.toDouble(),
+      segmentEnd: (json['segment_end'] as num?)?.toDouble(),
+      score: (json['score'] as num?)?.toDouble() ?? 0.0,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'conversation_id': conversation.id,
+        'conversation': conversation.toJson(),
+        if (quote != null) 'quote': quote,
+        if (reason != null) 'reason': reason,
+        if (segmentId != null) 'segment_id': segmentId,
+        if (segmentStart != null) 'segment_start': segmentStart,
+        if (segmentEnd != null) 'segment_end': segmentEnd,
+        'score': score,
+      };
+}
+
+class DailyHighlightsResponse {
+  final List<DailyHighlightEntry> items;
+  final int totalCandidates;
+  final bool ok;
+  final bool supported;
+  final bool truncated;
+  final String? resolvedDate;
+  final bool isFallback;
+
+  const DailyHighlightsResponse({
+    required this.items,
+    required this.totalCandidates,
+    required this.ok,
+    required this.supported,
+    required this.truncated,
+    this.resolvedDate,
+    this.isFallback = false,
+  });
+}
+
+DailyHighlightsResponse _parseDailyHighlightsBody(List<int> bodyBytes, {required bool headerTruncated}) {
+  final decoded = jsonDecode(utf8.decode(bodyBytes));
+  if (decoded is! Map || decoded['highlights'] is! List) {
+    return const DailyHighlightsResponse(
+      items: [],
+      totalCandidates: 0,
+      ok: false,
+      supported: false,
+      truncated: false,
+    );
+  }
+  final rawList = decoded['highlights'] as List;
+  final items = <DailyHighlightEntry>[];
+  for (final row in rawList) {
+    if (row is! Map) continue;
+    try {
+      final map = row is Map<String, dynamic> ? row : Map<String, dynamic>.from(row);
+      items.add(DailyHighlightEntry.fromJson(map));
+    } catch (_) {
+      continue;
+    }
+  }
+  final total = (decoded['total_candidates'] as num?)?.toInt() ?? items.length;
+  final bodyTruncated = decoded['truncated'] == true;
+  final rawResolvedDate = decoded['resolved_date'];
+  final resolvedDate = rawResolvedDate is String && rawResolvedDate.trim().isNotEmpty ? rawResolvedDate.trim() : null;
+  final isFallback = decoded['is_fallback'] == true;
+  return DailyHighlightsResponse(
+    items: items,
+    totalCandidates: total,
+    ok: true,
+    supported: true,
+    truncated: headerTruncated || bodyTruncated,
+    resolvedDate: resolvedDate,
+    isFallback: isFallback,
+  );
+}
+
+Future<DailyHighlightsResponse> getDailyHighlightsResult({
+  required DateTime startDate,
+  required DateTime endDate,
+  int limit = 5,
+  int fallbackDays = 14,
+  int? tzOffsetMinutes,
+}) async {
+  final base = Env.apiBaseUrl ?? '';
+  final root = base.endsWith('/') ? base : '$base/';
+  final offsetMin = (tzOffsetMinutes ?? startDate.timeZoneOffset.inMinutes).clamp(-840, 840);
+  final url = '${root}v1/conversations/highlights'
+      '?start_date=${Uri.encodeQueryComponent(startDate.toUtc().toIso8601String())}'
+      '&end_date=${Uri.encodeQueryComponent(endDate.toUtc().toIso8601String())}'
+      '&limit=${limit.clamp(1, 10)}'
+      '&fallback_days=${fallbackDays.clamp(0, 14)}'
+      '&tz_offset_minutes=$offsetMin';
+  final response = await makeApiCall(url: url, headers: {}, method: 'GET', body: '');
+  if (response == null) {
+    return const DailyHighlightsResponse(
+      items: [],
+      totalCandidates: 0,
+      ok: false,
+      supported: true,
+      truncated: false,
+    );
+  }
+  if (response.statusCode == 404 || response.statusCode == 405 || response.statusCode == 501) {
+    return const DailyHighlightsResponse(
+      items: [],
+      totalCandidates: 0,
+      ok: false,
+      supported: false,
+      truncated: false,
+    );
+  }
+  if (response.statusCode == 200) {
+    try {
+      final bytes = response.bodyBytes;
+      final headerTruncated = isOmiListTruncated(response);
+      return await offUiIsolate(
+        () => _parseDailyHighlightsBody(bytes, headerTruncated: headerTruncated),
+        size: bytes.length,
+        threshold: conversationListBackgroundParseBytes,
+        debugName: 'daily_highlights_parse',
+      );
+    } catch (_) {
+      return const DailyHighlightsResponse(
+        items: [],
+        totalCandidates: 0,
+        ok: false,
+        supported: false,
+        truncated: false,
+      );
+    }
+  }
+  Logger.debug('getDailyHighlightsResult error ${response.statusCode}');
+  return const DailyHighlightsResponse(
+    items: [],
+    totalCandidates: 0,
+    ok: false,
+    supported: true,
+    truncated: false,
+  );
+}
+
 bool hasSpeakerReceiptSummaryCapability(Map<String, String> headers) => headers['x-omi-speaker-receipt-summary'] == '1';
 
 /// What POST /v1/conversations/{id}/reprocess did. Never null: the detail page needs to tell "the
@@ -614,6 +791,17 @@ Future<String> issueWorkshopClip(String id, List<String> segmentIds, String acco
     }),
   );
   if (response?.statusCode != 200) throw StateError('Unable to verify the transcript source');
+  return (jsonDecode(response!.body) as Map<String, dynamic>)['proof'] as String;
+}
+
+Future<String> issueWorkshopAnalysis(String id, String accountId, String analysisKey, String content) async {
+  final response = await makeApiCall(
+    url: '${Env.apiBaseUrl}v1/conversations/${Uri.encodeComponent(id)}/workshop-analysis',
+    headers: {'Content-Type': 'application/json'},
+    method: 'POST',
+    body: jsonEncode({'account_id': accountId, 'analysis_key': analysisKey, 'content': content}),
+  );
+  if (response?.statusCode != 200) throw StateError('Unable to verify the analysis source');
   return (jsonDecode(response!.body) as Map<String, dynamic>)['proof'] as String;
 }
 

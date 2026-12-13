@@ -106,18 +106,18 @@ class _FolderListItem extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          folder.name,
+                          folder.localizedName(context),
                           style: OmiType.subhead.copyWith(
                             fontWeight: isCurrentFolder ? FontWeight.w600 : FontWeight.w500,
                           ),
                         ),
-                        if (folder.description != null && folder.description!.isNotEmpty)
+                        if (folder.localizedDescription(context) case final desc? when desc.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(top: 3),
                             child: Tooltip(
-                              message: folder.description!,
+                              message: desc,
                               child: Text(
-                                folder.description!,
+                                desc,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: OmiType.footnote.copyWith(color: OmiColors.textTertiary),

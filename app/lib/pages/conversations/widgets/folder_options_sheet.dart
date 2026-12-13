@@ -46,7 +46,7 @@ class _FolderContextMenu extends StatelessWidget {
     // Show delete folder sheet with move options
     showOmiSheet<void>(
       context: navigatorContext,
-      title: l10n.deleteQuoted(folder.name),
+      title: l10n.deleteQuoted(folder.localizedName(navigatorContext)),
       builder: (ctx) => _DeleteFolderSheet(
         folder: folder,
         onDelete: (String? moveToFolderId) {
@@ -90,7 +90,7 @@ class _FolderContextMenu extends StatelessWidget {
               children: [
                 FaIcon(folderIconToFa(folder.icon), size: 18, color: folder.colorValue),
                 const SizedBox(width: 8),
-                Text(folder.name,
+                Text(folder.localizedName(context),
                     style: OmiType.callout.copyWith(color: folder.colorValue, fontWeight: FontWeight.w600)),
               ],
             ),
@@ -163,8 +163,8 @@ class _DeleteFolderSheet extends StatelessWidget {
                   ...otherFolders.map(
                     (f) => _MoveOption(
                       icon: f.icon,
-                      name: f.name,
-                      description: f.description,
+                      name: f.localizedName(context),
+                      description: f.localizedDescription(context),
                       color: f.colorValue,
                       onTap: () => onDelete(f.id),
                     ),

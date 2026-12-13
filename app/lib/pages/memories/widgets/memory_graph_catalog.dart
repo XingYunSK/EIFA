@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:omi/providers/conversation_provider.dart';
 import 'package:omi/pages/memories/widgets/memory_graph_sources.dart';
 import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
@@ -48,7 +50,13 @@ class MemoryGraphCatalog extends StatelessWidget {
   }
 }
 
-typedef MemoryGraphTopic = ({String id, String label, String category, List<String> ids});
+typedef MemoryGraphTopic = ({
+  String id,
+  String label,
+  String category,
+  List<String> ids,
+  List<RecordingGraphSource> recordings
+});
 
 class MemoryGraphTopics extends StatefulWidget {
   const MemoryGraphTopics({super.key, required this.topics});
@@ -60,6 +68,12 @@ class MemoryGraphTopics extends StatefulWidget {
 }
 
 class _MemoryGraphTopicsState extends State<MemoryGraphTopics> {
+  static const _covers = [
+    'assets/images/hollamuse-highlight.jpg',
+    'assets/images/hollamuse-highlight-metro.jpg',
+    'assets/images/hollamuse-highlight-expo.jpg',
+  ];
+
   String? _category;
   String? _expandedId;
 
@@ -81,8 +95,8 @@ class _MemoryGraphTopicsState extends State<MemoryGraphTopics> {
     final categories = {for (final topic in widget.topics) topic.category};
     final selected = categories.contains(_category) ? _category : null;
     final topics = [
-      for (final topic in widget.topics)
-        if (selected == null || topic.category == selected) topic,
+      for (final (position, topic) in widget.topics.indexed)
+        if (selected == null || topic.category == selected) (position, topic),
     ];
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
@@ -119,7 +133,9 @@ class _MemoryGraphTopicsState extends State<MemoryGraphTopics> {
               ),
             );
           }
-          final topic = topics[index - 1];
+          final (position, topic) = topics[index - 1];
+          final count = topic.recordings.map((source) => source.conversationId).toSet().length;
+          final sourceId = topic.recordings.firstOrNull?.conversationId;
           final expanded = topic.id == _expandedId;
           return HmCard(
             key: ValueKey(topic.id),
@@ -137,7 +153,7 @@ class _MemoryGraphTopicsState extends State<MemoryGraphTopics> {
                         Positioned.fill(
                           child: ExcludeSemantics(
                             child: Image.asset(
-                              'assets/images/hollamuse-scene-map.jpg',
+                              _covers[position % _covers.length],
                               fit: BoxFit.cover,
                               cacheWidth: 900,
                             ),
@@ -148,7 +164,7 @@ class _MemoryGraphTopicsState extends State<MemoryGraphTopics> {
                             gradient: LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
-                              colors: [Colors.black54, Colors.transparent, Colors.black87],
+                              colors: HmColors.posterGradient,
                             ),
                           ),
                           child: ConstrainedBox(
@@ -163,21 +179,27 @@ class _MemoryGraphTopicsState extends State<MemoryGraphTopics> {
                                     spacing: OmiSpacing.sm,
                                     children: [
                                       Text(_categoryName(topic.category),
-                                          style: HmType.caption.copyWith(color: HmColors.mint)),
+                                          style: HmType.posterMetadata.copyWith(color: HmColors.mint)),
                                       Text(
-                                        _zh ? '${topic.ids.length} 条记忆' : '${topic.ids.length} memories',
-                                        style: HmType.caption.copyWith(color: Colors.white),
+                                        count > 0
+                                            ? context.l10n.conversationCount(count)
+                                            : _zh
+                                                ? '${topic.ids.length} 条记忆'
+                                                : '${topic.ids.length} memories',
+                                        style: HmType.posterMetadata,
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 50),
+                                  const SizedBox(height: 44),
+                                  if (sourceId != null) _SourceLocation(id: sourceId),
+                                  const SizedBox(height: OmiSpacing.xs),
                                   Row(
                                     children: [
                                       Expanded(
                                         child: Text(
                                           topic.label,
-                                          style: HmType.cardTitle.copyWith(color: Colors.white),
-                                          maxLines: 2,
+                                          style: HmType.posterTitle,
+                                          maxLines: expanded ? null : 1,
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
@@ -199,12 +221,14 @@ class _MemoryGraphTopicsState extends State<MemoryGraphTopics> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        for (final source in topic.recordings.take(2))
+                          RecordingGraphSourceCard(key: ValueKey(source.conversationId), source: source),
                         for (final id in topic.ids.take(2)) MemoryGraphSourceCard(key: ValueKey(id), id: id),
-                        if (topic.ids.length > 2)
+                        if (topic.ids.length > 2 || topic.recordings.length > 2)
                           TextButton(
-                            onPressed: () =>
-                                routeToPage(context, MemoryGraphSources(title: topic.label, ids: topic.ids)),
-                            child: Text(_zh ? '查看全部关联记忆' : 'See all linked memories'),
+                            onPressed: () => routeToPage(context,
+                                MemoryGraphSources(title: topic.label, ids: topic.ids, recordings: topic.recordings)),
+                            child: Text(_zh ? '查看全部来源' : 'See all sources'),
                           ),
                       ],
                     ),
@@ -230,4 +254,27 @@ class _MemoryGraphTopicsState extends State<MemoryGraphTopics> {
         idleInk: HmColors.textSecondary,
         borderRadius: OmiRadius.smAll,
       );
+}
+
+class _SourceLocation extends StatelessWidget {
+  const _SourceLocation({required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context) {
+    final address = context.select<ConversationProvider?, String?>((provider) {
+      final item = provider?.loadedConversationById(id);
+      if (item == null || item.isLocked || item.isHiddenFromDefaultList) return null;
+      return item.geolocation?.address?.trim();
+    });
+    if (address == null || address.isEmpty) return const SizedBox.shrink();
+    return Row(
+      children: [
+        const Icon(Icons.location_on_rounded, color: HmColors.scheduleSelected, size: 14),
+        const SizedBox(width: OmiSpacing.xxs),
+        Expanded(child: Text(address, style: HmType.posterMetadata, maxLines: 1, overflow: TextOverflow.ellipsis)),
+      ],
+    );
+  }
 }

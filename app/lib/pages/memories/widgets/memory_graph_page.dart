@@ -19,9 +19,11 @@ import 'package:vector_math/vector_math_64.dart' as v;
 import 'package:omi/backend/http/api/knowledge_graph_api.dart';
 import 'package:omi/backend/http/api/messages.dart';
 import 'package:omi/backend/preferences.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/pages/chat/page.dart';
 import 'package:omi/pages/memories/widgets/memory_graph_catalog.dart';
 import 'package:omi/pages/memories/widgets/memory_graph_sources.dart';
+import 'package:omi/pages/memories/widgets/wiki_pages.dart';
 import 'package:omi/l10n/app_localizations.dart';
 import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
@@ -29,6 +31,35 @@ import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/logger.dart';
 import 'package:omi/utils/memory_graph_identity.dart';
 import 'package:omi/utils/other/temp.dart';
+
+abstract final class _ConstellationPalette {
+  static const person = Color(0xFF2DD4BF); // omi-ux-allow: color-literal -- Constellation 3D cosmic canvas palette
+  static const place = Color(0xFF34D399); // omi-ux-allow: color-literal -- Constellation 3D cosmic canvas palette
+  static const organization =
+      Color(0xFFF59E0B); // omi-ux-allow: color-literal -- Constellation 3D cosmic canvas palette
+  static const thing = Color(0xFFA78BFA); // omi-ux-allow: color-literal -- Constellation 3D cosmic canvas palette
+  static const event = Color(0xFFFB7185); // omi-ux-allow: color-literal -- Constellation 3D cosmic canvas palette
+  static const concept = Color(0xFF38BDF8); // omi-ux-allow: color-literal -- Constellation 3D cosmic canvas palette
+  static const spaceDarkBase = Color(0xFF08090C); // omi-ux-allow: color-literal -- Scheme A dark constellation canvas
+  static const spaceDarkSky = Color(0x2882B8FF); // omi-ux-allow: color-literal -- Scheme A dark constellation sky wash
+  static const spaceDarkPeach =
+      Color(0x14F2A88B); // omi-ux-allow: color-literal -- Scheme A dark constellation peach wash
+  static const spaceDarkEdge = Color(0xEB08090C); // omi-ux-allow: color-literal -- Scheme A dark constellation edge
+  static const zoomPillBg = Color(0xD9101E36); // omi-ux-allow: color-literal -- Constellation 3D cosmic canvas palette
+  static const zoomPillInk = Color(0xFF93DDFF); // omi-ux-allow: color-literal -- Constellation 3D cosmic canvas palette
+  static const nebulaBlue = Color(0xFF1D4ED8); // omi-ux-allow: color-literal -- Constellation 3D cosmic canvas palette
+  static const nebulaViolet =
+      Color(0xFF8B5CF6); // omi-ux-allow: color-literal -- Constellation 3D cosmic canvas palette
+  static const dimLink = Color(0xFF7CB7E8); // omi-ux-allow: color-literal -- Constellation 3D cosmic canvas palette
+  static const labelSelectedBg =
+      Color(0xEB0E223D); // omi-ux-allow: color-literal -- Constellation 3D cosmic canvas palette
+  static const labelHighlightedBg =
+      Color(0xD90B1A30); // omi-ux-allow: color-literal -- Constellation 3D cosmic canvas palette
+  static const labelDefaultBg =
+      Color(0xAD091426); // omi-ux-allow: color-literal -- Constellation 3D cosmic canvas palette
+  static const edgePillInk = Color(0xFFBAE6FD); // omi-ux-allow: color-literal -- Constellation 3D cosmic canvas palette
+  static const edgePillBg = Color(0xD90C1C34); // omi-ux-allow: color-literal -- Constellation 3D cosmic canvas palette
+}
 
 class GraphNode3D {
   final String id;
@@ -246,6 +277,9 @@ class MemoryGraphPage extends StatefulWidget {
   final bool embedded;
   final bool constellation;
   final VoidCallback? onOpenSettings;
+  final bool dockWiki;
+  final VoidCallback? onToggleDockWiki;
+  final ValueChanged<int?>? onNodeCount;
 
   /// The Memories page header card. It draws its own card: a compact skeleton while loading, a
   /// non-interactive graph that calls [onOpen] on tap once loaded, and a single row with
@@ -255,6 +289,7 @@ class MemoryGraphPage extends StatefulWidget {
   /// Opens the full graph from the [preview] card.
   final VoidCallback? onOpen;
   final bool showAppBar;
+  final bool showBackButton;
   final bool showShareButton;
   final bool trackOpenEvent;
   final double initialZoom;
@@ -268,9 +303,13 @@ class MemoryGraphPage extends StatefulWidget {
     this.embedded = false,
     this.constellation = false,
     this.onOpenSettings,
+    this.dockWiki = false,
+    this.onToggleDockWiki,
+    this.onNodeCount,
     this.preview = false,
     this.onOpen,
     this.showAppBar = true,
+    this.showBackButton = true,
     this.showShareButton = true,
     this.trackOpenEvent = true,
     this.initialZoom = 1.0,
@@ -284,12 +323,14 @@ class MemoryGraphPage extends StatefulWidget {
 }
 
 class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  static const _canvasNodeLimit = 200;
   late ForceDirectedSimulation3D simulation;
   late Ticker _ticker;
 
   final Random _rnd = Random();
   final GlobalKey _graphKey = GlobalKey();
   final GlobalKey _shareButtonKey = GlobalKey();
+  final _constellationScroll = ScrollController();
 
   double _rotationX = 0.0;
   double _rotationY = 0.0;
@@ -356,8 +397,12 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
   final _repaintNotifier = ValueNotifier<int>(0);
 
   String? _selectedNodeId;
+  bool _showAllNodeLinks = false;
   final Set<String> _highlightedNodeIds = {};
   bool _hasFittedBounds = false;
+  late bool _localDockWiki = widget.dockWiki;
+
+  bool get _showWiki => widget.constellation && (widget.onToggleDockWiki != null ? widget.dockWiki : _localDockWiki);
 
   void _fitGraphToBounds(Size size) {
     if (!_hasFittedBounds && widget.fitToBounds && simulation.nodes.isNotEmpty && size.width > 0 && size.height > 0) {
@@ -423,11 +468,20 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
   }
 
   @override
+  void didUpdateWidget(covariant MemoryGraphPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.dockWiki != widget.dockWiki) {
+      _localDockWiki = widget.dockWiki;
+    }
+  }
+
+  @override
   void dispose() {
     _recordingGraphPoll?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _ticker.dispose();
     _repaintNotifier.dispose();
+    _constellationScroll.dispose();
     super.dispose();
   }
 
@@ -471,9 +525,19 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
         _hasFittedBounds = false;
         _runLayoutSync();
       }
+      // A recording graph can be bounded by either the API or the canvas. Only
+      // report a complete topic count, excluding the fixed account anchor.
+      final nodes = merged['nodes'];
+      final complete = nodes is List &&
+          nodes.length <= _canvasNodeLimit &&
+          merged['node_count'] == nodes.length &&
+          merged['truncated'] == false &&
+          merged['has_more'] != true;
+      widget.onNodeCount?.call(complete ? simulation.nodes.where((node) => !node.isFixed).length : null);
     } catch (e) {
       Logger.debug('Knowledge graph load failed: $e');
       if (!mounted || generation != _loadGeneration) return;
+      widget.onNodeCount?.call(null);
       if (e is KnowledgeGraphSessionChanged) {
         _clearGraph();
         setState(() => _error = context.l10n.couldNotLoadKnowledgeGraph);
@@ -566,7 +630,7 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
     // The canvas runs a quadratic force simulation. Keep the legacy endpoint's
     // 200-entity overview bound when canonical pages contain more records.
     final allNodes = data['nodes'] as List<dynamic>? ?? [];
-    final nodes = allNodes.take(200).toList();
+    final nodes = allNodes.take(_canvasNodeLimit).toList();
     final edges = data['edges'] as List<dynamic>? ?? [];
 
     final givenName = SharedPreferencesUtil().givenName;
@@ -647,8 +711,20 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
     }
 
     if (widget.constellation) {
-      final selected =
-          simulation.nodeMap[previousSelection] ?? simulation.nodes.where((node) => !node.isFixed).firstOrNull;
+      final degree = <String, int>{};
+      for (final edge in simulation.edges) {
+        degree[edge.sourceId] = (degree[edge.sourceId] ?? 0) + 1;
+        degree[edge.targetId] = (degree[edge.targetId] ?? 0) + 1;
+      }
+      final candidates = simulation.nodes.where((node) => !node.isFixed).toList()
+        ..sort((a, b) {
+          final byDegree = (degree[b.id] ?? 0).compareTo(degree[a.id] ?? 0);
+          if (byDegree != 0) return byDegree;
+          final aSources = a.recordings.length + a.memoryIds.length;
+          final bSources = b.recordings.length + b.memoryIds.length;
+          return bSources.compareTo(aSources);
+        });
+      final selected = simulation.nodeMap[previousSelection] ?? candidates.firstOrNull;
       if (selected != null) _highlightNode(selected.id);
     }
     simulation.wake();
@@ -666,16 +742,19 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
   Color _colorForType(String nodeType) {
     if (widget.constellation) {
       return switch (nodeType) {
-        'place' || 'person' => HmColors.mint,
-        'organization' || 'thing' => HmColors.scheduleSelected,
-        _ => HmColors.primaryFill,
+        'person' => _ConstellationPalette.person,
+        'place' => _ConstellationPalette.place,
+        'organization' => _ConstellationPalette.organization,
+        'thing' => _ConstellationPalette.thing,
+        'event' => _ConstellationPalette.event,
+        _ => _ConstellationPalette.concept,
       };
     }
     switch (nodeType) {
       case 'person':
         return Colors.cyanAccent;
       case 'place':
-        return const Color(0xFF00FF9D);
+        return HmColors.mint;
       case 'organization':
         return Colors.orangeAccent;
       case 'thing':
@@ -703,10 +782,16 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
       // Draw graph image
       canvas.drawImage(image, Offset.zero, paint);
 
-      // Draw minimal branding "omi.me" at top center
-      const textSpan = TextSpan(
-        text: 'omi.me',
-        style: TextStyle(color: Colors.white, fontSize: 72, fontWeight: FontWeight.bold, letterSpacing: -1.0),
+      // Draw minimal branding watermark at top center
+      const double watermarkSize = 72;
+      final textSpan = TextSpan(
+        text: AppBrand.websiteHost,
+        style: OmiType.largeTitle.copyWith(
+          color: Colors.white,
+          fontSize: watermarkSize,
+          fontWeight: FontWeight.bold,
+          letterSpacing: -1.0,
+        ),
       );
       final textPainter = TextPainter(text: textSpan, textDirection: TextDirection.ltr);
       textPainter.layout();
@@ -821,53 +906,145 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
       return ColoredBox(color: OmiColors.surface0, child: _buildBody());
     }
 
-    return Scaffold(
-      backgroundColor: widget.constellation ? HmColors.page : OmiColors.surface0,
-      extendBodyBehindAppBar: widget.showAppBar && !widget.constellation,
+    final isConstellationShell = widget.constellation;
+    final showWiki = _showWiki;
+    final dark = HmColors.isDark;
+    final screen = Scaffold(
+      backgroundColor: isConstellationShell ? Colors.transparent : OmiColors.surface0,
+      extendBodyBehindAppBar: widget.showAppBar && !isConstellationShell,
       appBar: widget.showAppBar
           ? AppBar(
-              title: Text(
-                widget.constellation ? _wikiLabel('记忆星云', 'Memory constellation') : context.l10n.memoryGraphTitle,
-                style: widget.constellation ? HmType.section : null,
-              ),
+              centerTitle: isConstellationShell ? false : null,
+              titleSpacing: isConstellationShell && widget.showBackButton ? 4 : null,
+              title: isConstellationShell
+                  ? KnowledgeViewTitle(wiki: showWiki)
+                  : Text(context.l10n.memoryGraphTitle),
               backgroundColor: Colors.transparent,
-              leadingWidth: widget.constellation ? 92 : null,
-              leading: widget.constellation
-                  ? OmiBackButton(label: context.l10n.today, color: HmColors.recordingLink)
-                  : const OmiBackButton(),
+              surfaceTintColor: isConstellationShell ? Colors.transparent : null,
+              elevation: isConstellationShell ? 0 : null,
+              scrolledUnderElevation: isConstellationShell ? 0 : null,
+              automaticallyImplyLeading: widget.showBackButton,
+              leadingWidth: isConstellationShell && widget.showBackButton ? 56 : null,
+              leading: !widget.showBackButton
+                  ? null
+                  : isConstellationShell
+                      ? Center(
+                          child: OmiBackButton.circled(
+                            color: HmColors.text,
+                            fillColor: dark ? HmColors.card : HmColors.glassStrong,
+                            border: Border.all(
+                              color: dark ? HmColors.cardBorder : HmColors.glassBorder,
+                              width: 1,
+                            ),
+                            boxShadow: HmColors.cardShadowForTheme,
+                          ),
+                        )
+                      : const OmiBackButton(),
               actions: [
-                if (!widget.constellation)
+                if (isConstellationShell)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      right: ((widget.showShareButton && !showWiki && simulation.nodes.length > 1) ||
+                              widget.onOpenSettings != null)
+                          ? 0
+                          : 12,
+                    ),
+                    child: Center(
+                      child: HmGlassPill(
+                        key: const ValueKey('constellation_wiki_button'),
+                        onTap: widget.onToggleDockWiki ?? () => setState(() => _localDockWiki = !_localDockWiki),
+                        child: Text(showWiki ? _wikiLabel('星云视图', 'Nebula view') : _wikiLabel('切换 Wiki →', 'Wiki →')),
+                      ),
+                    ),
+                  ),
+                if (!isConstellationShell)
                   OmiIconButton(
                     key: const ValueKey('mind_map_refresh'),
                     icon: const Icon(Icons.refresh),
                     label: context.l10n.refresh,
                     onPressed: _loadGraph,
                   ),
-                if (widget.showShareButton && simulation.nodes.length > 1)
-                  OmiIconButton(
-                      key: _shareButtonKey,
-                      icon: const FaIcon(FontAwesomeIcons.share, size: 20),
-                      label: context.l10n.share,
-                      onPressed: _shareGraph),
+                if (widget.showShareButton && !showWiki && simulation.nodes.length > 1)
+                  isConstellationShell
+                      ? Padding(
+                          padding: EdgeInsets.only(left: 4, right: widget.onOpenSettings != null ? 0 : 12),
+                          child: HmGlassIconButton(
+                            key: _shareButtonKey,
+                            icon: FaIcon(FontAwesomeIcons.share, size: 14, color: HmColors.text),
+                            label: context.l10n.share,
+                            onPressed: _shareGraph,
+                          ),
+                        )
+                      : OmiIconButton(
+                          key: _shareButtonKey,
+                          icon: const FaIcon(FontAwesomeIcons.share, size: 18),
+                          label: context.l10n.share,
+                          onPressed: _shareGraph,
+                        ),
                 if (widget.onOpenSettings != null)
-                  OmiIconButton(
-                    icon: const Icon(Icons.account_circle_outlined),
-                    color: HmColors.recordingLink,
-                    label: context.l10n.settings,
-                    onPressed: widget.onOpenSettings,
-                  ),
+                  isConstellationShell
+                      ? Padding(
+                          padding: const EdgeInsets.only(left: 2, right: 8),
+                          child: HmGlassIconButton(
+                            icon: Icon(Icons.person_outline_rounded, size: 18, color: HmColors.text),
+                            label: context.l10n.settings,
+                            onPressed: widget.onOpenSettings,
+                          ),
+                        )
+                      : OmiIconButton(
+                          icon: const Icon(Icons.person_outline_rounded),
+                          label: context.l10n.settings,
+                          onPressed: widget.onOpenSettings,
+                        )
+                else if (isConstellationShell)
+                  const SizedBox(width: 8),
               ],
             )
           : null,
-      body: Column(children: [
-        Expanded(child: _buildBody()),
-        if (!widget.constellation && _loadMoreButton != null && simulation.nodes.length > 1)
-          SafeArea(top: false, child: Padding(padding: const EdgeInsets.all(OmiSpacing.sm), child: _loadMoreButton!)),
-      ]),
+      body: isConstellationShell
+          ? _buildBody()
+          : Column(children: [
+              Expanded(child: _buildBody()),
+              if (_loadMoreButton != null && simulation.nodes.length > 1)
+                SafeArea(
+                    top: false,
+                    child: Padding(padding: const EdgeInsets.all(OmiSpacing.sm), child: _loadMoreButton!)),
+            ]),
     );
+    return isConstellationShell ? HmBackground(washHeight: 300, child: screen) : screen;
   }
 
   Widget _buildBody() {
+    if (widget.constellation) {
+      return SafeArea(
+        top: false,
+        child: _showWiki
+            ? WikiLibraryPage(
+                embedded: true,
+                graphNodeLabels: _wikiGraphNodeLabels,
+                onOpenGraphNode: _revealGraphNode,
+              )
+            : RefreshIndicator(
+                onRefresh: _loadGraph,
+                child: CustomScrollView(
+                  key: const PageStorageKey('home_memory_constellation'),
+                  controller: _constellationScroll,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    if (!_isLoading && _error == null && _hasContent)
+                      ..._buildConstellation(showGraph: simulation.nodes.any((node) => !node.isFixed))
+                    else
+                      SliverFillRemaining(hasScrollBody: false, child: _buildGraphBody()),
+                    const SliverToBoxAdapter(child: SizedBox(height: OmiSpacing.md)),
+                  ],
+                ),
+              ),
+      );
+    }
+    return _buildGraphBody();
+  }
+
+  Widget _buildGraphBody() {
     if (_isLoading) {
       return OmiLoadingState(label: context.l10n.loadingKnowledgeGraph);
     }
@@ -882,7 +1059,6 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
 
     // Check if graph is effectively empty (only has user node or truly empty)
     final bool isEmpty = simulation.nodes.every((node) => node.isFixed);
-    if (widget.constellation && _hasContent) return _buildConstellation(showGraph: !isEmpty);
 
     if (isEmpty) {
       final catalog = _graphData['catalog_nodes'] as List? ?? [];
@@ -927,187 +1103,432 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
   String _wikiLabel(String chinese, String english) =>
       Localizations.localeOf(context).languageCode == 'zh' ? chinese : english;
 
-  Widget _buildConstellation({required bool showGraph}) {
+  Map<String, String> get _wikiGraphNodeLabels => {
+        for (final node in simulation.nodes) node.id: node.label,
+      };
+
+  void _revealGraphNode(String id) {
+    if (!mounted) return;
+    if (!simulation.nodeMap.containsKey(id)) {
+      OmiFeedback.info(context, context.l10n.couldNotLoadKnowledgeGraph);
+      return;
+    }
+    _panX = 0;
+    _panY = 0;
+    _zoom = _baseZoom = _fittedZoom;
+    _selectNode(id);
+    if (_showWiki) {
+      if (widget.onToggleDockWiki != null) {
+        widget.onToggleDockWiki!.call();
+      } else {
+        setState(() => _localDockWiki = false);
+      }
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_constellationScroll.hasClients) return;
+      _constellationScroll.jumpTo(_constellationScroll.position.minScrollExtent);
+    });
+  }
+
+  String _nodeTypeLabel(String nodeType) => switch (nodeType) {
+        'person' => _wikiLabel('人物', 'Person'),
+        'place' => _wikiLabel('地点', 'Place'),
+        'organization' => _wikiLabel('组织', 'Org'),
+        'event' => _wikiLabel('项目', 'Project'),
+        'thing' => _wikiLabel('物品', 'Thing'),
+        _ => _wikiLabel('主题', 'Topic'),
+      };
+
+  List<Widget> _buildConstellation({required bool showGraph}) {
     final nodes = simulation.nodes.where((node) => !node.isFixed).toList();
     final selected = simulation.nodeMap[_selectedNodeId];
+    final neighbors = <String>{
+      if (selected != null)
+        for (final edge in simulation.edges)
+          if (edge.sourceId == selected.id) edge.targetId else if (edge.targetId == selected.id) edge.sourceId,
+    };
+    final light = OmiColors.active == OmiPalette.light;
     final catalog = (_graphData['catalog_nodes'] as List? ?? const []).whereType<Map>();
     final topics = [
       for (final node in nodes)
-        if (node.memoryIds.isNotEmpty) (id: node.id, label: node.label, category: node.nodeType, ids: node.memoryIds),
+        if (node.memoryIds.isNotEmpty || node.recordings.isNotEmpty)
+          (id: node.id, label: node.label, category: node.nodeType, ids: node.memoryIds, recordings: node.recordings),
       for (final record in catalog)
         if (record['id'] case final String id)
-          (id: id, label: record['label'] as String, category: 'memory', ids: graphMemoryIds(record)),
+          (
+            id: id,
+            label: record['label'] as String,
+            category: 'memory',
+            ids: graphMemoryIds(record),
+            recordings: graphRecordingSources(record)
+          ),
     ];
     final memoryCount = {for (final item in topics) ...item.ids}.length;
-    return SafeArea(
-      top: false,
-      child: RefreshIndicator(
-          onRefresh: () => _loadGraph(silent: true),
-          child: CustomScrollView(
-            key: const PageStorageKey('memory_constellation'),
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              if (_recordingGraphMessage.isNotEmpty)
-                SliverPadding(
-                  padding: const EdgeInsets.all(OmiSpacing.md),
-                  sliver: SliverToBoxAdapter(child: Text(_recordingGraphMessage, style: HmType.caption)),
-                ),
-              if (showGraph)
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.sm, OmiSpacing.md, 0),
-                  sliver: SliverToBoxAdapter(
-                    child: HmCard(
-                      padding: EdgeInsets.zero,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(OmiSpacing.sm),
-                            child: Wrap(
-                              alignment: WrapAlignment.spaceBetween,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              spacing: OmiSpacing.sm,
-                              runSpacing: OmiSpacing.xs,
-                              children: [
-                                Text.rich(
-                                  TextSpan(children: [
-                                    WidgetSpan(
-                                      alignment: PlaceholderAlignment.middle,
-                                      child: Padding(
-                                        padding: const EdgeInsetsDirectional.only(end: OmiSpacing.xxs),
-                                        child: Icon(Icons.hub_outlined, size: 15, color: HmColors.methodologyInk),
-                                      ),
-                                    ),
-                                    TextSpan(
-                                        text: _wikiLabel('$memoryCount 条记忆 · ${nodes.length} 个主题',
-                                            '$memoryCount memories · ${nodes.length} topics')),
-                                  ]),
-                                  style: HmType.caption.copyWith(color: HmColors.text, fontWeight: FontWeight.w600),
-                                ),
-                                Text(_wikiLabel('点按节点查看关联', 'Tap a node to explore'), style: HmType.caption),
-                              ],
-                            ),
-                          ),
-                          Divider(height: 1, thickness: .5, color: HmColors.divider),
-                          SizedBox(
-                            height: 272,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [HmColors.card, HmColors.page],
-                                ),
-                              ),
-                              child: ClipRect(child: _buildCanvas()),
-                            ),
-                          ),
-                          Divider(height: 1, thickness: .5, color: HmColors.divider),
-                          ColoredBox(
-                              color: HmColors.page,
-                              child: SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.sm),
-                                child: Row(
-                                  spacing: OmiSpacing.xs,
-                                  children: [
-                                    for (final node in nodes)
-                                      OmiFilterChip(
-                                        label: node.label,
-                                        icon: Icons.circle,
-                                        iconColor: node.baseColor,
-                                        iconSize: 6,
-                                        selected: selected?.id == node.id,
-                                        selectedFill: HmColors.primarySoft,
-                                        selectedInk: HmColors.recordingLink,
-                                        idleFill: Colors.transparent,
-                                        idleInk: HmColors.textSecondary,
-                                        onSelected: () => _selectNode(node.id),
-                                      ),
-                                  ],
-                                ),
-                              )),
-                          if (selected != null) ...[
-                            Divider(height: 1, thickness: .5, color: HmColors.divider),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md, vertical: OmiSpacing.xs),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Wrap(
-                                    crossAxisAlignment: WrapCrossAlignment.center,
-                                    spacing: OmiSpacing.xs,
-                                    children: [
-                                      Text(selected.label, style: HmType.cardTitle),
-                                      Text(
-                                        selected.recordings.isNotEmpty
-                                            ? _wikiLabel('${selected.recordings.length} 条来源录音',
-                                                '${selected.recordings.length} source recordings')
-                                            : _wikiLabel('${selected.memoryIds.length} 条记忆',
-                                                '${selected.memoryIds.length} memories'),
-                                        style: HmType.caption,
-                                      ),
-                                      TextButton.icon(
-                                        onPressed: () => _askAboutNode(selected),
-                                        icon: const Icon(Icons.auto_awesome_rounded, size: 14),
-                                        label: Text(_wikiLabel('展开聊聊', 'Ask about this topic')),
-                                      ),
-                                    ],
-                                  ),
-                                  if (selected.memoryIds.isNotEmpty || selected.recordings.isNotEmpty) ...[
-                                    Divider(height: 1, thickness: .5, color: HmColors.divider),
-                                    TextButton.icon(
-                                      onPressed: () => routeToPage(
-                                        context,
-                                        MemoryGraphSources(
-                                          title: selected.label,
-                                          ids: selected.memoryIds,
-                                          recordings: selected.recordings,
-                                        ),
-                                      ),
-                                      iconAlignment: IconAlignment.end,
-                                      icon: const Icon(Icons.north_east_rounded, size: 14),
-                                      label: Text(_wikiLabel('关联记忆与录音', 'Linked memories and recordings')),
-                                    ),
-                                  ],
-                                  for (final edge in simulation.edges.where((edge) =>
-                                      edge.recordings.isNotEmpty &&
-                                      (edge.sourceId == selected.id || edge.targetId == selected.id)))
-                                    TextButton.icon(
-                                      onPressed: () {
-                                        final from = simulation.nodeMap[edge.sourceId]?.label ?? '';
-                                        final to = simulation.nodeMap[edge.targetId]?.label ?? '';
-                                        routeToPage(
-                                          context,
-                                          MemoryGraphSources(
-                                            title: '$from · ${edge.label} · $to',
-                                            ids: const [],
-                                            recordings: edge.recordings,
-                                          ),
-                                        );
-                                      },
-                                      icon: const Icon(Icons.link_rounded, size: 14),
-                                      label: Text('${edge.label} · '
-                                          '${simulation.nodeMap[edge.sourceId == selected.id ? edge.targetId : edge.sourceId]?.label ?? ''}'),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ],
+    final recordingCount = {
+      for (final node in nodes) ...node.recordings.map((source) => source.conversationId),
+      for (final edge in simulation.edges) ...edge.recordings.map((source) => source.conversationId),
+    }.length;
+    final sourceSummary = switch ((recordingCount > 0, memoryCount > 0)) {
+      (true, true) => _wikiLabel(
+          '$recordingCount 条录音 · $memoryCount 条记忆 · ${nodes.length} 个主题',
+          '$recordingCount recordings · $memoryCount memories · ${nodes.length} topics',
+        ),
+      (true, false) => _wikiLabel(
+          '$recordingCount 条录音 · ${nodes.length} 个主题',
+          '$recordingCount recordings · ${nodes.length} topics',
+        ),
+      _ => _wikiLabel(
+          '$memoryCount 条记忆 · ${nodes.length} 个主题',
+          '$memoryCount memories · ${nodes.length} topics',
+        ),
+    };
+    final headerSummary = widget.onToggleDockWiki == null
+        ? sourceSummary
+        : _wikiLabel('${nodes.length} 节点 · ${simulation.edges.length} 连线',
+            '${nodes.length} nodes · ${simulation.edges.length} links');
+    final hasFailedRecordings = _graphCount('failed') > 0;
+    return [
+      if (_recordingGraphMessage.isNotEmpty)
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.sm, OmiSpacing.md, 0),
+          sliver: SliverToBoxAdapter(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.sm, vertical: OmiSpacing.xs),
+              decoration: BoxDecoration(
+                color: (hasFailedRecordings ? HmColors.warning : HmColors.primary).withValues(alpha: 0.12),
+                borderRadius: OmiRadius.mdAll,
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    hasFailedRecordings ? Icons.info_outline_rounded : Icons.auto_awesome_rounded,
+                    size: 15,
+                    color: hasFailedRecordings ? HmColors.warning : HmColors.recordingLink,
+                  ),
+                  const SizedBox(width: OmiSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      _recordingGraphMessage,
+                      style: HmType.caption.copyWith(
+                        color: hasFailedRecordings ? HmColors.recordingPeak : HmColors.textSecondary,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      if (showGraph)
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.sm, OmiSpacing.md, 0),
+          sliver: SliverToBoxAdapter(
+            child: HmCard(
+              corners: HmCard.radiusHero,
+              color: light ? HmColors.glass : _ConstellationPalette.spaceDarkBase,
+              padding: EdgeInsets.zero,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: light
+                      ? const RadialGradient(
+                          center: Alignment(0.0, -0.1),
+                          radius: 0.95,
+                          colors: [
+                            Color(0x2882C0FF),
+                            Color(0x1AFFCCB3),
+                            Color(0xE0FFFFFF),
+                          ],
+                          stops: [0.0, 0.45, 1.0],
+                        )
+                      : const RadialGradient(
+                          center: Alignment(0.0, -0.1),
+                          radius: 0.95,
+                          colors: [
+                            _ConstellationPalette.spaceDarkSky,
+                            _ConstellationPalette.spaceDarkPeach,
+                            _ConstellationPalette.spaceDarkEdge,
+                          ],
+                          stops: [0.0, 0.45, 1.0],
+                        ),
                 ),
-              MemoryGraphTopics(topics: topics),
-              if (_loadMoreButton case final button?)
-                SliverPadding(
-                  padding: const EdgeInsets.all(OmiSpacing.md),
-                  sliver: SliverToBoxAdapter(child: button),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: OmiSpacing.sm,
+                        runSpacing: OmiSpacing.xs,
+                        children: [
+                          Text(
+                            _wikiLabel('轻点任意星体查看记忆关联', 'Tap any star to explore links'),
+                            style: HmType.caption.copyWith(fontSize: 11, color: HmColors.textSecondary),
+                          ),
+                          Text(
+                            headerSummary,
+                            semanticsLabel: sourceSummary == headerSummary ? null : '$headerSummary · $sourceSummary',
+                            style: HmType.caption.copyWith(
+                              fontSize: 10.5,
+                              color: HmColors.textTertiary,
+                              fontFeatures: HmType.recordingDigits,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      height: widget.onToggleDockWiki != null ? 236 : 272,
+                      child: ClipRect(child: _buildCanvas()),
+                    ),
+                    Container(
+                      decoration: BoxDecoration(
+                        border: Border(top: BorderSide(color: HmColors.glassHairline, width: 0.5)),
+                      ),
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        child: Row(
+                          spacing: 6,
+                          children: [
+                            for (final node in nodes)
+                              OmiFilterChip(
+                                label: node.label,
+                                selected: selected?.id == node.id,
+                                selectedFill: HmColors.text,
+                                selectedInk: HmColors.card,
+                                idleFill: HmColors.chipBg,
+                                idleInk: HmColors.chipText,
+                                onSelected: () => _selectNode(node.id),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-            ],
-          )),
-    );
+              ),
+            ),
+          ),
+        ),
+      if (showGraph && selected != null)
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
+          sliver: SliverToBoxAdapter(
+            child: HmCard(
+              corners: HmCard.radiusLg,
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                selected.label,
+                                style: HmType.cardTitle.copyWith(fontSize: 15.5, fontWeight: FontWeight.w600),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: HmColors.chipBg,
+                                borderRadius: OmiRadius.pillAll,
+                              ),
+                              child: Text(
+                                _nodeTypeLabel(selected.nodeType),
+                                style: HmType.caption.copyWith(fontSize: 10.5, color: HmColors.chipText),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        selected.recordings.isNotEmpty
+                            ? _wikiLabel(
+                                '${selected.recordings.length} 条来源', '${selected.recordings.length} sources')
+                            : _wikiLabel('${selected.memoryIds.length} 条记忆', '${selected.memoryIds.length} memories'),
+                        style: HmType.caption.copyWith(
+                          fontSize: 11,
+                          color: HmColors.textTertiary,
+                          fontFeatures: HmType.recordingDigits,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final hasSources = selected.memoryIds.isNotEmpty || selected.recordings.isNotEmpty;
+                      final singleRow =
+                          constraints.maxWidth >= 290 && MediaQuery.textScalerOf(context).scale(1) <= 1.25;
+                      final wikiButton = OmiButton(
+                        key: const ValueKey('constellation_node_wiki_button'),
+                        size: OmiButtonSize.compact,
+                        expand: singleRow,
+                        label: _wikiLabel('打开 Wiki 词条 →', 'Open Wiki →'),
+                        colors: OmiButtonColors(background: HmColors.text, foreground: HmColors.card),
+                        onPressed: () => routeToPage(
+                          context,
+                          WikiPageDetailPage(
+                            topic: selected.label,
+                            nodeId: selected.id,
+                            fallbackNodeType: selected.nodeType,
+                            graphNodeLabels: _wikiGraphNodeLabels,
+                            onOpenGraphNode: _revealGraphNode,
+                          ),
+                        ),
+                      );
+                      final sourcesButton = hasSources
+                          ? OmiButton.secondary(
+                              size: OmiButtonSize.compact,
+                              label: _wikiLabel('相关录音', 'Sources'),
+                              onPressed: () => routeToPage(
+                                context,
+                                MemoryGraphSources(
+                                  title: selected.label,
+                                  ids: selected.memoryIds,
+                                  recordings: selected.recordings,
+                                ),
+                              ),
+                            )
+                          : null;
+                      final askButton = OmiButton.secondary(
+                        size: OmiButtonSize.compact,
+                        label: _wikiLabel('聊聊', 'Ask'),
+                        onPressed: () => _askAboutNode(selected),
+                      );
+                      if (singleRow) {
+                        return Row(
+                          children: [
+                            Expanded(child: wikiButton),
+                            if (sourcesButton != null) ...[
+                              const SizedBox(width: 8),
+                              sourcesButton,
+                            ],
+                            const SizedBox(width: 6),
+                            askButton,
+                          ],
+                        );
+                      }
+                      return Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          wikiButton,
+                          if (sourcesButton != null) sourcesButton,
+                          askButton,
+                        ],
+                      );
+                    },
+                  ),
+                  Builder(
+                    builder: (context) {
+                      final visibleEdges = simulation.edges
+                          .where((edge) =>
+                              edge.recordings.isNotEmpty &&
+                              (edge.sourceId == selected.id || edge.targetId == selected.id))
+                          .toList();
+                      final coveredNeighborIds = <String>{
+                        for (final edge in visibleEdges)
+                          edge.sourceId == selected.id ? edge.targetId : edge.sourceId,
+                      };
+                      final extraNeighbors = [
+                        for (final id in neighbors)
+                          if (!coveredNeighborIds.contains(id))
+                            if (simulation.nodeMap[id] case final neighbor?) neighbor,
+                      ];
+                      if (visibleEdges.isEmpty && extraNeighbors.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      final relationChips = <Widget>[
+                        for (final edge in visibleEdges)
+                          OmiFilterChip(
+                            key: ValueKey('constellation_edge_${edge.sourceId}_${edge.targetId}_${edge.label}'),
+                            label: '${edge.label} · '
+                                '${simulation.nodeMap[edge.sourceId == selected.id ? edge.targetId : edge.sourceId]?.label ?? ''}',
+                            icon: Icons.link_rounded,
+                            iconSize: 12,
+                            selected: false,
+                            idleFill: HmColors.chipBg,
+                            idleInk: HmColors.chipText,
+                            onSelected: () {
+                              final from = simulation.nodeMap[edge.sourceId]?.label ?? '';
+                              final to = simulation.nodeMap[edge.targetId]?.label ?? '';
+                              routeToPage(
+                                context,
+                                MemoryGraphSources(
+                                  title: '$from · ${edge.label} · $to',
+                                  ids: const [],
+                                  recordings: edge.recordings,
+                                ),
+                              );
+                            },
+                          ),
+                        for (final neighbor in extraNeighbors)
+                          OmiFilterChip(
+                            key: ValueKey('constellation_neighbor_${neighbor.id}'),
+                            label: '[[${neighbor.label}]]',
+                            selected: false,
+                            idleFill: HmColors.chipBg,
+                            idleInk: HmColors.accent,
+                            onSelected: () => _selectNode(neighbor.id),
+                          ),
+                      ];
+                      const initialCount = 4;
+                      final shownChips =
+                          _showAllNodeLinks ? relationChips : relationChips.take(initialCount);
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 10),
+                          Divider(height: 1, thickness: 0.5, color: HmColors.glassHairline),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              ...shownChips,
+                              if (relationChips.length > initialCount)
+                                OmiFilterChip(
+                                  label: _showAllNodeLinks
+                                      ? _wikiLabel('收起', 'Less')
+                                      : _wikiLabel(
+                                          '展开全部 (${relationChips.length})',
+                                          'All (${relationChips.length})',
+                                        ),
+                                  selected: false,
+                                  idleFill: HmColors.chipBg,
+                                  idleInk: HmColors.accent,
+                                  onSelected: () => setState(() => _showAllNodeLinks = !_showAllNodeLinks),
+                                ),
+                            ],
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      if (_loadMoreButton case final button?)
+        SliverPadding(
+          padding: const EdgeInsets.all(OmiSpacing.md),
+          sliver: SliverToBoxAdapter(child: button),
+        ),
+    ];
   }
 
   void _askAboutNode(GraphNode3D node) {
@@ -1115,6 +1536,7 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
       context,
       ChatPage(
         standalone: true,
+        standaloneTitle: AppBrand.name,
         initialDraft: _wikiLabel('请根据我的记忆梳理「${node.label}」。', 'Summarize “${node.label}” from my memories.'),
         initialChatContext: ChatPageContext(type: 'recap', mode: ChatRequestMode.memory, title: node.label),
       ),
@@ -1174,6 +1596,7 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
                         panY: _panY,
                         zoom: _zoom,
                         constellation: widget.constellation,
+                        selectedNodeId: _selectedNodeId,
                         highlightedNodeIds: _highlightedNodeIds,
                       ),
                     );
@@ -1214,30 +1637,60 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
 
   Widget _buildZoomControls() => ValueListenableBuilder<int>(
         valueListenable: _repaintNotifier,
-        builder: (context, _, __) => DecoratedBox(
+        builder: (context, _, __) => Container(
+          constraints: const BoxConstraints(minHeight: 32),
+          padding: const EdgeInsets.symmetric(horizontal: 2),
           decoration: BoxDecoration(
-            color: HmColors.card.withValues(alpha: .90),
-            borderRadius: OmiRadius.mdAll,
-            border: Border.all(color: HmColors.divider, width: .5),
+            color: OmiColors.active == OmiPalette.light ? HmColors.glassStrong : _ConstellationPalette.zoomPillBg,
+            borderRadius: OmiRadius.pillAll,
+            border: Border.all(
+              color: OmiColors.active == OmiPalette.light ? HmColors.glassBorder : HmColors.cardBorder,
+              width: 0.8,
+            ),
+            boxShadow: HmColors.cardShadowForTheme,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              OmiIconButton(
-                icon: const Icon(Icons.remove, size: 18),
-                label: _wikiLabel('缩小图谱', 'Zoom out'),
-                color: HmColors.recordingLink,
-                onPressed: _zoom > .05 ? () => _adjustZoom(_zoom / 1.25) : null,
+              InkResponse(
+                onTap: _zoom > .05 ? () => _adjustZoom(_zoom / 1.25) : null,
+                radius: 20,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+                  child: Icon(
+                    Icons.remove_rounded,
+                    size: 14,
+                    color: _zoom > .05 ? HmColors.textSecondary : HmColors.textTertiary,
+                  ),
+                ),
               ),
-              TextButton(
-                onPressed: () => _adjustZoom(_fittedZoom, reset: true),
-                child: Text('${(_zoom / _fittedZoom).toStringAsFixed(1)}×', style: HmType.unit),
+              GestureDetector(
+                onTap: () => _adjustZoom(_fittedZoom, reset: true),
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 7),
+                  child: Text(
+                    '${(_zoom / _fittedZoom).toStringAsFixed(1)}×',
+                    style: HmType.caption.copyWith(
+                      fontSize: 10.5,
+                      color: HmColors.text,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: HmType.recordingDigits,
+                    ),
+                  ),
+                ),
               ),
-              OmiIconButton(
-                icon: const Icon(Icons.add, size: 18),
-                label: _wikiLabel('放大图谱', 'Zoom in'),
-                color: HmColors.recordingLink,
-                onPressed: _zoom < 5 ? () => _adjustZoom(_zoom * 1.25) : null,
+              InkResponse(
+                onTap: _zoom < 5 ? () => _adjustZoom(_zoom * 1.25) : null,
+                radius: 20,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+                  child: Icon(
+                    Icons.add_rounded,
+                    size: 14,
+                    color: _zoom < 5 ? HmColors.textSecondary : HmColors.textTertiary,
+                  ),
+                ),
               ),
             ],
           ),
@@ -1295,10 +1748,10 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
 
       final dist = (Offset(projX, projY) - details.localPosition).distance;
 
-      // Dynamic radius based on scale
-      final radius = 12.0 * perspective;
+      // Dynamic radius based on scale, matching visible clamped star sizes.
+      final radius = widget.constellation ? (node.radius * perspective).clamp(5.0, 16.0) : 12.0 * perspective;
       // Give it a bit of padding for easier tapping
-      final hitThreshold = max(radius * 1.5, 20.0);
+      final hitThreshold = max(radius * 1.8, 24.0);
 
       if (dist < hitThreshold && dist < minDist) {
         minDist = dist;
@@ -1311,9 +1764,8 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
       hitNodeId = closestHit.node.id;
     }
 
+    if (widget.constellation && (hitNodeId == null || hitNodeId == _selectedNodeId)) return;
     if (hitNodeId == _selectedNodeId && hitNodeId != null) {
-      // Toggle off if tapping same node? Or maybe keep it?
-      // User might want to deselect. Let's allowing toggling off.
       hitNodeId = null;
     }
 
@@ -1329,6 +1781,7 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
 
   void _highlightNode(String? id) {
     _selectedNodeId = id;
+    _showAllNodeLinks = false;
     _highlightedNodeIds.clear();
     final center = simulation.nodeMap[id];
     if (center == null) return;
@@ -1362,6 +1815,7 @@ class GraphPainter3D extends CustomPainter {
   final double zoom;
   final bool screenshotMode;
   final bool constellation;
+  final String? selectedNodeId;
   final Set<String> highlightedNodeIds;
 
   final Paint _edgePaint = Paint()..strokeCap = StrokeCap.round;
@@ -1379,18 +1833,96 @@ class GraphPainter3D extends CustomPainter {
     required this.zoom,
     this.screenshotMode = false,
     this.constellation = false,
+    this.selectedNodeId,
     this.highlightedNodeIds = const {},
   });
+
+  static String _compactLabel(String text, int maxChars) {
+    final trimmed = text.trim();
+    if (trimmed.runes.length <= maxChars) return trimmed;
+    return '${String.fromCharCodes(trimmed.runes.take(maxChars - 1))}…';
+  }
+
+  void _paintConstellationAtmosphere(Canvas canvas, Size size, double centerX, double centerY) {
+    final focusCenter = Offset(centerX + panX * 0.25, centerY + panY * 0.25);
+    final nebulaRadius = max(size.width, size.height) * 0.68;
+
+    // Soft teal-blue nebula glow behind the starfield.
+    final primaryNebula = Paint()
+      ..shader = ui.Gradient.radial(
+        focusCenter + Offset(-size.width * 0.12, -size.height * 0.08),
+        nebulaRadius,
+        [
+          _ConstellationPalette.concept.withValues(alpha: 0.16),
+          _ConstellationPalette.nebulaBlue.withValues(alpha: 0.07),
+          Colors.transparent,
+        ],
+        [0.0, 0.48, 1.0],
+      );
+    canvas.drawRect(Offset.zero & size, primaryNebula);
+
+    // Subtle secondary indigo-violet glow for depth.
+    final secondaryNebula = Paint()
+      ..shader = ui.Gradient.radial(
+        focusCenter + Offset(size.width * 0.2, size.height * 0.16),
+        nebulaRadius * 0.72,
+        [
+          _ConstellationPalette.nebulaViolet.withValues(alpha: 0.11),
+          Colors.transparent,
+        ],
+        [0.0, 1.0],
+      );
+    canvas.drawRect(Offset.zero & size, secondaryNebula);
+
+    // Delicate orbital rings give spatial orientation when rotating in 3D.
+    final orbitPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.7
+      ..color = Colors.white.withValues(alpha: 0.06);
+    final orbitCenter = Offset(centerX + panX * 0.35, centerY + panY * 0.35);
+    final minSide = min(size.width, size.height);
+    canvas.drawCircle(orbitCenter, minSide * 0.26, orbitPaint);
+    canvas.drawCircle(orbitCenter, minSide * 0.44, orbitPaint);
+
+    _paintStars(canvas, size, Colors.white);
+  }
+
+  void _paintStars(Canvas canvas, Size size, Color ink) {
+    // Deterministic background micro-stars (zero per-frame flicker).
+    final starPaint = Paint();
+    for (int i = 0; i < 28; i++) {
+      final sx = (((i * 97 + 17) % 100) / 100.0) * size.width;
+      final sy = (((i * 53 + 29) % 100) / 100.0) * size.height;
+      final sr = (i % 3 == 0) ? 1.2 : 0.75;
+      starPaint.color = ink.withValues(alpha: 0.12 + (i % 4) * 0.05);
+      canvas.drawCircle(Offset(sx, sy), sr, starPaint);
+    }
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
     final centerX = size.width / 2;
     final centerY = size.height / 2;
 
+    final light = OmiColors.active == OmiPalette.light;
+    if (constellation && light) {
+      _paintStars(canvas, size, HmColors.textSecondary);
+    } else if (constellation) {
+      _paintConstellationAtmosphere(canvas, size, centerX, centerY);
+    }
+
     final cosY = cos(rotationY);
     final sinY = sin(rotationY);
     final cosX = cos(rotationX);
     final sinX = sin(rotationX);
+
+    final degree = <String, int>{};
+    for (final edge in edges) {
+      degree[edge.sourceId] = (degree[edge.sourceId] ?? 0) + 1;
+      degree[edge.targetId] = (degree[edge.targetId] ?? 0) + 1;
+    }
+
+    final hasHighlight = highlightedNodeIds.isNotEmpty;
 
     final projectedNodes = <_ProjectedNode>[];
     final projectedMap = <String, _ProjectedNode>{};
@@ -1407,17 +1939,32 @@ class GraphPainter3D extends CustomPainter {
       final z2 = py * sinX + z1 * cosX;
 
       const cameraZ = 1500.0;
+      if (cameraZ - z2 <= 10.0) continue;
       final perspective = (cameraZ / (cameraZ - z2)) * zoom;
 
       final projectedX = centerX + x1 * perspective + panX;
       final projectedY = centerY + y2 * perspective + panY;
 
-      final alpha = (1.0 + (z2 / 2500.0)).clamp(0.0, 1.0);
+      final depthAlpha = (1.0 + (z2 / 2500.0)).clamp(0.25, 1.0);
+      final isSelected = node.id == selectedNodeId;
+      final isHighlighted = highlightedNodeIds.contains(node.id);
 
-      // Dimming logic
-      double finalAlpha = alpha;
-      if (highlightedNodeIds.isNotEmpty && !highlightedNodeIds.contains(node.id)) {
-        finalAlpha *= 0.15; // Dim significantly
+      double finalAlpha;
+      if (constellation) {
+        if (isSelected) {
+          finalAlpha = 1.0;
+        } else if (isHighlighted) {
+          finalAlpha = 0.95;
+        } else if (hasHighlight) {
+          finalAlpha = (0.38 + depthAlpha * 0.22).clamp(0.38, 0.60);
+        } else {
+          finalAlpha = (0.68 + depthAlpha * 0.32).clamp(0.68, 1.0);
+        }
+      } else {
+        finalAlpha = depthAlpha;
+        if (hasHighlight && !isHighlighted) {
+          finalAlpha *= 0.22;
+        }
       }
 
       final proj = _ProjectedNode(
@@ -1435,121 +1982,396 @@ class GraphPainter3D extends CustomPainter {
 
     projectedNodes.sort((a, b) => a.z.compareTo(b.z));
 
+    final highlightedEdgeLabels = <(Offset, String)>[];
+
     for (var edge in edges) {
       final p1 = projectedMap[edge.sourceId];
       final p2 = projectedMap[edge.targetId];
       if (p1 == null || p2 == null) continue;
 
-      final alpha = ((p1.alpha + p2.alpha) / 2.0 * 0.10).clamp(0.0, 1.0);
-      if (alpha < 0.05) continue;
-
-      final light = OmiColors.active == OmiPalette.light;
-      _edgePaint.color = (constellation ? HmColors.textTertiary : (light ? OmiColors.border : Colors.white))
-          .withValues(alpha: constellation ? alpha * 2.4 : alpha);
-      _edgePaint.strokeWidth = 0.8 * ((p1.scale + p2.scale) / 2);
-
-      // Drawn above with logic
-
       final avgScale = (p1.scale + p2.scale) / 2;
-
-      // Highlight edge if BOTH nodes are in the highlighted set
       final isHighlightedEdge =
           highlightedNodeIds.contains(edge.sourceId) && highlightedNodeIds.contains(edge.targetId);
-      final isDimmed = highlightedNodeIds.isNotEmpty && !isHighlightedEdge;
-
-      if (isDimmed) {
-        _edgePaint.color = _edgePaint.color.withValues(alpha: alpha * 0.1);
-      } else if (isHighlightedEdge) {
-        _edgePaint.color = (constellation ? HmColors.primaryFill : (light ? OmiColors.accent : Colors.white))
-            .withValues(alpha: max(alpha, 0.8));
-      }
+      final isDimmed = hasHighlight && !isHighlightedEdge;
 
       if (constellation) {
+        final ctrlX = (p1.x + p2.x) / 2 - (p2.y - p1.y) * 0.14;
+        final ctrlY = (p1.y + p2.y) / 2 + (p2.x - p1.x) * 0.12;
         final curve = Path()
           ..moveTo(p1.x, p1.y)
-          ..quadraticBezierTo(
-            (p1.x + p2.x) / 2 - (p2.y - p1.y) * .14,
-            (p1.y + p2.y) / 2 + (p2.x - p1.x) * .12,
-            p2.x,
-            p2.y,
-          );
+          ..quadraticBezierTo(ctrlX, ctrlY, p2.x, p2.y);
         _edgePaint.style = PaintingStyle.stroke;
-        canvas.drawPath(curve, _edgePaint);
-      } else {
-        canvas.drawLine(Offset(p1.x, p1.y), Offset(p2.x, p2.y), _edgePaint);
-      }
 
-      if (edge.label.isNotEmpty && avgScale > 0.6 && alpha > 0.1 && (!isDimmed || isHighlightedEdge)) {
-        final midX = (p1.x + p2.x) / 2;
-        final midY = (p1.y + p2.y) / 2;
-        final textSpan = TextSpan(
-          text: edge.label,
-          style: TextStyle(
-            color: (light ? OmiColors.textPrimary : Colors.white54).withValues(alpha: alpha * 2),
-            fontSize: (9 * avgScale).clamp(7, 11),
-          ),
-        );
-        final tp = TextPainter(text: textSpan, textDirection: TextDirection.ltr);
-        tp.layout();
         if (light) {
-          final labelRect = Rect.fromCenter(center: Offset(midX, midY - 8), width: tp.width + 8, height: tp.height + 4);
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(labelRect, const Radius.circular(4)),
-            Paint()..color = OmiColors.surface1.withValues(alpha: 0.88),
-          );
+          final direct = edge.sourceId == selectedNodeId || edge.targetId == selectedNodeId;
+          _edgePaint
+            ..color = direct
+                ? HmColors.accent.withValues(alpha: 0.65)
+                : HmColors.textTertiary.withValues(alpha: isDimmed ? 0.16 : 0.28)
+            ..strokeWidth = direct ? 1.6 : 1.0;
+          canvas.drawPath(curve, _edgePaint);
+        } else if (isHighlightedEdge) {
+          // Soft outer luminous glow along active constellation link.
+          _edgePaint
+            ..color = _ConstellationPalette.concept.withValues(alpha: 0.24)
+            ..strokeWidth = (5.2 * avgScale).clamp(4.4, 7.0);
+          canvas.drawPath(curve, _edgePaint);
+
+          _edgePaint
+            ..color = _ConstellationPalette.zoomPillInk.withValues(alpha: 0.92)
+            ..strokeWidth = (2.2 * avgScale).clamp(1.8, 3.0);
+          canvas.drawPath(curve, _edgePaint);
+
+          if (edge.label.isNotEmpty) {
+            // Exact midpoint on quadratic Bezier: 0.25*P0 + 0.5*C + 0.25*P1.
+            final mid = Offset(
+              0.25 * p1.x + 0.5 * ctrlX + 0.25 * p2.x,
+              0.25 * p1.y + 0.5 * ctrlY + 0.25 * p2.y,
+            );
+            highlightedEdgeLabels.add((mid, edge.label));
+          }
+        } else {
+          _edgePaint
+            ..color = _ConstellationPalette.dimLink.withValues(alpha: isDimmed ? 0.20 : 0.34)
+            ..strokeWidth = (1.15 * avgScale).clamp(0.95, 1.6);
+          canvas.drawPath(curve, _edgePaint);
         }
-        tp.paint(canvas, Offset(midX - tp.width / 2, midY - tp.height / 2 - 8));
+      } else {
+        final baseAlpha = ((p1.alpha + p2.alpha) / 2.0 * (light ? 0.36 : 0.22)).clamp(0.0, 1.0);
+        if (!isHighlightedEdge && baseAlpha < 0.04) continue;
+
+        _edgePaint.style = PaintingStyle.stroke;
+        _edgePaint.strokeWidth = (isHighlightedEdge ? 1.8 * avgScale : 0.95 * avgScale).clamp(0.85, 2.6);
+        if (isDimmed) {
+          _edgePaint.color = (light ? OmiColors.border : Colors.white).withValues(alpha: baseAlpha * 0.25);
+        } else if (isHighlightedEdge) {
+          _edgePaint.color = (light ? OmiColors.accent : Colors.white).withValues(alpha: max(baseAlpha, 0.85));
+        } else {
+          _edgePaint.color = (light ? OmiColors.border : Colors.white).withValues(alpha: baseAlpha);
+        }
+        canvas.drawLine(Offset(p1.x, p1.y), Offset(p2.x, p2.y), _edgePaint);
+
+        if (edge.label.isNotEmpty && (isHighlightedEdge || (avgScale > 0.6 && baseAlpha > 0.12 && !isDimmed))) {
+          final midX = (p1.x + p2.x) / 2;
+          final midY = (p1.y + p2.y) / 2;
+          final textSpan = TextSpan(
+            text: edge.label,
+            style: TextStyle(
+              color: (light ? OmiColors.textPrimary : Colors.white70).withValues(alpha: isHighlightedEdge ? 0.95 : 0.8),
+              fontSize: (9 * avgScale).clamp(8.5, 11.5),
+            ),
+          );
+          final tp = TextPainter(text: textSpan, textDirection: TextDirection.ltr)..layout();
+          if (light) {
+            final labelRect =
+                Rect.fromCenter(center: Offset(midX, midY - 8), width: tp.width + 8, height: tp.height + 4);
+            canvas.drawRRect(
+              RRect.fromRectAndRadius(labelRect, const Radius.circular(4)),
+              Paint()..color = OmiColors.surface1.withValues(alpha: 0.90),
+            );
+          }
+          tp.paint(canvas, Offset(midX - tp.width / 2, midY - tp.height / 2 - 8));
+        }
       }
     }
 
-    final readableOverview = nodes.length <= 20 && zoom < 0.7;
-    final placedLabels = <Rect>[];
+    final readableOverview = !constellation && nodes.length <= 20 && zoom < 0.7;
+    final radiiById = <String, double>{};
+
+    // Draw all nodes back-to-front so foreground stars overlap background ones cleanly.
     for (var p in projectedNodes) {
       final node = p.node;
       final centerOffset = Offset(p.x, p.y);
-      final radius = readableOverview ? max(4.0, node.radius * p.scale) : node.radius * p.scale;
+      final isSelected = node.id == selectedNodeId;
+      final isHighlighted = highlightedNodeIds.contains(node.id);
+      final deg = degree[node.id] ?? 0;
+      final degBoost = min(deg * 0.9, 4.5);
+
+      final double radius;
+      if (constellation) {
+        final scaled = (node.radius + degBoost) * p.scale;
+        if (light) {
+          radius = isSelected ? 8.5 : (isHighlighted ? 6.5 : (scaled * .52).clamp(4.5, 6.2));
+        } else if (isSelected) {
+          radius = scaled.clamp(9.5, 16.5);
+        } else if (isHighlighted) {
+          radius = scaled.clamp(6.8, 13.0);
+        } else if (node.isFixed) {
+          radius = scaled.clamp(7.5, 13.5);
+        } else {
+          radius = (scaled + degBoost * 0.35).clamp(4.2, 10.5);
+        }
+      } else {
+        radius =
+            (readableOverview || light) ? max(isHighlighted ? 5.5 : 4.0, node.radius * p.scale) : node.radius * p.scale;
+      }
+      radiiById[node.id] = radius;
 
       if (radius < 0.5) continue;
 
-      if (radius > 3) {
-        _ringPaint.color = node.baseColor.withValues(alpha: p.alpha * 0.3);
-        _ringPaint.strokeWidth = 1.5 * p.scale;
-        canvas.drawCircle(centerOffset, radius * 1.8, _ringPaint);
+      if (constellation) {
+        if (light) {
+          if (isSelected) {
+            final halo = radius + 10.0;
+            _nodePaint.shader = ui.Gradient.radial(centerOffset, halo, [
+              HmColors.accent.withValues(alpha: 0.24),
+              HmColors.accent.withValues(alpha: 0.0),
+            ]);
+            canvas.drawCircle(centerOffset, halo, _nodePaint);
+            _nodePaint.shader = null;
+            canvas.drawCircle(centerOffset, radius, Paint()..color = HmColors.accent);
+            _ringPaint
+              ..color = Colors.white.withValues(alpha: 0.92)
+              ..strokeWidth = 1.6;
+            canvas.drawCircle(centerOffset, radius, _ringPaint);
+          } else {
+            canvas.drawCircle(
+              centerOffset,
+              radius,
+              Paint()..color = HmColors.glassStrong.withValues(alpha: p.alpha.clamp(0.65, 0.96)),
+            );
+            _ringPaint
+              ..color = isHighlighted
+                  ? HmColors.accent.withValues(alpha: 0.45)
+                  : HmColors.textTertiary.withValues(alpha: 0.35)
+              ..strokeWidth = isHighlighted ? 1.4 : 1.1;
+            canvas.drawCircle(centerOffset, radius, _ringPaint);
+          }
+          continue;
+        }
+        // Luminous radial star glow.
+        final glowRadius = radius * (isSelected ? 3.2 : (isHighlighted ? 2.6 : 2.1));
+        _nodePaint.shader = ui.Gradient.radial(
+          centerOffset,
+          glowRadius,
+          [
+            node.baseColor.withValues(alpha: p.alpha * (isSelected ? 0.50 : (isHighlighted ? 0.36 : 0.24))),
+            node.baseColor.withValues(alpha: 0.0),
+          ],
+          [0.0, 1.0],
+        );
+        canvas.drawCircle(centerOffset, glowRadius, _nodePaint);
+        _nodePaint.shader = null;
 
-        _ringPaint.color = node.baseColor.withValues(alpha: p.alpha * 0.15);
-        _ringPaint.strokeWidth = 1.0 * p.scale;
-        canvas.drawCircle(centerOffset, radius * 2.5, _ringPaint);
+        if (isSelected) {
+          _ringPaint
+            ..color = node.baseColor.withValues(alpha: 0.42)
+            ..strokeWidth = 1.4;
+          canvas.drawCircle(centerOffset, radius + 8.5, _ringPaint);
+
+          _ringPaint
+            ..color = Colors.white.withValues(alpha: 0.94)
+            ..strokeWidth = 1.8;
+          canvas.drawCircle(centerOffset, radius + 3.8, _ringPaint);
+        } else if (isHighlighted) {
+          _ringPaint
+            ..color = node.baseColor.withValues(alpha: 0.60)
+            ..strokeWidth = 1.2;
+          canvas.drawCircle(centerOffset, radius + 2.8, _ringPaint);
+        }
+
+        // Crisp star core with bright center highlight.
+        _nodePaint.shader = ui.Gradient.radial(
+          centerOffset + Offset(-radius * 0.25, -radius * 0.25),
+          radius * 1.15,
+          [
+            Colors.white.withValues(alpha: (p.alpha * (isSelected ? 1.0 : 0.92)).clamp(0.0, 1.0)),
+            Color.lerp(Colors.white, node.baseColor, 0.45)!.withValues(alpha: p.alpha),
+            node.baseColor.withValues(alpha: p.alpha),
+          ],
+          [0.0, 0.35, 1.0],
+        );
+        canvas.drawCircle(centerOffset, radius, _nodePaint);
+        _nodePaint.shader = null;
+      } else {
+        if (radius > 3) {
+          _ringPaint.color = node.baseColor.withValues(alpha: p.alpha * 0.3);
+          _ringPaint.strokeWidth = (1.5 * p.scale).clamp(0.9, 2.0);
+          canvas.drawCircle(centerOffset, radius * 1.8, _ringPaint);
+
+          _ringPaint.color = node.baseColor.withValues(alpha: p.alpha * 0.15);
+          _ringPaint.strokeWidth = (1.0 * p.scale).clamp(0.7, 1.5);
+          canvas.drawCircle(centerOffset, radius * 2.5, _ringPaint);
+        }
+
+        final gradient = ui.Gradient.radial(
+          centerOffset + Offset(-radius * 0.25, -radius * 0.25),
+          radius * 1.2,
+          [
+            (light ? node.baseColor : Colors.white).withValues(alpha: p.alpha * 0.9),
+            Color.lerp(light ? node.baseColor : Colors.white, node.baseColor, 0.5)!.withValues(alpha: p.alpha),
+            node.baseColor.withValues(alpha: p.alpha),
+          ],
+          [0.0, 0.3, 1.0],
+        );
+        _nodePaint.shader = gradient;
+        canvas.drawCircle(centerOffset, radius, _nodePaint);
+        _nodePaint.shader = null;
+      }
+    }
+
+    // Reserve bottom-right zoom pill area in constellation mode so labels never hide under it.
+    final placedLabels = <Rect>[
+      if (constellation) Rect.fromLTWH(size.width - 120, size.height - 44, 120, 44),
+    ];
+
+    if (constellation) {
+      // Rank label candidates: selected > highlighted neighbors > hubs & foreground nodes.
+      final labelCandidates = List<_ProjectedNode>.from(projectedNodes)
+        ..sort((a, b) {
+          int tier(_ProjectedNode p) {
+            if (p.node.id == selectedNodeId) return 3;
+            if (highlightedNodeIds.contains(p.node.id)) return 2;
+            if (p.node.isFixed) return 1;
+            return 0;
+          }
+
+          final byTier = tier(b).compareTo(tier(a));
+          if (byTier != 0) return byTier;
+          final byDegree = (degree[b.node.id] ?? 0).compareTo(degree[a.node.id] ?? 0);
+          if (byDegree != 0) return byDegree;
+          return b.z.compareTo(a.z);
+        });
+
+      final maxLabels = screenshotMode ? nodes.length : (12 + (zoom * 14).round()).clamp(12, 26);
+      var drawnLabels = 0;
+
+      for (final p in labelCandidates) {
+        final node = p.node;
+        if (node.label.trim().isEmpty) continue;
+        final isSelected = node.id == selectedNodeId;
+        final isHighlighted = highlightedNodeIds.contains(node.id);
+        if (!isSelected && !isHighlighted && drawnLabels >= maxLabels) continue;
+
+        final radius = radiiById[node.id] ?? 5.0;
+        final centerOffset = Offset(p.x, p.y);
+        final displayLabel = isSelected
+            ? _compactLabel(node.label, 14)
+            : (isHighlighted ? _compactLabel(node.label, 10) : _compactLabel(node.label, 8));
+
+        final textSpan = TextSpan(
+          text: displayLabel,
+          style: TextStyle(
+            color: HmColors.text.withValues(alpha: isSelected ? 1.0 : (isHighlighted ? 0.88 : 0.62)),
+            fontSize: isSelected ? 12.5 : (isHighlighted ? 11.2 : 10.2),
+            fontWeight: isSelected ? FontWeight.w700 : (isHighlighted ? FontWeight.w600 : FontWeight.w500),
+            height: 1.15,
+          ),
+        );
+        final tp = TextPainter(text: textSpan, textDirection: TextDirection.ltr)..layout();
+        final padH = isSelected ? 7.0 : 5.5;
+        final padV = isSelected ? 3.5 : 2.5;
+        final pillW = tp.width + padH * 2;
+        final pillH = tp.height + padV * 2;
+        final gap = isSelected ? 7.0 : 4.5;
+
+        Rect? chosenPill;
+        for (final pillRect in [
+          Rect.fromLTWH(centerOffset.dx - pillW / 2, centerOffset.dy + radius + gap, pillW, pillH),
+          Rect.fromLTWH(centerOffset.dx - pillW / 2, centerOffset.dy - radius - gap - pillH, pillW, pillH),
+          Rect.fromLTWH(centerOffset.dx + radius + gap, centerOffset.dy - pillH / 2, pillW, pillH),
+          Rect.fromLTWH(centerOffset.dx - radius - gap - pillW, centerOffset.dy - pillH / 2, pillW, pillH),
+        ]) {
+          if (pillRect.left >= 4 &&
+              pillRect.right <= size.width - 4 &&
+              pillRect.top >= 4 &&
+              pillRect.bottom <= size.height - 4 &&
+              !placedLabels.any((placed) => placed.overlaps(pillRect.inflate(2.5)))) {
+            chosenPill = pillRect;
+            break;
+          }
+        }
+        // Always show the selected node's label clamped inside the viewport even if crowded.
+        if (chosenPill == null && isSelected) {
+          final clampedX = (centerOffset.dx - pillW / 2).clamp(4.0, max(4.0, size.width - pillW - 4)).toDouble();
+          final clampedY = (centerOffset.dy + radius + gap).clamp(4.0, max(4.0, size.height - pillH - 4)).toDouble();
+          chosenPill = Rect.fromLTWH(clampedX, clampedY, pillW, pillH);
+        }
+        if (chosenPill == null) continue;
+
+        placedLabels.add(chosenPill);
+        drawnLabels++;
+
+        final rrect = RRect.fromRectAndRadius(chosenPill, Radius.circular(isSelected ? 8 : 6));
+        canvas.drawRRect(
+          rrect,
+          Paint()
+            ..color = light
+                ? HmColors.card.withValues(alpha: isSelected ? .95 : .75)
+                : isSelected
+                    ? _ConstellationPalette.labelSelectedBg
+                    : (isHighlighted ? _ConstellationPalette.labelHighlightedBg : _ConstellationPalette.labelDefaultBg),
+        );
+        if (isSelected || (!light && isHighlighted)) {
+          canvas.drawRRect(
+            rrect,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = isSelected ? 1.0 : 0.7
+              ..color = light
+                  ? HmColors.accent.withValues(alpha: 0.45)
+                  : node.baseColor.withValues(alpha: isSelected ? 0.85 : 0.45),
+          );
+        }
+        tp.paint(canvas, Offset(chosenPill.left + padH, chosenPill.top + padV));
       }
 
-      final gradient = ui.Gradient.radial(
-        centerOffset + Offset(-radius * 0.25, -radius * 0.25),
-        radius * 1.2,
-        [
-          (OmiColors.active == OmiPalette.light ? node.baseColor : Colors.white).withValues(alpha: p.alpha * 0.9),
-          Color.lerp(
-            OmiColors.active == OmiPalette.light ? node.baseColor : Colors.white,
-            node.baseColor,
-            0.5,
-          )!
-              .withValues(alpha: p.alpha),
-          node.baseColor.withValues(alpha: p.alpha),
-        ],
-        [0.0, 0.3, 1.0],
-      );
-      _nodePaint.shader = gradient;
-      canvas.drawCircle(centerOffset, radius, _nodePaint);
-      _nodePaint.shader = null;
+      // Draw concise relationship pills on highlighted constellation edges if space permits.
+      const double edgeLabelFontSize = 9.8;
+      for (final (mid, label) in highlightedEdgeLabels) {
+        final tp = TextPainter(
+          text: TextSpan(
+            text: _compactLabel(label, 8),
+            style: const TextStyle(
+              color: _ConstellationPalette.edgePillInk,
+              fontSize: edgeLabelFontSize,
+              fontWeight: FontWeight.w500,
+              height: 1.1,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        final pill = Rect.fromCenter(center: mid, width: tp.width + 10, height: tp.height + 4);
+        if (pill.left < 4 ||
+            pill.right > size.width - 4 ||
+            pill.top < 4 ||
+            pill.bottom > size.height - 4 ||
+            placedLabels.any((placed) => placed.overlaps(pill.inflate(2)))) {
+          continue;
+        }
+        placedLabels.add(pill);
+        final rrect = RRect.fromRectAndRadius(pill, const Radius.circular(6));
+        canvas.drawRRect(rrect, Paint()..color = _ConstellationPalette.edgePillBg);
+        canvas.drawRRect(
+          rrect,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.6
+            ..color = _ConstellationPalette.concept.withValues(alpha: 0.42),
+        );
+        tp.paint(canvas, Offset(pill.left + 5, pill.top + 2));
+      }
+      return;
+    }
 
-      final showLabel =
-          screenshotMode || (readableOverview && p.alpha > 0.2) || (p.scale > 0.7 && p.alpha > 0.5 && radius > 4);
+    for (var p in projectedNodes) {
+      final node = p.node;
+      final centerOffset = Offset(p.x, p.y);
+      final radius = radiiById[node.id] ?? 0.0;
+      if (radius < 0.5) continue;
+
+      final showLabel = screenshotMode ||
+          (readableOverview && p.alpha > 0.2) ||
+          (highlightedNodeIds.contains(node.id) && p.alpha > 0.3) ||
+          (p.scale > 0.7 && p.alpha > 0.5 && radius > 4);
       if (showLabel) {
         final textSpan = TextSpan(
           text: node.label,
           style: TextStyle(
-            color: (OmiColors.active == OmiPalette.light ? OmiColors.textPrimary : Colors.white).withValues(
+            color: (light ? OmiColors.textPrimary : Colors.white).withValues(
               alpha: screenshotMode ? 0.95 : (readableOverview ? max(0.8, p.alpha) : p.alpha) * 0.9,
             ),
-            fontSize: screenshotMode ? 11.0 : (readableOverview ? 12.0 : (10 * p.scale).clamp(8, 14)),
+            fontSize: screenshotMode ? 11.0 : (readableOverview ? 12.0 : (10 * p.scale).clamp(9, 14)),
             fontWeight: FontWeight.w600,
           ),
         );
@@ -1580,7 +2402,7 @@ class GraphPainter3D extends CustomPainter {
           if (available == null) continue;
           labelOffset = available;
         }
-        if (OmiColors.active == OmiPalette.light) {
+        if (light) {
           final labelRect = Rect.fromLTWH(
             labelOffset.dx - 4,
             labelOffset.dy - 3,
@@ -1589,7 +2411,7 @@ class GraphPainter3D extends CustomPainter {
           );
           canvas.drawRRect(
             RRect.fromRectAndRadius(labelRect, const Radius.circular(4)),
-            Paint()..color = OmiColors.surface1.withValues(alpha: 0.88),
+            Paint()..color = OmiColors.surface1.withValues(alpha: 0.92),
           );
         }
         tp.paint(canvas, labelOffset);

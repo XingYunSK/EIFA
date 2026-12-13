@@ -74,6 +74,7 @@ WITHOUT_PHOTOS_PROFILES = (
     ),
     _profile('prior-meeting-context', start_date=[FROZEN_NOW], end_date=[FROZEN_LATER]),
     _profile('wrapped-2025', statuses=[['completed']], start_date=[FROZEN_NOW], end_date=[FROZEN_LATER]),
+    _profile('daily-highlights', statuses=[['completed']], start_date=[FROZEN_NOW]),
 )
 
 SCAN_PROFILES = (

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -18,18 +19,16 @@ import 'package:omi/pages/review/widgets/review_entry_card.dart';
 import 'package:omi/pages/episodes/episode_presentation.dart';
 import 'package:omi/pages/es100/health_page.dart';
 import 'package:omi/pages/home/widgets/today_health.dart';
-import 'package:omi/pages/home/widgets/today_highlights.dart';
-import 'package:omi/pages/memories/page.dart';
+import 'package:omi/pages/memories/widgets/memory_graph_page.dart';
+import 'package:omi/pages/memories/widgets/wiki_pages.dart';
 import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/utils/other/temp.dart';
 import 'live_episode_visibility.dart';
 import 'home_rows.dart';
 import 'package:omi/pages/episodes/live_episode_row.dart';
 import 'package:omi/providers/capture_provider.dart';
-import 'package:omi/providers/action_items_provider.dart';
 import 'package:omi/providers/conversation_provider.dart';
 import 'package:omi/providers/episode_provider.dart';
-import 'package:omi/providers/home_provider.dart';
 import 'package:omi/services/capture/empty_recording_notice.dart';
 import 'package:omi/providers/local_recordings_provider.dart';
 import 'package:omi/providers/review_provider.dart';
@@ -394,7 +393,9 @@ class ConversationsPage extends StatefulWidget {
       this.loadRecaps,
       this.pendingWork,
       this.todayHealth,
-      this.onOpenSettings});
+      this.onOpenSettings,
+      this.onOpenNebula,
+      this.nebulaNodeCount});
 
   /// Production stays true. Widget tests that already call
   /// [ConversationProvider.getInitialConversations] inside `runAsync` pass
@@ -408,6 +409,8 @@ class ConversationsPage extends StatefulWidget {
   final PendingWorkStore? pendingWork;
   final Es100HealthController? todayHealth;
   final VoidCallback? onOpenSettings;
+  final ValueChanged<bool>? onOpenNebula;
+  final ValueListenable<int?>? nebulaNodeCount;
 
   @override
   State<ConversationsPage> createState() => _ConversationsPageState();
@@ -427,6 +430,7 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
 
   /// Rebuilds Home at local midnight so the pending row moves under the new Today.
   DateTime? _timelineDay;
+  String? _focusedRecordingId;
 
   Widget _timelineHeading(
     BuildContext context,
@@ -439,40 +443,64 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
     final starred = provider.showStarredOnly;
     final today = DateUtils.isSameDay(day, DateTime.now());
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
-      child: HmSectionTitle(
-        today ? '${context.l10n.today} · ${dates.date(day)}' : dates.date(day),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (health != null)
-              IconButton(
-                tooltip: context.l10n.filterByDate,
-                visualDensity: VisualDensity.compact,
-                onPressed: () => _selectTimelineDay(health, day),
-                icon: const Icon(Icons.calendar_today_outlined, size: 18),
-                color: HmColors.recordingLink,
+      padding: const EdgeInsetsDirectional.only(start: OmiSpacing.lg, end: OmiSpacing.md),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                today ? (zh ? '今日时间线' : 'Today’s timeline') : dates.date(day),
+                style: HmType.unit.copyWith(fontWeight: FontWeight.w600),
               ),
-            OmiFilterChip(
-              label: starred ? (zh ? '全部记录' : 'All recordings') : (zh ? '仅看星标' : 'Starred only'),
-              selected: starred,
-              icon: starred ? Icons.star_rounded : Icons.star_border_rounded,
-              onSelected: provider.toggleStarredFilter,
             ),
-          ],
-        ),
+          ),
+          if (_focusedRecordingId != null)
+            OmiIconButton(
+              icon: const Icon(Icons.location_off_outlined, size: 16),
+              color: HmColors.recordingLink,
+              label: zh ? '取消定位' : 'Clear focus',
+              onPressed: () => setState(() => _focusedRecordingId = null),
+            ),
+          if (health != null)
+            OmiIconButton(
+              icon: const Icon(Icons.calendar_today_outlined, size: 16),
+              label: context.l10n.filterByDate,
+              color: HmColors.textSecondary,
+              onPressed: () => _selectTimelineDay(health, day),
+            ),
+          Semantics(
+            toggled: starred,
+            child: OmiIconButton(
+              key: const ValueKey('today_star_filter'),
+              label: starred ? (zh ? '全部记录' : 'All recordings') : (zh ? '仅看星标' : 'Starred only'),
+              color: starred ? HmColors.recordingPeak : HmColors.textSecondary,
+              icon: Icon(starred ? Icons.star_rounded : Icons.star_border_rounded, size: 19),
+              onPressed: provider.toggleStarredFilter,
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Future<void> _selectTimelineDay(Es100HealthController health, DateTime day) async {
     final today = DateUtils.dateOnly(DateTime.now());
-    final selected = await showDatePicker(
-      context: context,
-      initialDate: day,
-      firstDate: DateTime(today.year, today.month, today.day - 7),
-      lastDate: today,
-    );
+    final earliest = DateTime(today.year, today.month, today.day - 7);
+    final selected = defaultTargetPlatform == TargetPlatform.iOS
+        ? await showHmDatePickerSheet(
+            context,
+            title: context.l10n.filterByDate,
+            initialDate: day,
+            minimumDate: earliest,
+            maximumDate: today,
+          )
+        : await showDatePicker(
+            context: context,
+            initialDate: day,
+            firstDate: earliest,
+            lastDate: today,
+          );
     if (selected == null || !mounted) return;
     final selectedDay = DateUtils.dateOnly(selected);
     final isToday = DateUtils.isSameDay(DateTime.now(), selectedDay);
@@ -788,6 +816,9 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
         final onlyStarred = showToday && snapshot.showStarredOnly;
         final useTimelineLayout = widget.todayHealth != null;
         final groupEs100 = showToday && !onlyStarred;
+        // A timeline episode can collapse several conversations into a single row.
+        // Keep each visible conversation on the health timeline at its own time.
+        final chartConversations = conversationsByDate[day] ?? const <ServerConversation>[];
         final projectedEpisodes = <String, HomeRow>{};
         final projectedMemberIds = <String>{};
         final projectedProcessingIds = <String>{};
@@ -881,11 +912,7 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
           day,
           if (_timelineDay == null) ...[yesterday, ...visibleConversationsByDate.keys, ...recordingsByDate.keys],
         };
-        final healthEventsByDay = <DateTime, List<TodayHealthEvent>>{
-          if (showToday && !onlyStarred)
-            for (final date in timelineDays) date: todayHealthEvents(health, date),
-        };
-        final hasHealthEvents = healthEventsByDay.values.any((events) => events.isNotEmpty);
+        const healthEventsByDay = <DateTime, List<TodayHealthEvent>>{};
         if (showToday && !onlyStarred && timelineDays.contains(yesterday) && health.needsDay(yesterday)) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) health.ensureDay(yesterday);
@@ -898,8 +925,6 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
             ...visibleConversationsByDate.keys,
             ...recordingsByDate.keys,
           ],
-          for (final entry in healthEventsByDay.entries)
-            if (entry.value.isNotEmpty) entry.key,
         }.toList()
           ..sort((a, b) => b.compareTo(a));
         final folding = showRecordings &&
@@ -956,67 +981,56 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
             controller: _scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              if (showToday)
+              if (showToday && !onlyStarred)
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
+                    padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xs, OmiSpacing.md, 0),
                     child: Column(
                       children: [
-                        Padding(
-                          padding:
-                              const EdgeInsets.fromLTRB(OmiSpacing.xxs, OmiSpacing.xs, OmiSpacing.xxs, OmiSpacing.sm),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: Semantics(
-                              header: true,
-                              child: Text(
-                                Localizations.localeOf(context).languageCode == 'zh' ? '今日记录' : 'Daily record',
-                                style: HmType.display,
+                        TodayHealthOverview(
+                          health: health,
+                          day: day,
+                          conversations: chartConversations,
+                          onOpenSettings: widget.onOpenSettings,
+                          focusedRecordingId: _focusedRecordingId,
+                          onFocusRecording: (id) => setState(() => _focusedRecordingId = id),
+                        ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _TodayShortcut(
+                                title: context.l10n.memoryConstellation,
+                                nodeCount: widget.nebulaNodeCount,
+                                action: Localizations.localeOf(context).languageCode == 'zh'
+                                    ? '探索关联灵感'
+                                    : 'Explore connections',
+                                onTap: () {
+                                  if (widget.onOpenNebula case final open?) {
+                                    open(false);
+                                  } else {
+                                    routeToPage(context,
+                                        const MemoryGraphPage(constellation: true));
+                                  }
+                                },
                               ),
                             ),
-                          ),
-                        ),
-                        if (!onlyStarred)
-                          TodayHealthOverview(
-                            health: health,
-                            day: day,
-                            conversations: (conversationsByDate[day] ?? const <ServerConversation>[])
-                                .where((conversation) => !_isShortUnstructuredRecording(conversation))
-                                .toList(),
-                            onOpenSettings: widget.onOpenSettings,
-                          ),
-                        if (!onlyStarred)
-                          HmCard(
-                            padding: EdgeInsets.zero,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: _TodayShortcut(
-                                    title: context.l10n.memoryGraph,
-                                    icon: Icons.hub_outlined,
-                                    color: HmColors.success,
-                                    onTap: () => routeToPage(context, const MemoriesPage()),
-                                  ),
-                                ),
-                                Container(width: 1, height: 56, color: HmColors.divider),
-                                Expanded(
-                                  child: Consumer<ActionItemsProvider>(
-                                    builder: (context, actionItems, _) => _TodayShortcut(
-                                      title: context.l10n.tabToDo,
-                                      icon: Icons.check_circle_outline_rounded,
-                                      color: HmColors.primary,
-                                      value: actionItems.hasLoaded ? '${actionItems.todoItems.length}' : null,
-                                      onTap: () {
-                                        unawaited(actionItems.forceRefreshActionItems());
-                                        context.read<HomeProvider>().setIndex(HomeProvider.tasksTab);
-                                      },
-                                    ),
-                                  ),
-                                ),
-                              ],
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _TodayShortcut(
+                                title: 'LLM Wiki',
+                                action:
+                                    Localizations.localeOf(context).languageCode == 'zh' ? '个人知识库' : 'Personal Wiki',
+                                onTap: () {
+                                  if (widget.onOpenNebula case final open?) {
+                                    open(true);
+                                  } else {
+                                    routeToPage(context, const WikiLibraryPage());
+                                  }
+                                },
+                              ),
                             ),
-                          ),
-                        if (!onlyStarred) TodayHighlights(health: health),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -1062,10 +1076,7 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                 ),
               // Typed HTTP status precedes empty/loading/hero so an outage is
               // never the new-account empty state. Unset (data) keeps production.
-              if (showTypedStatus && hasHealthEvents)
-                SliverToBoxAdapter(child: ConversationApiStatus(provider: convoProvider)),
               if (showTypedStatus &&
-                  !hasHealthEvents &&
                   conversationsByDate.values.every((list) => list.isEmpty) &&
                   snapshot.conversations.isEmpty &&
                   !hasProcessingConversations &&
@@ -1077,7 +1088,6 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                 )
               else if (!onlyStarred &&
                   _nonDiscardedConversationCount(convoProvider) == 0 &&
-                  !hasHealthEvents &&
                   conversationsByDate.values.every((list) => list.isEmpty) &&
                   !hasProcessingConversations &&
                   !hasRecordings &&
@@ -1099,7 +1109,6 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                 )
               else if (!onlyStarred &&
                   conversationsByDate.values.every((list) => list.isEmpty) &&
-                  !hasHealthEvents &&
                   !hasRecordings &&
                   !hasProcessingConversations &&
                   !isShowingConversationSkeleton)
@@ -1122,7 +1131,6 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                 )
               else if (!onlyStarred &&
                   conversationsByDate.values.every((list) => list.isEmpty) &&
-                  !hasHealthEvents &&
                   !hasRecordings &&
                   !hasProcessingConversations &&
                   isShowingConversationSkeleton)
@@ -1138,6 +1146,15 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                           const OmiSpinner()
                         else if (showTypedStatus && apiPhase != ApiViewPhase.empty)
                           ConversationApiStatus(provider: convoProvider)
+                        else if (defaultTargetPlatform == TargetPlatform.iOS && !onlyStarred)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.lg, vertical: OmiSpacing.sm),
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(context.l10n.noConversationsOnDate(OmiDateFormat.of(context).dayHeader(day)),
+                                  style: HmType.unit),
+                            ),
+                          )
                         else
                           EmptyConversationsWidget(isStarredFilterActive: onlyStarred),
                       ],
@@ -1191,9 +1208,18 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                         }
                         if (showToday && row.date == yesterday) {
                           return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
-                            child: HmSectionTitle(
-                                '${context.l10n.yesterday} · ${OmiDateFormat.of(context).date(yesterday)}'),
+                            padding: const EdgeInsets.fromLTRB(20, 12, 16, 4),
+                            child: Semantics(
+                              header: true,
+                              child: Text(
+                                '${context.l10n.yesterday} · ${OmiDateFormat.of(context).date(yesterday)}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: HmColors.textSecondary,
+                                ),
+                              ),
+                            ),
                           );
                         }
                         final header = DateListItem(
@@ -1259,6 +1285,7 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                           showSummary: useTimelineLayout,
                           es100Chapters: chapters ?? const [],
                           health: health,
+                          isFocused: _focusedRecordingId == row.conversation!.id,
                         );
                         return useTimelineLayout
                             ? TodayTimelineRow(
@@ -1314,56 +1341,51 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
 }
 
 class _TodayShortcut extends StatelessWidget {
-  const _TodayShortcut({
-    required this.title,
-    required this.icon,
-    required this.color,
-    required this.onTap,
-    this.value,
-  });
+  const _TodayShortcut({required this.title, required this.action, required this.onTap, this.nodeCount});
 
   final String title;
-  final IconData icon;
-  final Color color;
-  final String? value;
+  final String action;
   final VoidCallback onTap;
+  final ValueListenable<int?>? nodeCount;
+
+  Widget _label(BuildContext context, int? count) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final suffix = count == null ? '' : (zh ? ' · $count 节点' : ' · $count nodes');
+    return Text('$title$suffix', maxLines: 1, overflow: TextOverflow.ellipsis, style: HmType.caption);
+  }
 
   @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: title,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.sm, vertical: OmiSpacing.md),
-            child: Row(
+  Widget build(BuildContext context) => HmCard(
+        onTap: onTap,
+        corners: HmCard.radiusSm,
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+        margin: const EdgeInsets.only(bottom: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (nodeCount case final count?)
+              ValueListenableBuilder<int?>(
+                valueListenable: count,
+                builder: (context, value, _) => _label(context, value),
+              )
+            else
+              _label(context, null),
+            const SizedBox(height: 3),
+            Row(
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: .15),
-                    borderRadius: const BorderRadius.all(Radius.circular(14)),
-                  ),
-                  child: Icon(icon, color: color, size: 23),
-                ),
-                const SizedBox(width: OmiSpacing.sm),
                 Expanded(
                   child: Text(
-                    title,
+                    action,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: HmType.cardTitle,
+                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: HmColors.text),
                   ),
                 ),
-                if (value case final count?) ...[
-                  const SizedBox(width: OmiSpacing.xs),
-                  Text(count, style: HmType.cardTitle.copyWith(color: color)),
-                ],
-                const Icon(Icons.chevron_right_rounded, color: HmColors.textTertiary, size: 22),
+                const SizedBox(width: 4),
+                Icon(Icons.arrow_forward_rounded, size: 14, color: HmColors.textSecondary),
               ],
             ),
-          ),
+          ],
         ),
       );
 }
