@@ -543,6 +543,7 @@ class _OnboardingWrapperState extends State<OnboardingWrapper> with TickerProvid
       case kAiConsentPage:
         return Assets.images.onboardingBg2.path;
       case kNamePage:
+        return Assets.images.onboardingBg6.path;
       case kFoundOmiPage:
         return Assets.images.onboardingBg1.path;
       case kPrimaryLanguagePage:

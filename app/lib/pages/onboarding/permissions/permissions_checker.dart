@@ -58,7 +58,7 @@ class _PermissionsInterstitialPageState extends State<PermissionsInterstitialPag
               child: ExcludeSemantics(
                 // The asset is white; tint it so it shows on the light page too.
                 child: Image.asset(
-                  Assets.images.logoTransparent.path,
+                  Assets.images.hollamuseLogo.path,
                   width: 120,
                   height: 120,
                   color: OmiColors.textPrimary,

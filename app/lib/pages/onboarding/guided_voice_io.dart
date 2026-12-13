@@ -9,6 +9,7 @@ import 'package:omi/backend/schema/memory.dart';
 import 'package:omi/backend/http/api/goals.dart';
 import 'package:omi/backend/http/api/speech_profile.dart';
 import 'package:omi/backend/preferences.dart';
+import 'package:omi/env/env.dart';
 import 'package:omi/services/services.dart';
 import 'package:omi/services/siri_integration.dart';
 import 'package:omi/services/account_cutover/account_cutover_runtime.dart';
@@ -57,10 +58,12 @@ class DeviceGuidedVoiceIO implements GuidedVoiceIO, GuidedVoiceExperienceIO {
     final prefs = SharedPreferencesUtil();
     _language = prefs.hasSetPrimaryLanguage ? prefs.userPrimaryLanguage : 'en';
     if (_language == 'multi') _language = 'en';
-    // Resolve the engine gate once here; the provider created in prepare()
-    // reuses this exact choice instead of re-reading the flag per operation.
+    final cloudAvailable = await guidedVoicePreflight();
     final analyzer = Platform.isIOS ? await AppleSpeechAnalyzerGate.useNewEngine() : true;
-    final local = Platform.isIOS &&
+    // On Hollamuse, prefer the backend STT (Qwen ASR) when reachable so Chinese
+    // short-clip transcription does not rely on Apple's less accurate offline model.
+    final local = !(Env.usesHollaMuseGateway && cloudAvailable) &&
+        Platform.isIOS &&
         await OnDeviceAppleProvider.isOnDeviceAvailable(_language, useSpeechAnalyzer: () async => analyzer);
     // A slow preflight may finish after recording has been allowed. Never
     // switch its engine after prepare selected the recognizer/cloud path.
@@ -68,7 +71,7 @@ class DeviceGuidedVoiceIO implements GuidedVoiceIO, GuidedVoiceExperienceIO {
       _local = local;
       _useSpeechAnalyzer = analyzer;
     }
-    return _local || await guidedVoicePreflight();
+    return _local || cloudAvailable;
   }
 
   @override
@@ -151,12 +154,18 @@ class DeviceGuidedVoiceIO implements GuidedVoiceIO, GuidedVoiceExperienceIO {
 
   @override
   Future<String> transcribe(Uint8List pcm) async {
-    String text;
+    String text = '';
     if (_local) {
-      text = (await _recognizer!.transcribe(_wav(pcm), language: _language).timeout(const Duration(seconds: 25)))
-              ?.rawText ??
-          '';
-    } else {
+      try {
+        text = (await _recognizer!.transcribe(_wav(pcm), language: _language).timeout(const Duration(seconds: 25)))
+                ?.rawText
+                ?.trim() ??
+            '';
+      } catch (_) {
+        text = '';
+      }
+    }
+    if (text.isEmpty) {
       final file = await _file(pcm);
       try {
         text = await transcribeGuidedAnswer(file, _language);
