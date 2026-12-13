@@ -12,6 +12,7 @@ import 'package:omi/backend/http/api/device.dart';
 import 'package:omi/gen/pigeon_communicator.g.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/backend/preferences.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/app_globals.dart';
 import 'package:omi/pages/home/firmware_update.dart';
@@ -687,8 +688,8 @@ class DeviceProvider extends ChangeNotifier implements IDeviceServiceSubsciption
     final generation = _sessionGeneration;
     final ctx = globalNavigatorKey.currentContext;
     final presented = await NotificationService.instance.createNotification(
-      title: ctx?.l10n.batteryFullyChargedTitle ?? "Omi is fully charged",
-      body: ctx?.l10n.batteryFullyChargedBody ?? "Your Omi device is fully charged. Feel free to unplug!",
+      title: ctx?.l10n.batteryFullyChargedTitle ?? "${AppBrand.name} is fully charged",
+      body: ctx?.l10n.batteryFullyChargedBody ?? "Your ${AppBrand.name} device is fully charged. Feel free to unplug!",
     );
     if (!_isCurrent(generation) || !presented) return;
     _fullyChargedAlert.markPresented(deviceId);

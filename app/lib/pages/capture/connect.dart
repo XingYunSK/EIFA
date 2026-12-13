@@ -1,27 +1,24 @@
 import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:flutter/material.dart';
 
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:omi/pages/home/home_navigation.dart';
 import 'package:omi/pages/onboarding/find_device/page.dart';
-import 'package:omi/pages/settings/device_settings.dart';
 import 'package:omi/providers/onboarding_provider.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/logger.dart';
-import 'package:omi/utils/other/temp.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/widgets/connection_guide_sheet.dart';
 import 'package:omi/widgets/device_widget.dart';
 import 'package:omi/widgets/scanning_ripple.dart';
 
-final _omiStoreUrl = Uri.parse('https://www.omi.me/?_ref=omi_connect_device');
-
 Future<void> openOmiStore({Future<bool> Function(Uri)? launcher}) async {
+  if (AppBrand.shopUrl.isEmpty) return;
   PlatformManager.instance.analytics.getOmiDeviceClicked();
-  await (launcher ?? (url) => launchUrl(url, mode: LaunchMode.externalApplication))(_omiStoreUrl);
+  await (launcher ?? (url) => launchUrl(url, mode: LaunchMode.externalApplication))(Uri.parse(AppBrand.shopUrl));
 }
 
 class ConnectDevicePage extends StatefulWidget {
@@ -57,14 +54,6 @@ class _ConnectDevicePageState extends State<ConnectDevicePage> {
       appBar: AppBar(
         leading: const OmiBackButton(),
         title: Text(context.l10n.connect),
-        actions: [
-          OmiIconButton.filled(
-            icon: const FaIcon(FontAwesomeIcons.gear, size: 16),
-            label: context.l10n.deviceSettings,
-            onPressed: () => routeToPage(context, const DeviceSettings()),
-          ),
-          const SizedBox(width: OmiSpacing.xxs),
-        ],
       ),
       body: Consumer<OnboardingProvider>(
         builder: (context, onboardingProvider, child) {
@@ -116,14 +105,15 @@ class _ConnectDevicePageState extends State<ConnectDevicePage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                OmiButton(
-                  variant: OmiButtonVariant.tertiary,
-                  labelStyle: OmiType.callout.copyWith(
-                      fontWeight: FontWeight.w600, fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily),
-                  key: const Key('get_omi_device_button'),
-                  label: context.l10n.getOmiDevice,
-                  onPressed: openOmiStore,
-                ),
+                if (AppBrand.shopUrl.isNotEmpty)
+                  OmiButton(
+                    variant: OmiButtonVariant.tertiary,
+                    labelStyle: OmiType.callout.copyWith(
+                        fontWeight: FontWeight.w600, fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily),
+                    key: const Key('get_omi_device_button'),
+                    label: context.l10n.getOmiDevice,
+                    onPressed: openOmiStore,
+                  ),
                 OmiButton(
                   variant: OmiButtonVariant.tertiary,
                   labelStyle: OmiType.callout.copyWith(

@@ -1,9 +1,7 @@
-import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:flutter/material.dart';
 
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'package:omi/pages/settings/widgets/create_dev_api_key_sheet.dart';
 import 'package:omi/pages/settings/widgets/dev_api_key_list_item.dart';
@@ -14,8 +12,6 @@ import 'package:omi/utils/l10n_extensions.dart';
 /// The "Developer API" section of Developer Settings: docs link, Create Key, and the key list.
 class DeveloperApiKeysSection extends StatelessWidget {
   const DeveloperApiKeysSection({super.key});
-
-  static const _docsUrl = 'https://docs.omi.me/doc/developer/api';
 
   Widget _card(Widget child) {
     return DecoratedBox(
@@ -34,28 +30,14 @@ class DeveloperApiKeysSection extends StatelessWidget {
           children: [
             OmiSectionHeader(
               context.l10n.developerApi,
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  OmiButton.secondary(
-                    label: context.l10n.docs,
-                    size: OmiButtonSize.compact,
-                    onPressed: () {
-                      launchUrl(Uri.parse(_docsUrl));
-                      PlatformManager.instance.analytics.pageOpened('Developer API Docs');
-                    },
-                  ),
-                  const SizedBox(width: OmiSpacing.xs),
-                  OmiButton.secondary(
-                    label: context.l10n.createKey,
-                    leading: const FaIcon(FontAwesomeIcons.plus),
-                    size: OmiButtonSize.compact,
-                    onPressed: () {
-                      final provider = Provider.of<DevApiKeyProvider>(context, listen: false);
-                      CreateDevApiKeySheet.show(context, provider);
-                    },
-                  ),
-                ],
+              trailing: OmiButton.secondary(
+                label: context.l10n.createKey,
+                leading: const FaIcon(FontAwesomeIcons.plus),
+                size: OmiButtonSize.compact,
+                onPressed: () {
+                  final provider = Provider.of<DevApiKeyProvider>(context, listen: false);
+                  CreateDevApiKeySheet.show(context, provider);
+                },
               ),
             ),
 

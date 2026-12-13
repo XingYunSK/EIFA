@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 
 import 'package:omi/backend/preferences.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/services/devices/connectors/apple_watch_connection.dart';
 import 'package:omi/services/devices/connectors/bee_connection.dart';
 import 'package:omi/services/devices/connectors/device_connection.dart';
@@ -676,9 +677,9 @@ class BtDevice {
   /// The pairing note for third-party hardware whose firmware Omi has no compatibility check for.
   /// Its device info falls back to a 1.0.0 placeholder, so the note must not claim this unit works.
   String _unverifiedFirmwareNote(String vendorApp) =>
-      'Omi connects to your $name directly over Bluetooth and does not use the $vendorApp app.\n\n'
+      '${AppBrand.name} connects to your $name directly over Bluetooth and does not use the $vendorApp app.\n\n'
       'Firmware updates from the $vendorApp app can change how the device works, and newer firmware may stop '
-      'Omi from recording. If your $name pairs but does not record, its firmware may not be supported yet.';
+      '${AppBrand.name} from recording. If your $name pairs but does not record, its firmware may not be supported yet.';
 
   /// Returns firmware warning message for this device type
   /// Empty string means no warning needed

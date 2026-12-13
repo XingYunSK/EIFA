@@ -204,16 +204,16 @@ class SttProviderConfig {
   static final _configs = <SttProvider, SttProviderConfig>{
     SttProvider.omi: const SttProviderConfig(
       provider: SttProvider.omi,
-      displayName: 'Omi',
-      description: 'Omi\'s optimized transcription service',
+      displayName: 'Hollamuse',
+      description: 'Hollamuse\'s optimized transcription service',
       icon: FontAwesomeIcons.robot,
       requestType: SttRequestType.streaming,
       responseSchema: SttResponseSchema(),
     ),
     SttProvider.omiParakeet: const SttProviderConfig(
       provider: SttProvider.omiParakeet,
-      displayName: 'Omi Parakeet',
-      description: 'Omi-hosted NVIDIA Parakeet — high-accuracy cloud transcription, no API key',
+      displayName: 'Hollamuse Parakeet',
+      description: 'Hollamuse-hosted NVIDIA Parakeet — high-accuracy cloud transcription, no API key',
       icon: FontAwesomeIcons.feather,
       requiresApiKey: false,
       requestType: SttRequestType.multipartForm,

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/backend/schema/schema.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/l10n/app_localizations.dart';
 import 'package:omi/ui/format/omi_date_format.dart';
@@ -60,7 +61,7 @@ abstract final class HomeWidgetsPayload {
         for (final device in ordered.values)
           {
             'id': device.id,
-            'name': device.name.trim().isEmpty ? 'Omi' : device.name.trim(),
+            'name': device.name.trim().isEmpty ? AppBrand.name : device.name.trim(),
             'image': image(device),
             'connected': device.id == live?.id,
             'battery': device.id == live?.id && battery >= 0 ? battery.clamp(0, 100) : -1,

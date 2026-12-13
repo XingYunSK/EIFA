@@ -228,13 +228,7 @@ class _DeveloperSettingsPageState extends State<_DeveloperSettingsPageView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        OmiSectionHeader(
-          l10n.webhooks,
-          trailing: const DeveloperDocsButton(
-            url: 'https://docs.omi.me/doc/developer/apps/Introduction',
-            analyticsLabel: 'Webhooks',
-          ),
-        ),
+        OmiSectionHeader(l10n.webhooks),
         OmiSettingsGroup(
           children: [
             _buildWebhookItem(

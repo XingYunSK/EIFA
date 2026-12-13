@@ -50,18 +50,11 @@ class DeveloperMcpSection extends StatelessWidget {
       children: [
         OmiSectionHeader(
           l10n.mcp,
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const DeveloperDocsButton(url: 'https://docs.omi.me/doc/developer/MCP', analyticsLabel: 'MCP'),
-              const SizedBox(width: OmiSpacing.xs),
-              OmiButton.secondary(
-                label: l10n.createKey,
-                leading: const FaIcon(FontAwesomeIcons.plus),
-                size: OmiButtonSize.compact,
-                onPressed: () => showDialog(context: context, builder: (_) => const CreateMcpApiKeyDialog()),
-              ),
-            ],
+          trailing: OmiButton.secondary(
+            label: l10n.createKey,
+            leading: const FaIcon(FontAwesomeIcons.plus),
+            size: OmiButtonSize.compact,
+            onPressed: () => showDialog(context: context, builder: (_) => const CreateMcpApiKeyDialog()),
           ),
         ),
         const McpCapUpsellEntry(),

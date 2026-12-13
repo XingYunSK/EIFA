@@ -131,7 +131,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get editPerson => 'Muokkaa henkilöä';
 
   @override
-  String get createPersonHint => 'Luo uusi henkilö ja opeta Omi tunnistamaan hänen puheensa!';
+  String get createPersonHint => 'Luo uusi henkilö ja opeta Hollamuse tunnistamaan hänen puheensa!';
 
   @override
   String get speechProfile => 'Ääniprofiili';
@@ -429,7 +429,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get autoSyncDescription => 'Synkronoi offline-tallenteet automaattisesti, kun laitteesi yhdistetään';
 
   @override
-  String get omiButtonActions => 'Omi-painikkeen toiminnot';
+  String get omiButtonActions => 'Hollamuse-painikkeen toiminnot';
 
   @override
   String get deviceSettings => 'Laitteen asetukset';
@@ -447,7 +447,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get developerSettings => 'Kehittäjäasetukset';
 
   @override
-  String get getOmiForMac => 'Hanki Omi Macille';
+  String get getOmiForMac => 'Hanki Hollamuse Macille';
 
   @override
   String get referralProgram => 'Suositteluohjelma';
@@ -546,7 +546,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get deviceNotConnected => 'Laitetta ei ole yhdistetty';
 
   @override
-  String get connectDeviceMessage => 'Yhdistä Omi-laite käyttääksesi\nlaiteasetuksia ja mukautusta';
+  String get connectDeviceMessage => 'Yhdistä Hollamuse-laite käyttääksesi\nlaiteasetuksia ja mukautusta';
 
   @override
   String get deviceInfoSection => 'Laitteen tiedot';
@@ -646,7 +646,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get conversationTimeout => 'Keskustelun aikakatkaisu';
 
   @override
-  String get conversationTimeoutConfig => 'Kuinka kauan Omi odottaa hiljaisuudessa ennen keskustelun päättämistä';
+  String get conversationTimeoutConfig => 'Kuinka kauan Hollamuse odottaa hiljaisuudessa ennen keskustelun päättämistä';
 
   @override
   String get importData => 'Tuo tietoja';
@@ -670,7 +670,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get docs => 'Dokumentaatio';
 
   @override
-  String get yourOmiInsights => 'Omi-näkemyksesi';
+  String get yourOmiInsights => 'Hollamuse-näkemyksesi';
 
   @override
   String get today => 'Tänään';
@@ -694,7 +694,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get listening => 'Kuunteleminen';
 
   @override
-  String get listeningSubtitle => 'Kokonaisaika, jonka Omi on aktiivisesti kuunnellut.';
+  String get listeningSubtitle => 'Kokonaisaika, jonka Hollamuse on aktiivisesti kuunnellut.';
 
   @override
   String get understanding => 'Ymmärtäminen';
@@ -709,7 +709,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get remembering => 'Muistaminen';
 
   @override
-  String get unlimitedPlan => 'Omi Pro';
+  String get unlimitedPlan => 'Hollamuse Pro';
 
   @override
   String get managePlan => 'Hallitse pakettia';
@@ -731,7 +731,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get upgrade => 'Päivitä';
 
   @override
-  String get upgradeToUnlimited => 'Päivitä Omi Pro-versioon';
+  String get upgradeToUnlimited => 'Päivitä Hollamuse Pro-versioon';
 
   @override
   String basicPlanDesc(int limit) {
@@ -739,19 +739,19 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get shareStatsMessage => 'Jaan Omi-tilastoni! (omi.me - aina päällä oleva tekoälyavustajasi)';
+  String get shareStatsMessage => 'Jaan Hollamuse-tilastoni! (omi.me - aina päällä oleva tekoälyavustajasi)';
 
   @override
-  String get sharePeriodToday => 'Tänään Omi on:';
+  String get sharePeriodToday => 'Tänään Hollamuse on:';
 
   @override
-  String get sharePeriodMonth => 'Tässä kuussa Omi on:';
+  String get sharePeriodMonth => 'Tässä kuussa Hollamuse on:';
 
   @override
-  String get sharePeriodYear => 'Tänä vuonna Omi on:';
+  String get sharePeriodYear => 'Tänä vuonna Hollamuse on:';
 
   @override
-  String get sharePeriodAllTime => 'Tähän mennessä Omi on:';
+  String get sharePeriodAllTime => 'Tähän mennessä Hollamuse on:';
 
   @override
   String shareStatsListened(String minutes) {
@@ -974,7 +974,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get addWordsDesc => 'Nimiä, termejä tai harvinaisia sanoja';
 
   @override
-  String get vocabularyHint => 'Omi, Callie, OpenAI';
+  String get vocabularyHint => 'Hollamuse, Callie, OpenAI';
 
   @override
   String get connect => 'Yhdistä';
@@ -1018,7 +1018,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String authAccessMessage(String appName) {
-    return 'Sinun on valtuutettava Omi käyttämään $appName-tietojasi. Tämä avaa selaimesi todennusta varten.';
+    return 'Sinun on valtuutettava Hollamuse käyttämään $appName-tietojasi. Tämä avaa selaimesi todennusta varten.';
   }
 
   @override
@@ -1236,7 +1236,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get tellUsPrimaryLanguage => 'Kerro meille ensisijainen kielesi';
 
   @override
-  String get languageForTranscription => 'Omi käyttää tätä kieltä litterointiin, yhteenvetoihin ja muistoihin.';
+  String get languageForTranscription => 'Hollamuse käyttää tätä kieltä litterointiin, yhteenvetoihin ja muistoihin.';
 
   @override
   String get singleLanguageModeInfo =>
@@ -1382,7 +1382,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String authorizeOmiForTasks(String appName) {
-    return 'Sinun on valtuutettava Omi luomaan tehtäviä $appName-tilillesi. Tämä avaa selaimesi todennusta varten.';
+    return 'Sinun on valtuutettava Hollamuse luomaan tehtäviä $appName-tilillesi. Tämä avaa selaimesi todennusta varten.';
   }
 
   @override
@@ -1417,13 +1417,13 @@ class AppLocalizationsFi extends AppLocalizations {
   String get bringYourOwn => 'Tuo omasi';
 
   @override
-  String get payYourSttProvider => 'Omi on ilmainen. Maksat transkriptiopalvelun tarjoajalle suoraan.';
+  String get payYourSttProvider => 'Hollamuse on ilmainen. Maksat transkriptiopalvelun tarjoajalle suoraan.';
 
   @override
   String get freeMinutesMonth => '300 ilmaisminuuttia kuukaudessa mukana. Rajoittamaton ';
 
   @override
-  String get omiUnlimited => 'Omi Unlimited';
+  String get omiUnlimited => 'Hollamuse Unlimited';
 
   @override
   String get hostRequired => 'Isäntä vaaditaan';
@@ -1547,7 +1547,7 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get omiTranscription => 'Omi-litterointi';
+  String get omiTranscription => 'Hollamuse-litterointi';
 
   @override
   String get instantSpeakerLabels => 'Välittömät puhujatunnisteet';
@@ -1687,7 +1687,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get bluetoothNeeded =>
-      'Omi tarvitsee Bluetoothin yhdistääkseen puettavaan laitteeseesi. Ota Bluetooth käyttöön ja yritä uudelleen.';
+      'Hollamuse tarvitsee Bluetoothin yhdistääkseen puettavaan laitteeseesi. Ota Bluetooth käyttöön ja yritä uudelleen.';
 
   @override
   String get contactSupport => 'Ota yhteyttä tukeen?';
@@ -1703,20 +1703,20 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get backgroundActivityDesc =>
-      'Jotta Omi jatkaa tallennusta, kun näyttö on pois päältä tai vaihdat sovellusta.';
+      'Jotta Hollamuse jatkaa tallennusta, kun näyttö on pois päältä tai vaihdat sovellusta.';
 
   @override
   String get locationAccess => 'Sijaintipääsy';
 
   @override
-  String get locationAccessDesc => 'Jotta Omi voi merkitä, missä keskustelusi käytiin.';
+  String get locationAccessDesc => 'Jotta Hollamuse voi merkitä, missä keskustelusi käytiin.';
 
   @override
   String get notifications => 'Ilmoitukset';
 
   @override
   String get notificationsDesc =>
-      'Jotta Omi voi lähettää sinulle keskustelujen yhteenvedot, tehtävämuistutukset ja vastaukset sovelluksistasi.';
+      'Jotta Hollamuse voi lähettää sinulle keskustelujen yhteenvedot, tehtävämuistutukset ja vastaukset sovelluksistasi.';
 
   @override
   String get locationServiceDisabled => 'Sijaintipalvelu poistettu käytöstä';
@@ -1792,7 +1792,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get tryAgain => 'Yritä uudelleen';
 
   @override
-  String get connectOmiOmiGlass => 'Yhdistä Omi / OmiGlass';
+  String get connectOmiOmiGlass => 'Yhdistä Hollamuse / OmiGlass';
 
   @override
   String get continueWithoutDevice => 'Jatka ilman laitetta';
@@ -1829,7 +1829,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get omiYourAiCompanion => 'Hollamuse – tekoälykumppanisi';
 
   @override
-  String get captureEveryMoment => 'Omi nauhoittaa keskustelusi ja kirjoittaa\nsinulle yhteenvedon ja tehtävät.';
+  String get captureEveryMoment => 'Hollamuse nauhoittaa keskustelusi ja kirjoittaa\nsinulle yhteenvedon ja tehtävät.';
 
   @override
   String get appleWatchSetup => 'Apple Watch -asennus';
@@ -1842,7 +1842,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get permissionGrantedNow =>
-      'Käyttöoikeus myönnetty! Nyt:\n\nAvaa Omi-sovellus kellossasi ja napauta \"Jatka\" alla';
+      'Käyttöoikeus myönnetty! Nyt:\n\nAvaa Hollamuse-sovellus kellossasi ja napauta \"Jatka\" alla';
 
   @override
   String get needMicrophonePermission =>
@@ -1856,7 +1856,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get troubleshootingSteps =>
-      'Vianmääritys:\n\n1. Varmista, että Omi on asennettu kelloosi\n2. Avaa Omi-sovellus kellossasi\n3. Etsi käyttöoikeuspyyntö\n4. Napauta \"Salli\" kehotettaessa\n5. Kello-sovellus sulkeutuu - avaa se uudelleen\n6. Palaa ja napauta \"Jatka\" iPhonessasi';
+      'Vianmääritys:\n\n1. Varmista, että Hollamuse on asennettu kelloosi\n2. Avaa Hollamuse-sovellus kellossasi\n3. Etsi käyttöoikeuspyyntö\n4. Napauta \"Salli\" kehotettaessa\n5. Kello-sovellus sulkeutuu - avaa se uudelleen\n6. Palaa ja napauta \"Jatka\" iPhonessasi';
 
   @override
   String get recordingStartedSuccessfully => 'Nauhoitus aloitettu onnistuneesti!';
@@ -1879,7 +1879,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get selectPrimaryLanguage => 'Valitse ensisijainen kielesi';
 
   @override
-  String get languageBenefits => 'Omi käyttää tätä kieltä litterointiin, yhteenvetoihin ja muistoihin.';
+  String get languageBenefits => 'Hollamuse käyttää tätä kieltä litterointiin, yhteenvetoihin ja muistoihin.';
 
   @override
   String get whatsYourPrimaryLanguage => 'Mikä on ensisijainen kielesi?';
@@ -2178,7 +2178,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get translationNoticeMessage =>
-      'Omi kääntää keskustelut ensisijaiselle kielellesi. Päivitä se milloin tahansa kohdassa Asetukset → Profiilit.';
+      'Hollamuse kääntää keskustelut ensisijaiselle kielellesi. Päivitä se milloin tahansa kohdassa Asetukset → Profiilit.';
 
   @override
   String get pleaseCheckInternetConnection => 'Tarkista internet-yhteytesi ja yritä uudelleen';
@@ -2361,7 +2361,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get privacyPolicyTitle => 'Tietosuojakäytäntö';
 
   @override
-  String get omiSttProvider => 'Omi';
+  String get omiSttProvider => 'Hollamuse';
 
   @override
   String labelCopied(String label) {
@@ -2375,7 +2375,8 @@ class AppLocalizationsFi extends AppLocalizations {
   String get createKeyToGetStarted => 'Luo avain aloittaaksesi';
 
   @override
-  String get setWhenConversationsAutoEnd => 'Kuinka kauan Omi odottaa hiljaisuudessa ennen keskustelun päättämistä';
+  String get setWhenConversationsAutoEnd =>
+      'Kuinka kauan Hollamuse odottaa hiljaisuudessa ennen keskustelun päättämistä';
 
   @override
   String get importDataFromOtherSources => 'Tuo tietoja muista lähteistä';
@@ -2488,7 +2489,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get checksForAudioFiles => 'Tarkistaa äänitiedostot SD-kortilla';
 
   @override
-  String get omiSyncsAudioFiles => 'Omi synkronoi sitten äänitiedostot palvelimen kanssa';
+  String get omiSyncsAudioFiles => 'Hollamuse synkronoi sitten äänitiedostot palvelimen kanssa';
 
   @override
   String get serverProcessesAudio => 'Palvelin käsittelee äänitiedostot ja luo muistoja';
@@ -2724,7 +2725,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get createNewApp => 'Luo uusi sovellus';
 
   @override
-  String get buildSubmitCustomOmiApp => 'Rakenna ja lähetä mukautettu Omi-sovelluksesi';
+  String get buildSubmitCustomOmiApp => 'Rakenna ja lähetä mukautettu Hollamuse-sovelluksesi';
 
   @override
   String get submittingYourApp => 'Lähetetään sovellustasi…';
@@ -2771,7 +2772,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get submitAppTermsAgreement =>
-      'Lähettämällä tämän sovelluksen hyväksyn Omi AI:n käyttöehdot ja tietosuojakäytännön';
+      'Lähettämällä tämän sovelluksen hyväksyn Hollamuse:n käyttöehdot ja tietosuojakäytännön';
 
   @override
   String get submitApp => 'Lähetä sovellus';
@@ -2817,7 +2818,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get dataAccessWarning =>
-      'Tämä sovellus käyttää tietojasi. Omi AI ei ole vastuussa siitä, miten tietojasi käytetään, muokataan tai poistetaan tällä sovelluksella';
+      'Tämä sovellus käyttää tietojasi. Hollamuse ei ole vastuussa siitä, miten tietojasi käytetään, muokataan tai poistetaan tällä sovelluksella';
 
   @override
   String get installApp => 'Asenna sovellus';
@@ -3156,10 +3157,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get pro => 'Pro';
 
   @override
-  String get upgradeToPro => 'Päivitä Omi Pro-versioon';
+  String get upgradeToPro => 'Päivitä Hollamuse Pro-versioon';
 
   @override
-  String get getOmiDevice => 'Hanki Omi-laite';
+  String get getOmiDevice => 'Hanki Hollamuse-laite';
 
   @override
   String get loadingMemories => 'Ladataan muistoja…';
@@ -3233,7 +3234,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get omisMemoryCleared => 'Omin muisti sinusta on tyhjennetty';
 
   @override
-  String get welcomeToOmi => 'Tervetuloa Omi';
+  String get welcomeToOmi => 'Tervetuloa Hollamuse';
 
   @override
   String get continueWithApple => 'Jatka Applella';
@@ -3295,7 +3296,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get tellUsHowYouWouldLikeToBeAddressed =>
-      'Kerro meille, miten haluaisit, että sinut puhutellaan. Tämä auttaa personoimaan Omi-kokemuksesi.';
+      'Kerro meille, miten haluaisit, että sinut puhutellaan. Tämä auttaa personoimaan Hollamuse-kokemuksesi.';
 
   @override
   String charactersCount(int count) {
@@ -3310,7 +3311,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get microphoneAccessDescription =>
-      'Omi tarvitsee mikrofonin käyttöoikeuden tallentaakseen keskustelusi ja tarjotakseen transkriptioita.';
+      'Hollamuse tarvitsee mikrofonin käyttöoikeuden tallentaakseen keskustelusi ja tarjotakseen transkriptioita.';
 
   @override
   String get screenRecording => 'Näytön tallennus';
@@ -3320,7 +3321,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get screenRecordingDescription =>
-      'Omi tarvitsee näytön tallennusluvan tallentaakseen järjestelmän ääntä selainpohjaisista kokouksistasi.';
+      'Hollamuse tarvitsee näytön tallennusluvan tallentaakseen järjestelmän ääntä selainpohjaisista kokouksistasi.';
 
   @override
   String get accessibility => 'Esteettömyys';
@@ -3330,7 +3331,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get accessibilityDescription =>
-      'Omi tarvitsee esteettömyysluvan tunnistaakseen, milloin liityt Zoom-, Meet- tai Teams-kokouksiin selaimessasi.';
+      'Hollamuse tarvitsee esteettömyysluvan tunnistaakseen, milloin liityt Zoom-, Meet- tai Teams-kokouksiin selaimessasi.';
 
   @override
   String get pleaseWait => 'Odota…';
@@ -3363,10 +3364,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get voiceAndPeople => 'Ääni ja Ihmiset';
 
   @override
-  String get teachOmiYourVoice => 'Opeta Omi äänesi';
+  String get teachOmiYourVoice => 'Opeta Hollamuse äänesi';
 
   @override
-  String get tellOmiWhoSaidIt => 'Kerro Omi:lle, kuka sen sanoi 🗣️';
+  String get tellOmiWhoSaidIt => 'Kerro Hollamuse:lle, kuka sen sanoi 🗣️';
 
   @override
   String get payment => 'Maksu';
@@ -3378,7 +3379,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get preferences => 'Asetukset';
 
   @override
-  String get helpImproveOmiBySharing => 'Auta parantamaan Omi:ta jakamalla anonymisoituja analytiikkatietoja';
+  String get helpImproveOmiBySharing => 'Auta parantamaan Hollamuse:ta jakamalla anonymisoituja analytiikkatietoja';
 
   @override
   String get deleteAccount => 'Poista Tili';
@@ -3438,7 +3439,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get triggersWhenDaySummaryGenerated => 'Käynnistyy, kun päivän yhteenveto luodaan.';
 
   @override
-  String get tryLatestExperimentalFeatures => 'Kokeile Omi-tiimin uusimpia kokeellisia ominaisuuksia.';
+  String get tryLatestExperimentalFeatures => 'Kokeile Hollamuse-tiimin uusimpia kokeellisia ominaisuuksia.';
 
   @override
   String get transcriptionServiceDiagnosticStatus => 'Litterointipalvelun diagnostiikkatila';
@@ -3637,7 +3638,7 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get translatedByOmi => 'kääntänyt Omi';
+  String get translatedByOmi => 'kääntänyt Hollamuse';
 
   @override
   String get backToConversations => 'Takaisin keskusteluihin';
@@ -3768,7 +3769,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get deleteKnowledgeGraphQuestion => 'Poistetaanko tietograafi?';
 
   @override
-  String get connectOmiWithAI => 'Yhdistä Omi AI-avustajiin';
+  String get connectOmiWithAI => 'Yhdistä Hollamuse-avustajiin';
 
   @override
   String get noAPIKeys => 'Ei API-avaimia. Luo yksi aloittaaksesi.';
@@ -3801,7 +3802,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get holdOnPreparingForm => 'Odota hetki, valmistelemme lomaketta sinulle';
 
   @override
-  String get bySubmittingYouAgreeToOmi => 'Lähettämällä hyväksyt Omin ';
+  String get bySubmittingYouAgreeToOmi => 'Lähettämällä hyväksyt Hollamusen ';
 
   @override
   String get termsAndPrivacyPolicy => 'Ehdot ja Tietosuojakäytäntö';
@@ -3959,7 +3960,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get dataAccessNoticeDescription =>
-      'Tämä sovellus käyttää tietojasi. Omi AI ei ole vastuussa siitä, miten tietojasi käytetään, muokataan tai poistetaan tässä sovelluksessa';
+      'Tämä sovellus käyttää tietojasi. Hollamuse ei ole vastuussa siitä, miten tietojasi käytetään, muokataan tai poistetaan tässä sovelluksessa';
 
   @override
   String get copyUrl => 'Kopioi URL';
@@ -4044,14 +4045,14 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get omiApiKeys => 'Omi API-avaimet';
+  String get omiApiKeys => 'Hollamuse API-avaimet';
 
   @override
   String get apiKeysDescription =>
-      'API-avaimia käytetään todentamiseen, kun sovelluksesi kommunikoi Omi-palvelimen kanssa. Ne mahdollistavat sovelluksesi luoda muistoja ja käyttää muita Omi-palveluita turvallisesti.';
+      'API-avaimia käytetään todentamiseen, kun sovelluksesi kommunikoi Hollamuse-palvelimen kanssa. Ne mahdollistavat sovelluksesi luoda muistoja ja käyttää muita Hollamuse-palveluita turvallisesti.';
 
   @override
-  String get aboutOmiApiKeys => 'Tietoja Omi API-avaimista';
+  String get aboutOmiApiKeys => 'Tietoja Hollamuse API-avaimista';
 
   @override
   String get yourNewKey => 'Uusi avaimesi:';
@@ -4272,20 +4273,21 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get omiTraining => 'Omi-koulutus';
+  String get omiTraining => 'Hollamuse-koulutus';
 
   @override
   String get trainingDataProgram => 'Koulutustietojen ohjelma';
 
   @override
-  String get getOmiUnlimitedFree => 'Saat Omi Pro -tilauksen ilmaiseksi antamalla tietosi AI-mallien kouluttamiseen.';
+  String get getOmiUnlimitedFree =>
+      'Saat Hollamuse Pro -tilauksen ilmaiseksi antamalla tietosi AI-mallien kouluttamiseen.';
 
   @override
   String get trainingDataBullets =>
       '• Tietosi auttavat parantamaan AI-malleja\n• Jaetaan vain ei-arkaluonteisia tietoja';
 
   @override
-  String get learnMoreAtOmiTraining => 'Lue lisää osoitteessa omi.me/training';
+  String get learnMoreAtOmiTraining => 'Lue lisää osoitteessa hollamuse.com';
 
   @override
   String get agreeToContributeData => 'Ymmärrän ja suostun antamaan tietoni AI:n kouluttamiseen';
@@ -4918,7 +4920,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get enableApps => 'Ota sovellukset käyttöön';
 
   @override
-  String get omiAppName => 'Omi';
+  String get omiAppName => 'Hollamuse';
 
   @override
   String get showMore => 'näytä lisää ↓';
@@ -4942,18 +4944,18 @@ class AppLocalizationsFi extends AppLocalizations {
   String get checkingAppleWatch => 'Tarkistetaan Apple Watchia…';
 
   @override
-  String get installOmiOnAppleWatch => 'Asenna Omi\nApple Watchiin';
+  String get installOmiOnAppleWatch => 'Asenna Hollamuse\nApple Watchiin';
 
   @override
   String get installOmiOnAppleWatchDescription =>
-      'Käyttääksesi Apple Watchia Omin kanssa, sinun on ensin asennettava Omi-sovellus kelloosi.';
+      'Käyttääksesi Apple Watchia Omin kanssa, sinun on ensin asennettava Hollamuse-sovellus kelloosi.';
 
   @override
-  String get openOmiOnAppleWatch => 'Avaa Omi\nApple Watchissa';
+  String get openOmiOnAppleWatch => 'Avaa Hollamuse\nApple Watchissa';
 
   @override
   String get openOmiOnAppleWatchDescription =>
-      'Omi-sovellus on asennettu Apple Watchiin. Avaa se ja napauta Aloita aloittaaksesi.';
+      'Hollamuse-sovellus on asennettu Apple Watchiin. Avaa se ja napauta Aloita aloittaaksesi.';
 
   @override
   String get openWatchApp => 'Avaa Watch-sovellus';
@@ -4963,14 +4965,14 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get unableToOpenWatchApp =>
-      'Apple Watch -sovellusta ei voi avata. Avaa Watch-sovellus manuaalisesti Apple Watchissa ja asenna Omi \"Saatavilla olevat sovellukset\" -osiosta.';
+      'Apple Watch -sovellusta ei voi avata. Avaa Watch-sovellus manuaalisesti Apple Watchissa ja asenna Hollamuse \"Saatavilla olevat sovellukset\" -osiosta.';
 
   @override
   String get appleWatchConnectedSuccessfully => 'Apple Watch yhdistetty!';
 
   @override
   String get appleWatchNotReachable =>
-      'Apple Watch ei ole vielä tavoitettavissa. Varmista, että Omi-sovellus on auki kellossasi.';
+      'Apple Watch ei ole vielä tavoitettavissa. Varmista, että Hollamuse-sovellus on auki kellossasi.';
 
   @override
   String errorCheckingConnection(String error) {
@@ -5215,13 +5217,13 @@ class AppLocalizationsFi extends AppLocalizations {
   String get wrappedNoDataAvailable => 'Ei tietoja saatavilla';
 
   @override
-  String get wrappedOmiLifeRecap => 'Omi elämän yhteenveto';
+  String get wrappedOmiLifeRecap => 'Hollamuse elämän yhteenveto';
 
   @override
   String get wrappedSwipeUpToBegin => 'Pyyhkäise ylös aloittaaksesi';
 
   @override
-  String get wrappedShareText => 'Vuoteni 2025, tallentanut Omi ✨ omi.me/wrapped';
+  String get wrappedShareText => 'Vuoteni 2025, tallentanut Hollamuse ✨ omi.me/wrapped';
 
   @override
   String get wrappedFailedToShare => 'Jakaminen epäonnistui. Yritä uudelleen.';
@@ -5242,7 +5244,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get wrappedMy2025 => 'Vuoteni 2025';
 
   @override
-  String get wrappedRememberedByOmi => 'tallentanut Omi';
+  String get wrappedRememberedByOmi => 'tallentanut Hollamuse';
 
   @override
   String get wrappedMostFunDay => 'Hauskin';
@@ -5457,7 +5459,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get notificationFrequency => 'Ilmoitusten tiheys';
 
   @override
-  String get controlNotificationFrequency => 'Hallitse kuinka usein Omi lähettää sinulle ennakoivia ilmoituksia.';
+  String get controlNotificationFrequency => 'Hallitse kuinka usein Hollamuse lähettää sinulle ennakoivia ilmoituksia.';
 
   @override
   String get yourScore => 'Pistemääräsi';
@@ -5483,7 +5485,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get notificationFrequencyDescription =>
-      'Hallitse kuinka usein Omi lähettää sinulle proaktiivisia ilmoituksia ja muistutuksia.';
+      'Hallitse kuinka usein Hollamuse lähettää sinulle proaktiivisia ilmoituksia ja muistutuksia.';
 
   @override
   String get sliderOff => 'Pois';
@@ -5676,7 +5678,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get noRecordings => 'Ei nauhoituksia';
 
   @override
-  String get audioFromOmiWillAppearHere => 'Omi-laitteesi ääni näkyy täällä';
+  String get audioFromOmiWillAppearHere => 'Hollamuse-laitteesi ääni näkyy täällä';
 
   @override
   String get deleteProcessed => 'Poista käsitellyt';
@@ -5797,7 +5799,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get batteryUsageHigher => 'Akunkäyttö on korkeampi kuin pilvitranskriptiossa.';
 
   @override
-  String get considerOmiCloud => 'Harkitse Omi Cloudin käyttöä paremman suorituskyvyn saavuttamiseksi.';
+  String get considerOmiCloud => 'Harkitse Hollamuse Cloudin käyttöä paremman suorituskyvyn saavuttamiseksi.';
 
   @override
   String get highResourceUsage => 'Korkea resurssien käyttö';
@@ -6049,7 +6051,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get setupQuestionProfession => '1. Mikä on ammattisi?';
 
   @override
-  String get setupQuestionUsage => '2. Missä aiot käyttää Omi-laitetta?';
+  String get setupQuestionUsage => '2. Missä aiot käyttää Hollamuse-laitetta?';
 
   @override
   String get setupQuestionAge => '3. Minkä ikäinen olet?';
@@ -6564,13 +6566,13 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get batteryFullyChargedTitle => 'Omi on ladattu täyteen';
+  String get batteryFullyChargedTitle => 'Hollamuse on ladattu täyteen';
 
   @override
-  String get batteryFullyChargedBody => 'Omi-laitteesi on ladattu täyteen. Voit irrottaa sen nyt!';
+  String get batteryFullyChargedBody => 'Hollamuse-laitteesi on ladattu täyteen. Voit irrottaa sen nyt!';
 
   @override
-  String get deviceDisconnectedNotificationTitle => 'Omi-laitteesi yhteys katkesi';
+  String get deviceDisconnectedNotificationTitle => 'Hollamuse-laitteesi yhteys katkesi';
 
   @override
   String get deviceDisconnectedNotificationBody => 'Yhdistä uudelleen jatkaaksesi Omin käyttöä.';
@@ -6580,7 +6582,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String firmwareUpdateAvailableDescription(String version) {
-    return 'Uusi laiteohjelmistopäivitys ($version) on saatavilla Omi-laitteellesi. Haluatko päivittää nyt?';
+    return 'Uusi laiteohjelmistopäivitys ($version) on saatavilla Hollamuse-laitteellesi. Haluatko päivittää nyt?';
   }
 
   @override
@@ -6618,7 +6620,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get almostDone => 'Melkein valmis…';
 
   @override
-  String get omiSays => 'Omi says';
+  String get omiSays => 'Hollamuse says';
 
   @override
   String get analyzingYourData => 'Analysoidaan tietojasi…';
@@ -6857,7 +6859,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get nextButton => 'Seuraava';
 
   @override
-  String get connectOmiDevice => 'Yhdistä Omi-laite';
+  String get connectOmiDevice => 'Yhdistä Hollamuse-laite';
 
   @override
   String planSwitchingDescriptionWithTitle(String title) {
@@ -6888,7 +6890,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get transcriptionJsonPlaceholder => 'Liitä JSON-asetukset tähän…';
 
   @override
-  String get transcriptionSourceOmi => 'Omi';
+  String get transcriptionSourceOmi => 'Hollamuse';
 
   @override
   String get pricePlaceholder => '0.00';
@@ -6912,7 +6914,7 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get actionItemReminderTitle => 'Omi-muistutus';
+  String get actionItemReminderTitle => 'Hollamuse-muistutus';
 
   @override
   String deviceDisconnectedTitle(String deviceName) {
@@ -7668,7 +7670,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get reportAnIssue => 'Ilmoita ongelmasta';
 
   @override
-  String get pairingTitleOmi => 'Käynnistä Omi';
+  String get pairingTitleOmi => 'Käynnistä Hollamuse';
 
   @override
   String get pairingDescOmi => 'Pidä laitetta painettuna, kunnes se värisee, käynnistääksesi sen.';
@@ -7724,7 +7726,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get pairingDescAppleWatch =>
-      'Asenna ja avaa Omi-sovellus Apple Watchissasi, napauta sitten Yhdistä sovelluksessa.';
+      'Asenna ja avaa Hollamuse-sovellus Apple Watchissasi, napauta sitten Yhdistä sovelluksessa.';
 
   @override
   String get pairingTitleNeoOne => 'Aseta Neo One pariliitostilaan';
@@ -7818,7 +7820,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get onboardingWhatIKnowAboutYouTitle => 'Tässä on mitä tiedän sinusta';
 
   @override
-  String get onboardingWhatIKnowAboutYouDescription => 'Tämä kartta päivittyy, kun Omi oppii keskusteluistasi.';
+  String get onboardingWhatIKnowAboutYouDescription => 'Tämä kartta päivittyy, kun Hollamuse oppii keskusteluistasi.';
 
   @override
   String get apiEnvironment => 'API-ympäristö';
@@ -8192,7 +8194,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get fairUseAboutBody =>
-      'Omi on suunniteltu henkilökohtaisiin keskusteluihin, kokouksiin ja live-vuorovaikutukseen. Käyttöä mitataan puhumiseen käytetyllä ajalla, ei yhteysajalla. Jos käyttösi on selvästi tavanomaisen henkilökohtaisen käytön yläpuolella, saat ensin varoituksen. Jatkuva raskas käyttö voi hidastaa litterointia tai rajoittaa sitä.';
+      'Hollamuse on suunniteltu henkilökohtaisiin keskusteluihin, kokouksiin ja live-vuorovaikutukseen. Käyttöä mitataan puhumiseen käytetyllä ajalla, ei yhteysajalla. Jos käyttösi on selvästi tavanomaisen henkilökohtaisen käytön yläpuolella, saat ensin varoituksen. Jatkuva raskas käyttö voi hidastaa litterointia tai rajoittaa sitä.';
 
   @override
   String fairUseCaseRefCopied(String caseRef) {
@@ -8287,7 +8289,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get phoneStorageDesc =>
-      'Kun Omi yhdistyy uudelleen, nauhoitukset siirretään automaattisesti puhelimeesi ennen palvelimelle lataamista.';
+      'Kun Hollamuse yhdistyy uudelleen, nauhoitukset siirretään automaattisesti puhelimeesi ennen palvelimelle lataamista.';
 
   @override
   String get cloudStorageDesc =>
@@ -8316,11 +8318,11 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get permissionsPageDescription =>
-      'Omi käyttää näitä yhdistääkseen laitteeseesi, nauhoittaakseen ääntä, toimiakseen taustalla, lähettääkseen muistutuksia ja merkitäkseen, missä keskustelut käytiin.';
+      'Hollamuse käyttää näitä yhdistääkseen laitteeseesi, nauhoittaakseen ääntä, toimiakseen taustalla, lähettääkseen muistutuksia ja merkitäkseen, missä keskustelut käytiin.';
 
   @override
   String get permissionsRequiredDescription =>
-      'Omi tarvitsee muutamia käyttöoikeuksia toimiakseen oikein. Myönnä ne jatkaaksesi.';
+      'Hollamuse tarvitsee muutamia käyttöoikeuksia toimiakseen oikein. Myönnä ne jatkaaksesi.';
 
   @override
   String get permissionsSetupTitle => 'Saat parhaan kokemuksen';
@@ -8657,7 +8659,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get appleHealthManageNote =>
-      'Omi käyttää Apple Healthia Applen HealthKit-kehyksen kautta. Voit perua käyttöoikeuden milloin tahansa iOS-asetuksista.';
+      'Hollamuse käyttää Apple Healthia Applen HealthKit-kehyksen kautta. Voit perua käyttöoikeuden milloin tahansa iOS-asetuksista.';
 
   @override
   String get appleHealthConnectCta => 'Yhdistä Apple Healthiin';
@@ -8678,20 +8680,20 @@ class AppLocalizationsFi extends AppLocalizations {
   String get appleHealthFeatureReadOnlyTitle => 'Vain lukuoikeus';
 
   @override
-  String get appleHealthFeatureReadOnlyDesc => 'Omi ei koskaan kirjoita Apple Healthiin tai muuta tietojasi.';
+  String get appleHealthFeatureReadOnlyDesc => 'Hollamuse ei koskaan kirjoita Apple Healthiin tai muuta tietojasi.';
 
   @override
   String get appleHealthFeatureSecureTitle => 'Turvallinen synkronointi';
 
   @override
-  String get appleHealthFeatureSecureDesc => 'Apple Health -tietosi synkronoidaan yksityisesti Omi-tilillesi.';
+  String get appleHealthFeatureSecureDesc => 'Apple Health -tietosi synkronoidaan yksityisesti Hollamuse-tilillesi.';
 
   @override
   String get appleHealthDeniedTitle => 'Apple Health -käyttöoikeus evätty';
 
   @override
   String get appleHealthDeniedBody =>
-      'Omilla ei ole oikeutta lukea Apple Health -tietojasi. Ota se käyttöön: iOS-asetukset → Yksityisyys ja turvallisuus → Health → Omi.';
+      'Omilla ei ole oikeutta lukea Apple Health -tietojasi. Ota se käyttöön: iOS-asetukset → Yksityisyys ja turvallisuus → Health → Hollamuse.';
 
   @override
   String get deleteFlowReasonTitle => 'Miksi lähdet?';
@@ -8721,7 +8723,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get deleteReasonOther => 'Muu';
 
   @override
-  String get deletePauseInsteadTitle => 'Keskeytetäänkö Omi sen sijaan?';
+  String get deletePauseInsteadTitle => 'Keskeytetäänkö Hollamuse sen sijaan?';
 
   @override
   String get deletePauseInsteadSubtitle => 'Pysäytä tallennus ja säilytä kaikki. Voit palata milloin tahansa.';
@@ -8737,7 +8739,7 @@ class AppLocalizationsFi extends AppLocalizations {
       'Pysyt kirjautuneena. Voit jatkaa tallennusta milloin tahansa. Tilauksesi jatkuu ennallaan.';
 
   @override
-  String get pauseOmiButton => 'Keskeytä Omi';
+  String get pauseOmiButton => 'Keskeytä Hollamuse';
 
   @override
   String get continueDeletingButton => 'Jatka poistamista';
@@ -8908,7 +8910,7 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get chatQuotaSubtitle => 'AI chat messages used with Omi this month.';
+  String get chatQuotaSubtitle => 'AI chat messages used with Hollamuse this month.';
 
   @override
   String get chatQuotaExceededReply =>
@@ -9067,7 +9069,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get deleteWhileProcessingMessage =>
-      'Tämä tallenne on ladattu, mutta Omi luo yhä keskustelua. Jos poistat sen nyt ja käsittely epäonnistuu, sitä ei voi palauttaa. Poistetaanko silti?';
+      'Tämä tallenne on ladattu, mutta Hollamuse luo yhä keskustelua. Jos poistat sen nyt ja käsittely epäonnistuu, sitä ei voi palauttaa. Poistetaanko silti?';
 
   @override
   String get syncCardAllBackedUp => 'Kaikki tallenteet synkronoitu';
@@ -9114,7 +9116,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get syncStepProcess => 'Litterointi';
 
   @override
-  String get syncStepProcessDesc => 'Omi muuttaa äänen keskusteluksi';
+  String get syncStepProcessDesc => 'Hollamuse muuttaa äänen keskusteluksi';
 
   @override
   String get syncStepBackedUp => 'Keskustelu valmis';
@@ -9186,11 +9188,11 @@ class AppLocalizationsFi extends AppLocalizations {
   String get backgroundModeTitle => 'Taustatila';
 
   @override
-  String get backgroundModeDescription => 'Pidä Omi tallentamassa, vaikka sovellus olisi kokonaan suljettu.';
+  String get backgroundModeDescription => 'Pidä Hollamuse tallentamassa, vaikka sovellus olisi kokonaan suljettu.';
 
   @override
   String get backgroundModeUnavailable =>
-      'Taustatila ei ole käytettävissä, koska yhteensopivaa laitetta ei ole yhdistetty. Yhdistä Omi-, OpenGlass- tai Friend Pendant -laite käyttääksesi tätä ominaisuutta.';
+      'Taustatila ei ole käytettävissä, koska yhteensopivaa laitetta ei ole yhdistetty. Yhdistä Hollamuse-, OpenGlass- tai Friend Pendant -laite käyttääksesi tätä ominaisuutta.';
 
   @override
   String get regenerateRecap => 'Luo yhteenveto uudelleen';
@@ -9223,7 +9225,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get transcribeLaterNote =>
-      'Toimii puhelimen mikrofonin sekä Omi- ja Limitless-laitteiden kanssa. Ääni säilyy puhelimessasi, kunnes päätät ladata sen.';
+      'Toimii puhelimen mikrofonin sekä Hollamuse- ja Limitless-laitteiden kanssa. Ääni säilyy puhelimessasi, kunnes päätät ladata sen.';
 
   @override
   String get transcribeLaterStorageFull =>
@@ -9272,7 +9274,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get deviceTutorial => 'Näin käytät Omia';
 
   @override
-  String get deviceOnboardingTranscriptionTitle => 'Puhu Omi-laitteeseesi';
+  String get deviceOnboardingTranscriptionTitle => 'Puhu Hollamuse-laitteeseesi';
 
   @override
   String get deviceOnboardingTranscriptionSubtitle => 'Sano muutama sana ja katso, miten ne ilmestyvät reaaliajassa';
@@ -9348,7 +9350,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get deviceOnboardingSingleTapHint => 'Tuo oli yksittäisnapautus – yritä napauttaa kahdesti nopeasti!';
 
   @override
-  String get deviceOnboardingTryDoubleTap => 'Kokeile nyt! Kaksoisnapauta Omi-laitettasi';
+  String get deviceOnboardingTryDoubleTap => 'Kokeile nyt! Kaksoisnapauta Hollamuse-laitettasi';
 
   @override
   String get deviceOnboardingContinue => 'Jatka';
@@ -9407,7 +9409,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get raybanMetaSetupDescription =>
-      'Käytä Ray-Ban Meta -laseja Omi-tallennuslaitteena keskusteluihin ja visuaaliseen kontekstiin. Omi avaa Meta AI -sovelluksen lasien yhdistämistä varten.';
+      'Käytä Ray-Ban Meta -laseja Hollamuse-tallennuslaitteena keskusteluihin ja visuaaliseen kontekstiin. Hollamuse avaa Meta AI -sovelluksen lasien yhdistämistä varten.';
 
   @override
   String get raybanMetaOpenMetaAI => 'Yhdistä Meta AI:n kautta';
@@ -9423,7 +9425,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get raybanMetaCameraExplanation =>
-      'Omi käyttää lasiesi kameraa lisätäkseen valokuvia keskusteluihisi. Voit ohittaa tämän ja käyttää vain ääntä.';
+      'Hollamuse käyttää lasiesi kameraa lisätäkseen valokuvia keskusteluihisi. Voit ohittaa tämän ja käyttää vain ääntä.';
 
   @override
   String get raybanMetaSkipForNow => 'Ohita toistaiseksi';
@@ -9433,7 +9435,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get raybanMetaAudioOnlyExplanation =>
-      'Tämä Omi-versio voi käyttää lasiesi mikrofonia Bluetoothin kautta. Valokuvien ottaminen vaatii Omin Meta-kehittäjäversion.';
+      'Tämä Hollamuse-versio voi käyttää lasiesi mikrofonia Bluetoothin kautta. Valokuvien ottaminen vaatii Omin Meta-kehittäjäversion.';
 
   @override
   String get raybanMetaMusicPauseNote => 'Puhelimesi musiikki keskeytyy, kun lasien mikrofoni on käytössä.';
@@ -9648,7 +9650,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get rayBanMetaMicPickerDescription =>
-      'Valitse lasiesi Bluetooth-mikrofoni. Musiikki keskeytyy, kun Omi käyttää sitä.';
+      'Valitse lasiesi Bluetooth-mikrofoni. Musiikki keskeytyy, kun Hollamuse käyttää sitä.';
 
   @override
   String get rayBanMetaMicPickerEmpty =>
@@ -9663,7 +9665,7 @@ class AppLocalizationsFi extends AppLocalizations {
       'Mikrofoniin ei voitu muodostaa yhteyttä. Varmista, että se on yhdistetty iPhonen asetuksissa.';
 
   @override
-  String get syncStatusTooOld => 'Liian vanha synkronoitavaksi — Omi ei voi hyväksyä sitä';
+  String get syncStatusTooOld => 'Liian vanha synkronoitavaksi — Hollamuse ei voi hyväksyä sitä';
 
   @override
   String get planSheetChooseYourPlan => 'Valitse sinulle sopiva tilaus.';
@@ -9698,7 +9700,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get freemiumLimitsIntro =>
-      'Omi on ilmainen, mutta ilmaisversiossa on rajoituksia, jotka vaikuttavat kokemukseesi:';
+      'Hollamuse on ilmainen, mutta ilmaisversiossa on rajoituksia, jotka vaikuttavat kokemukseesi:';
 
   @override
   String get downgradeLimitDelayNotRealTime => '5–7 sekunnin viive (ei reaaliaikainen)';
@@ -9707,7 +9709,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get downgradeToFreemiumAction => 'Vaihda ilmaisversioon';
 
   @override
-  String get getFreeUnlimitedAccess => 'Hanki Omi Pro ilmaiseksi';
+  String get getFreeUnlimitedAccess => 'Hanki Hollamuse Pro ilmaiseksi';
 
   @override
   String get shareDataForTraining => 'Jaa dataa koulutukseen';
@@ -9719,7 +9721,8 @@ class AppLocalizationsFi extends AppLocalizations {
   String get accountCutoverUpdateRequiredTitle => 'Päivitys vaaditaan';
 
   @override
-  String get accountCutoverUpdateRequiredMessage => 'Asenna uusin Omi-sovellus jatkaaksesi tilin siirron jälkeen.';
+  String get accountCutoverUpdateRequiredMessage =>
+      'Asenna uusin Hollamuse-sovellus jatkaaksesi tilin siirron jälkeen.';
 
   @override
   String get accountCutoverMigrationInProgressTitle => 'Siirto käynnissä';
@@ -9764,7 +9767,7 @@ class AppLocalizationsFi extends AppLocalizations {
       'Sen päätepiste epäonnistui 72 tuntia peräkkäin, joten toimitukset pysäytettiin.';
 
   @override
-  String get appDisabledGeneric => 'Omi poisti sen käytöstä.';
+  String get appDisabledGeneric => 'Hollamuse poisti sen käytöstä.';
 
   @override
   String get appDisabledOwnerHint =>
@@ -9880,7 +9883,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get speechProfileEnrollmentPrompt =>
-      'Jotta Omi tietää, mikä ääni on sinun — puhu mistä tahansa noin 5 sekuntia.';
+      'Jotta Hollamuse tietää, mikä ääni on sinun — puhu mistä tahansa noin 5 sekuntia.';
 
   @override
   String get home => 'Koti';
@@ -9932,9 +9935,9 @@ class AppLocalizationsFi extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       part,
       {
-        'title': 'Let Omi get to know you',
+        'title': 'Let Hollamuse get to know you',
         'intro':
-            'Finish four short sentences out loud. This helps Omi recognize your voice and remember what matters to you. Share only what you want.',
+            'Finish four short sentences out loud. This helps Hollamuse recognize your voice and remember what matters to you. Share only what you want.',
         'hint': 'Say the whole sentence and finish it in your own words.',
         'name': 'My name is ___, and I spend most of my time ___.',
         'work': 'Right now, I am working on ___.',
@@ -9962,7 +9965,7 @@ class AppLocalizationsFi extends AppLocalizations {
         'uploadError': 'Your voice profile could not be saved. Retry with the same recording, or set it up later.',
         'memoryError': 'Some answers could not be saved. Saved items are safe; retry to save the rest.',
         'transcriptionError': 'We could not transcribe that answer. Try again, keep speaking, or skip this question.',
-        'noMemories': 'You can tell Omi more about yourself whenever you like.',
+        'noMemories': 'You can tell Hollamuse more about yourself whenever you like.',
         'voiceOnlyHint': 'You can skip any personal prompt and talk about something else.',
         'goalPrompt': 'Right now my number one goal is to ___.',
         'savedGoal': 'Your goal is saved',
@@ -10357,7 +10360,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get forgetDeviceConfirmTitle => 'Unohdetaanko laite?';
 
   @override
-  String get forgetDeviceConfirmMessage => 'Omi lopettaa yhteyden muodostamisen tähän laitteeseen.';
+  String get forgetDeviceConfirmMessage => 'Hollamuse lopettaa yhteyden muodostamisen tähän laitteeseen.';
 
   @override
   String get deviceForgottenMessage => 'Laite unohdettu';
@@ -10374,7 +10377,7 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get diagnosticsExportTitle => 'Omi-laitediagnostiikka';
+  String get diagnosticsExportTitle => 'Hollamuse-laitediagnostiikka';
 
   @override
   String get diagnosticsFailBadge => 'Epäonnistui';
@@ -10488,7 +10491,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get customFirmwareWarning =>
-      'Mukautettu laiteohjelmisto voi rikkoa laitteesi. Varmista, että kyseessä on kelvollinen Omi-laiteohjelmistoversio, äläkä katkaise yhteyttä päivityksen aikana.';
+      'Mukautettu laiteohjelmisto voi rikkoa laitteesi. Varmista, että kyseessä on kelvollinen Hollamuse-laiteohjelmistoversio, äläkä katkaise yhteyttä päivityksen aikana.';
 
   @override
   String get firmwareFlashed => 'Laiteohjelmisto asennettu';
@@ -10540,7 +10543,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get onboardingCompleteMessage =>
-      'Pidä Omi käynnissä pari päivää. Keskustelusi, muistosi ja tehtäväsi alkavat täyttyä.';
+      'Pidä Hollamuse käynnissä pari päivää. Keskustelusi, muistosi ja tehtäväsi alkavat täyttyä.';
 
   @override
   String get cantFindDeviceHint =>
@@ -10654,7 +10657,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get appNotFoundOrRemoved => 'Tämä sovellus ei ole enää saatavilla';
 
   @override
-  String get startupFailedTitle => 'Omi ei voinut käynnistyä';
+  String get startupFailedTitle => 'Hollamuse ei voinut käynnistyä';
 
   @override
   String get startupFailedMessage =>
@@ -10683,7 +10686,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String appDataAccessMessage(String appName) {
-    return '$appName vastaanottaa keskustelusi, muistosi ja tallenteesi kehittäjänsä palvelimelle. Omi ei vastaa siitä, miten tietoja siellä käytetään.';
+    return '$appName vastaanottaa keskustelusi, muistosi ja tallenteesi kehittäjänsä palvelimelle. Hollamuse ei vastaa siitä, miten tietoja siellä käytetään.';
   }
 
   @override
@@ -10739,7 +10742,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get chatOfflineHint => 'Olet offline-tilassa. Muodosta yhteys lähettääksesi viestejä.';
 
   @override
-  String get chatReplyFailed => 'Omi ei voinut vastata. Tarkista yhteys ja yritä uudelleen.';
+  String get chatReplyFailed => 'Hollamuse ei voinut vastata. Tarkista yhteys ja yritä uudelleen.';
 
   @override
   String disableAppNamed(String appName) {
@@ -11017,10 +11020,10 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get speakerTagPromptSaveVoicesBody =>
-      'Omi tallentaa lyhyen ääninäytteen tunnistaakseen heidät ensi kerralla. Voit muuttaa tätä milloin tahansa asetuksista.';
+      'Hollamuse tallentaa lyhyen ääninäytteen tunnistaakseen heidät ensi kerralla. Voit muuttaa tätä milloin tahansa asetuksista.';
 
   @override
-  String get speakerTagPromptThanks => 'Kiitos! Omi oppii tunnistamaan äänet paremmin.';
+  String get speakerTagPromptThanks => 'Kiitos! Hollamuse oppii tunnistamaan äänet paremmin.';
 
   @override
   String get speakerTagPromptNameHint => 'Nimi';
@@ -11038,11 +11041,12 @@ class AppLocalizationsFi extends AppLocalizations {
   String get voiceSettingsAskToTag => 'Pyydä minua merkitsemään äänet';
 
   @override
-  String get voiceSettingsAskToTagSubtitle => 'Silloin tällöin Omi kysyy, kuka puhui viimeaikaisissa keskusteluissasi';
+  String get voiceSettingsAskToTagSubtitle =>
+      'Silloin tällöin Hollamuse kysyy, kuka puhui viimeaikaisissa keskusteluissasi';
 
   @override
   String get voiceSettingsSaveOthersSubtitle =>
-      'Kun nimeät jonkun, Omi tallentaa lyhyen ääninäytteen tunnistaakseen hänet ensi kerralla';
+      'Kun nimeät jonkun, Hollamuse tallentaa lyhyen ääninäytteen tunnistaakseen hänet ensi kerralla';
 
   @override
   String get leaveBlank => 'Jätä tyhjäksi';
@@ -11094,7 +11098,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get pendantIsListeningTitle => 'Riipuksesi kuuntelee';
 
   @override
-  String get oneSourceAtATime => 'Omi tallentaa vain yhdestä lähteestä kerrallaan.';
+  String get oneSourceAtATime => 'Hollamuse tallentaa vain yhdestä lähteestä kerrallaan.';
 
   @override
   String get recordWithPhoneInstead => 'Tallenna sen sijaan puhelimella';
@@ -11118,7 +11122,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get openCall => 'Avaa puhelu';
 
   @override
-  String get captureRecoveryBannerTitle => 'Omi ei lähetä ääntä';
+  String get captureRecoveryBannerTitle => 'Hollamuse ei lähetä ääntä';
 
   @override
   String get phoneRecordingBlockedByPendantBatch =>
@@ -11138,7 +11142,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get captureWedgeBleExplanation =>
-      'Omi-laitteeseen muodostettu Bluetooth-yhteys on pysähtynyt, joten ääni ei päädy sovellukseen. Omi jatkaa tallentamista laitteella ja synkronoi, kun yhteys palaa. Uudelleenyrittäminen yhdistää linkin uudelleen; jos se epäonnistuu jatkuvasti, tarkista laittesi kohdasta Asetukset > Laite.';
+      'Hollamuse-laitteeseen muodostettu Bluetooth-yhteys on pysähtynyt, joten ääni ei päädy sovellukseen. Hollamuse jatkaa tallentamista laitteella ja synkronoi, kun yhteys palaa. Uudelleenyrittäminen yhdistää linkin uudelleen; jos se epäonnistuu jatkuvasti, tarkista laittesi kohdasta Asetukset > Laite.';
 
   @override
   String get captureConnecting => 'Yhdistetään…';
@@ -11147,11 +11151,11 @@ class AppLocalizationsFi extends AppLocalizations {
   String get captureNoAudioDetail => 'Riipus on yhdistetty, mutta mikään ääni ei ala puhelimeesi';
 
   @override
-  String get captureIngressNeedsReconnect => 'Ääni ei tavoita sovellusta — yhdistä Omi uudelleen';
+  String get captureIngressNeedsReconnect => 'Ääni ei tavoita sovellusta — yhdistä Hollamuse uudelleen';
 
   @override
   String get captureIngressNeedsReconnectExplanation =>
-      'Sovellus ei enää saa ääntä Omi-laitteesta eikä onnistunut palauttamaan yhteyttä automaattisesti. Irrota ja yhdistä laite uudelleen — laiteasetuksista tai sammuttamalla ja käynnistämällä se. Laitteeseen tallennettu ääni synkronoidaan myöhemmin.';
+      'Sovellus ei enää saa ääntä Hollamuse-laitteesta eikä onnistunut palauttamaan yhteyttä automaattisesti. Irrota ja yhdistä laite uudelleen — laiteasetuksista tai sammuttamalla ja käynnistämällä se. Laitteeseen tallennettu ääni synkronoidaan myöhemmin.';
 
   @override
   String get captureStillRecording => 'Tallennus jatkuu';
@@ -11161,11 +11165,11 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get captureMicInterruptedDetail =>
-      'Puhelu tai toinen sovellus otti mikrofonin, joten Omi ei kuule juuri nyt. Omi jatkaa itsestään, kun mikrofoni vapautuu. Kaikki tätä ennen tallennettu on tallessa.';
+      'Puhelu tai toinen sovellus otti mikrofonin, joten Hollamuse ei kuule juuri nyt. Hollamuse jatkaa itsestään, kun mikrofoni vapautuu. Kaikki tätä ennen tallennettu on tallessa.';
 
   @override
   String get captureCustomSttUnreachableDetail =>
-      'Omaa puheentunnistuspalveluasi ei tavoiteta. Omi säilyttää äänen tässä puhelimessa ja lähettää sen, kun palvelu palaa. Mitään ei menetetä.';
+      'Omaa puheentunnistuspalveluasi ei tavoiteta. Hollamuse säilyttää äänen tässä puhelimessa ja lähettää sen, kun palvelu palaa. Mitään ei menetetä.';
 
   @override
   String get captureStarting => 'Käynnistetään…';
@@ -11200,7 +11204,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get deviceOnboardingAllSetDoublePressBadge => '2×';
 
   @override
-  String get deviceOnboardingVoiceReplySubtitle => 'Kun kysyt painikkeella, Omi voi lukea vastauksensa ääneen.';
+  String get deviceOnboardingVoiceReplySubtitle => 'Kun kysyt painikkeella, Hollamuse voi lukea vastauksensa ääneen.';
 
   @override
   String get deviceOnboardingVoiceReplyPreviewIdle => 'Kuuntele viimeinen vastauksesi';
@@ -11231,16 +11235,17 @@ class AppLocalizationsFi extends AppLocalizations {
       'Käyttää puhelimen kaiutinta, kun kuulokkeita ei ole kytketty.';
 
   @override
-  String get deviceOnboardingVoiceReplyStatusOff => 'Omi pysyy hiljaa. Vastaukset näkyvät edelleen sovelluksessa.';
+  String get deviceOnboardingVoiceReplyStatusOff =>
+      'Hollamuse pysyy hiljaa. Vastaukset näkyvät edelleen sovelluksessa.';
 
   @override
   String deviceOnboardingVoiceReplyStatusHeadphonesConnected(String device) {
-    return '$device yhdistetty. Omi puhuu täällä.';
+    return '$device yhdistetty. Hollamuse puhuu täällä.';
   }
 
   @override
   String get deviceOnboardingVoiceReplyStatusHeadphonesDisconnected =>
-      'Kuulokkeita ei ole kytketty. Omi pysyy äänettömänä, kunnes yhdistät osan.';
+      'Kuulokkeita ei ole kytketty. Hollamuse pysyy äänettömänä, kunnes yhdistät osan.';
 
   @override
   String deviceOnboardingVoiceReplyStatusAlwaysHeadphones(String device) {
@@ -11327,7 +11332,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get voiceQuestionNoSpeech => 'En saanut selvää — yritä uudelleen';
 
   @override
-  String get siriIndexSetting => 'Use Omi with Siri & Apple Intelligence';
+  String get siriIndexSetting => 'Use Hollamuse with Siri & Apple Intelligence';
 
   @override
   String get siriIndexSettingDescription =>
@@ -11498,7 +11503,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get askSuggestOwe => 'Mitä olen vielä velkaa muille?';
 
   @override
-  String get askSuggestNotice => 'Mitä Omi huomasi?';
+  String get askSuggestNotice => 'Mitä Hollamuse huomasi?';
 
   @override
   String get pastChats => 'Aiemmat keskustelut';
@@ -11653,17 +11658,17 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String confidenceSummaryConfirmed(String name) {
-    return 'Omi tunnistaa henkilön $name äänen, ja olet vahvistanut sen.';
+    return 'Hollamuse tunnistaa henkilön $name äänen, ja olet vahvistanut sen.';
   }
 
   @override
   String confidenceSummaryLikely(String name) {
-    return 'Omi tunnistaa yleensä henkilön $name äänen, mutta olet vahvistanut sen vasta muutaman kerran.';
+    return 'Hollamuse tunnistaa yleensä henkilön $name äänen, mutta olet vahvistanut sen vasta muutaman kerran.';
   }
 
   @override
   String confidenceSummaryUnverified(String name) {
-    return 'Et ole vielä merkinnyt tai vahvistanut henkilöä $name, joten Omi ei ole varma, tunteeko se hänen äänensä.';
+    return 'Et ole vielä merkinnyt tai vahvistanut henkilöä $name, joten Hollamuse ei ole varma, tunteeko se hänen äänensä.';
   }
 
   @override
@@ -11770,7 +11775,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String confidenceNextVoice(String name) {
-    return 'Omi tarvitsee myös henkilön $name ääninäytteen. Nimeä hänet, kun Muista äänet on päällä.';
+    return 'Hollamuse tarvitsee myös henkilön $name ääninäytteen. Nimeä hänet, kun Muista äänet on päällä.';
   }
 
   @override
@@ -11818,7 +11823,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String deletePinnedPersonMessage(String name) {
-    return '$name on kiinnitetty. Hänen ääninäytteensä poistetaan, Omi ei enää tunnista häntä ja aiemmissa litteroinneissa hän näkyy nimettömänä puhujana. Tätä ei voi perua.';
+    return '$name on kiinnitetty. Hänen ääninäytteensä poistetaan, Hollamuse ei enää tunnista häntä ja aiemmissa litteroinneissa hän näkyy nimettömänä puhujana. Tätä ei voi perua.';
   }
 
   @override
@@ -11837,8 +11842,8 @@ class AppLocalizationsFi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count henkilöä, joista Omi ei ole varma',
-      one: '1 henkilö, josta Omi ei ole varma',
+      other: '$count henkilöä, joista Hollamuse ei ole varma',
+      one: '1 henkilö, josta Hollamuse ei ole varma',
     );
     return '$_temp0';
   }
@@ -11859,8 +11864,8 @@ class AppLocalizationsFi extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Omi ei ole varma näistä $count henkilöstä. Useimmat ovat litteroinneista väärin kuultuja nimiä. Poista valinta niiltä, jotka haluat pitää.',
-      one: 'Omi ei ole varma tästä henkilöstä. Poista valinta, jos haluat pitää hänet.',
+          'Hollamuse ei ole varma näistä $count henkilöstä. Useimmat ovat litteroinneista väärin kuultuja nimiä. Poista valinta niiltä, jotka haluat pitää.',
+      one: 'Hollamuse ei ole varma tästä henkilöstä. Poista valinta, jos haluat pitää hänet.',
     );
     return '$_temp0';
   }
@@ -11894,7 +11899,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get cleanUpNothingTitle => 'Ei siivottavaa';
 
   @override
-  String get cleanUpNothingMessage => 'Omi ei ole tällä hetkellä epävarma kenestäkään.';
+  String get cleanUpNothingMessage => 'Hollamuse ei ole tällä hetkellä epävarma kenestäkään.';
 
   @override
   String get selectAllSkipsPinned =>
@@ -11916,7 +11921,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get restoreAction => 'Palauta';
 
   @override
-  String get voiceRestoredToast => 'Omi saattaa kysyä tästä äänestä uudelleen';
+  String get voiceRestoredToast => 'Hollamuse saattaa kysyä tästä äänestä uudelleen';
 
   @override
   String get speakerTagPromptSomeoneElse => 'Joku muu…';
@@ -11965,7 +11970,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get speakerTagPromptSavedAsYou => 'Tallennettu sinuksi';
 
   @override
-  String get speakerTagPromptIgnoredNote => 'Omi ei kysy tästä äänestä enää';
+  String get speakerTagPromptIgnoredNote => 'Hollamuse ei kysy tästä äänestä enää';
 
   @override
   String speakerTagPromptLabeledToast(String name) {
@@ -12022,7 +12027,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String siriShortcutsSetupHint(String askPhrase, String questionPhrase) {
-    return 'Ota Omi käyttöön Pikakomennot → Siri -kohdasta. Sano “$askPhrase” tai “$questionPhrase” ja esitä sitten kysymyksesi.';
+    return 'Ota Hollamuse käyttöön Pikakomennot → Siri -kohdasta. Sano “$askPhrase” tai “$questionPhrase” ja esitä sitten kysymyksesi.';
   }
 
   @override
@@ -12044,7 +12049,7 @@ class AppLocalizationsFi extends AppLocalizations {
       'Tätä Omin versiota ei enää tueta. Päivitä, jotta voit jatkaa tallentamista ja synkronointia.';
 
   @override
-  String get exportingAllData => 'Tietojasi viedään… Pidä Omi auki; suuret tilit voivat viedä useita minuutteja.';
+  String get exportingAllData => 'Tietojasi viedään… Pidä Hollamuse auki; suuret tilit voivat viedä useita minuutteja.';
 
   @override
   String transcriptSpeakerCount(int count) {
@@ -12100,10 +12105,10 @@ class AppLocalizationsFi extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       state,
       {
-        'learned': 'Omi tunnistaa henkilön $name ensi kerralla.',
+        'learned': 'Hollamuse tunnistaa henkilön $name ensi kerralla.',
         'pending': 'Tämä kestää muutaman sekunnin.',
-        'disabled': 'Ota äänten tallennus käyttöön asetuksissa, jotta Omi voi tunnistaa henkilön $name.',
-        'other': 'Omi tarvitsee lisää selkeää puhetta henkilöltä $name ja yrittää edelleen.',
+        'disabled': 'Ota äänten tallennus käyttöön asetuksissa, jotta Hollamuse voi tunnistaa henkilön $name.',
+        'other': 'Hollamuse tarvitsee lisää selkeää puhetta henkilöltä $name ja yrittää edelleen.',
       },
     );
     return '$_temp0';
@@ -12129,7 +12134,7 @@ class AppLocalizationsFi extends AppLocalizations {
         'soundsLike': 'Kuulostaa henkilöltä $name',
         'notPerson': 'Ei $name',
         'alsoTitle': 'Onko tämä myös $name?',
-        'alsoBody': 'Omi löysi saman äänen aiemmista keskusteluista.',
+        'alsoBody': 'Hollamuse löysi saman äänen aiemmista keskusteluista.',
         'confirmed': 'Vahvistit tämän nimen',
         'other': 'Tarkista',
       },
@@ -12237,7 +12242,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get readChatRepliesAloudDescription => 'Puhuu vain, kun Äänivastaus sen sallii.';
 
   @override
-  String get voicePreviewSample => 'Hei, olen Omi. Tämä on ääneni.';
+  String get voicePreviewSample => 'Hei, olen Hollamuse. Tämä on ääneni.';
 
   @override
   String get peopleStatsIncomplete => 'Määrät voivat olla puutteellisia.';
@@ -12285,7 +12290,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get unresolvedSpeakersMessage =>
-      'Omi ei pystynyt erottamaan muita ääniä äänitteiden välillä. Napauta puhujamerkintää nimetäksesi, kuka puhuu.';
+      'Hollamuse ei pystynyt erottamaan muita ääniä äänitteiden välillä. Napauta puhujamerkintää nimetäksesi, kuka puhuu.';
 
   @override
   String get nameSpeakerTitle => 'Nimeä puhuja';
@@ -12476,7 +12481,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get reviewCaughtUpTitle => 'Ei vastattavaa';
 
   @override
-  String get reviewCaughtUpBody => 'Omi kysyy täällä vain, kun se tarvitsee sinua.';
+  String get reviewCaughtUpBody => 'Hollamuse kysyy täällä vain, kun se tarvitsee sinua.';
 
   @override
   String get reviewRecentChanges => 'Viimeaikaiset muutokset';
@@ -12492,10 +12497,10 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get reviewChangesIntro =>
-      'Mitä Omi on muuttanut itse viimeisen 30 päivän aikana. Kumoa kaikki, mikä näyttää väärältä.';
+      'Mitä Hollamuse on muuttanut itse viimeisen 30 päivän aikana. Kumoa kaikki, mikä näyttää väärältä.';
 
   @override
-  String get reviewChangeUndone => 'Kumottu. Omi ei toista tätä itse.';
+  String get reviewChangeUndone => 'Kumottu. Hollamuse ei toista tätä itse.';
 
   @override
   String get reviewChangeFailed => 'Muutosta ei voitu päivittää. Yritä uudelleen.';
@@ -12507,7 +12512,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get reviewNoChangesTitle => 'Ei vielä muutoksia';
 
   @override
-  String get reviewNoChangesBody => 'Kun Omi siistii muistiinpanojasi, muutokset näkyvät täällä.';
+  String get reviewNoChangesBody => 'Kun Hollamuse siistii muistiinpanojasi, muutokset näkyvät täällä.';
 
   @override
   String get reviewChangesSectionTerms => 'Nimet ja termit';
@@ -12578,7 +12583,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get entityCorrectionHint => 'Kerro Omille, mitä korjataan';
 
   @override
-  String get entityCorrectionSaved => 'Kiitos. Omi korjaa sen.';
+  String get entityCorrectionSaved => 'Kiitos. Hollamuse korjaa sen.';
 
   @override
   String get entityCorrectionFailed => 'Korjausta ei voitu lähettää. Yritä uudelleen.';
@@ -12612,7 +12617,7 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get entityWhatOmiKnows => 'Mitä Omi tietää';
+  String get entityWhatOmiKnows => 'Mitä Hollamuse tietää';
 
   @override
   String get entityRecentConversations => 'Viimeisimmät keskustelut';
@@ -12698,7 +12703,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get dreamReportLearnedWords => 'Opitut sanat';
 
   @override
-  String get dreamReportFeedback => 'Ilmoitettu Omi-tiimille';
+  String get dreamReportFeedback => 'Ilmoitettu Hollamuse-tiimille';
 
   @override
   String get dreamReportDeletedItem => 'Poistettu kohde';
@@ -12823,7 +12828,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get chatAppsConnectTelegramMessage =>
-      'Omi avaa Telegramin yksityisellä linkillä, joka on tarkoitettu vain sinulle.';
+      'Hollamuse avaa Telegramin yksityisellä linkillä, joka on tarkoitettu vain sinulle.';
 
   @override
   String get chatAppsOpenMessages => 'Avaa Viestit';
@@ -12854,7 +12859,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String chatAppsDisconnectMessage(String app) {
-    return 'Omi lakkaa vastaamasta sovelluksessa $app ja poistaa sille tallennetun keskusteluhistorian. Sovelluksessa $app jo olevat viestit säilyvät siellä.';
+    return 'Hollamuse lakkaa vastaamasta sovelluksessa $app ja poistaa sille tallennetun keskusteluhistorian. Sovelluksessa $app jo olevat viestit säilyvät siellä.';
   }
 
   @override
@@ -12863,10 +12868,10 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get chatAppsAddToContacts => 'Lisää Omi yhteystietoihin';
+  String get chatAppsAddToContacts => 'Lisää Hollamuse yhteystietoihin';
 
   @override
-  String get chatAppsProPerkContext => 'Omi muistaa asiayhteyden kaikissa sovelluksissa';
+  String get chatAppsProPerkContext => 'Hollamuse muistaa asiayhteyden kaikissa sovelluksissa';
 
   @override
   String get chatAppsWhatsAppMeantime => 'Telegram ja iMessage toimivat jo nyt samoilla muistoilla ja tehtävillä.';
@@ -12903,10 +12908,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get chatAppsProPerkText => 'Lähetä Omille viestejä Telegramista ja iMessagesta';
 
   @override
-  String get chatAppsVoiceNotesSubtitle => 'Lähetä ääniviesti, niin Omi vastaa siihen.';
+  String get chatAppsVoiceNotesSubtitle => 'Lähetä ääniviesti, niin Hollamuse vastaa siihen.';
 
   @override
-  String get chatAppsPartOfPro => 'Chat-sovellukset kuuluvat Omi Pro-tilaukseen';
+  String get chatAppsPartOfPro => 'Chat-sovellukset kuuluvat Hollamuse Pro-tilaukseen';
 
   @override
   String get chatAppsMessagesApp => 'Viestit';
@@ -12916,7 +12921,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get chatAppsHeroMessage =>
-      'Kysy päivästäsi, tallenna muistoja ja hallitse tehtäviä Telegramista tai iMessagesta. Keskustelusi pysyvät käyttämässäsi sovelluksessa, ja Omi muistaa kaiken, mistä olette puhuneet, kaikkialla.';
+      'Kysy päivästäsi, tallenna muistoja ja hallitse tehtäviä Telegramista tai iMessagesta. Keskustelusi pysyvät käyttämässäsi sovelluksessa, ja Hollamuse muistaa kaiken, mistä olette puhuneet, kaikkialla.';
 
   @override
   String get chatAppsTryRemind => 'Muistuta minua soittamaan äidille sunnuntaina';
@@ -12946,7 +12951,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get chatAppsTelegramPrivacyNote =>
-      'Omin kanssa käymäsi keskustelut tallentaa myös Telegram. Omi vastaa vain sinulle, ei koskaan muille, ja voit katkaista yhteyden milloin tahansa.';
+      'Omin kanssa käymäsi keskustelut tallentaa myös Telegram. Hollamuse vastaa vain sinulle, ei koskaan muille, ja voit katkaista yhteyden milloin tahansa.';
 
   @override
   String get chatAppsProblemOffline => 'Olet offline-tilassa. Tarkista yhteytesi ja yritä uudelleen.';
@@ -12982,10 +12987,10 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get chatAppsWaitingMessage =>
-      'Lähetä viesti Viestit-sovelluksessa. Tämä näkymä päivittyy heti, kun Omi saa sen.';
+      'Lähetä viesti Viestit-sovelluksessa. Tämä näkymä päivittyy heti, kun Hollamuse saa sen.';
 
   @override
-  String get chatAppsShowInApp => 'Näytä nämä keskustelut Omi-sovelluksessa';
+  String get chatAppsShowInApp => 'Näytä nämä keskustelut Hollamuse-sovelluksessa';
 
   @override
   String get chatAppsCodeExpiredMessage => 'Hae uusi koodi ja lähetä se Viestit-sovelluksesta.';
@@ -13008,11 +13013,11 @@ class AppLocalizationsFi extends AppLocalizations {
   String get chatAppsNotConnectedMessage => 'Tämän chat-sovelluksen yhteys katkaistiin.';
 
   @override
-  String get chatAppsRepliesOnlyNote => 'Omi vastaa vain sinulle. Se ei koskaan lähetä viestiä ensin.';
+  String get chatAppsRepliesOnlyNote => 'Hollamuse vastaa vain sinulle. Se ei koskaan lähetä viestiä ensin.';
 
   @override
   String chatAppsDisconnectFooter(String app) {
-    return 'Yhteyden katkaisu poistaa historian, jonka Omi säilyttää sovellukselle $app.';
+    return 'Yhteyden katkaisu poistaa historian, jonka Hollamuse säilyttää sovellukselle $app.';
   }
 
   @override
@@ -13034,7 +13039,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String chatAppsChannelFooter(String app) {
-    return '$app-keskustelusi pysyvät sovelluksessa $app. Omi tietää silti, mistä olette puhuneet sovelluksessa ja muissa chat-sovelluksissasi.';
+    return '$app-keskustelusi pysyvät sovelluksessa $app. Hollamuse tietää silti, mistä olette puhuneet sovelluksessa ja muissa chat-sovelluksissasi.';
   }
 
   @override
@@ -13047,7 +13052,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get chatAppsProblemUnavailable => 'Chat-sovellukset eivät ole vielä käytettävissä tililläsi.';
 
   @override
-  String get chatAppsWhatOmiDoes => 'Mitä Omi tekee chat-sovelluksissa';
+  String get chatAppsWhatOmiDoes => 'Mitä Hollamuse tekee chat-sovelluksissa';
 
   @override
   String get chatAppsVoiceNotes => 'Ääniviestit';
@@ -13073,7 +13078,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get chatAppsTelegramStepOpen => 'Napauta alla Avaa Telegram';
 
   @override
-  String get chatAppsShowInAppOn => 'Päällä: ne näkyvät Omi-sovelluksessa vain luku -keskusteluina.';
+  String get chatAppsShowInAppOn => 'Päällä: ne näkyvät Hollamuse-sovelluksessa vain luku -keskusteluina.';
 
   @override
   String chatAppsDisconnectChannel(String app) {
@@ -13084,11 +13089,11 @@ class AppLocalizationsFi extends AppLocalizations {
   String get chatAppsTelegramStepStart => 'Napauta Aloita keskustelussasi Omin kanssa';
 
   @override
-  String get chatAppsLocked => 'Vaatii Omi Pron';
+  String get chatAppsLocked => 'Vaatii Hollamuse Pron';
 
   @override
   String chatAppsIMessageBody(String code) {
-    return 'Hei Omi, linkityskoodi $code';
+    return 'Hei Hollamuse, linkityskoodi $code';
   }
 
   @override
@@ -13127,7 +13132,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String chatAppsIMessageTo(String address) {
-    return 'Vastaanottaja: Omi · $address';
+    return 'Vastaanottaja: Hollamuse · $address';
   }
 
   @override
@@ -13223,7 +13228,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get firstCaptureDescription => 'Choose how you want to capture your first conversation.';
 
   @override
-  String get firstCaptureOmi => 'I Have an Omi';
+  String get firstCaptureOmi => 'I Have an Hollamuse';
 
   @override
   String get firstCapturePhone => 'This Phone';
@@ -13232,13 +13237,14 @@ class AppLocalizationsFi extends AppLocalizations {
   String get firstCaptureWatch => 'Apple Watch';
 
   @override
-  String get firstCaptureConnectTitle => 'Yhdistä Omi';
+  String get firstCaptureConnectTitle => 'Yhdistä Hollamuse';
 
   @override
-  String get firstCaptureConnectDescription => 'Yhdistä Omi, niin se tallentaa keskustelusi hands-free koko päivän.';
+  String get firstCaptureConnectDescription =>
+      'Yhdistä Hollamuse, niin se tallentaa keskustelusi hands-free koko päivän.';
 
   @override
-  String get firstCaptureConnect => 'Yhdistä Omi';
+  String get firstCaptureConnect => 'Yhdistä Hollamuse';
 
   @override
   String get firstCaptureNoDevice => 'Minulla ei ole vielä Omia';
@@ -13248,7 +13254,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get firstCapturePrompt =>
-      'Tell Omi what you\'re working on today, or what\'s on your mind. Talk for about 30 seconds.';
+      'Tell Hollamuse what you\'re working on today, or what\'s on your mind. Talk for about 30 seconds.';
 
   @override
   String get firstCaptureKeepGoing => 'Keep going… 30 seconds is ideal.';
@@ -13278,48 +13284,48 @@ class AppLocalizationsFi extends AppLocalizations {
   String get watchCaptureTitle => 'Record from your Apple Watch';
 
   @override
-  String get watchCaptureOpen => 'Open Omi on your Apple Watch.';
+  String get watchCaptureOpen => 'Open Hollamuse on your Apple Watch.';
 
   @override
   String get watchCaptureRecord => 'Tap Record. Allow microphone access if asked.';
 
   @override
-  String get watchCaptureSync => 'Your recording syncs to Omi on this phone.';
+  String get watchCaptureSync => 'Your recording syncs to Hollamuse on this phone.';
 
   @override
   String get pairingBluetoothOff => 'Turn on Bluetooth on your phone, then try again.';
 
   @override
-  String get pairingBluetoothPermission => 'Allow Bluetooth access for Omi in Settings, then try again.';
+  String get pairingBluetoothPermission => 'Allow Bluetooth access for Hollamuse in Settings, then try again.';
 
   @override
-  String get pairingNearbyPermission => 'Allow Nearby devices access for Omi in Settings, then try again.';
+  String get pairingNearbyPermission => 'Allow Nearby devices access for Hollamuse in Settings, then try again.';
 
   @override
   String get pairingLocationPermission =>
-      'Allow location access for Omi in Settings so this phone can find your device, then try again.';
+      'Allow location access for Hollamuse in Settings so this phone can find your device, then try again.';
 
   @override
   String get pairingNotFoundOrDropped =>
-      'Couldn\'t reach your Omi. Make sure it\'s charged, close to your phone, and its light is blinking, then try again.';
+      'Couldn\'t reach your Hollamuse. Make sure it\'s charged, close to your phone, and its light is blinking, then try again.';
 
   @override
-  String get pairingBondRecovery => 'Forget Omi in your phone’s Bluetooth settings, then try pairing again.';
+  String get pairingBondRecovery => 'Forget Hollamuse in your phone’s Bluetooth settings, then try pairing again.';
 
   @override
   String get pairingHowTo => 'How to pair';
 
   @override
   String get firstCaptureWatchInstructions =>
-      'Open Omi on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Omi on this phone.';
+      'Open Hollamuse on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Hollamuse on this phone.';
 
   @override
   String get firstCaptureWatchInstall =>
-      'In the Watch app on your iPhone, install Omi on your Apple Watch. Then open Omi on your watch and tap Record.';
+      'In the Watch app on your iPhone, install Hollamuse on your Apple Watch. Then open Hollamuse on your watch and tap Record.';
 
   @override
   String get firstCaptureWatchPair =>
-      'Pair your Apple Watch with this iPhone using the Watch app, then install and open Omi on your watch.';
+      'Pair your Apple Watch with this iPhone using the Watch app, then install and open Hollamuse on your watch.';
 
   @override
   String get firstCaptureUnavailable =>
@@ -13336,17 +13342,18 @@ class AppLocalizationsFi extends AppLocalizations {
   String get firstCaptureShortTitle => 'Finish This Recording?';
 
   @override
-  String get firstCaptureShortWarning => 'A few more sentences help Omi understand you. About 30 seconds is ideal.';
+  String get firstCaptureShortWarning =>
+      'A few more sentences help Hollamuse understand you. About 30 seconds is ideal.';
 
   @override
   String get firstCaptureCancelTitle => 'Leave This Recording?';
 
   @override
   String get firstCaptureCancelWarning =>
-      'Going back stops this recording. Keep talking to give Omi a few more sentences.';
+      'Going back stops this recording. Keep talking to give Hollamuse a few more sentences.';
 
   @override
-  String get firstCaptureSiriTip => 'Tip: Enable Omi in Shortcuts → Siri.';
+  String get firstCaptureSiriTip => 'Tip: Enable Hollamuse in Shortcuts → Siri.';
 
   @override
   String get paywallOutlineHeadline => 'Älä enää koskaan missaa sanaakaan.';
@@ -13376,7 +13383,7 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get paywallTrialBrand => 'Omi Pro';
+  String get paywallTrialBrand => 'Hollamuse Pro';
 
   @override
   String get paywallTrialHeadline => 'Näin ilmainen kokeilujaksosi toimii.';
@@ -13437,7 +13444,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String paywallTrialFreeDaysBody(int days) {
-    return '$days päivää Omi Prota, meidän piikkiimme.';
+    return '$days päivää Hollamuse Prota, meidän piikkiimme.';
   }
 
   @override
@@ -13452,7 +13459,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get paywallTrialFeatureModels => 'Uusimmat tekoälymallit';
 
   @override
-  String get paywallTrialFeatureAsk => 'Rajoittamaton Ask Omi';
+  String get paywallTrialFeatureAsk => 'Rajoittamaton Ask Hollamuse';
 
   @override
   String get paywallTrialBilledMonthly => 'Laskutetaan kuukausittain';
@@ -13475,7 +13482,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String paywallTrialStarted(int days) {
-    return 'Omi Pro -palvelun $days päivän ilmainen kokeilujaksosi on alkanut.';
+    return 'Hollamuse Pro -palvelun $days päivän ilmainen kokeilujaksosi on alkanut.';
   }
 
   @override
@@ -13521,7 +13528,7 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get syncStepLabelDownload => 'Omi → puhelin';
+  String get syncStepLabelDownload => 'Hollamuse → puhelin';
 
   @override
   String get syncStepLabelUpload => 'Lähetys';
@@ -13536,7 +13543,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get syncDetailsRightNow => 'Juuri nyt';
 
   @override
-  String get syncDetailsYourOmi => 'Omi-laitteesi';
+  String get syncDetailsYourOmi => 'Hollamuse-laitteesi';
 
   @override
   String get syncDetailsTransferSpeed => 'Siirtonopeus';
@@ -13563,7 +13570,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get syncDetailsCopy => 'Kopioi tiedot tukea varten';
 
   @override
-  String get chatAppsChannelPlanRequired => 'Saatavilla Omi Pro -tilauksessa';
+  String get chatAppsChannelPlanRequired => 'Saatavilla Hollamuse Pro -tilauksessa';
 
   @override
   String chatAppsAtCapacity(String app) {
@@ -13598,7 +13605,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get onboardingActDemoTitle => 'Lounas Samin kanssa';
 
   @override
-  String get onboardingActDictateBody => 'Sano omin sanoin. Omi hoitaa loput.';
+  String get onboardingActDictateBody => 'Sano omin sanoin. Hollamuse hoitaa loput.';
 
   @override
   String get onboardingActDictateBodyOmi => 'Puhu vain. Omisi kuuntelee.';
@@ -13623,13 +13630,13 @@ class AppLocalizationsFi extends AppLocalizations {
   String get onboardingActMicAllow => 'Salli mikrofoni';
 
   @override
-  String get onboardingActMicBody => 'Jotta Omi kuulee sinut, kun puhut sille.';
+  String get onboardingActMicBody => 'Jotta Hollamuse kuulee sinut, kun puhut sille.';
 
   @override
-  String get onboardingActMicFallbackBody => 'Omi ei vielä lähetä ääntä. Käytä toistaiseksi puhelinta.';
+  String get onboardingActMicFallbackBody => 'Hollamuse ei vielä lähetä ääntä. Käytä toistaiseksi puhelinta.';
 
   @override
-  String get onboardingActMicTitle => 'Omi tarvitsee mikrofonisi';
+  String get onboardingActMicTitle => 'Hollamuse tarvitsee mikrofonisi';
 
   @override
   String get onboardingActNoAudioOmi => 'Omia ei kuulu. Varmista, että se on päällä ja lähellä.';
@@ -13647,13 +13654,13 @@ class AppLocalizationsFi extends AppLocalizations {
   String get onboardingActRateTitle => 'Pidätkö Omista tähän mennessä?';
 
   @override
-  String get onboardingActRemembers => 'Omi muistaa, ettei sinun tarvitse';
+  String get onboardingActRemembers => 'Hollamuse muistaa, ettei sinun tarvitse';
 
   @override
   String get onboardingActSavedToTasks => 'Tallennettu tehtäviisi';
 
   @override
-  String get onboardingActTasksLabel => 'Omi poimi tehtäväsi';
+  String get onboardingActTasksLabel => 'Hollamuse poimi tehtäväsi';
 
   @override
   String get onboardingActWriting => 'Tiivistetään…';
@@ -13662,13 +13669,13 @@ class AppLocalizationsFi extends AppLocalizations {
   String get onboardingActYourWords => 'Tämän sanoit';
 
   @override
-  String get onboardingConnectOmi => 'Yhdistä Omi';
+  String get onboardingConnectOmi => 'Yhdistä Hollamuse';
 
   @override
   String get onboardingConnectTapToConnect => 'Yhdistä napauttamalla Omiasi.';
 
   @override
-  String get onboardingNoOmiYet => 'Eikö Omi ole vielä saapunut?';
+  String get onboardingNoOmiYet => 'Eikö Hollamuse ole vielä saapunut?';
 
   @override
   String get onboardingOmiNotOrdered => 'En ole vielä tilannut';
@@ -13747,7 +13754,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get activityAttentionSemantics => 'Aktiviteetti, vaatii huomiota';
 
   @override
-  String get connectAgentHeadline => 'Käytä Omi-muistiasi ChatGPT:ssä ja tekoälyagenteissasi';
+  String get connectAgentHeadline => 'Käytä Hollamuse-muistiasi ChatGPT:ssä ja tekoälyagenteissasi';
 
   @override
   String get connectAgentIntro => 'Yhdistä kerran. Kysy niiltä sitten keskusteluistasi, muistoistasi ja tehtävistäsi.';
@@ -13760,7 +13767,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get connectAgentComputerAgentsSubtitle =>
-      'Kopioi yksi kehote. Omi luo avaimen vain tälle agentille ja lähettää sen turvallisesti.';
+      'Kopioi yksi kehote. Hollamuse luo avaimen vain tälle agentille ja lähettää sen turvallisesti.';
 
   @override
   String get connectAgentOtherAgent => 'Muu agentti';
@@ -13793,7 +13800,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get connectChatGptStepOpen => 'Avaamme Omin ChatGPT:ssä';
 
   @override
-  String get connectChatGptStepOpenBody => 'ChatGPT avautuu suoraan Omi-sovelluksen sivulle.';
+  String get connectChatGptStepOpenBody => 'ChatGPT avautuu suoraan Hollamuse-sovelluksen sivulle.';
 
   @override
   String get connectChatGptStepApprove => 'Napauta ”Yhdistä” ja kirjaudu sitten Omiin';
@@ -13823,10 +13830,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get chatGptExampleMeetings => 'Mistä sovin eilisissä kokouksissa?';
 
   @override
-  String get chatGptExampleTasks => 'Tee avoimista Omi-tehtävistäni suunnitelma tälle viikolle.';
+  String get chatGptExampleTasks => 'Tee avoimista Hollamuse-tehtävistäni suunnitelma tälle viikolle.';
 
   @override
-  String get chatGptExampleGoals => 'Mitä Omi tietää tavoitteistani?';
+  String get chatGptExampleGoals => 'Mitä Hollamuse tietää tavoitteistani?';
 
   @override
   String get disconnectChatGpt => 'Katkaise ChatGPT-yhteys';
@@ -13835,7 +13842,8 @@ class AppLocalizationsFi extends AppLocalizations {
   String get disconnectChatGptQuestion => 'Katkaistaanko ChatGPT-yhteys?';
 
   @override
-  String get disconnectChatGptMessage => 'ChatGPT ei voi enää lukea Omi-muistojasi, -keskustelujasi tai -tehtäviäsi.';
+  String get disconnectChatGptMessage =>
+      'ChatGPT ei voi enää lukea Hollamuse-muistojasi, -keskustelujasi tai -tehtäviäsi.';
 
   @override
   String connectAgentNamed(String name) {
@@ -13879,7 +13887,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String connectAgentActiveBody(String name) {
-    return '$name käyttää Omi-avainta. Peruuta se katkaistaksesi pääsyn. Voit yhdistää uudelleen milloin tahansa.';
+    return '$name käyttää Hollamuse-avainta. Peruuta se katkaistaksesi pääsyn. Voit yhdistää uudelleen milloin tahansa.';
   }
 
   @override
@@ -13889,7 +13897,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String revokeAgentKeyMessage(String name) {
-    return '$name menettää heti pääsyn Omi-muistiisi.';
+    return '$name menettää heti pääsyn Hollamuse-muistiisi.';
   }
 
   @override
@@ -13938,7 +13946,8 @@ class AppLocalizationsFi extends AppLocalizations {
   String get summaryNotSummarizedYet => 'Ei vielä tiivistetty';
 
   @override
-  String get summaryEmptyStateBody => 'Omi voi muuttaa tämän keskustelun yleiskatsaukseksi, pääkohdiksi ja tehtäviksi.';
+  String get summaryEmptyStateBody =>
+      'Hollamuse voi muuttaa tämän keskustelun yleiskatsaukseksi, pääkohdiksi ja tehtäviksi.';
 
   @override
   String get summaryWithOmi => 'Tiivistä Omilla';
@@ -13979,7 +13988,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get summaryUseForNewConversations => 'Tee tästä oletukseni';
 
   @override
-  String get summaryTemplatesLoadFailed => 'Mallejasi ei voitu ladata. Omi toimii edelleen.';
+  String get summaryTemplatesLoadFailed => 'Mallejasi ei voitu ladata. Hollamuse toimii edelleen.';
 
   @override
   String get summaryNoTemplatesYet => 'Et ole vielä lisännyt malleja. Selaa muutamia tai tee oma.';
@@ -14004,7 +14013,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get summaryBusyTitle => 'Käsittely on yhä kesken';
 
   @override
-  String get summaryBusyBody => 'Omi käsittelee jo tätä keskustelua. Tiivistelmä näkyy tässä, kun se on valmis.';
+  String get summaryBusyBody => 'Hollamuse käsittelee jo tätä keskustelua. Tiivistelmä näkyy tässä, kun se on valmis.';
 
   @override
   String get summaryCheckAgain => 'Tarkista uudelleen';
@@ -14032,7 +14041,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get onDeviceAtCapTitle => 'Olet saavuttanut tämän kuun rajan';
 
   @override
-  String get onDeviceAtCapBody => 'Omi tallentaa edelleen. Valitse, miten loppukuun tallenteet litteroidaan.';
+  String get onDeviceAtCapBody => 'Hollamuse tallentaa edelleen. Valitse, miten loppukuun tallenteet litteroidaan.';
 
   @override
   String onDeviceLiveHoursReturn(String date) {
@@ -14049,7 +14058,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get onDeviceOptionChargingBody => 'Toimii, kun puhelin latautuu.';
 
   @override
-  String get onDeviceUpgradeBody => 'Päivitä Omi Pro-versioon puhujien erottelua ja parempaa tarkkuutta varten';
+  String get onDeviceUpgradeBody => 'Päivitä Hollamuse Pro-versioon puhujien erottelua ja parempaa tarkkuutta varten';
 
   @override
   String get onDeviceAtCapFooter =>
@@ -14062,7 +14071,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get onDeviceSetupBody =>
-      'Omi lataa puhemallin kerran. Sen jälkeen tallenteesi muutetaan tekstiksi täällä, eikä se laske käyttöösi.';
+      'Hollamuse lataa puhemallin kerran. Sen jälkeen tallenteesi muutetaan tekstiksi täällä, eikä se laske käyttöösi.';
 
   @override
   String get onDeviceSpeechModel => 'Puhemalli';
@@ -14150,7 +14159,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get onDeviceScheduleLive => 'Puhuessasi';
 
   @override
-  String get onDeviceScheduleLiveBody => 'Litteroi säännöllisesti, kun Omi on avoinna.';
+  String get onDeviceScheduleLiveBody => 'Litteroi säännöllisesti, kun Hollamuse on avoinna.';
 
   @override
   String onDeviceBatteryPerHour(int percent) {
@@ -14167,7 +14176,8 @@ class AppLocalizationsFi extends AppLocalizations {
       'Ne ovat valmiina, kun kytket puhelimen laturiin. Tallennus jatkuu normaalisti.';
 
   @override
-  String get onDeviceQueueHoursBody => 'Omi kuroo eroa kiinni muutaman tunnin välein. Tallennus jatkuu normaalisti.';
+  String get onDeviceQueueHoursBody =>
+      'Hollamuse kuroo eroa kiinni muutaman tunnin välein. Tallennus jatkuu normaalisti.';
 
   @override
   String get onDeviceQueueLowBatteryBody => 'Odotetaan laturia, koska akku on vähissä. Tallennus jatkuu normaalisti.';
@@ -14200,13 +14210,13 @@ class AppLocalizationsFi extends AppLocalizations {
   String get onDeviceTranscribedSummarizedOnIphone => 'Litteroitu ja tiivistetty tällä iPhonella';
 
   @override
-  String get onDeviceSummarizedByCloud => 'Yhteenvedon teki Omi Cloud';
+  String get onDeviceSummarizedByCloud => 'Yhteenvedon teki Hollamuse Cloud';
 
   @override
   String get onDeviceWhyPhoneTitle => 'Miksi tämä tehtiin puhelimellasi';
 
   @override
-  String get onDeviceWhyLiveHoursUsed => 'Saavutit tämän kuun rajan, joten Omi litteroi tämän puhelimellasi.';
+  String get onDeviceWhyLiveHoursUsed => 'Saavutit tämän kuun rajan, joten Hollamuse litteroi tämän puhelimellasi.';
 
   @override
   String get onDeviceWhySavingLiveHours => 'Valitsit litteroinnin tällä puhelimella säästääksesi käyttöä.';
@@ -14218,7 +14228,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get onDeviceWhyNoSummary => 'Pidät kaiken tällä puhelimella, joten yhteenvetoa ei ole.';
 
   @override
-  String get onDeviceWhyCloudTitle => 'Miksi Omi Cloud teki tämän yhteenvedon';
+  String get onDeviceWhyCloudTitle => 'Miksi Hollamuse Cloud teki tämän yhteenvedon';
 
   @override
   String get onDeviceWhyCloudIphone =>
@@ -14229,10 +14239,10 @@ class AppLocalizationsFi extends AppLocalizations {
       'Tämä puhelin ei pysty tekemään yhteenvetoja itse. Litterointi tehtiin puhelimellasi, ja vain sen teksti lähetettiin Omille yhteenvetoa varten. Se ei laske käyttöösi.';
 
   @override
-  String get onDeviceRedoWithCloud => 'Tee uudelleen Omi Cloudissa';
+  String get onDeviceRedoWithCloud => 'Tee uudelleen Hollamuse Cloudissa';
 
   @override
-  String get onDeviceRedoHint => 'Päivitä Omi Pro-versioon puhujien erottelua ja parempaa tarkkuutta varten';
+  String get onDeviceRedoHint => 'Päivitä Hollamuse Pro-versioon puhujien erottelua ja parempaa tarkkuutta varten';
 
   @override
   String get onDeviceKeepEverything => 'Pidä kaikki tällä puhelimella';
@@ -14253,7 +14263,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get onDeviceSummariesOnIphone => 'Tällä iPhonella';
 
   @override
-  String get onDeviceSummariesCloud => 'Omi Cloudissa';
+  String get onDeviceSummariesCloud => 'Hollamuse Cloudissa';
 
   @override
   String get onDeviceSaveLiveHours => 'Litteroi aina tällä puhelimella';
@@ -14285,7 +14295,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get onDeviceFinishSetupBody =>
-      'Olet saavuttanut tämän kuun rajan. Omi tallentaa yhä ääntä puhelimeesi. Lataa puhemalli, niin se kirii kiinni.';
+      'Olet saavuttanut tämän kuun rajan. Hollamuse tallentaa yhä ääntä puhelimeesi. Lataa puhemalli, niin se kirii kiinni.';
 
   @override
   String onDeviceDownloadSize(String size) {
@@ -14341,7 +14351,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get heldAudioLiveTitle => 'Pilvilitterointi on keskeytetty';
 
   @override
-  String get heldAudioLiveBody => 'Olet saavuttanut tämän kuun rajan. Omi jatkaa tallentamista.';
+  String get heldAudioLiveBody => 'Olet saavuttanut tämän kuun rajan. Hollamuse jatkaa tallentamista.';
 
   @override
   String heldAudioRecordedSinceLimit(int minutes) {
@@ -14429,7 +14439,7 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get activityAttentionLinkStalledSubtitle => 'Omi tallentaa edelleen';
+  String get activityAttentionLinkStalledSubtitle => 'Hollamuse tallentaa edelleen';
 
   @override
   String get episodeNow => 'Nyt';
@@ -14493,7 +14503,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get episodeWrapUpNow => 'Päätä nyt';
 
   @override
-  String get episodeWrapsUpHint => 'Omi päättää tämän, kun siirryt eteenpäin';
+  String get episodeWrapsUpHint => 'Hollamuse päättää tämän, kun siirryt eteenpäin';
 
   @override
   String episodeTaskCaptured(String text) {
@@ -14566,7 +14576,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get deviceOnboardingAskNowTitle => 'Esitä kysymyksesi';
 
   @override
-  String get deviceOnboardingAskNowSubtitle => 'Sano se ääneen. Omi kuuntelee.';
+  String get deviceOnboardingAskNowSubtitle => 'Sano se ääneen. Hollamuse kuuntelee.';
 
   @override
   String get deviceOnboardingPressAgainHint => 'Valmis? Paina painiketta uudelleen lähettääksesi.';
@@ -14578,7 +14588,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String trialUpsellBody(int days) {
-    return '$days päivää Omi Prota meidän piikkiimme. Muistutamme ennen veloitusta. Peru milloin vain.';
+    return '$days päivää Hollamuse Prota meidän piikkiimme. Muistutamme ennen veloitusta. Peru milloin vain.';
   }
 
   @override
@@ -14592,13 +14602,14 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
-  String get pairingPowerOnTitle => 'Käynnistä Omi';
+  String get pairingPowerOnTitle => 'Käynnistä Hollamuse';
 
   @override
   String get pairingPowerOnSubtitle => 'Paina painiketta kerran ja pidä se lähellä puhelinta.';
 
   @override
-  String get walkthroughBackgroundRecordingNote => 'Siinä kaikki. Omi jatkaa keskustelujesi tallentamista taustalla.';
+  String get walkthroughBackgroundRecordingNote =>
+      'Siinä kaikki. Hollamuse jatkaa keskustelujesi tallentamista taustalla.';
 
   @override
   String get noThanks => 'Ei kiitos';
@@ -14782,7 +14793,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String get deleteConfirmGraceSubtitle => 'Tarkista, mitä tiedoillesi tapahtuu, ennen kuin lähdet.';
 
   @override
-  String get deletePauseConfirmation => 'Omi on keskeytetty. Voit jatkaa tallennusta milloin tahansa.';
+  String get deletePauseConfirmation => 'Hollamuse on keskeytetty. Voit jatkaa tallennusta milloin tahansa.';
 
   @override
   String deleteProcessingKept(int count, int days) {
@@ -14864,18 +14875,18 @@ class AppLocalizationsFi extends AppLocalizations {
   String get syncHealthAlerts => 'Synkronoinnin tila-ilmoitukset';
 
   @override
-  String get syncHealthAlertsDescription => 'Ilmoita, jos Omi ei ole synkronoinut tallenteita yli vuorokauteen';
+  String get syncHealthAlertsDescription => 'Ilmoita, jos Hollamuse ei ole synkronoinut tallenteita yli vuorokauteen';
 
   @override
-  String get syncStallAlertTitle => 'Omi ei synkronoi';
+  String get syncStallAlertTitle => 'Hollamuse ei synkronoi';
 
   @override
   String syncStallAlertBody(int hours) {
-    return 'Omistasi ei ole synkronoitu tallenteita yli $hours tuntiin. Avaa Omi ja tarkista laitteen yhteys.';
+    return 'Omistasi ei ole synkronoitu tallenteita yli $hours tuntiin. Avaa Hollamuse ja tarkista laitteen yhteys.';
   }
 
   @override
-  String get activityAttentionSyncStalledTitle => 'Omi ei synkronoi';
+  String get activityAttentionSyncStalledTitle => 'Hollamuse ei synkronoi';
 
   @override
   String activityAttentionSyncStalledSubtitle(int hours) {
@@ -14958,7 +14969,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String chatAppsWaitingMessageIn(String app) {
-    return 'Lähetä viesti $app-sovelluksessa. Tämä näkymä päivittyy heti, kun Omi saa sen.';
+    return 'Lähetä viesti $app-sovelluksessa. Tämä näkymä päivittyy heti, kun Hollamuse saa sen.';
   }
 
   @override
@@ -15019,4 +15030,109 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Herätykset';
+
+  @override
+  String get summaryAndHighlights => 'Yhteenveto ja kohokohdat';
+
+  @override
+  String get memoryConstellation => 'Muistojen tähtikuvio';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Tehtävien lataaminen epäonnistui. Yritä uudelleen';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Tehtävät tulevat yhteenvedosta ja erillisestä tehtävien poiminnasta. Tästä tallenteesta ei löytynyt yhtään; voit lisätä tehtävän käsin.';
+
+  @override
+  String get extractTasksAgain => 'Poimi tehtävät uudelleen';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Kirjaudu palveluun $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Puhelin vahvistettu. Jatka tallennuspalvelun yhdistämistä.';
+
+  @override
+  String get smsVerificationCode => 'Vahvistuskoodi';
+
+  @override
+  String get getVerificationCode => 'Hae koodi';
+
+  @override
+  String get inviteCodeOptional => 'Kutsukoodi (valinnainen)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'Olen lukenut ja hyväksyn käyttöehdot ja tietosuojakäytännön';
+
+  @override
+  String get reloadSignInSettings => 'Lataa kirjautumisasetukset uudelleen';
+
+  @override
+  String get connectRecordingService => 'Yhdistä tallennuspalvelu';
+
+  @override
+  String get useAnotherPhoneNumber => 'Käytä toista puhelinnumeroa';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Kirjauduttu sisään, mutta tallennuspalveluun ei saatu yhteyttä. Yritä uudelleen.';
+
+  @override
+  String get networkErrorTryAgain => 'Yhteys epäonnistui. Tarkista verkko ja yritä uudelleen.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Päivittyy keskipäivällä paikallista aikaa, tai luo nyt.';
+
+  @override
+  String get playOriginalAudio => 'Alkuperäinen ääni';
+
+  @override
+  String get yesterdaysHighlights => 'Eilisen kohokohdat';
+
+  @override
+  String get generateNow => 'Luo nyt';
+
+  @override
+  String get highlightsLoadFailed => 'Kohokohtien lataaminen epäonnistui. Yritä uudelleen.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Eiliseltä ei ole saatavilla keskustelumuistiinpanoja.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Päivitettiin $count eilisen kohokohtaa.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Kohokohta $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Miksi tämä kohokohta';
+
+  @override
+  String get hideHighlightEvidence => 'Piilota perustelu';
+
+  @override
+  String get shareHighlight => 'Jaa kohokohta';
+
+  @override
+  String get hideHighlight => 'Piilota kohokohta';
+
+  @override
+  String get highlightHidden => 'Kohokohta piilotettu.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Viimeisimmät kohokohdat · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Päivitettiin $count kohokohtaa ($date).';
+  }
 }

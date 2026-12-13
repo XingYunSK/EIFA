@@ -4,6 +4,7 @@ import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/backend/schema/schema.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/l10n/app_localizations.dart';
 import 'package:omi/services/home_widgets_service.dart';
 import 'package:omi/ui/format/omi_date_format.dart';
@@ -53,7 +54,7 @@ void main() {
       );
       final devices = (doc['devices'] as List).cast<Map<String, Object?>>();
       expect(devices, hasLength(1));
-      expect(devices.single['name'], 'Omi', reason: 'an unnamed pendant still has a name');
+      expect(devices.single['name'], AppBrand.name, reason: 'an unnamed pendant still has a name');
       expect(devices.single['connected'], false);
       expect(devices.single['battery'], -1);
     });
