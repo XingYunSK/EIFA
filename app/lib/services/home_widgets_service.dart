@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/backend/schema/schema.dart';
 import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/l10n/app_localizations.dart';
@@ -23,13 +24,16 @@ abstract final class HomeWidgetsPayload {
   /// assets. An Omi pendant is "device-omi", which the widget swaps for its lights-off photo while
   /// disconnected, as the device page does.
   static String image(BtDevice device) {
+    if (device.type == DeviceType.omi &&
+        DeviceUtils.isOmiDevKit(modelNumber: device.modelNumber, deviceName: device.name)) {
+      return 'device-devkit';
+    }
     final path = DeviceUtils.getDeviceImageFromBtDevice(device);
     final pictures = {
-      Assets.images.omiWithoutRope.path: 'device-omi',
+      'assets/images/hollamuse-es100-hero.jpg': 'device-omi',
       Assets.images.appleWatch.path: 'device-apple-watch',
       Assets.images.beeDevice.path: 'device-bee',
       Assets.images.friendPendant.path: 'device-friend',
-      Assets.images.omiDevkitWithoutRope.path: 'device-devkit',
       Assets.images.omiGlass.path: 'device-glass',
       Assets.images.plaudNotePin.path: 'device-plaud',
       Assets.images.raybanMeta.path: 'device-rayban',
@@ -60,7 +64,7 @@ abstract final class HomeWidgetsPayload {
         for (final device in ordered.values)
           {
             'id': device.id,
-            'name': device.name.trim().isEmpty ? 'Hollamuse' : device.name.trim(),
+            'name': device.name.trim().isEmpty ? AppBrand.name : AppBrand.displayName(device.name.trim()),
             'image': image(device),
             'connected': device.id == live?.id,
             'battery': device.id == live?.id && battery >= 0 ? battery.clamp(0, 100) : -1,

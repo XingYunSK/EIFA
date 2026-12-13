@@ -21,17 +21,17 @@ MCP_SCOPES_SUPPORTED = list(MCP_SUPPORTED_SCOPES)
 OPENAI_APPS_CHALLENGE_TOKEN = "ZsVB_wpc4R35_tHloCZCokY6H2fBkKyBJrz-4MtXjYE"
 
 SCOPE_PERMISSION_TEXT = {
-    "memories.read": "Read your Omi memories",
-    "memories.write": "Create, edit, and delete your Omi memories",
-    "conversations.read": "Search and read your Omi conversations",
-    "action_items.read": "Read your Omi action items",
-    "action_items.write": "Create, update, and delete your Omi action items",
-    "goals.read": "Read your Omi goals",
-    "chat.read": "Read your Omi chat history",
-    "screen_activity.read": "Read your Omi screen activity",
-    "people.read": "Read people saved in your Omi account",
-    "people.rename": "Correct the names of people Omi has recognized",
-    "people.cleanup": "Dismiss false-positive people from your Omi account",
+    "memories.read": "Read your Hollamuse memories",
+    "memories.write": "Create, edit, and delete your Hollamuse memories",
+    "conversations.read": "Search and read your Hollamuse conversations",
+    "action_items.read": "Read your Hollamuse action items",
+    "action_items.write": "Create, update, and delete your Hollamuse action items",
+    "goals.read": "Read your Hollamuse goals",
+    "chat.read": "Read your Hollamuse chat history",
+    "screen_activity.read": "Read your Hollamuse screen activity",
+    "people.read": "Read people saved in your Hollamuse account",
+    "people.rename": "Correct the names of people Hollamuse has recognized",
+    "people.cleanup": "Dismiss false-positive people from your Hollamuse account",
 }
 
 

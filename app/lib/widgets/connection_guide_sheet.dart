@@ -2,7 +2,6 @@ import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:flutter/material.dart';
 
 import 'package:omi/backend/schema/device_guide.dart';
-import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/widgets/device_pairing_sheet.dart';
@@ -28,7 +27,7 @@ class ConnectionGuideSheet extends StatelessWidget {
         name: 'Hollamuse',
         pairingTitle: l10n.pairingTitleOmi,
         pairingDescription: l10n.pairingDescOmi,
-        localImagePath: Assets.images.omiWithoutRope.path,
+        localImagePath: 'assets/images/hollamuse-es100-hero.jpg',
       ),
     ];
   }

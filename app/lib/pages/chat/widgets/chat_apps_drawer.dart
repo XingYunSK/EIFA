@@ -209,7 +209,7 @@ class ChatOmiAvatar extends StatelessWidget {
       height: 24,
       width: 24,
       alignment: Alignment.center,
-      child: Image.asset(Assets.images.herologo.path, height: 16, width: 16, color: OmiColors.textPrimary),
+      child: Image.asset('assets/images/hollamuse-logo.png', height: 16, width: 16, color: OmiColors.textPrimary),
     );
   }
 }

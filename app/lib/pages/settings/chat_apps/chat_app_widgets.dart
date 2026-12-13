@@ -88,7 +88,7 @@ class OmiRingMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ExcludeSemantics(
-      child: Image.asset('assets/images/herologo.png', width: size, height: size, color: OmiColors.textPrimary),
+      child: Image.asset('assets/images/hollamuse-logo.png', width: size, height: size, color: OmiColors.textPrimary),
     );
   }
 }

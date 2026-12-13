@@ -23,7 +23,7 @@ List<(McpJsonToken, String)> hostedMcpConfigTokens(String mcpUrl) => [
       (McpJsonToken.plain, '{\n  '),
       (McpJsonToken.key, '"mcpServers"'),
       (McpJsonToken.plain, ': {\n    '),
-      (McpJsonToken.key, '"omi"'),
+      (McpJsonToken.key, '"hollamuse"'),
       (McpJsonToken.plain, ': {\n      '),
       (McpJsonToken.key, '"type"'),
       (McpJsonToken.plain, ': '),

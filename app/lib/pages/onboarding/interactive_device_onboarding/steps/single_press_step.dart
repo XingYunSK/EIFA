@@ -8,7 +8,6 @@ import 'package:omi/ui/omi_tokens.dart';
 import 'package:provider/provider.dart';
 
 import 'package:omi/models/voice_question_result.dart';
-import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/providers/device_onboarding_provider.dart';
 import 'package:omi/pages/onboarding/interactive_device_onboarding/widgets/onboarding_step_scaffold.dart';
 import 'package:omi/utils/l10n_extensions.dart';
@@ -293,7 +292,7 @@ class _SinglePressStepState extends State<SinglePressStep> with TickerProviderSt
             children: [
               for (int i = 0; i < 3; i++) _buildPulseCircle(i, imageSize, containerSize),
               Image.asset(
-                Assets.images.omiWithoutRope.path,
+                'assets/images/hollamuse-es100-hero.jpg',
                 height: imageSize,
                 width: imageSize,
                 cacheHeight: (imageSize * pixelRatio).round(),
@@ -342,7 +341,7 @@ class _SinglePressStepState extends State<SinglePressStep> with TickerProviderSt
         return Transform.scale(
           scale: scale,
           child: Image.asset(
-            Assets.images.omiWithoutRope.path,
+            'assets/images/hollamuse-es100-hero.jpg',
             height: imageSize,
             width: imageSize,
             cacheHeight: (imageSize * pixelRatio).round(),

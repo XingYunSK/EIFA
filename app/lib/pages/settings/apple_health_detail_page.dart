@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import 'package:provider/provider.dart';
 
-import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/pages/settings/integrations_page.dart';
 import 'package:omi/providers/integration_provider.dart';
 import 'package:omi/services/integrations/apple_health_service.dart';
@@ -189,7 +188,7 @@ class _AppleHealthDetailPageState extends State<AppleHealthDetailPage> {
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(color: OmiColors.accent, shape: BoxShape.circle),
-          child: Image.asset(Assets.images.herologo.path, width: 36, color: OmiColors.onAccent),
+          child: Image.asset('assets/images/hollamuse-logo.png', width: 36, color: OmiColors.onAccent),
         ),
         Transform.translate(
           offset: const Offset(-18, 0),

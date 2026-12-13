@@ -102,7 +102,7 @@ class _DeviceAnimationWidgetState extends State<DeviceAnimationWidget> with Tick
         children: [
           // Base image
           Image.asset(
-            Assets.images.omiWithoutRopeTurnedOff.path,
+            'assets/images/hollamuse-es100-hero.jpg',
             height: imageHeight,
             width: imageWidth,
             cacheHeight: (imageHeight * pixelRatio).round(),

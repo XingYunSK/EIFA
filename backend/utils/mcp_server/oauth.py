@@ -334,7 +334,7 @@ async def mcp_authorize_consent(
         )  # type: ignore[reportUnknownMemberType]  # firebase_admin auth untyped
         uid = cast(str, decoded_token["uid"])
     except firebase_admin.auth.InvalidIdTokenError:
-        return _oauth_error("access_denied", "Invalid Omi sign-in token", status_code=401)
+        return _oauth_error("access_denied", "Invalid Hollamuse sign-in token", status_code=401)
     except (ExecutorSaturatedError, mcp_client_metadata.McpCimdUnavailable):
         return _oauth_cimd_saturated()
     except Exception as e:
@@ -344,7 +344,7 @@ async def mcp_authorize_consent(
             return _oauth_error(e.error, "Invalid authorization request")
         if isinstance(e, ValueError):
             return _oauth_error("invalid_request", "Invalid authorization request")
-        return _oauth_error("access_denied", "Could not verify Omi sign-in token", status_code=401)
+        return _oauth_error("access_denied", "Could not verify Hollamuse sign-in token", status_code=401)
 
     try:
         _, code = await run_blocking(

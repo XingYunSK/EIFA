@@ -14,8 +14,8 @@ def _render_mcp_template_for_client(client_name: str) -> str:
     return env.get_template("mcp_oauth_authorize.html").render(
         client_name=client_name,
         permissions=[
-            "Read your Omi memories",
-            "Create, update, and delete your Omi action items",
+            "Read your Hollamuse memories",
+            "Create, update, and delete your Hollamuse action items",
         ],
         oauth_params={
             "response_type": "code",
@@ -39,6 +39,8 @@ def _render_oauth_authenticate_template() -> str:
     env = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)), autoescape=True)
     return env.get_template("oauth_authenticate.html").render(
         app_name="Test App",
+        terms_url="https://example.com/terms",
+        privacy_url="https://example.com/privacy",
         app_image=None,
         app_id="test-app",
         state="state",
@@ -79,8 +81,8 @@ def test_mcp_oauth_social_sign_in_requires_explicit_consent_after_login():
 def test_mcp_oauth_template_still_renders_permissions_and_social_sign_in():
     html = _render_mcp_template()
 
-    assert "Read your Omi memories" in html
-    assert "Create, update, and delete your Omi action items" in html
+    assert "Read your Hollamuse memories" in html
+    assert "Create, update, and delete your Hollamuse action items" in html
     assert "firebase.auth.GoogleAuthProvider.PROVIDER_ID" in html
     assert "firebaseui-auth-container" in html
 
@@ -122,5 +124,5 @@ def test_app_oauth_template_uses_deterministic_email_password_sign_in():
 def test_app_oauth_template_terms_and_privacy_links_are_distinct():
     html = _render_oauth_authenticate_template()
 
-    assert 'href="https://www.omi.me/pages/terms-of-service">Terms of Service</a>' in html
-    assert 'href="https://www.omi.me/pages/privacy">Privacy Policy</a>' in html
+    assert 'href="https://example.com/terms">Terms of Service</a>' in html
+    assert 'href="https://example.com/privacy">Privacy Policy</a>' in html

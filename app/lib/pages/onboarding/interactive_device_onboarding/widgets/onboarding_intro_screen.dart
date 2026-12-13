@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/pages/onboarding/interactive_device_onboarding/widgets/onboarding_step_scaffold.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
@@ -69,7 +68,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> with Sing
                       ),
                     ),
                     Image.asset(
-                      Assets.images.omiWithoutRope.path,
+                      'assets/images/hollamuse-es100-hero.jpg',
                       height: imageSize,
                       width: imageSize,
                       cacheHeight: (imageSize * pixelRatio).round(),

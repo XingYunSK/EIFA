@@ -6,6 +6,8 @@ from typing import Optional
 from fastapi import APIRouter, Cookie, Request, HTTPException, Form
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
+
+from config.product_brand import oauth_template_context
 from pydantic import BaseModel, Field
 import firebase_admin.auth
 import httpx
@@ -38,6 +40,7 @@ class OAuthTokenResponse(BaseModel):
 # Ensure the templates directory exists
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "templates"))
+templates.env.globals.update(oauth_template_context())
 
 # Double-submit CSRF protection for the authorize -> token exchange: /authorize
 # hands the browser the same random value two ways (an HttpOnly SameSite=Strict
@@ -73,7 +76,7 @@ def oauth_authorize(
     permissions = []
     if app.capabilities:
         if "chat" in app.capabilities:
-            permissions.append({"icon": "💬", "text": "Engage in chat conversations with Omi."})
+            permissions.append({"icon": "💬", "text": "Engage in chat conversations with Hollamuse."})
         if "memories" in app.capabilities:
             permissions.append({"icon": "📝", "text": "Access and manage your conversations."})
 
@@ -113,7 +116,7 @@ def oauth_authorize(
                 permissions.append({"icon": "🗣️", "text": "Access your chat history for notifications."})
 
     if not permissions:
-        permissions.append({"icon": "✅", "text": "Access your basic Omi profile information."})
+        permissions.append({"icon": "✅", "text": "Access your basic Hollamuse profile information."})
 
     # Remove duplicate permissions (based on text)
     unique_permissions = []

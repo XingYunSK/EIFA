@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:provider/provider.dart';
 
-import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/providers/device_onboarding_provider.dart';
 import 'package:omi/pages/onboarding/interactive_device_onboarding/widgets/onboarding_step_scaffold.dart';
 import 'package:omi/utils/l10n_extensions.dart';
@@ -101,7 +100,7 @@ class _PowerCycleStepState extends State<PowerCycleStep> {
       duration: const Duration(milliseconds: 300),
       child: isConnected
           ? Image.asset(
-              Assets.images.omiWithoutRope.path,
+              'assets/images/hollamuse-es100-hero.jpg',
               key: const ValueKey('connected'),
               height: imageSize,
               width: imageSize,
@@ -113,7 +112,7 @@ class _PowerCycleStepState extends State<PowerCycleStep> {
               clipBehavior: Clip.none,
               children: [
                 Image.asset(
-                  Assets.images.omiWithoutRopeTurnedOff.path,
+                  'assets/images/hollamuse-es100-hero.jpg',
                   height: imageSize,
                   width: imageSize,
                   cacheHeight: (imageSize * pixelRatio).round(),

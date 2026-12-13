@@ -389,9 +389,9 @@ def test_nudge_sends_after_claiming_cooldown(capsys, monkeypatch):
     assert state['nudge'] == ['u1']
     (push,) = pushes
     assert push[0] == 'u1'
-    assert push[1] == "Omi isn't receiving audio"
+    assert push[1] == "Hollamuse isn't receiving audio"
     assert push[2] == (
-        'Your pendant connection looks stuck. Open Omi and reconnect the device. ' 'Nothing was deleted.'
+        'Your pendant connection looks stuck. Open Hollamuse and reconnect the device. ' 'Nothing was deleted.'
     )
     assert push[3] == {'push_type': 'capture_recovery', 'action': 'repair_device'}
     out = capsys.readouterr().out

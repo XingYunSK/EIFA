@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 
@@ -66,9 +67,13 @@ class DeviceInfoGroups extends StatelessWidget {
       if (_known(device?.hardwareRevision))
         _copyRow(context, icon: FontAwesomeIcons.gears, title: l10n.hardwareRevision, value: device?.hardwareRevision),
       if (_known(device?.modelNumber))
-        _copyRow(context, icon: FontAwesomeIcons.hashtag, title: l10n.modelNumber, value: device?.modelNumber),
+        _copyRow(context,
+            icon: FontAwesomeIcons.hashtag, title: l10n.modelNumber, value: AppBrand.displayName(device!.modelNumber)),
       if (_known(device?.manufacturerName))
-        _copyRow(context, icon: FontAwesomeIcons.industry, title: l10n.manufacturer, value: device?.manufacturerName),
+        _copyRow(context,
+            icon: FontAwesomeIcons.industry,
+            title: l10n.manufacturer,
+            value: AppBrand.displayName(device!.manufacturerName)),
     ];
 
     return Column(
@@ -78,7 +83,8 @@ class DeviceInfoGroups extends StatelessWidget {
           header: l10n.deviceInfoSection,
           children: [
             if (_known(device?.name))
-              _copyRow(context, icon: FontAwesomeIcons.microchip, title: l10n.deviceName, value: device?.name),
+              _copyRow(context,
+                  icon: FontAwesomeIcons.microchip, title: l10n.deviceName, value: AppBrand.displayName(device!.name)),
             if (isRayBan) ...[
               OmiSettingsRow(
                 leading: const FaIcon(FontAwesomeIcons.microphone),

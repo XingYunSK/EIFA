@@ -179,7 +179,7 @@ class _OutlinePaywallPageState extends State<OutlinePaywallPage> with TickerProv
                           right: -10,
                           top: top - 10,
                           child: Image.asset(
-                            'assets/images/omi-with-rope-no-padding.webp',
+                            'assets/images/hollamuse-es100-hero.jpg',
                             height: 190,
                             fit: BoxFit.contain,
                             errorBuilder: (_, __, ___) => const SizedBox.shrink(),

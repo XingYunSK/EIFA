@@ -41,7 +41,9 @@ enum ComputerAgent {
 
   /// The MCP key's name, which is also how the row finds its active key again. The suffix keeps a
   /// key someone named "Muse" or "Agent" on the web from being mistaken for one this screen made.
-  String get keyName => '${brandName ?? 'Agent'} (Omi app)';
+  String get keyName => '${brandName ?? 'Agent'} (Hollamuse app)';
+
+  bool ownsKeyName(String name) => name == keyName || name == '${brandName ?? 'Agent'} (Omi app)';
 }
 
 /// Mirrors the backend token check (`database/mcp_oauth.py`): only an `active`, unrevoked grant
@@ -99,7 +101,7 @@ class AgentConnections {
     };
     final agentKeys = <ComputerAgent, McpApiKey>{};
     for (final agent in ComputerAgent.values) {
-      final matches = keys.where((key) => key.name == agent.keyName).toList();
+      final matches = keys.where((key) => agent.ownsKeyName(key.name)).toList();
       if (matches.isNotEmpty) agentKeys[agent] = matches.first;
     }
     return AgentConnections(
@@ -125,7 +127,7 @@ class AgentConnectService {
         _loadKeys = loadKeys ?? McpApi.getMcpApiKeys,
         _createKey = createKey ?? McpApi.createMcpApiKey,
         _deleteKey = deleteKey ?? McpApi.deleteMcpApiKey,
-        _share = share ?? ((secret) => createZkrShare(secret, name: 'omi-mcp-key.txt')),
+        _share = share ?? ((secret) => createZkrShare(secret, name: 'hollamuse-mcp-key.txt')),
         _apiBase = apiBase;
 
   final Future<List<Map<String, dynamic>>> Function() _loadGrants;
@@ -175,7 +177,7 @@ class AgentConnectService {
   /// Best effort: the next link for this agent retries.
   Future<void> retireOlderKeys(ComputerAgent agent, String keepKeyId) async {
     try {
-      final older = (await _loadKeys()).where((key) => key.name == agent.keyName && key.id != keepKeyId);
+      final older = (await _loadKeys()).where((key) => agent.ownsKeyName(key.name) && key.id != keepKeyId);
       await Future.wait(older.map((key) => _deleteKey(key.id)));
     } catch (e) {
       // Still best effort, but no longer silent: revokeAgent sweeps any key left behind.
@@ -204,7 +206,7 @@ class AgentConnectService {
     }
     final ids = [
       for (final key in listed)
-        if (key.name == agent.keyName) key.id
+        if (agent.ownsKeyName(key.name)) key.id
     ];
     await Future.wait(ids.map(_deleteKey));
   }

@@ -84,7 +84,7 @@ class _ChatGptConnectSheetState extends State<ChatGptConnectSheet> {
           const Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AgentMonogram('omi', size: 56),
+              AgentMonogram('H', size: 56),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: OmiSpacing.md),
                 child: Icon(Icons.sync_alt, semanticLabel: null),

@@ -25,7 +25,7 @@ void main() {
 
     test('is valid hosted Streamable HTTP config for Claude Code', () {
       final decoded = jsonDecode(hostedMcpConfigJson(url)) as Map<String, dynamic>;
-      final omi = (decoded['mcpServers'] as Map<String, dynamic>)['omi'] as Map<String, dynamic>;
+      final omi = (decoded['mcpServers'] as Map<String, dynamic>)['hollamuse'] as Map<String, dynamic>;
       expect(omi['type'], 'http');
       expect(omi['url'], url);
       expect(omi['headers'], {'Authorization': 'Bearer <key>'});
@@ -43,7 +43,7 @@ void main() {
       const oddBase = 'https://odd"example\\.com/';
       final mcpUrl = hostedMcpUrl(oddBase);
       final decoded = jsonDecode(hostedMcpConfigJson(mcpUrl)) as Map<String, dynamic>;
-      final omi = (decoded['mcpServers'] as Map<String, dynamic>)['omi'] as Map<String, dynamic>;
+      final omi = (decoded['mcpServers'] as Map<String, dynamic>)['hollamuse'] as Map<String, dynamic>;
       expect(omi['url'], mcpUrl);
       // Highlighted view and copied text still agree byte-for-byte.
       final rebuilt = hostedMcpConfigTokens(mcpUrl).map((token) => token.$2).join();

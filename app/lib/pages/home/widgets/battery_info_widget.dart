@@ -9,7 +9,6 @@ import 'package:provider/provider.dart';
 
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
-import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/pages/capture/connect.dart';
 import 'package:omi/pages/episodes/live_episode_page.dart';
 import 'package:omi/pages/home/device.dart';
@@ -194,7 +193,7 @@ class _BatteryInfoWidgetState extends State<BatteryInfoWidget> {
                 },
                 children: [
                   // The asset is white; tint it so it shows on the light pill too.
-                  Image.asset(Assets.images.logoTransparent.path, width: 16, height: 16, color: OmiColors.textPrimary),
+                  Image.asset('assets/images/hollamuse-logo.png', width: 16, height: 16, color: OmiColors.textPrimary),
                   // Home has room for the word; the other tabs keep the logo alone (it still has a
                   // spoken label).
                   if (isMemoriesPage) ...[

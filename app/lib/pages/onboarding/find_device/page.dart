@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/branding/app_brand.dart';
 import 'package:omi/providers/home_provider.dart';
 import 'package:omi/providers/onboarding_provider.dart';
@@ -211,7 +210,7 @@ class _FindDevicesPageState extends State<FindDevicesPage> {
             if (cantFind)
               OmiEmptyState(
                 key: const Key('find_devices_none'),
-                glyph: Assets.images.omiWithoutRopeTurnedOff.image(width: 112, height: 112),
+                glyph: Image.asset('assets/images/hollamuse-es100-hero.jpg', width: 112, height: 112),
                 title: context.l10n.findDeviceNoneTitle,
                 message: context.l10n.findDeviceNoneMessage,
                 action: Column(

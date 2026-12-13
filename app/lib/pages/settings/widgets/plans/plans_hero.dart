@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/ui/omi_tokens.dart';
 
 /// The decorative header of the plans sheet: an audio waveform scrolling into the Omi device on
@@ -56,7 +55,7 @@ class PlansHero extends StatelessWidget {
                   shape: BoxShape.circle,
                   boxShadow: [BoxShadow(color: Colors.blue.withValues(alpha: 0.4), blurRadius: 20, spreadRadius: 3)],
                 ),
-                child: ClipOval(child: Image.asset(Assets.images.omiWithoutRope.path, fit: BoxFit.cover)),
+                child: ClipOval(child: Image.asset('assets/images/hollamuse-es100-hero.jpg', fit: BoxFit.cover)),
               ),
             ),
           ],

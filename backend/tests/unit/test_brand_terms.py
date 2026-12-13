@@ -48,6 +48,11 @@ def test_normalize_brand_terms_table(source, expected):
     assert normalize_brand_terms(source) == expected
 
 
+def test_hollamuse_preserves_transcript_words(monkeypatch):
+    monkeypatch.setenv('HOLLAMUSE_CN_RELEASE', 'true')
+    assert normalize_brand_terms('We use omie daily') == 'We use omie daily'
+
+
 def test_normalize_brand_terms_leaves_empty_text():
     assert normalize_brand_terms('') == ''
 

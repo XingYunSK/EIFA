@@ -4,6 +4,8 @@ import re
 import unicodedata
 from typing import Any
 
+from config.product_brand import hollamuse_brand_enabled
+
 _SPELLED_LETTERS = re.compile(r"o\.?\s+m\.?\s+i", re.IGNORECASE)
 _BRAND_TERM = re.compile(
     r"(?<![\w./@#?&=+-])(?:o\.?\s+m\.?\s+i|omies|omie(?:['’]s)?|omis|omi(?:['’]s)?)(?![\w/@_]|[.?&=+-](?=\w))",
@@ -13,7 +15,7 @@ _BRAND_TERM = re.compile(
 
 def normalize_brand_terms(text: str) -> str:
     """Standardize standalone Omi brand mentions while preserving surrounding text."""
-    if not text:
+    if not text or hollamuse_brand_enabled():
         return text
 
     def replace(match: re.Match[str]) -> str:

@@ -42,8 +42,10 @@ CANDIDATE_WINDOW = timedelta(minutes=10)
 ZERO_STREAK_MIN = 6
 MAX_CANDIDATES_PER_TICK = 50
 
-WEDGE_NUDGE_TITLE = "Omi isn't receiving audio"
-WEDGE_NUDGE_BODY = 'Your pendant connection looks stuck. Open Omi and reconnect the device. ' 'Nothing was deleted.'
+WEDGE_NUDGE_TITLE = "Hollamuse isn't receiving audio"
+WEDGE_NUDGE_BODY = (
+    'Your pendant connection looks stuck. Open Hollamuse and reconnect the device. ' 'Nothing was deleted.'
+)
 WEDGE_NUDGE_DATA = {'push_type': 'capture_recovery', 'action': 'repair_device'}
 
 _ACTION_MODES = frozenset({'detect', 'nudge', 'heal'})

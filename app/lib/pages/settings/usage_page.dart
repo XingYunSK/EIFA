@@ -110,7 +110,7 @@ class _UsagePageState extends State<UsagePage> with TickerProviderStateMixin, Wi
     if (!mounted) return;
 
     // Load logo
-    final ByteData logoData = await rootBundle.load('assets/images/herologo.png');
+    final ByteData logoData = await rootBundle.load('assets/images/hollamuse-logo.png');
     final ui.Codec codec = await ui.instantiateImageCodec(logoData.buffer.asUint8List());
     final ui.FrameInfo fi = await codec.getNextFrame();
     final ui.Image logoImage = fi.image;

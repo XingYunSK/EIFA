@@ -92,7 +92,7 @@ class DeviceUtils {
             latestVersionStr,
           );
         } else {
-          return ('A new version is available! Update your Omi now.', true, latestVersionStr);
+          return ('A new version is available! Update your Hollamuse now.', true, latestVersionStr);
         }
       } else {
         return ('You are already on the latest version', false, latestVersionStr);
@@ -177,7 +177,7 @@ class DeviceUtils {
             }
 
             if (upperModel.contains('DEVKIT') || (upperModel.contains('FRIEND'))) {
-              return Assets.images.omiDevkitWithoutRope.path;
+              return 'assets/images/hollamuse-es100-hero.jpg';
             }
 
             if (upperModel.contains('NEO')) {
@@ -192,7 +192,7 @@ class DeviceUtils {
             }
 
             if (upperName.contains('DEVKIT') || upperName.contains('DEV') || (upperName.contains('FRIEND'))) {
-              return Assets.images.omiDevkitWithoutRope.path;
+              return 'assets/images/hollamuse-es100-hero.jpg';
             }
 
             if (upperName.contains('NEO')) {
@@ -200,7 +200,7 @@ class DeviceUtils {
             }
           }
           // Default omi image
-          return Assets.images.omiWithoutRope.path;
+          return 'assets/images/hollamuse-es100-hero.jpg';
       }
     }
 
@@ -215,13 +215,13 @@ class DeviceUtils {
         return Assets.images.friendPendant.path;
       }
       if (upperModel.contains('OMI DEVKIT 2') || upperModel.contains('FRIEND')) {
-        return Assets.images.omiDevkitWithoutRope.path;
+        return 'assets/images/hollamuse-es100-hero.jpg';
       }
       if (upperModel.contains('GLASS')) {
         return Assets.images.omiGlass.path;
       }
       if (upperModel.contains('FRAME')) {
-        return Assets.images.omiDevkitWithoutRope.path;
+        return 'assets/images/hollamuse-es100-hero.jpg';
       }
       if (upperModel.contains('BEE')) {
         return Assets.images.beeDevice.path;
@@ -251,7 +251,7 @@ class DeviceUtils {
         return Assets.images.friendPendant.path;
       }
       if (upperName.contains('OMI DEVKIT') || upperName.contains('OMI DEV') || upperName.contains('FRIEND')) {
-        return Assets.images.omiDevkitWithoutRope.path;
+        return 'assets/images/hollamuse-es100-hero.jpg';
       }
       if (upperName.contains('BEE')) {
         return Assets.images.beeDevice.path;
@@ -271,7 +271,7 @@ class DeviceUtils {
     }
 
     // Default
-    return Assets.images.omiWithoutRope.path;
+    return 'assets/images/hollamuse-es100-hero.jpg';
   }
 
   /// Convenience method when you have a BtDevice object
@@ -288,7 +288,7 @@ class DeviceUtils {
   }) {
     // Special case for Omi when disconnected
     if (deviceType == DeviceType.omi && !isConnected) {
-      return Assets.images.omiWithoutRopeTurnedOff.path;
+      return 'assets/images/hollamuse-es100-hero.jpg';
     }
 
     // Special case for Friend Pendant when disconnected

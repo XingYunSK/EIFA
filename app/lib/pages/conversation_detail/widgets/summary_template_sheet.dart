@@ -7,7 +7,6 @@ import 'package:collection/collection.dart';
 import 'package:provider/provider.dart';
 
 import 'package:omi/backend/schema/app.dart';
-import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/pages/conversation_detail/conversation_detail_provider.dart';
 import 'package:omi/pages/conversation_detail/widgets/summarized_apps_sheet.dart';
 import 'package:omi/pages/conversation_detail/widgets/summary_generation.dart';
@@ -386,7 +385,7 @@ class _OmiAvatar extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(color: OmiColors.accent, shape: BoxShape.circle),
       child: Image.asset(
-        Assets.images.herologo.path,
+        'assets/images/hollamuse-logo.png',
         width: 18,
         height: 18,
         color: OmiColors.onAccent,

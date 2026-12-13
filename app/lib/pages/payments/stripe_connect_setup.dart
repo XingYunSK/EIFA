@@ -127,7 +127,7 @@ class _StripeConnectSetupState extends State<StripeConnectSetup> with SingleTick
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(color: OmiColors.accent, shape: BoxShape.circle),
-          child: Image.asset(Assets.images.herologo.path, width: 26, color: OmiColors.onAccent),
+          child: Image.asset('assets/images/hollamuse-logo.png', width: 26, color: OmiColors.onAccent),
         ),
         Transform.translate(
           offset: const Offset(-18, 0),

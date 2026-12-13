@@ -4,7 +4,6 @@ import 'package:omi/ui/omi_tokens.dart';
 
 import 'package:provider/provider.dart';
 
-import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/providers/device_onboarding_provider.dart';
 import 'package:omi/pages/onboarding/interactive_device_onboarding/widgets/onboarding_step_scaffold.dart';
 import 'package:omi/utils/l10n_extensions.dart';
@@ -114,7 +113,7 @@ class _TranscriptionDemoStepState extends State<TranscriptionDemoStep> with Sing
             children: [
               for (int i = 0; i < 3; i++) _buildPulseCircle(i, imageSize, containerSize),
               Image.asset(
-                Assets.images.omiWithoutRope.path,
+                'assets/images/hollamuse-es100-hero.jpg',
                 height: imageSize,
                 width: imageSize,
                 cacheHeight: (imageSize * pixelRatio).round(),

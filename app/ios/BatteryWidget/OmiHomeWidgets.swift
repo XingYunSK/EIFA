@@ -29,19 +29,13 @@ struct OmiRingMark: View {
     var color: Color = OmiWidgetPalette.label
 
     var body: some View {
-        let ring = size * 0.344
-        let dot = size * (size < 40 ? 0.079 : 0.066)
-        ZStack {
-            ForEach(0..<8, id: \.self) { index in
-                let angle = -Double.pi / 2 + Double(index) * Double.pi / 4
-                Circle()
-                    .fill(color)
-                    .frame(width: dot * 2, height: dot * 2)
-                    .offset(x: ring * CGFloat(cos(angle)), y: ring * CGFloat(sin(angle)))
-            }
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
+        Image("HollamuseLogo")
+            .resizable()
+            .renderingMode(.template)
+            .scaledToFit()
+            .foregroundStyle(color)
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
     }
 }
 

@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/transcript_segment.dart';
-import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/l10n/app_localizations.dart';
 import 'package:omi/pages/conversation_detail/conversation_detail_provider.dart';
 import 'package:omi/pages/conversation_detail/conversation_summary_selection.dart';
@@ -50,7 +49,7 @@ class _OmiMark extends StatelessWidget {
   Widget build(BuildContext context) {
     return ExcludeSemantics(
       child: Image.asset(
-        Assets.images.herologo.path,
+        'assets/images/hollamuse-logo.png',
         width: 18,
         height: 18,
         color: OmiColors.onAccent,

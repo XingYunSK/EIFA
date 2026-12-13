@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connect {{ app_name }} to Omi</title>
+    <title>Connect {{ app_name }} to Hollamuse</title>
     <!-- Include Firebase SDKs -->
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
@@ -19,18 +19,8 @@
         <div class="oauth-card">
             <div class="oauth-header">
                 <span class="omi-logo">
-                    <svg class="omi-mark" viewBox="237.36 237.338 549.318 549.322" fill="currentColor"
-                        aria-hidden="true">
-                        <circle cx="282.523" cy="511.982" r="45.163" />
-                        <circle cx="339.909" cy="339.89" r="45.107" />
-                        <circle cx="512.014" cy="282.495" r="45.156" />
-                        <circle cx="684.096" cy="339.88" r="45.103" />
-                        <circle cx="741.511" cy="512.003" r="45.167" />
-                        <circle cx="684.096" cy="684.094" r="45.103" />
-                        <circle cx="511.981" cy="741.5" r="45.16" />
-                        <circle cx="339.902" cy="684.107" r="45.103" />
-                    </svg>
-                    Omi
+                    <span aria-hidden="true">H</span>
+                    Hollamuse
                 </span>
                 <span class="oauth-eyebrow">
                     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -64,20 +54,11 @@
                             </span>
                         </span>
                         <span class="lockup-tile lockup-omi">
-                            <svg class="omi-mark" viewBox="237.36 237.338 549.318 549.322" fill="currentColor">
-                                <circle cx="282.523" cy="511.982" r="45.163" />
-                                <circle cx="339.909" cy="339.89" r="45.107" />
-                                <circle cx="512.014" cy="282.495" r="45.156" />
-                                <circle cx="684.096" cy="339.88" r="45.103" />
-                                <circle cx="741.511" cy="512.003" r="45.167" />
-                                <circle cx="684.096" cy="684.094" r="45.103" />
-                                <circle cx="511.981" cy="741.5" r="45.16" />
-                                <circle cx="339.902" cy="684.107" r="45.103" />
-                            </svg>
+                            <span aria-hidden="true">H</span>
                         </span>
                     </div>
                     <h1>Connect {{ app_name }}</h1>
-                    <p class="oauth-subtitle">Sign in to allow <strong>{{ app_name }}</strong> to access your Omi
+                    <p class="oauth-subtitle">Sign in to allow <strong>{{ app_name }}</strong> to access your Hollamuse
                         account.</p>
                 </div>
 
@@ -141,8 +122,8 @@
                         stroke-linejoin="round" />
                 </svg>
                 <span>Only continue if you trust <strong>{{ app_name }}</strong>. By authorizing, you allow it to use
-                    your data under Omi's <a href="https://www.omi.me/pages/terms-of-service">Terms of Service</a> and <a
-                        href="https://www.omi.me/pages/privacy">Privacy Policy</a>.</span>
+                    your data{% if terms_url and privacy_url %} under Hollamuse's <a href="{{ terms_url }}">Terms of Service</a> and <a
+                        href="{{ privacy_url }}">Privacy Policy</a>{% endif %}.</span>
             </div>
         </div>
     </main>

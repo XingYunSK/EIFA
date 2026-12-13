@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'package:omi/backend/preferences.dart';
-import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/pages/home/page.dart';
 import 'package:omi/pages/onboarding/permissions/onboarding_permissions_panel.dart';
 import 'package:omi/pages/onboarding/widgets/onboarding_card.dart';
@@ -58,7 +57,7 @@ class _PermissionsInterstitialPageState extends State<PermissionsInterstitialPag
               child: ExcludeSemantics(
                 // The asset is white; tint it so it shows on the light page too.
                 child: Image.asset(
-                  Assets.images.logoTransparent.path,
+                  'assets/images/hollamuse-logo.png',
                   width: 120,
                   height: 120,
                   color: OmiColors.textPrimary,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/widgets/device_widget.dart';
@@ -192,4 +193,4 @@ class DeviceStreamingMetrics extends StatelessWidget {
 /// The device's own name, or "Omi" while none is cached (BtDevice reports a missing name as the
 /// English word 'Unknown').
 String _displayName(String? name, String fallback) =>
-    name == null || name.trim().isEmpty || name == 'Unknown' ? fallback : name;
+    name == null || name.trim().isEmpty || name == 'Unknown' ? fallback : AppBrand.displayName(name);

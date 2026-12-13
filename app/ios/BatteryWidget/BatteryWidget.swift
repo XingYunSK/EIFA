@@ -289,7 +289,7 @@ struct OmiBatteryWidget_Previews: PreviewProvider {
         let connected = BatteryEntry(
             date: Date(),
             info: DeviceBatteryInfo(
-                deviceName: "Omi DevKit",
+                deviceName: "Hollamuse",
                 batteryLevel: 98,
                 deviceType: "omi",
                 isConnected: true,

@@ -11,3 +11,10 @@ def hollamuse_brand_enabled() -> bool:
 
 def product_name() -> str:
     return 'Hollamuse' if hollamuse_brand_enabled() else 'Omi'
+
+
+def oauth_template_context() -> dict[str, str]:
+    return {
+        'terms_url': os.getenv('HOLLAMUSE_TERMS_URL', ''),
+        'privacy_url': os.getenv('HOLLAMUSE_PRIVACY_URL', ''),
+    }

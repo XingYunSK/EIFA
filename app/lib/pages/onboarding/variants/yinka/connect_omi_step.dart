@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 
 import 'package:provider/provider.dart';
 
-import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/pages/onboarding/find_device/found_devices.dart';
 import 'package:omi/pages/shop/omi_shop.dart';
 import 'package:omi/providers/onboarding_provider.dart';
@@ -246,7 +245,7 @@ class _ConnectOmiStepState extends State<ConnectOmiStep> with TickerProviderStat
                 alignment: Alignment.center,
                 children: [
                   if (!cantFind) ScanningRippleWidget(isScanning: true, size: stage, color: OmiColors.textTertiary),
-                  Assets.images.omiWithoutRopeTurnedOff.image(width: stage * 0.42, height: stage * 0.42),
+                  Image.asset('assets/images/hollamuse-es100-hero.jpg', width: stage * 0.42, height: stage * 0.42),
                 ],
               );
 
