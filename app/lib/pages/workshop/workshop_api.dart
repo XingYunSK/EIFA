@@ -9,7 +9,6 @@ import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/http/api/conversations.dart';
-import 'package:omi/branding/app_brand.dart';
 import 'package:omi/env/env.dart';
 import 'package:omi/services/hollamuse_session.dart';
 import 'package:omi/services/auth_service.dart';
@@ -58,7 +57,7 @@ class WorkshopApi {
   WorkshopApi(this.owner);
 
   final String owner;
-  static final origin = Uri.parse(const String.fromEnvironment('HOLLAMUSE_ORIGIN', defaultValue: AppBrand.website));
+  static final origin = Uri.parse(Env.hollamuseOrigin);
   static const _localWebOrigin = String.fromEnvironment('HOLLAMUSE_LOCAL_WEB_ORIGIN');
   static const _storage = FlutterSecureStorage(iOptions: IOSOptions(accessibility: KeychainAccessibility.unlocked));
   static const _notes = '/api/remmy/daily-notes';
@@ -83,7 +82,11 @@ class WorkshopApi {
   }
 
   static Uri? get localWebOrigin =>
-      Env.profile == AppEnvironmentProfile.localDev && _localWebOrigin.isNotEmpty ? Uri.parse(_localWebOrigin) : null;
+      origin.authority == HollaMuseSession.origin.authority &&
+              Env.profile == AppEnvironmentProfile.localDev &&
+              _localWebOrigin.isNotEmpty
+          ? Uri.parse(_localWebOrigin)
+          : null;
 
   static String businessDate() =>
       DateFormat('yyyy-MM-dd', 'en') // omi-ux-allow: date-pattern -- HollaMuse business-date API format
@@ -152,7 +155,8 @@ class WorkshopApi {
     request.followRedirects = false;
     request.headers['Accept'] = 'application/json';
     if (access != null) request.headers['Authorization'] = 'Bearer $access';
-    final client = _client ??= HollaMuseSession.createClient();
+    final client = _client ??=
+        (origin.authority == HollaMuseSession.origin.authority ? HollaMuseSession.createClient() : http.Client());
     final response = await client.send(request).then(http.Response.fromStream).timeout(const Duration(seconds: 35));
     if (!_current) throw const WorkshopFailure(401);
     final code = response.statusCode;
@@ -209,16 +213,23 @@ class WorkshopApi {
     }
   }
 
-  Future<WorkshopJson> day({bool generate = false, String? date}) {
+  Future<WorkshopJson> day({bool generate = false, String? date, String? outputFormat}) {
     date ??= businessDate();
-    return _request(generate ? 'POST' : 'GET', '$_notes/days/$date${generate ? '/generate' : ''}');
+    return _request(
+      generate ? 'POST' : 'GET',
+      '$_notes/days/$date${generate ? '/generate' : ''}',
+      body: generate && outputFormat != null ? {'output_format': outputFormat} : null,
+    );
   }
 
-  Future<WorkshopRecordingDraft?> findRecordingDraft(String conversationId, List<String> segmentIds) async {
+  Future<WorkshopRecordingDraft?> findRecordingDraft(String conversationId, List<String> segmentIds,
+      {String? outputFormat}) async {
     final result = await _request('GET', '$_notes/recording-draft', query: {
       'owner_id': owner,
       'conversation_id': conversationId,
       if (segmentIds.length == 1) 'segment_id': segmentIds.single else 'segment_ids': segmentIds,
+      'exact_selection': 'true',
+      if (outputFormat != null) 'output_format': outputFormat,
     });
     return switch (result) {
       {'date': final String date, 'draft_id': final String id} => (
@@ -231,18 +242,77 @@ class WorkshopApi {
     };
   }
 
+  Future<WorkshopRecordingDraft?> findAnalysisDraft(
+    String conversationId,
+    String analysisKey,
+    String contentHash, {
+    String? outputFormat,
+  }) async {
+    final WorkshopJson result;
+    try {
+      result = await _request('GET', '$_notes/analysis-draft', query: {
+        'owner_id': owner,
+        'conversation_id': conversationId,
+        'analysis_key': analysisKey,
+        'content_hash': contentHash,
+        if (outputFormat != null) 'output_format': outputFormat,
+      });
+    } on WorkshopFailure catch (failure) {
+      // Older HollaMuse gateways without the analysis-draft lookup route return 404;
+      // treat that as "no pre-existing draft" so the Workshop day view still loads.
+      if (failure.status == 404) return null;
+      rethrow;
+    }
+    return switch (result) {
+      {'date': final String date, 'draft_id': final String id} => (date: date, id: id, coverUrl: null),
+      {'date': null, 'draft_id': null} => null,
+      _ => throw const FormatException('Invalid analysis draft lookup'),
+    };
+  }
+
   Future<WorkshopJson> createFromRecording({
     required String conversationId,
     required List<String> segmentIds,
     required String date,
     String? skillId,
+    String? outputFormat,
+    String? analysisKey,
+    String? analysisContent,
   }) async {
     final targetAccount = usesMainSession ? owner.substring(3) : await _legacyAccountId();
-    final proof = await issueWorkshopClip(conversationId, segmentIds, targetAccount);
+    final proof = analysisKey == null
+        ? await issueWorkshopClip(conversationId, segmentIds, targetAccount)
+        : await issueWorkshopAnalysis(conversationId, targetAccount, analysisKey, analysisContent!);
     return _request('POST', '$_notes/days/$date/recording-clip', body: {
       'proof': proof,
       if (skillId != null) 'skill_id': skillId,
+      if (outputFormat != null) 'output_format': outputFormat,
     });
+  }
+
+  ({WorkshopJson topic, WorkshopJson draft})? analysisDraft(
+    WorkshopJson day,
+    String conversationId,
+    String analysisKey,
+    String contentHash, {
+    String? draftId,
+    String? outputFormat,
+  }) {
+    for (final topic in [...workshopRows(day['topics']), ...workshopRows(day['previous_topics'])]) {
+      for (final draft in workshopRows(topic['drafts'])) {
+        if (draftId != null && draft['id'] != draftId) continue;
+        if (outputFormat != null && draft['output_format'] != outputFormat) continue;
+        if (workshopRows(draft['sources']).any((source) =>
+            source['system'] == 'omi_analysis' &&
+            source['owner_id'] == owner &&
+            source['conversation_id'] == conversationId &&
+            source['analysis_key'] == analysisKey &&
+            source['content_hash'] == contentHash)) {
+          return (topic: topic, draft: draft);
+        }
+      }
+    }
+    return null;
   }
 
   Future<String> _legacyAccountId() async {
@@ -252,17 +322,17 @@ class WorkshopApi {
 
   ({WorkshopJson topic, WorkshopJson draft})? recordingDraft(
       WorkshopJson day, String conversationId, List<String> segmentIds,
-      {String? draftId}) {
+      {String? draftId, String? outputFormat}) {
     for (final topic in [...workshopRows(day['topics']), ...workshopRows(day['previous_topics'])]) {
       for (final draft in workshopRows(topic['drafts'])) {
         if (draftId != null && draft['id'] != draftId) continue;
+        if (outputFormat != null && draft['output_format'] != outputFormat) continue;
         final recordingSources = workshopRows(draft['sources']).where((source) => source['system'] == 'omi');
         final matchingIds = {
           for (final source in recordingSources)
             if (source['owner_id'] == owner && source['conversation_id'] == conversationId) source['segment_id'],
         };
-        if (matchingIds.containsAll(segmentIds) &&
-            (segmentIds.length == 1 || recordingSources.length == segmentIds.length)) {
+        if (recordingSources.length == segmentIds.length && matchingIds.containsAll(segmentIds)) {
           return (topic: topic, draft: draft);
         }
       }
@@ -302,8 +372,9 @@ class WorkshopApi {
         'POST',
         '$_notes/drafts/${Uri.encodeComponent(id)}/schedule',
         query: {
-          'scheduled_at': DateFormat('yyyy-MM-dd HH:mm:ss', 'en')
-              .format(scheduledAt), // omi-ux-allow: date-pattern -- HollaMuse API wire format
+          'scheduled_at':
+              DateFormat('yyyy-MM-dd HH:mm:ss', 'en') // omi-ux-allow: date-pattern -- HollaMuse API wire format
+                  .format(scheduledAt),
         },
       );
 
@@ -326,8 +397,8 @@ class WorkshopApi {
   }
 
   Future<int> countScheduledContents() async {
-    final month = DateFormat('yyyy-MM', 'en')
-        .format(DateTime.now()); // omi-ux-allow: date-pattern -- HollaMuse calendar month query
+    final month = DateFormat('yyyy-MM', 'en') // omi-ux-allow: date-pattern -- HollaMuse calendar month query
+        .format(DateTime.now());
     final response = await _request('GET', '/api/contents/schedule-count', query: {'month': month});
     return response['total'] as int;
   }
@@ -354,18 +425,55 @@ class WorkshopApi {
         'scheduled_at': _scheduleTimestamp(date),
       });
 
-  String _scheduleTimestamp(DateTime date) => DateFormat('yyyy-MM-dd HH:mm:ss', 'en').format(date);
+  String _scheduleTimestamp(DateTime date) =>
+      DateFormat('yyyy-MM-dd HH:mm:ss', 'en') // omi-ux-allow: date-pattern -- HollaMuse API wire format
+          .format(date);
 
   Future<WorkshopJson> markPublished(String id) =>
       _request('PUT', '/api/contents/${Uri.encodeComponent(id)}/status', query: {'status': 'published'});
 
   Future<WorkshopJson> skillOptions() async {
-    final results = await Future.wait<Object>([
-      _request('GET', '/api/skills/selector-options'),
-      _publishedRuntimeSkills(),
+    late final WorkshopJson options;
+    late final List<WorkshopJson> runtimeSkills;
+    try {
+      final results = await Future.wait<Object>([
+        _request('GET', '/api/skills/selector-options'),
+        _publishedRuntimeSkills(),
+      ]);
+      options = results[0] as WorkshopJson;
+      runtimeSkills = results[1] as List<WorkshopJson>;
+    } on WorkshopFailure catch (failure) {
+      if (failure.status != 401) rethrow;
+      return _publicSkillOptions();
+    }
+    return _mergeSkillOptions(options, runtimeSkills);
+  }
+
+  Future<WorkshopJson> _publicSkillOptions() async {
+    final results = await Future.wait<Object?>([
+      _send('GET', '/api/skills/categories'),
+      _send('GET', '/api/skills/sources'),
+      _send('GET', '/api/skills/public', query: {'limit': '100', 'skip': '0'}),
+      _publishedRuntimeSkills(authenticated: false),
     ]);
-    final options = results[0] as WorkshopJson;
-    final runtimeSkills = results[1] as List<WorkshopJson>;
+    final categories = results[0] as WorkshopJson? ?? const {};
+    final sources = results[1] as WorkshopJson? ?? const {};
+    final publicSkills = results[2] as WorkshopJson? ?? const {};
+    final runtimeSkills = results[3] as List<WorkshopJson>;
+    return _mergeSkillOptions(
+      {
+        'categories': categories['categories'] ?? const [],
+        'sources': sources['sources'] ?? const [],
+        'package_skills': const [],
+        'official_skills': const [],
+        'my_skills': const [],
+        'public_skills': publicSkills['items'] ?? const [],
+      },
+      runtimeSkills,
+    );
+  }
+
+  WorkshopJson _mergeSkillOptions(WorkshopJson options, List<WorkshopJson> runtimeSkills) {
     final categories = workshopRows(options['categories']).map((category) => category['key']).toSet();
     // Discovery keeps the first row per scoped reference, then applies the selected ownership filter.
     final byReference = <String, WorkshopJson>{};
@@ -405,14 +513,16 @@ class WorkshopApi {
     };
   }
 
-  Future<List<WorkshopJson>> _publishedRuntimeSkills() async {
+  Future<List<WorkshopJson>> _publishedRuntimeSkills({bool authenticated = true}) async {
     final skills = <WorkshopJson>[];
     var skip = 0;
     while (true) {
-      final page = await _request('GET', '/api/runtime-skills', query: {
+      const path = '/api/runtime-skills';
+      final query = {
         'limit': '200',
         'skip': skip.toString(),
-      });
+      };
+      final page = authenticated ? await _request('GET', path, query: query) : (await _send('GET', path, query: query)) as WorkshopJson;
       final items = workshopRows(page['items']);
       skills.addAll(items);
       final total = page['total'] as int;
@@ -422,7 +532,20 @@ class WorkshopApi {
     }
   }
 
-  Future<WorkshopJson> skill(String id) => _request('GET', '/api/skills/chat-detail/${Uri.encodeComponent(id)}');
+  Future<WorkshopJson> skill(String id) async {
+    try {
+      return await _request('GET', '/api/skills/chat-detail/${Uri.encodeComponent(id)}');
+    } on WorkshopFailure catch (failure) {
+      if (failure.status == 401 && id.startsWith('user:')) {
+        final detail = await _send('GET', '/api/skills/public/${Uri.encodeComponent(id.substring(5))}') as WorkshopJson;
+        final content = (detail['content_markdown'] as String?)?.trim().isNotEmpty == true
+            ? detail['content_markdown'] as String
+            : (detail['description'] as String? ?? '');
+        return {'content': content, ...detail};
+      }
+      rethrow;
+    }
+  }
 
   Future<List<String>> hotPlatforms() async {
     final response = await _request('GET', '/api/overview/hot-source-config');
