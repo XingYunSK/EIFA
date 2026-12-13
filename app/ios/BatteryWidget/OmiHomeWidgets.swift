@@ -23,21 +23,28 @@ enum OmiWidgetPalette {
     }
 }
 
-/// The Omi mark: eight dots on a ring, as the app draws it (OmiRingLogo).
+/// The Hollamuse mark: a sound-wave ring.
 struct OmiRingMark: View {
     let size: CGFloat
     var color: Color = OmiWidgetPalette.label
 
     var body: some View {
-        let ring = size * 0.344
-        let dot = size * (size < 40 ? 0.079 : 0.066)
+        let strokeWidth = max(1.2, size * 0.09)
+        let barWidth = max(1.4, size * 0.10)
+        let barSpacing = max(1.2, size * 0.08)
         ZStack {
-            ForEach(0..<8, id: \.self) { index in
-                let angle = -Double.pi / 2 + Double(index) * Double.pi / 4
-                Circle()
+            Circle()
+                .strokeBorder(color, lineWidth: strokeWidth)
+            HStack(spacing: barSpacing) {
+                Capsule()
                     .fill(color)
-                    .frame(width: dot * 2, height: dot * 2)
-                    .offset(x: ring * CGFloat(cos(angle)), y: ring * CGFloat(sin(angle)))
+                    .frame(width: barWidth, height: size * 0.28)
+                Capsule()
+                    .fill(color)
+                    .frame(width: barWidth, height: size * 0.48)
+                Capsule()
+                    .fill(color)
+                    .frame(width: barWidth, height: size * 0.32)
             }
         }
         .frame(width: size, height: size)
@@ -139,7 +146,7 @@ struct OmiUpNextWidget: Widget {
                 .widgetBackground(OmiWidgetPalette.background)
         }
         .configurationDisplayName("Up next")
-        .description("Your next tasks and reminders from Omi.")
+        .description("Your next tasks and reminders from Hollamuse.")
         .supportedFamilies([.systemMedium])
     }
 }
@@ -189,7 +196,7 @@ struct UpNextMediumView: View {
                 Spacer(minLength: 0)
             } else {
                 Spacer(minLength: 0)
-                Text(entry.data == nil ? "Open Omi to continue" : "All caught up")
+                Text(entry.data == nil ? "Open Hollamuse to continue" : "All caught up")
                     .font(.system(size: 15))
                     .foregroundStyle(OmiWidgetPalette.secondary)
                     .frame(maxWidth: .infinity)
@@ -249,7 +256,7 @@ struct OmiLatestWidget: Widget {
                 .widgetBackground(OmiWidgetPalette.background)
         }
         .configurationDisplayName("Latest")
-        .description("Your latest conversation in Omi.")
+        .description("Your latest conversation in Hollamuse.")
         .supportedFamilies([.systemSmall])
     }
 }
@@ -293,7 +300,7 @@ struct LatestSmallView: View {
                     .foregroundStyle(OmiWidgetPalette.secondary)
                     .lineLimit(1)
             } else {
-                Text(entry.known ? "No conversations yet" : "Open Omi to continue")
+                Text(entry.known ? "No conversations yet" : "Open Hollamuse to continue")
                     .font(.system(size: 15))
                     .foregroundStyle(OmiWidgetPalette.secondary)
                 Spacer(minLength: 0)

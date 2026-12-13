@@ -18,14 +18,14 @@ struct BatteryTimelineProvider: TimelineProvider {
         BatteryEntry(
             date: Date(),
             info: DeviceBatteryInfo(
-                deviceName: "Omi",
+                deviceName: "Hollamuse",
                 batteryLevel: 85,
                 deviceType: "omi",
                 isConnected: true,
                 lastUpdated: Date(),
                 isMuted: false
             ),
-            devices: [WidgetDevice(id: "omi", name: "Omi", image: "device-omi", connected: true, battery: 85, charging: false)]
+            devices: [WidgetDevice(id: "omi", name: "Hollamuse", image: "device-omi", connected: true, battery: 85, charging: false)]
         )
     }
 
@@ -128,8 +128,8 @@ struct SmallBatteryView: View {
     }
 
     private var stateText: Text {
-        guard let device else { return Text("Open Omi to continue") }
-        let name = Text(verbatim: device.name.isEmpty ? "Omi" : device.name)
+        guard let device else { return Text("Open Hollamuse to continue") }
+        let name = Text(verbatim: device.name.isEmpty ? "Hollamuse" : device.name)
         if !device.connected { return name + Text(" · ") + Text("disconnected") }
         return device.charging ? name + Text(" · ") + Text("charging") : name
     }
@@ -215,13 +215,13 @@ struct AccessoryRectangularView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            // Left — Omi logo
-            Image("omi-logo")
+            // Left — Hollamuse mark
+            Image(systemName: "waveform.circle.fill")
                 .resizable()
-                .renderingMode(.template)
                 .scaledToFit()
-                .frame(width: 36, height: 36)
+                .frame(width: 34, height: 34)
                 .foregroundColor(.primary)
+                .accessibilityHidden(true)
 
             Spacer(minLength: 4)
 
