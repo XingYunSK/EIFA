@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:omi/pages/conversations/conversations_page.dart';
@@ -14,6 +15,8 @@ class HomeContentPage extends StatefulWidget {
     this.loadRecaps,
     this.todayHealth,
     this.onOpenSettings,
+    this.onOpenNebula,
+    this.nebulaNodeCount,
   });
 
   /// See [ConversationsPage.requestInitialLoad].
@@ -23,6 +26,8 @@ class HomeContentPage extends StatefulWidget {
   final RecentRecapsLoader? loadRecaps;
   final Es100HealthController? todayHealth;
   final VoidCallback? onOpenSettings;
+  final ValueChanged<bool>? onOpenNebula;
+  final ValueListenable<int?>? nebulaNodeCount;
 
   @override
   State<HomeContentPage> createState() => HomeContentPageState();
@@ -44,6 +49,8 @@ class HomeContentPageState extends State<HomeContentPage> {
       loadRecaps: widget.loadRecaps,
       todayHealth: widget.todayHealth,
       onOpenSettings: widget.onOpenSettings,
+      onOpenNebula: widget.onOpenNebula,
+      nebulaNodeCount: widget.nebulaNodeCount,
     );
   }
 }

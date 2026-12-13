@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:collection/collection.dart';
@@ -6,6 +7,7 @@ import 'package:omi/pages/chat/chat_route.dart';
 import 'package:omi/pages/chat/widgets/chat_apps_drawer.dart';
 import 'package:omi/providers/app_provider.dart';
 import 'package:omi/providers/message_provider.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 
@@ -17,8 +19,17 @@ class ChatHeader extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
     final appId = context.watch<AppProvider>().selectedChatAppId;
     final app = provider.chatApps.firstWhereOrNull((app) => app.id == appId);
+    final dragPill = Container(
+      width: 36,
+      height: 4,
+      decoration: BoxDecoration(
+        color: ios ? HmColors.divider : OmiColors.border,
+        borderRadius: OmiRadius.pillAll,
+      ),
+    );
     return AppBar(
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -27,20 +38,56 @@ class ChatHeader extends StatelessWidget implements PreferredSizeWidget {
       automaticallyImplyLeading: false,
       leading: const Center(child: OmiCloseButton.circled(key: Key('chat_close'))),
       centerTitle: true,
-      title: _ChatDismissRegion(
+      title: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.5,
+        child: _ChatDismissRegion(
           child: app == null
               ? Semantics(
                   label: context.l10n.askOmi,
                   header: true,
-                  child: Container(
-                      width: 36,
-                      height: 4,
-                      decoration: BoxDecoration(color: OmiColors.border, borderRadius: OmiRadius.pillAll)))
-              : Row(mainAxisSize: MainAxisSize.min, children: [
-                  ChatAppAvatar(app: app),
-                  const SizedBox(width: OmiSpacing.xs),
-                  Flexible(child: Text(app.getName(), overflow: TextOverflow.ellipsis, style: OmiType.callout)),
-                ])),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      dragPill,
+                      if (ios) ...[
+                        const SizedBox(height: OmiSpacing.xxs),
+                        const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            HmBreathingOrb(size: 24),
+                            SizedBox(width: OmiSpacing.xs),
+                            Flexible(child: ChatHeadingText()),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (ios) ...[
+                      dragPill,
+                      const SizedBox(height: OmiSpacing.xxs),
+                    ],
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ChatAppAvatar(app: app),
+                        const SizedBox(width: OmiSpacing.xs),
+                        Flexible(
+                          child: Text(
+                            app.getName(),
+                            overflow: TextOverflow.ellipsis,
+                            style: ios ? HmType.section : OmiType.callout,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+        ),
+      ),
       // Balance the close control so the dismissal handle stays centered without a history button.
       actions: const [SizedBox(width: kToolbarHeight)],
       bottom: provider.isLoadingMessages
@@ -55,6 +102,36 @@ class ChatHeader extends StatelessWidget implements PreferredSizeWidget {
                   ])),
             )
           : null,
+    );
+  }
+}
+
+/// A short subtitle labels the assistant. Data sources belong to the actual answer.
+class ChatHeadingText extends StatelessWidget {
+  const ChatHeadingText({super.key, this.title});
+
+  final String? title;
+
+  @override
+  Widget build(BuildContext context) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title ?? (zh ? '问记忆' : context.l10n.askOmi),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: HmType.cardTitle,
+        ),
+        Text(
+          zh ? '个人记忆助手' : 'Personal memory assistant',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: HmType.caption,
+        ),
+      ],
     );
   }
 }

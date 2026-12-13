@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 
 /// Compact "Latest" chip. Sized to its child so a Stack can place it over the
@@ -12,6 +14,7 @@ class ChatJumpToLatestButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Semantics(
@@ -28,21 +31,34 @@ class ChatJumpToLatestButton extends StatelessWidget {
                 // 11 + 22pt glyph + 11 keeps the chip at the 44pt minimum target.
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                 decoration: BoxDecoration(
-                  color: OmiColors.surface2.withValues(alpha: 0.95),
+                  color: ios ? HmColors.tabBarGlass : OmiColors.surface2.withValues(alpha: 0.95),
                   borderRadius: OmiRadius.pillAll,
-                  border: Border.all(color: OmiColors.textPrimary.withValues(alpha: 0.18), width: 1),
-                  boxShadow: [
-                    BoxShadow(color: Colors.black.withValues(alpha: 0.28), blurRadius: 12, offset: const Offset(0, 4)),
-                  ],
+                  border: Border.all(
+                    color: ios ? HmColors.tabBarBorder : OmiColors.textPrimary.withValues(alpha: 0.18),
+                    width: 1,
+                  ),
+                  boxShadow: ios
+                      ? HmColors.cardShadowForTheme
+                      : [
+                          BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.28), blurRadius: 12, offset: const Offset(0, 4)),
+                        ],
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.keyboard_arrow_down_rounded, color: OmiColors.textPrimary, size: 22),
+                    Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: ios ? HmColors.text : OmiColors.textPrimary,
+                      size: 22,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       label,
-                      style: OmiType.subhead.copyWith(fontWeight: FontWeight.w600),
+                      style: OmiType.subhead.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: ios ? HmColors.text : null,
+                      ),
                     ),
                   ],
                 ),

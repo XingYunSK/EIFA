@@ -12,6 +12,7 @@ import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/pages/capture/connect.dart';
 import 'package:omi/pages/episodes/live_episode_page.dart';
+import 'package:omi/pages/es100/device_page.dart';
 import 'package:omi/pages/home/device.dart';
 import 'package:omi/pages/phone_calls/phone_calls_page.dart';
 import 'package:omi/providers/capture_provider.dart';
@@ -19,6 +20,7 @@ import 'package:omi/providers/conversation_provider.dart';
 import 'package:omi/providers/sync_provider.dart';
 import 'package:omi/services/pending_work/pending_work_store.dart';
 import 'package:omi/services/es100/bridge.dart';
+import 'package:omi/services/es100/recording_sync.dart';
 import 'package:omi/providers/device_provider.dart';
 import 'package:omi/providers/home_provider.dart';
 import 'package:omi/utils/device.dart';
@@ -28,6 +30,7 @@ import 'package:omi/utils/other/temp.dart';
 import 'package:omi/pages/phone_calls/active_call_page.dart';
 import 'package:omi/providers/phone_call_provider.dart';
 import 'package:omi/backend/schema/phone_call.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/widgets/capture_sources.dart';
 import 'package:omi/widgets/header_circle_button.dart';
@@ -43,7 +46,9 @@ const int kLowBatteryPercent = 20;
 const _stopGlyphRadius = BorderRadius.all(Radius.circular(4)); // omi-ux-allow: radius-literal -- a glyph
 
 class BatteryInfoWidget extends StatefulWidget {
-  const BatteryInfoWidget({super.key});
+  const BatteryInfoWidget({super.key, this.onTap});
+
+  final VoidCallback? onTap;
 
   @override
   State<BatteryInfoWidget> createState() => _BatteryInfoWidgetState();
@@ -117,8 +122,7 @@ class _BatteryInfoWidgetState extends State<BatteryInfoWidget> {
                     const SizedBox(width: 4.0),
                     Text(
                       '$batteryLevel%',
-                      style: OmiType.caption.copyWith(
-                        fontSize: 12,
+                      style: HmType.caption.copyWith(
                         fontWeight: FontWeight.bold,
                         color: low ? OmiColors.danger : OmiColors.textPrimary,
                       ),
@@ -175,7 +179,7 @@ class _BatteryInfoWidgetState extends State<BatteryInfoWidget> {
                     child: Text(status,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: OmiType.caption.copyWith(fontSize: 12, color: OmiColors.textSecondary)),
+                        style: HmType.caption.copyWith(color: OmiColors.textSecondary)),
                   ),
                 ],
               );
@@ -194,14 +198,16 @@ class _BatteryInfoWidgetState extends State<BatteryInfoWidget> {
                 },
                 children: [
                   // The asset is white; tint it so it shows on the light pill too.
-                  Image.asset(Assets.images.logoTransparent.path, width: 16, height: 16, color: OmiColors.textPrimary),
+                  Image.asset(Assets.images.hollamuseLogo.path, width: 16, height: 16, color: OmiColors.textPrimary),
                   // Home has room for the word; the other tabs keep the logo alone (it still has a
                   // spoken label).
                   if (isMemoriesPage) ...[
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(label,
-                          maxLines: 1, overflow: TextOverflow.ellipsis, style: OmiType.caption.copyWith(fontSize: 12)),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: HmType.caption.copyWith(color: OmiColors.textTertiary)),
                     ),
                   ],
                 ],
@@ -212,7 +218,7 @@ class _BatteryInfoWidgetState extends State<BatteryInfoWidget> {
                 child: connectPill,
                 builder: (context, es100Id, child) {
                   if (es100Id == null) return child!;
-                  return _Es100Pill(deviceId: es100Id, showLabel: isMemoriesPage);
+                  return _Es100Pill(deviceId: es100Id, onTap: widget.onTap);
                 },
               );
             }
@@ -224,50 +230,138 @@ class _BatteryInfoWidgetState extends State<BatteryInfoWidget> {
 }
 
 class _Es100Pill extends StatelessWidget {
-  const _Es100Pill({required this.deviceId, required this.showLabel});
+  const _Es100Pill({required this.deviceId, this.onTap});
 
   final String deviceId;
-  final bool showLabel;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([es100LinkState, es100BatteryReading]),
+      listenable: Listenable.merge([es100LinkState, es100BatteryReading, es100Downloads, es100LastError]),
       builder: (context, _) {
         final state = es100LinkState.value;
+        final error = es100LastError.value;
         final percent = es100BatteryPercentFor(deviceId);
+        final lowBattery = percent != null && percent < kLowBatteryPercent;
+        final downloads = es100Downloads.value;
+        final syncing = state == Es100LinkState.connected &&
+            downloads != null &&
+            downloads.device == deviceId &&
+            downloads.owner == SharedPreferencesUtil().uid &&
+            downloads.files.values.any((file) => file.state == Es100DownloadState.downloading);
         final label = switch (state) {
           Es100LinkState.connected => context.l10n.connected,
           Es100LinkState.connecting => context.l10n.deviceConnecting,
           Es100LinkState.disconnected => context.l10n.disconnected,
           Es100LinkState.unknown => context.l10n.unknown,
         };
-        return _DevicePill(
-          semanticsLabel: [
-            'ES100',
-            label,
-            if (percent != null) context.l10n.batteryLevelSemantics(percent),
-          ].join(', '),
-          onTap: () {
-            OmiHaptics.selection();
-            routeToPage(context, const ConnectedDevice());
-          },
-          children: [
-            if (state == Es100LinkState.connected)
-              const _SyncRing(child: Icon(Icons.watch_outlined, size: 16))
-            else
-              Icon(state == Es100LinkState.connecting ? Icons.bluetooth_searching : Icons.bluetooth_disabled,
-                  size: 16, color: OmiColors.textSecondary),
-            if (percent != null) ...[
-              const SizedBox(width: OmiSpacing.xs),
-              BatteryGlyph(level: percent, critical: percent <= kLowBatteryPercent),
-              const SizedBox(width: OmiSpacing.xxs),
-              Text('$percent%', style: OmiType.caption),
-            ] else if (showLabel) ...[
-              const SizedBox(width: 6),
-              Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: OmiType.caption)),
-            ],
-          ],
+        final semantics = [
+          'ES100',
+          syncing ? context.l10n.syncingRecordings : label,
+          if (percent != null) context.l10n.batteryLevelSemantics(percent),
+        ].join(', ');
+        void handleTap() {
+          OmiHaptics.selection();
+          if (onTap != null) {
+            onTap!();
+          } else {
+            routeToPage(context, Es100DevicePage(deviceId: deviceId));
+          }
+        }
+
+        final dark = HmColors.isDark;
+        final connected = state == Es100LinkState.connected;
+        final hasError = !connected && error != null && error.isNotEmpty;
+        final isZh = Localizations.localeOf(context).languageCode == 'zh';
+        return Semantics(
+          button: true,
+          label: hasError ? 'ES100, $error' : semantics,
+          onTap: handleTap,
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: handleTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: kMinTapTarget),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 34),
+                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: dark ? HmColors.card : HmColors.glassStrong,
+                    borderRadius: OmiRadius.pillAll,
+                    border: Border.all(
+                      color: hasError
+                          ? HmColors.danger.withValues(alpha: 0.55)
+                          : (dark ? HmColors.cardBorder : HmColors.glassBorder),
+                      width: 1,
+                    ),
+                    boxShadow: HmColors.cardShadowForTheme,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (connected) ...[
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: syncing ? HmColors.accent : HmColors.steps,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: (syncing ? HmColors.accent : HmColors.steps).withValues(alpha: 0.55),
+                                blurRadius: 5,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        _SyncRing(
+                          extraActive: syncing,
+                          child: Icon(Icons.watch_outlined, size: 15, color: HmColors.text),
+                        ),
+                      ] else if (hasError) ...[
+                        const Icon(Icons.error_outline, size: 14, color: HmColors.danger),
+                        const SizedBox(width: 5),
+                        Text(
+                          isZh ? '手环异常' : 'Band issue',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: HmColors.danger,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ] else ...[
+                        Icon(
+                          state == Es100LinkState.connecting ? Icons.bluetooth_searching : Icons.bluetooth_disabled,
+                          size: 14,
+                          color: HmColors.textSecondary,
+                        ),
+                        const SizedBox(width: 5),
+                        Icon(Icons.watch_outlined, size: 15, color: HmColors.textSecondary),
+                      ],
+                      if (lowBattery) ...[
+                        const SizedBox(width: 4),
+                        Text(
+                          '$percent%',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: HmColors.danger,
+                            fontWeight: FontWeight.w600,
+                            fontFeatures: HmType.recordingDigits,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         );
       },
     );
@@ -277,9 +371,10 @@ class _Es100Pill extends StatelessWidget {
 /// The quiet sync indicator: a thin ring circles the device glyph while offline sync or
 /// processing runs. No words on the pill; the device page says what is happening.
 class _SyncRing extends StatelessWidget {
-  const _SyncRing({required this.child});
+  const _SyncRing({required this.child, this.extraActive = false});
 
   final Widget child;
+  final bool extraActive;
 
   @override
   Widget build(BuildContext context) {
@@ -290,7 +385,7 @@ class _SyncRing extends StatelessWidget {
       listenable: PendingWorkStore.instance,
       builder: (context, _) => OmiActivityRing(
         key: const Key('device_pill_sync_ring'),
-        active: syncing || processing || PendingWorkStore.instance.pending.isNotEmpty,
+        active: extraActive || syncing || processing || PendingWorkStore.instance.pending.isNotEmpty,
         diameter: 22,
         child: child,
       ),
@@ -511,39 +606,56 @@ class _HomeRecordButtonState extends State<HomeRecordButton> {
             behavior: HitTestBehavior.opaque,
             onTap: () => _startRecording(context),
             onLongPress: canShowOptions ? () => _showRecordOptions(context) : null,
-            child: Container(
-              width: 62,
-              height: 62,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: OmiColors.surface1,
-                shape: BoxShape.circle,
-                border: Border.all(color: OmiColors.border, width: 1),
-              ),
-              child: switch ((managesLiveRecording, isRecording, isInitialising)) {
-                (true, _, _) => Icon(Icons.graphic_eq_rounded, color: OmiColors.textPrimary),
-                (_, true, _) => Container(
-                    width: 18,
-                    height: 18,
-                    decoration: BoxDecoration(
-                      color: OmiColors.textPrimary,
-                      borderRadius: _stopGlyphRadius,
+            child: Platform.isIOS && !managesLiveRecording && !isRecording && !isInitialising
+                ? const SizedBox(
+                    width: 56,
+                    height: 56,
+                    child: Center(
+                      child: HmRecordFabSurface(
+                        icon: Icon(Icons.mic_rounded, size: 22, color: Colors.white),
+                      ),
                     ),
+                  )
+                : Container(
+                    width: Platform.isIOS ? 56 : 62,
+                    height: Platform.isIOS ? 56 : 62,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Platform.isIOS ? HmColors.text : OmiColors.surface1,
+                      shape: BoxShape.circle,
+                      border: Platform.isIOS ? null : Border.all(color: OmiColors.border, width: 1),
+                      boxShadow: Platform.isIOS ? HmColors.ctaShadow : null,
+                    ),
+                    child: switch ((managesLiveRecording, isRecording, isInitialising)) {
+                      (true, _, _) => Icon(
+                          Icons.graphic_eq_rounded,
+                          color: Platform.isIOS ? HmColors.card : OmiColors.textPrimary,
+                        ),
+                      (_, true, _) => Container(
+                          width: 16,
+                          height: 16,
+                          decoration: BoxDecoration(
+                            color: Platform.isIOS ? HmColors.card : OmiColors.textPrimary,
+                            borderRadius: _stopGlyphRadius,
+                          ),
+                        ),
+                      (_, _, true) => OmiSpinner(
+                          size: OmiSpinnerSize.small,
+                          color: Platform.isIOS ? HmColors.card : null,
+                        ),
+                      _ => Container(
+                          width: 20,
+                          height: 20,
+                          decoration: BoxDecoration(color: OmiColors.textPrimary, shape: BoxShape.circle),
+                        ),
+                    },
                   ),
-                (_, _, true) => const OmiSpinner(size: OmiSpinnerSize.small),
-                _ => Container(
-                    width: 20,
-                    height: 20,
-                    decoration: BoxDecoration(color: OmiColors.textPrimary, shape: BoxShape.circle),
-                  ),
-              },
-            ),
           ),
         );
         // The badge is its own control (and its own accessibility node) beside the circle's.
         return SizedBox(
-          width: 62,
-          height: 62,
+          width: Platform.isIOS ? 56 : 62,
+          height: Platform.isIOS ? 56 : 62,
           child: Stack(clipBehavior: Clip.none, children: [
             circle,
             if (canShowOptions)

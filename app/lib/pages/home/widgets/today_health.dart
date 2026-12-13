@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 
 import 'package:omi/backend/schema/conversation.dart';
@@ -6,7 +7,6 @@ import 'package:omi/pages/es100/health_cards.dart';
 import 'package:omi/pages/es100/health_charts.dart';
 import 'package:omi/pages/es100/health_page.dart';
 import 'package:omi/services/es100/health.dart';
-import 'package:omi/services/es100/recording_sync.dart';
 import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/conversations/conversation_title.dart';
@@ -26,6 +26,8 @@ typedef TodayHealthEvent = ({
 });
 
 typedef _RecordingMarker = ({ServerConversation recording, int timestamp, Es100HealthSample? heart});
+
+const double _kClusterBadgeFontSize = 9.0;
 
 List<TodayHealthEvent> todayHealthEvents(Es100HealthController health, DateTime day) {
   final record = health.recordFor(day);
@@ -101,6 +103,9 @@ class TodayTimelineRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      return Padding(padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md), child: child);
+    }
     const railWidth = 48.0;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
@@ -138,22 +143,37 @@ class TodayTimelineRow extends StatelessWidget {
   }
 }
 
-class TodayHealthOverview extends StatelessWidget {
+class TodayHealthOverview extends StatefulWidget {
   const TodayHealthOverview({
     super.key,
     required this.health,
     required this.day,
     this.conversations = const [],
     this.onOpenSettings,
+    this.focusedRecordingId,
+    this.onFocusRecording,
   });
 
   final Es100HealthController health;
   final DateTime day;
   final List<ServerConversation> conversations;
   final VoidCallback? onOpenSettings;
+  final String? focusedRecordingId;
+  final ValueChanged<String?>? onFocusRecording;
+
+  @override
+  State<TodayHealthOverview> createState() => _TodayHealthOverviewState();
+}
+
+class _TodayHealthOverviewState extends State<TodayHealthOverview> {
+  bool _chartExpanded = false;
 
   @override
   Widget build(BuildContext context) {
+    final health = widget.health;
+    final day = widget.day;
+    final focusedRecordingId = widget.focusedRecordingId;
+    final onFocusRecording = widget.onFocusRecording;
     final l10n = context.l10n;
     final chinese = Localizations.localeOf(context).languageCode == 'zh';
     final record = health.recordFor(day);
@@ -163,7 +183,7 @@ class TodayHealthOverview extends StatelessWidget {
     final sleep = int.tryParse(data?.readings[Es100HealthMetric.sleep]?.value ?? '');
     final window = hmDayWindow(day);
     final dates = OmiDateFormat.of(context);
-    final recordings = conversations
+    final recordings = widget.conversations
         .where((item) =>
             DateUtils.isSameDay(item.occurredAt.toLocal(), day) && !item.isHiddenFromDefaultList && !item.isLocked)
         .toList()
@@ -185,11 +205,27 @@ class TodayHealthOverview extends StatelessWidget {
       for (final recording in recordings) _recordingMarker(recording, heart),
     ]..sort((left, right) => left.timestamp.compareTo(right.timestamp));
     final peak = heart.isEmpty ? null : heart.reduce((left, right) => left.value >= right.value ? left : right);
+    final focusedMarker =
+        focusedRecordingId == null ? null : markers.where((m) => m.recording.id == focusedRecordingId).firstOrNull;
+    String topic(ServerConversation conversation) {
+      final title = presentableConversationTitle(conversation);
+      return title.isNotEmpty ? title : transcriptFallbackTitle(conversation) ?? l10n.recordings;
+    }
+
+    final heartReading = heart.isEmpty ? null : heart.last.value;
+    final recordingSeconds = recordings.fold<int>(
+      0,
+      (total, recording) {
+        final seconds = recording.getDurationInSeconds();
+        return total + (seconds > 0 ? seconds : 0);
+      },
+    );
     final chart = HmTrendPainter(
       samples: heart,
       color: HmColors.primaryFill,
       start: window.start,
       end: chartEnd,
+      showMidline: true,
       lineGradient: const LinearGradient(
         colors: [
           HmColors.mint,
@@ -214,7 +250,7 @@ class TodayHealthOverview extends StatelessWidget {
                   children: [
                     for (final item in items)
                       ListTile(
-                        title: Text(presentableConversationTitle(item.recording)),
+                        title: Text(topic(item.recording)),
                         subtitle: Text(tick(item.timestamp)),
                         onTap: () => Navigator.of(sheetContext).pop(item),
                       ),
@@ -222,67 +258,171 @@ class TodayHealthOverview extends StatelessWidget {
                 ),
               ),
             );
-      if (context.mounted && selected != null) {
-        await routeToPage(
-          context,
-          ConversationDetailPage(
-            conversation: selected.recording,
-            health: health,
-            playRecordingStartMarker: true,
-            recordingMarkerAt:
-                selected.heart == null ? null : DateTime.fromMillisecondsSinceEpoch(selected.timestamp * 1000),
-          ),
-        );
+      if (!context.mounted || selected == null) return;
+      if (onFocusRecording != null && selected.recording.id != focusedRecordingId) {
+        OmiHaptics.selection();
+        onFocusRecording(selected.recording.id);
+        return;
       }
+      await routeToPage(
+        context,
+        ConversationDetailPage(
+          conversation: selected.recording,
+          health: health,
+          playRecordingStartMarker: true,
+          recordingMarkerAt:
+              selected.heart == null ? null : DateTime.fromMillisecondsSinceEpoch(selected.timestamp * 1000),
+        ),
+      );
     }
 
+    final steps = int.tryParse(data?.readings[Es100HealthMetric.steps]?.value ?? '');
+    final today = DateUtils.isSameDay(day, DateTime.now());
+    final title = today ? (chinese ? '今日健康' : 'Today’s health') : l10n.categoryHealth;
+    final primaryMetric = heartReading != null
+        ? (label: '$title · ${chinese ? '心率' : 'Heart rate'}', value: '$heartReading', unit: 'BPM')
+        : (stress != null && stress.isNotEmpty)
+            ? (label: '$title · ${l10n.es100Stress}', value: stress, unit: '')
+            : sleep != null
+                ? (label: '$title · ${l10n.es100Sleep}', value: OmiDuration.compact(sleep * 60, l10n), unit: '')
+                : null;
+    final subMetrics = <({String label, String value, String unit})>[
+      if (heartReading != null && stress != null && stress.isNotEmpty)
+        (label: l10n.es100Stress, value: stress, unit: ''),
+      if (steps != null)
+        (label: chinese ? '步数' : 'Steps', value: MaterialLocalizations.of(context).formatDecimal(steps), unit: ''),
+      (
+        label: chinese ? '今日录音' : 'Recorded',
+        value: recordingSeconds > 0 ? '${(recordingSeconds / 60).ceil()}' : '0',
+        unit: 'min',
+      ),
+      if (sleep != null && heartReading != null)
+        (label: l10n.es100Sleep, value: OmiDuration.compact(sleep * 60, l10n), unit: ''),
+    ].take(3).toList();
+    final canExpand = heart.isNotEmpty || recordings.isNotEmpty;
+    final showTrend = _chartExpanded && canExpand;
+    void openAllHealth() {
+      health.selectDay(day);
+      routeToPage(
+        context,
+        Es100HealthPage(
+          active: true,
+          controller: health,
+          onOpenSettings: widget.onOpenSettings,
+        ),
+      );
+    }
+
+    void openMetric(HmHealthPage page) {
+      health.selectDay(day);
+      routeToPage(context, Es100HealthDetailPage(controller: health, page: page));
+    }
+
+    String stamp(DateTime time) => DateUtils.isSameDay(time, DateTime.now())
+        ? dates.time(time)
+        : '${dates.monthDay(time)} ${dates.time(time)}';
+    final footer = readAt != null && (data?.readings.isNotEmpty ?? false)
+        ? (chinese ? '${stamp(readAt.toLocal())} 更新' : 'Updated ${stamp(readAt.toLocal())}')
+        : '';
+
     return HmCard(
+      color: HmColors.isDark ? null : HmColors.glass,
+      corners: HmCard.radiusHero,
+      padding: EdgeInsets.fromLTRB(16, 16, 16, showTrend ? 16 : 10),
+      margin: const EdgeInsets.only(bottom: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: OmiSpacing.xs,
-            children: [
-              Wrap(
-                spacing: OmiSpacing.sm,
-                runSpacing: OmiSpacing.xs,
-                children: [
-                  if (stress == null && sleep == null) Text(l10n.categoryHealth, style: HmType.cardTitle),
-                  if (stress != null) _TodayHealthReading(label: l10n.es100Stress, value: stress),
-                  if (sleep != null)
-                    _TodayHealthReading(
-                      label: l10n.es100Sleep,
-                      value: OmiDuration.compact(sleep * 60, l10n),
-                      color: HmColors.recordingLink,
+          InkWell(
+            key: const ValueKey('today_health_hero_explain'),
+            borderRadius: HmCard.radiusMd,
+            onTap: data == null
+                ? null
+                : () => showHmReadinessSheet(
+                      context,
+                      snapshot: data,
+                      latestHeart: heartReading,
+                      showHeartExplain: true,
+                      onOpen: openMetric,
+                      onOpenAllHealth: openAllHealth,
                     ),
-                ],
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: primaryMetric == null
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(title,
+                                style: TextStyle(
+                                    fontSize: 11.5, fontWeight: FontWeight.w500, color: HmColors.textSecondary)),
+                            const SizedBox(height: 6),
+                            const Text('—',
+                                style: TextStyle(
+                                    fontSize: 36, fontWeight: FontWeight.w300, height: 1.0, color: HmColors.textTertiary)),
+                          ],
+                        )
+                      : _TodayHealthReading(
+                          label: primaryMetric.label,
+                          value: primaryMetric.value,
+                          unit: primaryMetric.unit,
+                          primary: true,
+                        ),
+                ),
+                const SizedBox(width: 12),
+                const ExcludeSemantics(child: HmAuraOrb(size: 62)),
+              ],
+            ),
+          ),
+          if (subMetrics.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Divider(height: 1, thickness: 0.5, color: HmColors.glassHairline),
+            const SizedBox(height: 11),
+            Row(
+              children: [
+                for (final metric in subMetrics)
+                  Expanded(
+                    child: _TodayHealthReading(
+                      label: metric.label,
+                      value: metric.value,
+                      unit: metric.unit,
+                      primary: false,
+                    ),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  footer,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 10.5, color: HmColors.textTertiary, fontFeatures: HmType.recordingDigits),
+                ),
               ),
-              TextButton(
-                onPressed: () {
-                  health.selectDay(day);
-                  routeToPage(
-                    context,
-                    Es100HealthPage(active: true, controller: health, onOpenSettings: onOpenSettings),
-                  );
-                },
-                style: TextButton.styleFrom(
-                  foregroundColor: HmColors.recordingLink,
-                  padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.xs),
-                  minimumSize: const Size(44, 44),
+              if (canExpand)
+                OmiIconButton(
+                  key: const ValueKey('today_health_trend'),
+                  icon: Icon(showTrend ? Icons.expand_less_rounded : Icons.show_chart_rounded, size: 17),
+                  color: showTrend ? HmColors.accent : HmColors.textSecondary,
+                  label: showTrend ? (chinese ? '收起趋势' : 'Hide chart') : (chinese ? '查看趋势' : 'Show chart'),
+                  onPressed: () => setState(() => _chartExpanded = !_chartExpanded),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(chinese ? '健康详情' : 'Health details'),
-                    const Icon(Icons.chevron_right_rounded, size: 18),
-                  ],
-                ),
+              OmiIconButton(
+                key: const ValueKey('today_health_details'),
+                icon: const Icon(Icons.chevron_right_rounded, size: 18),
+                color: HmColors.textSecondary,
+                label: chinese ? '健康详情' : 'Health details',
+                onPressed: openAllHealth,
               ),
             ],
           ),
-          if (heart.isNotEmpty || recordings.isNotEmpty) ...[
+          if (showTrend) ...[
             if (heart.isEmpty) Text(chinese ? '暂无心率采样' : 'No heart rate samples', style: HmType.caption),
             const SizedBox(height: OmiSpacing.sm),
             HmChart(
@@ -309,57 +449,107 @@ class TodayHealthOverview extends StatelessWidget {
                     groups.last.add(item);
                   }
                 }
+                // Include the last marker in each cluster's hit area without covering the next one.
+                double groupRight(int index) {
+                  final right = markerLeft(groups[index].last) + target;
+                  return index + 1 == groups.length ? right : right.clamp(0.0, markerLeft(groups[index + 1].first));
+                }
+
+                final anchor = focusedMarker == null ? null : point(focusedMarker);
+                final labelWidth = (size.width * .58).clamp(0.0, 190.0);
                 return Stack(
                   children: [
                     for (final group in groups)
-                      for (final item in [group.first])
+                      for (final member in group.skip(1))
                         Positioned(
-                          left: group.length == 1
-                              ? (point(item).dx - 7).clamp(0.0, size.width - 14)
-                              : (point(item).dx - 11).clamp(0.0, size.width - 22),
-                          top: group.length == 1
-                              ? (point(item).dy - 7).clamp(0.0, size.height - 14)
-                              : (point(item).dy - 9).clamp(0.0, size.height - 18),
+                          left: (point(member).dx - 4).clamp(0.0, size.width - 8),
+                          top: (point(member).dy - 4).clamp(0.0, size.height - 8),
                           child: IgnorePointer(
-                            child: Container(
-                              width: group.length == 1 ? 14 : 22,
-                              height: group.length == 1 ? 14 : 18,
-                              alignment: Alignment.center,
+                            child: DecoratedBox(
                               decoration: BoxDecoration(
-                                borderRadius: OmiRadius.pillAll,
-                                color: group.length > 1
-                                    ? HmColors.primarySoft
-                                    : item.heart == null
-                                        ? HmColors.card
-                                        : (item.heart?.timestamp == peak?.timestamp
-                                            ? HmColors.recordingHeartTrace
-                                            : HmColors.mint),
-                                border: Border.all(
-                                  color:
-                                      group.length > 1 || item.heart == null ? HmColors.recordingLink : HmColors.card,
-                                  width: group.length > 1 ? 1 : 2,
-                                ),
+                                shape: BoxShape.circle,
+                                color: member.heart == null ? HmColors.card : HmColors.mint,
+                                border:
+                                    Border.all(color: member.heart == null ? HmColors.recordingLink : HmColors.card),
                               ),
-                              child: group.length == 1
-                                  ? null
-                                  : Text(
-                                      group.length > 9 ? '9+' : '${group.length}',
-                                      style: HmType.caption.copyWith(
-                                          fontSize: 9, color: HmColors.recordingLink, fontWeight: FontWeight.w700),
-                                    ),
+                              child: const SizedBox.square(dimension: 8),
                             ),
                           ),
                         ),
                     for (final group in groups)
+                      for (final item in [group.first])
+                        Builder(builder: (context) {
+                          final isFocused = group.length == 1 && item.recording.id == focusedRecordingId;
+                          final isPeak = item.heart != null &&
+                              (item.heart!.value >= 100 || item.heart!.timestamp == peak?.timestamp);
+                          final w = group.length > 1 ? 22.0 : (isFocused || isPeak ? 18.0 : 14.0);
+                          final h = group.length > 1 ? 18.0 : w;
+                          return Positioned(
+                            left: (point(item).dx - w / 2).clamp(0.0, size.width - w),
+                            top: (point(item).dy - h / 2).clamp(0.0, size.height - h),
+                            child: IgnorePointer(
+                              child: Container(
+                                width: w,
+                                height: h,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  borderRadius: OmiRadius.pillAll,
+                                  color: group.length > 1
+                                      ? HmColors.primarySoft
+                                      : isFocused
+                                          ? (isPeak ? HmColors.recordingHeartTrace : HmColors.primaryFill)
+                                          : item.heart == null
+                                              ? HmColors.card
+                                              : (isPeak ? HmColors.recordingHeartTrace : HmColors.mint),
+                                  border: Border.all(
+                                    color:
+                                        group.length > 1 || item.heart == null ? HmColors.recordingLink : HmColors.card,
+                                    width: group.length > 1 ? 1 : 2,
+                                  ),
+                                ),
+                                child: group.length == 1
+                                    ? null
+                                    : Text(
+                                        group.length > 9 ? '9+' : '${group.length}',
+                                        style: HmType.caption.copyWith(
+                                            fontSize: _kClusterBadgeFontSize,
+                                            color: HmColors.recordingLink,
+                                            fontWeight: FontWeight.w700),
+                                      ),
+                              ),
+                            ),
+                          );
+                        }),
+                    if (anchor != null && focusedMarker != null)
+                      Positioned(
+                        left: (anchor.dx - labelWidth / 2).clamp(0.0, size.width - labelWidth),
+                        width: labelWidth,
+                        top: anchor.dy > size.height / 2 ? 0 : null,
+                        bottom: anchor.dy <= size.height / 2 ? 0 : null,
+                        child: IgnorePointer(
+                          child: Container(
+                            alignment: Alignment.center,
+                            padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.xs, vertical: OmiSpacing.xxs),
+                            decoration: BoxDecoration(color: HmColors.primarySoft, borderRadius: OmiRadius.smAll),
+                            child: Text(
+                              '${tick(focusedMarker.timestamp)} · ${topic(focusedMarker.recording)}',
+                              style: HmType.caption.copyWith(color: HmColors.recordingLink),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ),
+                    for (final (index, group) in groups.indexed)
                       Positioned(
                         left: markerLeft(group.first),
                         top: 0,
                         bottom: 0,
-                        width: target,
+                        width: groupRight(index) - markerLeft(group.first),
                         child: Semantics(
                           button: true,
                           label: group.length == 1
-                              ? '${tick(group.first.timestamp)} · ${presentableConversationTitle(group.first.recording)}'
+                              ? '${tick(group.first.timestamp)} · ${topic(group.first.recording)}'
                               : (chinese ? '${group.length} 条录音' : '${group.length} recordings'),
                           child: InkWell(
                             onTap: () => openRecordings(group),
@@ -371,71 +561,152 @@ class TodayHealthOverview extends StatelessWidget {
                 );
               }),
             ),
+            const SizedBox(height: 4),
           ],
-          if (recordings.isNotEmpty)
+          if (_chartExpanded && recordings.isNotEmpty)
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.only(top: OmiSpacing.sm),
               child: Row(
                 children: [
                   for (final item in markers)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: OmiSpacing.xs),
-                      child: ActionChip(
-                        backgroundColor: item.heart == null ? HmColors.track : HmColors.primarySoft,
-                        side: BorderSide.none,
-                        onPressed: () => openRecordings([item]),
-                        label: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 220),
-                          child: Text(
-                            [
-                              tick(item.timestamp),
-                              presentableConversationTitle(item.recording),
-                              if (item.heart case final sample?) '${sample.value} BPM',
-                            ].join(' · '),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: HmType.caption.copyWith(
-                              color: item.heart == null ? HmColors.textSecondary : HmColors.recordingLink,
+                    Builder(builder: (context) {
+                      final isFocused = item.recording.id == focusedRecordingId;
+                      final isPeak = (item.heart?.value ?? 0) >= 100;
+                      final focusedBg = isPeak ? HmColors.recordingHeartTrace : HmColors.primaryFill;
+                      final focusedInk = isPeak ? HmColors.amberInk : HmColors.primaryInk;
+                      return Padding(
+                        padding: const EdgeInsetsDirectional.only(end: OmiSpacing.xs),
+                        child: ActionChip(
+                          padding: EdgeInsets.zero,
+                          labelPadding: const EdgeInsets.symmetric(horizontal: OmiSpacing.xs),
+                          backgroundColor: isFocused ? focusedBg : HmColors.page,
+                          shape: const RoundedRectangleBorder(borderRadius: OmiRadius.smAll),
+                          side: BorderSide.none,
+                          onPressed: () => openRecordings([item]),
+                          label: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: MediaQuery.textScalerOf(context).scale(
+                                (MediaQuery.sizeOf(context).width * .36).clamp(146.0, 220.0),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  tick(item.timestamp),
+                                  style: HmType.caption.copyWith(
+                                    color: isFocused ? focusedInk : HmColors.textSecondary,
+                                    fontFeatures: HmType.recordingDigits,
+                                  ),
+                                ),
+                                const SizedBox(width: OmiSpacing.xxs),
+                                Flexible(
+                                  child: Text(
+                                    topic(item.recording),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: HmType.caption.copyWith(
+                                      color: isFocused ? focusedInk : HmColors.text,
+                                      fontWeight: isFocused ? FontWeight.w600 : FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                                if (item.heart case final sample?) ...[
+                                  const SizedBox(width: OmiSpacing.xxs),
+                                  Text(
+                                    '${sample.value}',
+                                    style: HmType.caption.copyWith(
+                                      color: isFocused
+                                          ? focusedInk
+                                          : (isPeak ? HmColors.recordingPeak : HmColors.methodologyInk),
+                                      fontWeight: FontWeight.w700,
+                                      fontFeatures: HmType.recordingDigits,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
                         ),
-                      ),
-                    ),
+                      );
+                    }),
                 ],
               ),
             ),
-          if (record != null && record.data.readings.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: OmiSpacing.xs),
-              child: Text(
-                chinese
-                    ? '健康数据读取于 ${OmiDateFormat.of(context).dateTime(record.readAt)}'
-                    : 'Health data read on ${OmiDateFormat.of(context).dateTime(record.readAt)}',
-                style: HmType.caption,
-              ),
-            ),
-          if (health.device case final device?)
-            ValueListenableBuilder<Es100RecordingImport?>(
-              valueListenable: es100RecordingImports,
-              builder: (context, _, child) {
-                final importedAt = lastEs100RecordingImport(device);
-                if (importedAt == null) return const SizedBox.shrink();
-                final time = OmiDateFormat.of(context).dateTime(importedAt);
-                return Padding(
-                  padding: const EdgeInsets.only(top: OmiSpacing.xs),
-                  child: Text(
-                    chinese ? '手环录音最近同步到手机 · $time' : 'Last band recording synced to phone · $time',
-                    style: HmType.caption,
+          if (_chartExpanded && focusedMarker != null) ...[
+            const SizedBox(height: OmiSpacing.sm),
+            Divider(height: 1, thickness: .5, color: HmColors.divider),
+            const SizedBox(height: OmiSpacing.xs),
+            Row(
+              children: [
+                Icon(Icons.favorite_rounded, size: 14, color: HmColors.recordingPeak),
+                const SizedBox(width: OmiSpacing.xs),
+                Text(
+                  [
+                    tick(focusedMarker.timestamp),
+                    if (focusedMarker.heart case final sample?) '${sample.value} BPM',
+                  ].join(' · '),
+                  style: HmType.caption.copyWith(
+                    color: HmColors.text,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: HmType.recordingDigits,
                   ),
-                );
-              },
+                ),
+                const SizedBox(width: OmiSpacing.xs),
+                Expanded(
+                  child: Text(
+                    topic(focusedMarker.recording),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: HmType.caption.copyWith(color: HmColors.textSecondary),
+                  ),
+                ),
+                const SizedBox(width: OmiSpacing.xs),
+                TextButton(
+                  style: TextButton.styleFrom(
+                    backgroundColor: HmColors.primarySoft,
+                    foregroundColor: HmColors.recordingLink,
+                    minimumSize: const Size(44, 34),
+                    padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.sm),
+                    shape: const StadiumBorder(),
+                    textStyle: HmType.caption.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  onPressed: () => openRecordings([focusedMarker]),
+                  child: Text(chinese ? '回听原声 ↗' : 'Listen ↗'),
+                ),
+              ],
             ),
-          if (health.loadingFor(day)) const LinearProgressIndicator(),
+          ],
+          if (health.loadingFor(day))
+            const Padding(
+              padding: EdgeInsets.only(top: OmiSpacing.xs),
+              child: Center(child: OmiSpinner(size: OmiSpinnerSize.small)),
+            ),
           if (!health.loadingFor(day) && (health.errorFor(day) != null || (data?.errors.isNotEmpty ?? false)))
-            OmiErrorState(
-              message: chinese ? '手环健康数据同步失败' : 'Could not sync health data from the band',
-              onRetry: health.connected ? () => health.refreshDay(day) : null,
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Row(
+                children: [
+                  const Icon(Icons.sync_problem_rounded, size: 15, color: HmColors.textTertiary),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      chinese ? '手环健康数据同步未完成' : 'Band health sync incomplete',
+                      style: TextStyle(fontSize: 11.5, color: HmColors.textSecondary),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (health.connected)
+                    HmGlassPill(
+                      height: 28,
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      onTap: () => health.refreshDay(day),
+                      child: Text(l10n.tryAgain),
+                    ),
+                ],
+              ),
             )
           else if (data != null &&
               !health.loadingFor(day) &&
@@ -469,19 +740,63 @@ _RecordingMarker _recordingMarker(ServerConversation conversation, List<Es100Hea
 }
 
 class _TodayHealthReading extends StatelessWidget {
-  const _TodayHealthReading({required this.label, required this.value, this.color});
+  const _TodayHealthReading({required this.label, required this.value, required this.unit, required this.primary});
 
   final String label;
   final String value;
-  final Color? color;
+  final String unit;
+  final bool primary;
 
   @override
-  Widget build(BuildContext context) => Text.rich(
-        TextSpan(
-          text: '$label ',
-          children: [TextSpan(text: value, style: HmType.cardTitle.copyWith(color: color))],
-        ),
-        style: HmType.secondary,
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: primary ? 11.5 : 10.5,
+              fontWeight: primary ? FontWeight.w500 : FontWeight.w400,
+              color: primary ? HmColors.textSecondary : HmColors.textTertiary,
+            ),
+          ),
+          SizedBox(height: primary ? 4 : 2),
+          Text.rich(
+            TextSpan(
+              text: value,
+              style: primary
+                  ? TextStyle(
+                      fontSize: 42,
+                      height: 1.0,
+                      letterSpacing: -1.0,
+                      fontWeight: FontWeight.w300,
+                      color: HmColors.text,
+                      fontFeatures: HmType.recordingDigits,
+                    )
+                  : TextStyle(
+                      fontSize: 14.5,
+                      height: 1.2,
+                      fontWeight: FontWeight.w600,
+                      color: HmColors.text,
+                      fontFeatures: HmType.recordingDigits,
+                    ),
+              children: [
+                if (unit.isNotEmpty)
+                  TextSpan(
+                    text: ' $unit',
+                    style: TextStyle(
+                      fontSize: primary ? 11.5 : 10.5,
+                      fontWeight: FontWeight.w400,
+                      color: HmColors.textTertiary,
+                    ),
+                  ),
+              ],
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       );
 }
 
@@ -500,7 +815,15 @@ class TodayHealthEventTile extends StatelessWidget {
     final sleep = event.page == HmHealthPage.sleep;
     final readAt = event.activityReadAt;
     final minutes = event.minutes;
+    // Activity already includes its read or milestone time in the detail line.
+    final time = event.time;
     final facts = [
+      if (defaultTargetPlatform == TargetPlatform.iOS &&
+          time != null &&
+          time != readAt &&
+          time != event.stepGoalAt &&
+          time != event.activeGoalAt)
+        dateFormat.time(time.toLocal()),
       if (event.sleepEfficiency case final efficiency?) chinese ? '睡眠效率 $efficiency%' : '$efficiency% sleep efficiency',
       if (event.steps case final steps?)
         chinese
@@ -514,8 +837,9 @@ class TodayHealthEventTile extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(top: OmiSpacing.sm),
+      padding: const EdgeInsets.only(top: OmiSpacing.xs),
       child: HmCard(
+        corners: HmCard.radiusMd,
         padding: EdgeInsets.zero,
         child: HmRow(
           icon: sleep ? Icons.bedtime_rounded : Icons.directions_run_rounded,

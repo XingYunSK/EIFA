@@ -1,17 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/omi_tokens.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 
 /// The two-bubbles glyph (FontAwesome `comments`, regular weight) that marks Ask Omi everywhere it
 /// appears, so every entry point reads as one family.
 const FaIconData kAskOmiGlyph = FontAwesomeIcons.comments;
-
-/// The Home shell has no tab bar: Home and Tasks are switched at the top of the screen, and the only
-/// thing at the bottom is Home's floating [Ask Omi | record] row. These helpers are the one source
-/// of the space that row and the system inset take, so nothing positions itself with a literal.
 
 /// Height of the fade that dissolves list content just above the chat bar. Paint only.
 const double kHomeBottomFadeHeight = 20;
@@ -25,11 +23,35 @@ const double kHomeChatBarHeight = 62;
 /// Space every Home-shell page leaves below its last row so it can scroll clear of the screen edge.
 const double kHomeScrollEndPadding = 24;
 
+/// Tracks whether the iOS [HmBottomBar] is currently mounted in `Scaffold.bottomNavigationBar`.
+///
+/// With extendBody, Scaffold reports the measured dock height as bottom padding.
+/// On tabs laid out above the dock, the same padding is already zero.
+class HomeBottomInsetScope extends InheritedWidget {
+  const HomeBottomInsetScope({
+    super.key,
+    required this.bottomBarVisible,
+    this.floatingBarVisible = true,
+    required super.child,
+  });
+
+  final bool bottomBarVisible;
+  final bool floatingBarVisible;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<HomeBottomInsetScope>()?.bottomBarVisible ?? false;
+
+  @override
+  bool updateShouldNotify(HomeBottomInsetScope oldWidget) =>
+      bottomBarVisible != oldWidget.bottomBarVisible || floatingBarVisible != oldWidget.floatingBarVisible;
+}
+
 /// The bottom inset the shell reserves for system chrome.
 ///
-/// viewPadding, not padding: the home Scaffold sets resizeToAvoidBottomInset: false, and
-/// padding.bottom collapses to zero while a keyboard is open.
-double homeBottomInset(BuildContext context) => MediaQuery.viewPaddingOf(context).bottom;
+/// Read the dock's layout inset inside the Scaffold. Without a dock, preserve
+/// the system inset even while the keyboard temporarily zeroes padding.
+double homeBottomInset(BuildContext context) =>
+    HomeBottomInsetScope.of(context) ? MediaQuery.paddingOf(context).bottom : MediaQuery.viewPaddingOf(context).bottom;
 
 /// Distance from the bottom of the screen that a Home-shell page without the chat bar (Tasks)
 /// clears: the system inset plus a little air.
@@ -40,12 +62,11 @@ double homeChatBarOffset(BuildContext context) => homeBottomInset(context) + kHo
 
 /// Distance from the bottom of the screen that Home content clears to stay out from under the
 /// floating chat bar, with a little air above it.
-double homeChatBarClearance(BuildContext context) => homeChatBarOffset(context) + kHomeChatBarHeight + 20;
-
-/// Interpolate the light fade through transparent page-coloured pixels. A zero-alpha black stop
-/// darkens intermediate gradient colours and shows up as a grey band against the light page.
-Color get _fadeStart =>
-    OmiColors.active == OmiPalette.light ? OmiColors.surface0.withValues(alpha: 0) : Colors.transparent;
+double homeChatBarClearance(BuildContext context) {
+  final shell = context.dependOnInheritedWidgetOfExactType<HomeBottomInsetScope>();
+  if (shell?.floatingBarVisible == false) return homeBottomClearance(context);
+  return homeChatBarOffset(context) + kHomeChatBarHeight + 20;
+}
 
 /// The backdrop behind Home's floating [Ask Omi | record] row: solid page colour from the screen
 /// edge up through the row, fading out above it, so list content never shows between the chat bar
@@ -57,6 +78,9 @@ class HomeChatBarBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     final solid = homeChatBarOffset(context) + kHomeChatBarHeight;
     final height = solid + kHomeBottomFadeHeight;
+    final surface = defaultTargetPlatform == TargetPlatform.iOS ? HmColors.page : OmiColors.surface0;
+    // Interpolate through transparent page-coloured pixels so light mode has no grey band.
+    final fadeStart = surface.withValues(alpha: 0);
     return Positioned(
       left: 0,
       right: 0,
@@ -69,7 +93,7 @@ class HomeChatBarBackdrop extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               stops: [0.0, kHomeBottomFadeHeight / height, 1.0],
-              colors: [_fadeStart, OmiColors.surface0, OmiColors.surface0],
+              colors: [fadeStart, surface, surface],
             ),
           ),
         ),

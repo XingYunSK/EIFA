@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 
@@ -15,6 +16,7 @@ import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/action_item.dart';
 import 'package:omi/backend/schema/conversation.dart';
 import 'package:omi/backend/schema/daily_summary.dart';
+import 'package:omi/backend/schema/folder.dart';
 import 'package:omi/pages/action_items/widgets/action_item_form_sheet.dart';
 import 'package:omi/pages/conversation_detail/conversation_detail_provider.dart';
 import 'package:omi/pages/conversation_detail/page.dart';
@@ -32,6 +34,7 @@ import 'package:omi/providers/conversation_provider.dart';
 import 'package:omi/providers/folder_provider.dart';
 import 'package:omi/providers/memories_provider.dart';
 import 'package:omi/providers/people_provider.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/ui/navigation/omi_edge_swipe.dart';
 import 'package:omi/utils/conversations/date_query.dart';
@@ -258,6 +261,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
 
   SearchOverview? _overview;
   List<String> _recent = const [];
+  bool _showEmptyFolders = false;
 
   bool _searching = false;
   _Results _results = const _Results();
@@ -570,59 +574,81 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Material(
-      color: OmiColors.surface0,
-      child: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xs, OmiSpacing.xs, OmiSpacing.xs),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: OmiSearchField(
-                      key: const ValueKey('global_search_field'),
-                      controller: _query,
-                      focusNode: _focus,
-                      placeholder: _scope?.people == true ? l10n.peopleSearchPlaceholder : l10n.search,
-                      onChanged: _onChanged,
-                      onCleared: () => _onChanged(''),
-                      onSubmitted: _remember,
-                    ),
+    final ios = Platform.isIOS;
+    final content = SafeArea(
+      bottom: false,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xs, OmiSpacing.xs, OmiSpacing.xs),
+            child: Row(
+              children: [
+                Expanded(
+                  child: OmiSearchField(
+                    key: const ValueKey('global_search_field'),
+                    controller: _query,
+                    focusNode: _focus,
+                    placeholder: _scope?.people == true ? l10n.peopleSearchPlaceholder : l10n.search,
+                    onChanged: _onChanged,
+                    onCleared: () => _onChanged(''),
+                    onSubmitted: _remember,
                   ),
+                ),
+                if (ios)
+                  HmGlassIconButton(
+                    key: const ValueKey('global_search_calendar'),
+                    icon: const Icon(Icons.calendar_month_outlined),
+                    label: l10n.filterByDate,
+                    onPressed: _pickDate,
+                  )
+                else
                   OmiIconButton(
                     key: const ValueKey('global_search_calendar'),
                     icon: const Icon(Icons.calendar_month_outlined),
                     label: l10n.filterByDate,
                     onPressed: _pickDate,
                   ),
-                  OmiButton.tertiary(
-                    key: const ValueKey('global_search_cancel'),
-                    label: l10n.cancel,
-                    size: OmiButtonSize.compact,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
-                ],
-              ),
+                OmiButton.tertiary(
+                  key: const ValueKey('global_search_cancel'),
+                  label: l10n.cancel,
+                  size: OmiButtonSize.compact,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+              ],
             ),
-            if (_activeStart != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(OmiSpacing.md, 0, OmiSpacing.md, OmiSpacing.xs),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: OmiDateFilterChip(
-                    key: const ValueKey('global_search_date_filter'),
-                    start: _activeStart!,
-                    end: _activeEnd,
-                    onClear: _clearDateFilter,
-                  ),
+          ),
+          if (_activeStart != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(OmiSpacing.md, 0, OmiSpacing.md, OmiSpacing.xs),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: OmiDateFilterChip(
+                  key: const ValueKey('global_search_date_filter'),
+                  start: _activeStart!,
+                  end: _activeEnd,
+                  onClear: _clearDateFilter,
                 ),
               ),
-            Expanded(child: _buildBody(context)),
-          ],
-        ),
+            ),
+          Expanded(child: _buildBody(context)),
+        ],
       ),
+    );
+    if (ios) {
+      return Material(
+        color: HmColors.page,
+        child: HmBackground(
+          washHeight: 280,
+          child: Material(
+            type: MaterialType.transparency,
+            child: content,
+          ),
+        ),
+      );
+    }
+    return Material(
+      color: OmiColors.surface0,
+      child: content,
     );
   }
 
@@ -635,6 +661,29 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
 
   // ---- Before anything is typed: tiles and recent searches ----
 
+  String _folderDisplayName(BuildContext context, SearchFolderCount folder) {
+    final stored = context.read<FolderProvider?>()?.folders.where((f) => f.id == folder.id).firstOrNull;
+    if (stored != null) return stored.localizedName(context);
+    return localizedSystemFolderName(
+      context,
+      folder.name,
+      isSystem: folder.name == 'Work' || folder.name == 'Personal' || folder.name == 'Social',
+    );
+  }
+
+  Widget _folderTile(SearchFolderCount folder) {
+    final label = _folderDisplayName(context, folder);
+    return _SearchTile(
+      key: ValueKey('search_tile_folder_${folder.id}'),
+      icon: folderIconToFa(folder.icon),
+      iconColor: _hexColor(folder.color),
+      label: label,
+      count: folder.count,
+      onTap: () => _openScope(_Scope(title: label, folderId: folder.id)),
+      onLongPress: () => _editFolder(folder.id),
+    );
+  }
+
   Widget _buildBrowse(BuildContext context) {
     final l10n = context.l10n;
     final overview = _overview;
@@ -645,6 +694,22 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
             for (final f in context.watch<FolderProvider?>()?.folders ?? const [])
               SearchFolderCount(id: f.id, name: f.name, icon: f.icon, color: f.color),
           ];
+    final hideEmptyFolders = overview != null;
+    final visibleFolders = hideEmptyFolders
+        ? [
+            for (final folder in folders)
+              if (folder.count == null || folder.count! > 0) folder,
+          ]
+        : folders;
+    final emptyFolders = hideEmptyFolders
+        ? [
+            for (final folder in folders)
+              if (folder.count == 0) folder,
+          ]
+        : const <SearchFolderCount>[];
+    final isZh = Localizations.localeOf(context).languageCode == 'zh';
+    final emptyFoldersLabel =
+        isZh ? '空文件夹 (${emptyFolders.length})' : 'Empty folders (${emptyFolders.length})';
     final tiles = <Widget>[
       _SearchTile(
         key: const ValueKey('search_tile_starred'),
@@ -653,16 +718,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
         count: overview?.starred,
         onTap: () => _openScope(_Scope(title: l10n.starred, starred: true)),
       ),
-      for (final folder in folders)
-        _SearchTile(
-          key: ValueKey('search_tile_folder_${folder.id}'),
-          icon: folderIconToFa(folder.icon),
-          iconColor: _hexColor(folder.color),
-          label: folder.name,
-          count: folder.count,
-          onTap: () => _openScope(_Scope(title: folder.name, folderId: folder.id)),
-          onLongPress: () => _editFolder(folder.id),
-        ),
+      for (final folder in visibleFolders) _folderTile(folder),
       _SearchTile(
         key: const ValueKey('search_tile_recaps'),
         icon: FontAwesomeIcons.calendarDay,
@@ -691,7 +747,13 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
         count: overview?.places,
         onTap: () {
           final conversations = context.read<ConversationProvider>().displayedConversations;
-          routeToPage(context, ConversationMapPage(conversations: conversations));
+          routeToPage(
+            context,
+            ConversationMapPage(
+              conversations: conversations,
+              loadLocations: () async => (await getConversationsResult(includeDiscarded: true, limit: 200)).items,
+            ),
+          );
         },
       ),
       _SearchTile(
@@ -718,6 +780,49 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
           childAspectRatio: 1.9,
           children: tiles,
         ),
+        if (emptyFolders.isNotEmpty) ...[
+          const SizedBox(height: OmiSpacing.sm),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: HmGlassPill(
+              key: const ValueKey('search_empty_folders_toggle'),
+              semanticLabel: emptyFoldersLabel,
+              onTap: () {
+                OmiHaptics.selection();
+                setState(() => _showEmptyFolders = !_showEmptyFolders);
+              },
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.folder_outlined, size: 14, color: HmColors.textSecondary),
+                  const SizedBox(width: 6),
+                  Text(
+                    emptyFoldersLabel,
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: HmColors.textSecondary),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    _showEmptyFolders ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                    size: 16,
+                    color: HmColors.textTertiary,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_showEmptyFolders) ...[
+            const SizedBox(height: OmiSpacing.xs),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: OmiSpacing.xs,
+              crossAxisSpacing: OmiSpacing.xs,
+              childAspectRatio: 1.9,
+              children: [for (final folder in emptyFolders) _folderTile(folder)],
+            ),
+          ],
+        ],
         if (_recent.isNotEmpty) ...[
           _SectionLabel(l10n.recent),
           for (final query in _recent)
@@ -850,7 +955,19 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
           padding: const EdgeInsets.fromLTRB(OmiSpacing.xxs, 0, OmiSpacing.md, OmiSpacing.xxs),
           child: Row(
             children: [
-              OmiBackButton(onPressed: _closeScope, color: OmiColors.textPrimary),
+              if (Platform.isIOS)
+                OmiBackButton.circled(
+                  onPressed: _closeScope,
+                  color: HmColors.text,
+                  fillColor: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
+                  border: Border.all(
+                    color: HmColors.isDark ? HmColors.cardBorder : HmColors.glassBorder,
+                    width: 1,
+                  ),
+                  boxShadow: HmColors.cardShadowForTheme,
+                )
+              else
+                OmiBackButton(onPressed: _closeScope, color: OmiColors.textPrimary),
               Expanded(
                 child: Text(scope.title, style: OmiType.headline, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
@@ -905,6 +1022,12 @@ class _SearchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = HmColors.isDark;
+    final isZero = count == 0;
+    final hasData = count != null && count! > 0;
+    final effectiveIconColor = isZero
+        ? (iconColor?.withValues(alpha: 0.65) ?? HmColors.textSecondary)
+        : (iconColor ?? HmColors.text);
     return Semantics(
       button: true,
       label: count == null ? label : '$label, $count',
@@ -915,7 +1038,15 @@ class _SearchTile extends StatelessWidget {
         onLongPress: onLongPress,
         child: Container(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-          decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: OmiRadius.lgAll),
+          decoration: BoxDecoration(
+            color: dark ? HmColors.card : HmColors.glassStrong,
+            borderRadius: HmCard.radius,
+            border: Border.all(
+              color: dark ? HmColors.cardBorder : HmColors.glassBorder,
+              width: 1,
+            ),
+            boxShadow: HmColors.cardShadowForTheme,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -923,16 +1054,33 @@ class _SearchTile extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  FaIcon(icon, size: 17, color: iconColor ?? OmiColors.textPrimary),
+                  FaIcon(icon, size: 17, color: effectiveIconColor),
                   const Spacer(),
-                  if (count != null) Text('$count', style: OmiType.title3),
+                  if (count != null)
+                    Text(
+                      '$count',
+                      style: hasData
+                          ? OmiType.title3.copyWith(
+                              color: HmColors.text,
+                              fontFeatures: HmType.recordingDigits,
+                            )
+                          : const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w400,
+                              color: HmColors.textTertiary,
+                              fontFeatures: HmType.recordingDigits,
+                            ),
+                    ),
                 ],
               ),
               Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: OmiType.footnote.copyWith(color: OmiColors.textSecondary),
+                style: OmiType.footnote.copyWith(
+                  color: hasData ? HmColors.text : HmColors.textSecondary,
+                  fontWeight: hasData ? FontWeight.w500 : FontWeight.w400,
+                ),
               ),
             ],
           ),
@@ -966,11 +1114,19 @@ class _Emoji extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = HmColors.isDark;
     return Container(
       width: 30,
       height: 30,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: OmiRadius.smAll),
+      decoration: BoxDecoration(
+        color: dark ? HmColors.card : HmColors.glassStrong,
+        borderRadius: OmiRadius.smAll,
+        border: Border.all(
+          color: dark ? HmColors.cardBorder : HmColors.glassBorder,
+          width: 1,
+        ),
+      ),
       child: Text(emoji.isEmpty ? '·' : emoji, style: OmiType.subhead),
     );
   }

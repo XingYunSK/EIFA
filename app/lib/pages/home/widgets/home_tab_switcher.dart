@@ -33,7 +33,7 @@ class HomeTabSwitcher extends StatelessWidget {
               key: OmiKeys.homeTabConversations,
               child: OmiBackButton(
                 key: OmiKeys.homeTabHome,
-                label: l10n.recordings,
+                label: l10n.today,
                 color: HmColors.recordingLink,
                 onPressed: () => onTabTap(HomeProvider.homeTab, false),
               ),
@@ -41,7 +41,14 @@ class HomeTabSwitcher extends StatelessWidget {
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text(l10n.tasks, key: OmiKeys.homeTabTasks, style: HmType.section),
+                child: Text(
+                  Localizations.localeOf(context).languageCode == 'zh' ? '待办与目标' : l10n.tabToDo,
+                  key: OmiKeys.homeTabTasks,
+                  style: HmType.cardTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                ),
               ),
             ),
             if (trailing != null) trailing!,

@@ -62,21 +62,21 @@ class HumanMessage extends StatelessWidget {
             children: [
               Container(
                 decoration: BoxDecoration(
-                  color: standalone ? HmColors.primaryFill : OmiColors.messageSurface,
+                  color: standalone ? HmColors.text : OmiColors.messageSurface,
                   borderRadius: standalone
                       ? const BorderRadiusDirectional.only(
-                          topStart: Radius.circular(OmiRadius.lg),
-                          topEnd: Radius.circular(OmiRadius.lg),
-                          bottomStart: Radius.circular(OmiRadius.lg),
-                          bottomEnd: Radius.circular(OmiRadius.sm),
+                          topStart: Radius.circular(22),
+                          topEnd: Radius.circular(6),
+                          bottomStart: Radius.circular(22),
+                          bottomEnd: Radius.circular(22),
                         )
                       : OmiRadius.lgAll,
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding: EdgeInsets.symmetric(horizontal: standalone ? 14 : 16, vertical: standalone ? 10 : 14),
                 child: SelectableText(
                   messageText.trimRight(),
                   style: standalone
-                      ? HmType.body.copyWith(color: HmColors.primaryInk, fontWeight: FontWeight.w500, height: 1.45)
+                      ? HmType.body.copyWith(fontSize: 14, color: HmColors.card, fontWeight: FontWeight.w400, height: 1.48)
                       : OmiType.callout.copyWith(height: 1.4),
                   contextMenuBuilder: (context, editableTextState) {
                     return omiSelectionMenuBuilder(context, editableTextState, (text) {

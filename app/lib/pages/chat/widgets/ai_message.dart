@@ -695,7 +695,19 @@ class _NormalMessageWidgetState extends State<NormalMessageWidget> {
       crossAxisAlignment: widget.standalone ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        widget.standalone ? HmCard(margin: EdgeInsets.zero, child: answer) : answer,
+        widget.standalone
+            ? HmCard(
+                corners: const BorderRadiusDirectional.only(
+                  topStart: Radius.circular(6),
+                  topEnd: Radius.circular(24),
+                  bottomStart: Radius.circular(24),
+                  bottomEnd: Radius.circular(24),
+                ),
+                padding: const EdgeInsets.all(14),
+                margin: EdgeInsets.zero,
+                child: answer,
+              )
+            : answer,
         if (widget.messageText.isNotEmpty && !widget.showTypingIndicator)
           MessageActionBar(
             messageText: widget.messageText,
@@ -739,8 +751,15 @@ class MemoriesMessageWidget extends StatefulWidget {
 
 class _MemoriesMessageWidgetState extends State<MemoriesMessageWidget> {
   final _loadingCitations = <String>{};
+  bool _expandedCitations = false;
   bool _showDots = true;
   Timer? _dotsTimer;
+
+  @override
+  void didUpdateWidget(covariant MemoriesMessageWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.message.id != widget.message.id) _expandedCitations = false;
+  }
 
   @override
   void initState() {
@@ -844,49 +863,89 @@ class _MemoriesMessageWidgetState extends State<MemoriesMessageWidget> {
           const _ChartShimmer(),
       ],
     );
+    final citations = Column(
+      key: const ValueKey('chat-citation-list'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final citation
+            in widget.standalone && !_expandedCitations ? widget.messageMemories.take(2) : widget.messageMemories)
+          if (widget.standalone)
+            _buildRecordingCitation(context, citation)
+          else
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(0.0, 4.0, 0.0, 4.0),
+              child: GestureDetector(
+                key: ValueKey('chat-citation-${citation.id}'),
+                onTap: () => _openCitedConversation(citation),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12),
+                  width: double.maxFinite,
+                  decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: OmiRadius.lgAll),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${tryDecodeText(citation.structured.emoji)} ${presentableNoteTitle(citation.structured.title, const [])}',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _loadingCitations.contains(citation.id)
+                          ? OmiSpinner(size: OmiSpinnerSize.small, color: OmiColors.textSecondary)
+                          : FaIcon(FontAwesomeIcons.chevronRight, size: 16, color: OmiColors.textTertiary),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        if (widget.standalone && widget.messageMemories.length > 2)
+          Center(
+            child: TextButton(
+              style: TextButton.styleFrom(foregroundColor: HmColors.recordingLink),
+              onPressed: () => setState(() => _expandedCitations = !_expandedCitations),
+              child: Text(
+                _expandedCitations
+                    ? context.l10n.showLess
+                    : '${context.l10n.viewAll} (${widget.messageMemories.length})',
+              ),
+            ),
+          ),
+      ],
+    );
+    final hasCitations = widget.messageMemories.isNotEmpty;
     return Column(
       crossAxisAlignment: widget.standalone ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
       children: [
-        widget.standalone ? HmCard(margin: EdgeInsets.zero, child: answer) : answer,
-        SizedBox(height: widget.standalone ? OmiSpacing.sm : OmiSpacing.md),
-        Column(
-          key: const ValueKey('chat-citation-list'),
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final citation in widget.messageMemories)
-              if (widget.standalone)
-                _buildRecordingCitation(context, citation)
-              else
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(0.0, 4.0, 0.0, 4.0),
-                  child: GestureDetector(
-                    key: ValueKey('chat-citation-${citation.id}'),
-                    onTap: () => _openCitedConversation(citation),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12),
-                      width: double.maxFinite,
-                      decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: OmiRadius.lgAll),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              '${tryDecodeText(citation.structured.emoji)} ${presentableNoteTitle(citation.structured.title, const [])}',
-                              style: Theme.of(context).textTheme.bodyMedium,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          _loadingCitations.contains(citation.id)
-                              ? OmiSpinner(size: OmiSpinnerSize.small, color: OmiColors.textSecondary)
-                              : FaIcon(FontAwesomeIcons.chevronRight, size: 16, color: OmiColors.textTertiary),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+        if (widget.standalone)
+          HmCard(
+            corners: const BorderRadiusDirectional.only(
+              topStart: Radius.circular(6),
+              topEnd: Radius.circular(24),
+              bottomStart: Radius.circular(24),
+              bottomEnd: Radius.circular(24),
+            ),
+            padding: const EdgeInsets.all(14),
+            margin: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                answer,
+                if (hasCitations) ...[
+                  const SizedBox(height: 10),
+                  citations,
+                ],
+              ],
+            ),
+          )
+        else ...[
+          answer,
+          if (hasCitations) ...[
+            const SizedBox(height: OmiSpacing.md),
+            citations,
           ],
-        ),
+        ],
         if (widget.standalone && actions != null) actions,
       ],
     );
@@ -896,30 +955,50 @@ class _MemoriesMessageWidgetState extends State<MemoriesMessageWidget> {
     final loading = _loadingCitations.contains(citation.id);
     final dates = OmiDateFormat.of(context);
     final time = citation.createdAt.toLocal();
-    return HmCard(
-      key: ValueKey('chat-citation-${citation.id}'),
-      onTap: loading ? null : () => _openCitedConversation(citation),
-      padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.sm, vertical: OmiSpacing.sm),
-      child: Row(
-        children: [
-          HmIconBadge(icon: Icons.graphic_eq_rounded, color: HmColors.recordingPeak, roundedSquare: true, size: 32),
-          const SizedBox(width: OmiSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final title = presentableNoteTitle(citation.structured.title, const []);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Material(
+        key: ValueKey('chat-citation-${citation.id}'),
+        color: HmColors.chipBg,
+        borderRadius: OmiRadius.pillAll,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: loading ? null : () => _openCitedConversation(citation),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(presentableNoteTitle(citation.structured.title, const []),
-                    maxLines: 2, overflow: TextOverflow.ellipsis, style: HmType.cardTitle),
-                Text('${dates.dayHeader(time)} · ${dates.time(time)}', style: HmType.caption),
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(color: HmColors.accent, shape: BoxShape.circle),
+                ),
+                const SizedBox(width: 7),
+                Flexible(
+                  child: Text(
+                    '$title · ${dates.time(time)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: HmType.caption.copyWith(
+                      fontSize: 11.5,
+                      color: HmColors.text,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                if (loading)
+                  const OmiSpinner(size: OmiSpinnerSize.small)
+                else
+                  ExcludeSemantics(
+                    child: Icon(Icons.north_east_rounded, size: 13, color: HmColors.textSecondary),
+                  ),
               ],
             ),
           ),
-          const SizedBox(width: OmiSpacing.xs),
-          if (loading)
-            const OmiSpinner(size: OmiSpinnerSize.small)
-          else
-            const ExcludeSemantics(child: Icon(Icons.chevron_right_rounded, size: 16, color: HmColors.textTertiary)),
-        ],
+        ),
       ),
     );
   }

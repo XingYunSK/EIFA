@@ -23,6 +23,11 @@ class HomeProvider extends ChangeNotifier {
   bool _languageDialogOffered = false;
   int selectedIndex = homeTab;
   Function(int idx)? onSelectedIndexChanged;
+  VoidCallback? onSelectTodayTab;
+  bool isTodayTabActive = true;
+  bool isStandaloneChatTabActive = false;
+  VoidCallback? onActivateStandaloneChatVoice;
+  VoidCallback? onFocusStandaloneChatInput;
   final FocusNode chatFieldFocusNode = FocusNode();
   final FocusNode appsSearchFieldFocusNode = FocusNode();
   final FocusNode convoSearchFieldFocusNode = FocusNode();
@@ -166,6 +171,8 @@ class HomeProvider extends ChangeNotifier {
     _sessionGeneration++;
     _languageDialogOffered = false;
     selectedIndex = homeTab;
+    isTodayTabActive = true;
+    isStandaloneChatTabActive = false;
     isAppsSearchFieldFocused = false;
     isChatFieldFocused = false;
     isConvoSearchFieldFocused = false;
@@ -201,6 +208,13 @@ class HomeProvider extends ChangeNotifier {
     onSelectedIndexChanged?.call(index);
     lagHomeTabChanged?.call(index);
     notifyListeners();
+  }
+
+  void selectTodayTab({int? innerIndex}) {
+    onSelectTodayTab?.call();
+    if (innerIndex != null) {
+      setIndex(innerIndex);
+    }
   }
 
   void toggleConvoSearchBar() {
@@ -367,6 +381,9 @@ class HomeProvider extends ChangeNotifier {
     appsSearchFieldFocusNode.dispose();
     convoSearchFieldFocusNode.dispose();
     onSelectedIndexChanged = null;
+    onSelectTodayTab = null;
+    onActivateStandaloneChatVoice = null;
+    onFocusStandaloneChatInput = null;
     super.dispose();
   }
 }
