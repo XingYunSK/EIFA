@@ -187,6 +187,8 @@
 	<array>
 		<string>com.omi.siri.viewing</string>
 	</array>
+	<key>OmiAppGroup</key>
+	<string>$(OMI_APP_GROUP)</string>
 	<key>PermissionGroupNotification</key>
 	<string>You need to enable notifications to receive your pro-active feedback.</string>
 	<key>UIApplicationSceneManifest</key>

@@ -123,6 +123,10 @@ class $AssetsImagesGen {
   AssetGenImage get hollamuseEs100Hero =>
       const AssetGenImage('assets/images/hollamuse-es100-hero.jpg');
 
+  /// File path: assets/images/hollamuse-health-horizon.jpg
+  AssetGenImage get hollamuseHealthHorizon =>
+      const AssetGenImage('assets/images/hollamuse-health-horizon.jpg');
+
   /// File path: assets/images/hollamuse-highlight-expo.jpg
   AssetGenImage get hollamuseHighlightExpo =>
       const AssetGenImage('assets/images/hollamuse-highlight-expo.jpg');
@@ -348,6 +352,7 @@ class $AssetsImagesGen {
         herologo,
         hollamuseAskOrb,
         hollamuseEs100Hero,
+        hollamuseHealthHorizon,
         hollamuseHighlightExpo,
         hollamuseHighlightMetro,
         hollamuseHighlight,
