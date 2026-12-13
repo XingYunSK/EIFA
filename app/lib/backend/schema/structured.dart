@@ -41,9 +41,22 @@ class Structured {
 
   /// 'highlight' or 'background' from the notes pass (Episodes M3); null on legacy notes.
   String? salience;
+  String? highlightQuote;
+  List<String> highlightSegmentIds = [];
+  String? highlightReason;
 
-  Structured(this.title, this.overview,
-      {this.id = 0, this.emoji = '', this.category = 'other', this.salience, this.meetingType});
+  Structured(
+    this.title,
+    this.overview, {
+    this.id = 0,
+    this.emoji = '',
+    this.category = 'other',
+    this.salience,
+    this.meetingType,
+    this.highlightQuote,
+    List<String>? highlightSegmentIds,
+    this.highlightReason,
+  }) : highlightSegmentIds = highlightSegmentIds ?? [];
 
   bool get isBackground => salience == 'background';
   bool get isHighlight => salience == 'highlight';
@@ -72,6 +85,12 @@ class Structured {
 
   static Structured fromJson(Map<String, dynamic> json) {
     final emojiSource = json['emoji'];
+    final rawHighlightIds = json['highlight_segment_ids'];
+    final highlightSegmentIds = rawHighlightIds is List
+        ? rawHighlightIds.whereType<String>().map((s) => s.trim()).where((s) => s.isNotEmpty).toList()
+        : <String>[];
+    final rawHighlightQuote = json['highlight_quote'];
+    final rawHighlightReason = json['highlight_reason'];
     var structured = Structured(
       json['title'] ?? '',
       json['overview'] ?? '',
@@ -79,6 +98,10 @@ class Structured {
       category: json['category'] ?? 'other',
       salience: json['salience'] is String ? json['salience'] as String : null,
       meetingType: json['meeting_type'] is String ? json['meeting_type'] as String : null,
+      highlightQuote: rawHighlightQuote is String && rawHighlightQuote.trim().isNotEmpty ? rawHighlightQuote.trim() : null,
+      highlightSegmentIds: highlightSegmentIds,
+      highlightReason:
+          rawHighlightReason is String && rawHighlightReason.trim().isNotEmpty ? rawHighlightReason.trim() : null,
     );
     structured.noteClaims = _decodeOptionalRows(json['note_claims'], NoteClaim.fromJson);
     structured.participants = _decodeOptionalRows(json['participants'], NoteParticipant.fromJson);
@@ -206,6 +229,9 @@ class Structured {
       'events': events.map((event) => event.toJson()).toList(),
       if (salience != null) 'salience': salience,
       if (meetingType != null) 'meeting_type': meetingType,
+      if (highlightQuote != null && highlightQuote!.isNotEmpty) 'highlight_quote': highlightQuote,
+      if (highlightSegmentIds.isNotEmpty) 'highlight_segment_ids': highlightSegmentIds,
+      if (highlightReason != null && highlightReason!.isNotEmpty) 'highlight_reason': highlightReason,
     };
   }
 

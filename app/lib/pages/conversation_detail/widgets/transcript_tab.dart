@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:omi/backend/http/api/messages.dart';
 import 'package:omi/pages/chat/chat_route.dart';
@@ -54,6 +55,8 @@ class TranscriptWidgets extends StatefulWidget {
   final List<Es100HealthSample> heartSamples;
   final DateTime? recordingStartedAt;
   final bool detailCardLayout;
+  final ValueListenable<int>? selectTrigger;
+  final bool hideInlineSelect;
 
   const TranscriptWidgets({
     super.key,
@@ -65,6 +68,8 @@ class TranscriptWidgets extends StatefulWidget {
     this.heartSamples = const [],
     this.recordingStartedAt,
     this.detailCardLayout = false,
+    this.selectTrigger,
+    this.hideInlineSelect = false,
   });
 
   @override
@@ -89,7 +94,34 @@ class _TranscriptWidgetsState extends State<TranscriptWidgets> with AutomaticKee
   ({String personId, String personName, int linesLabeled})? _deferredOutcome;
 
   @override
+  void initState() {
+    super.initState();
+    widget.selectTrigger?.addListener(_onExternalSelect);
+  }
+
+  @override
+  void didUpdateWidget(covariant TranscriptWidgets oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectTrigger != widget.selectTrigger) {
+      oldWidget.selectTrigger?.removeListener(_onExternalSelect);
+      widget.selectTrigger?.addListener(_onExternalSelect);
+    }
+  }
+
+  void _onExternalSelect() {
+    if (!mounted) return;
+    final provider = context.read<ConversationDetailProvider>();
+    final segments = provider.conversation.transcriptSegments;
+    final blocked = segments.isEmpty ||
+        segments.any((s) => s.sttProvider?.startsWith('on_device:') == true) ||
+        provider.speakerLabelingSessionActive ||
+        _selection != null;
+    if (!blocked) _beginSelection(provider);
+  }
+
+  @override
   void dispose() {
+    widget.selectTrigger?.removeListener(_onExternalSelect);
     _ownOutcome?.dispose();
     super.dispose();
   }
@@ -494,6 +526,7 @@ class _TranscriptWidgetsState extends State<TranscriptWidgets> with AutomaticKee
                           onPressed: () {
                             if (selectedLines.length > 8 ||
                                 selectedLines.any((line) =>
+                                    line.id.isEmpty ||
                                     line.text.trim().isEmpty ||
                                     !line.start.isFinite ||
                                     !line.end.isFinite ||
@@ -504,6 +537,13 @@ class _TranscriptWidgetsState extends State<TranscriptWidgets> with AutomaticKee
                                   zh
                                       ? '请选择 1 至 8 段有原文和时间的录音'
                                       : 'Select 1–8 excerpts with text and a valid time range.');
+                              return;
+                            }
+                            if (selectedLines.any((line) => line.text.trim().runes.length > 8000)) {
+                              OmiFeedback.error(
+                                context,
+                                zh ? '单个片段不能超过 8000 字，请选择较短的原文' : 'Choose excerpts under 8,000 characters each.',
+                              );
                               return;
                             }
                             openWorkshopRecording(
@@ -596,7 +636,8 @@ class _TranscriptWidgetsState extends State<TranscriptWidgets> with AutomaticKee
             if (segments.isNotEmpty)
               _TranscriptHeading(
                 conversation: conversation,
-                onSelect: segments.any((s) => s.sttProvider?.startsWith('on_device:') == true) ||
+                onSelect: widget.hideInlineSelect ||
+                        segments.any((s) => s.sttProvider?.startsWith('on_device:') == true) ||
                         provider.speakerLabelingSessionActive ||
                         _selection != null
                     ? null
@@ -631,7 +672,7 @@ class _TranscriptWidgetsState extends State<TranscriptWidgets> with AutomaticKee
     BuildContext context,
     TranscriptSegment segment,
     String conversationId,
-    ({TranscriptSegment segment, String reason}) featured,
+    RecordingHighlight featured,
   ) {
     if (segment.id != featured.segment.id) return null;
     final reason = featured.reason.trim();
@@ -647,13 +688,14 @@ class _TranscriptWidgetsState extends State<TranscriptWidgets> with AutomaticKee
             overflow: TextOverflow.ellipsis,
           ),
         ),
-        RecordingDraftButton(
-          conversationId: conversationId,
-          segmentId: segment.id,
-          excerpt: segment.text,
-          buttonIcon: const Icon(Icons.auto_awesome_rounded, size: 16),
-          buttonStyle: TextButton.styleFrom(foregroundColor: HmColors.primary, padding: EdgeInsets.zero),
-        ),
+        if (featured.segmentIds.every((id) => id.isNotEmpty))
+          RecordingDraftButton(
+            conversationId: conversationId,
+            segmentIds: featured.segmentIds,
+            excerpt: featured.segment.text,
+            buttonIcon: const Icon(Icons.auto_awesome_rounded, size: 16),
+            buttonStyle: TextButton.styleFrom(foregroundColor: HmColors.primary, padding: EdgeInsets.zero),
+          ),
       ],
     );
   }
@@ -732,34 +774,40 @@ class _TranscriptHeading extends StatelessWidget {
     final people = context.watch<PeopleProvider?>()?.people ?? SharedPreferencesUtil().cachedPeople;
     final count = _speakerCount(conversation, people, l10n.you);
     final label = [l10n.transcript, if (count != null) l10n.transcriptSpeakerCount(count)].join(' · ');
+    final ios = Theme.of(context).platform == TargetPlatform.iOS;
+    final unnamedVoice = _hasUnnamedVoice(conversation, people);
+    if (ios && onSelect == null && !unnamedVoice) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(top: 18, bottom: 18),
+      padding: EdgeInsets.only(top: ios ? 6 : 18, bottom: ios ? 8 : 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: ConversationDetailChip(
-                    key: const Key('conversation_transcript_heading'),
-                    icon: const Icon(Icons.notes),
-                    label: label,
+          if (!ios || onSelect != null)
+            Row(
+              mainAxisAlignment: ios ? MainAxisAlignment.end : MainAxisAlignment.start,
+              children: [
+                if (!ios)
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: ConversationDetailChip(
+                        key: const Key('conversation_transcript_heading'),
+                        icon: const Icon(Icons.notes),
+                        label: label,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              if (onSelect != null)
-                OmiButton.tertiary(
-                  key: const Key('transcript_select_lines'),
-                  label: l10n.selectOption,
-                  icon: Icons.checklist,
-                  size: OmiButtonSize.compact,
-                  onPressed: onSelect,
-                ),
-            ],
-          ),
-          if (_hasUnnamedVoice(conversation, people))
+                if (onSelect != null)
+                  OmiButton.tertiary(
+                    key: const Key('transcript_select_lines'),
+                    label: l10n.selectOption,
+                    icon: Icons.checklist,
+                    size: OmiButtonSize.compact,
+                    onPressed: onSelect,
+                  ),
+              ],
+            ),
+          if (unnamedVoice)
             InkWell(
               key: const Key('transcript_unresolved_speakers_notice'),
               onTap: () => showOmiSheet<void>(

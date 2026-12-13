@@ -34,10 +34,11 @@ import 'package:omi/utils/platform/platform_manager.dart';
 /// long it ran, and — when they apply — its folder, who spoke and the event's recordings. Visibility
 /// lives in the ⋯ menu ([ConversationVisibilitySheet]).
 class ConversationDetailHeader extends StatelessWidget {
-  const ConversationDetailHeader({super.key, required this.onOpenRecordings});
+  const ConversationDetailHeader({super.key, required this.onOpenRecordings, this.actions});
 
   /// Opens the recordings sheet for an event several devices recorded.
   final void Function(List<CaptureRecording> recordings) onOpenRecordings;
+  final Widget? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -58,8 +59,17 @@ class ConversationDetailHeader extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: OmiSpacing.xs),
               child: Text(meeting, style: HmType.secondary.copyWith(fontWeight: FontWeight.w600)),
             ),
-          _titleRow(context, provider, conversation),
-          const SizedBox(height: 14),
+          if (ios && actions != null)
+            Row(
+              children: [
+                Expanded(child: _titleRow(context, provider, conversation)),
+                const SizedBox(width: OmiSpacing.xs),
+                actions!,
+              ],
+            )
+          else
+            _titleRow(context, provider, conversation),
+          SizedBox(height: ios ? OmiSpacing.xxs : 14),
           Consumer<FolderProvider>(
             builder: (context, folderProvider, _) {
               final folderId = conversation.folderId;
@@ -119,16 +129,18 @@ class ConversationDetailHeader extends StatelessWidget {
 
   Widget _titleRow(BuildContext context, ConversationDetailProvider provider, ServerConversation conversation) {
     final ios = Theme.of(context).platform == TargetPlatform.iOS;
-    final titleStyle =
-        (ios ? HmType.pageTitle : OmiType.title1).copyWith(height: ios ? 1.25 : 1.15, letterSpacing: -0.4);
+    final titleStyle = (ios ? HmType.cardTitle.copyWith(fontSize: 17) : OmiType.title1)
+        .copyWith(height: ios ? 1.3 : 1.15, letterSpacing: -0.4);
     if (conversation.discarded) return Text(context.l10n.discardedConversation, style: titleStyle);
     return ConversationTitleField(
       focusNode: provider.titleFocusNode,
       controller: provider.titleController,
       style: titleStyle,
-      displayText: (stored) => presentableConversationTitle(conversation, title: stored),
-      hintText: transcriptFallbackTitle(conversation) ??
-          recordingFallbackTitle(conversation, context.l10n, dates: OmiDateFormat.of(context)),
+      displayText: (stored) => cleanConversationAsrStutter(presentableConversationTitle(conversation, title: stored)),
+      hintText: cleanConversationAsrStutter(
+        transcriptFallbackTitle(conversation) ??
+            recordingFallbackTitle(conversation, context.l10n, dates: OmiDateFormat.of(context)),
+      ),
     );
   }
 
@@ -275,7 +287,7 @@ class _FolderChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = folder.name;
+    final label = folder.localizedName(context);
     return Semantics(
       button: true,
       label: '${context.l10n.moveToFolder}: $label',

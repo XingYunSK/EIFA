@@ -28,6 +28,7 @@ import 'package:omi/providers/home_provider.dart';
 import 'package:omi/providers/people_provider.dart';
 import 'package:omi/services/live_preview/live_preview_controller.dart';
 import 'package:omi/services/sockets/listen_client_state.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
@@ -36,7 +37,7 @@ import 'package:omi/widgets/capture_sources.dart';
 /// Switch the home IndexedStack to Home (the conversation list) *before* popping the live route so
 /// the user lands there with no flash of the previous page.
 void switchHomeToConversationsTab(BuildContext context) {
-  context.read<HomeProvider>().setIndex(HomeProvider.homeTab);
+  context.read<HomeProvider>().selectTodayTab(innerIndex: HomeProvider.homeTab);
 }
 
 enum LiveEpisodeTab { summary, transcript }
@@ -161,31 +162,10 @@ class LiveEpisodePageState extends State<LiveEpisodePage> with SingleTickerProvi
   Future<void> _renameLivePhone(CaptureProvider provider) async {
     final recordingId = provider.activeRecordingId;
     if (recordingId == null) return;
-    var title = provider.livePhoneTitle ?? '';
-    final result = await showOmiSheet<String>(
+    final initialTitle = provider.livePhoneTitle ?? '';
+    final result = await showOmiEditSheet<String>(
       context: context,
-      title: context.l10n.renameConversation,
-      builder: (sheetContext) => Padding(
-        padding: const EdgeInsets.only(bottom: OmiSpacing.md),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextFormField(
-              initialValue: title,
-              maxLength: 160,
-              autofocus: true,
-              onChanged: (value) => title = value,
-              onFieldSubmitted: (value) => Navigator.of(sheetContext).pop(value),
-            ),
-            const SizedBox(height: OmiSpacing.md),
-            OmiButton(
-              label: context.l10n.save,
-              expand: true,
-              onPressed: () => Navigator.of(sheetContext).pop(title),
-            ),
-          ],
-        ),
-      ),
+      builder: (_) => _RenameLivePhoneSheet(initialTitle: initialTitle),
     );
     if (mounted && result != null) provider.setLivePhoneTitle(recordingId, result);
   }
@@ -250,9 +230,10 @@ class LiveEpisodePageState extends State<LiveEpisodePage> with SingleTickerProvi
   // --------------------------------------------------------------------------- episodes off
 
   Widget _legacyPage(BuildContext context, CaptureProvider provider) {
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
     final effectivelyMuted = provider.isPaused || provider.isCallActive;
     return Scaffold(
-      backgroundColor: OmiColors.surface0,
+      backgroundColor: ios ? HmColors.recordingPage : OmiColors.surface0,
       appBar: CaptureWedgeAppBar(
         showStatus: effectivelyMuted || provider.pendantCaptureVerified,
         state: EpisodePresentation.displayState(provider),
@@ -312,20 +293,24 @@ class LiveEpisodePageState extends State<LiveEpisodePage> with SingleTickerProvi
 
   Widget _episodePage(BuildContext context, EpisodeProvider episodes, bool listening, bool hasCapture, bool canPause) {
     final l10n = context.l10n;
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
+    final surface = ios ? HmColors.recordingPage : OmiColors.surface0;
     final episode = episodes.live;
     final now = episodes.now();
     final conversationId = widget.topConversationId ?? context.read<CaptureProvider>().topConversationId;
     return Scaffold(
       key: const Key('live_episode_page'),
-      backgroundColor: OmiColors.surface0,
+      backgroundColor: surface,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         // Pinned and opaque in the page's own colour: the tabs' content scrolls beneath the
         // header, never visibly under it, and no scrolled-under tint sets the bar apart.
-        backgroundColor: OmiColors.surface0,
+        backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
-        leading: const Center(child: OmiBackButton.circled()),
+        leading: ios
+            ? Center(child: OmiBackButton(color: HmColors.recordingLink))
+            : const Center(child: OmiBackButton.circled()),
         titleSpacing: 0,
         actions: [
           if (canPause)
@@ -345,7 +330,7 @@ class LiveEpisodePageState extends State<LiveEpisodePage> with SingleTickerProvi
         children: [
           ColoredBox(
             key: const Key('live_episode_pinned_header'),
-            color: OmiColors.surface0,
+            color: surface,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -355,7 +340,7 @@ class LiveEpisodePageState extends State<LiveEpisodePage> with SingleTickerProvi
                   maxScaleFactor: 2,
                   child: _header(context, episode, now, listening: listening),
                 ),
-                ConversationDetailTabs(controller: _tabs, onTap: (_) {}, showVisibility: false),
+                ConversationDetailTabs(controller: _tabs, onTap: (_) {}, showVisibility: false, segmented: ios),
               ],
             ),
           ),
@@ -541,10 +526,11 @@ class LiveEpisodePageState extends State<LiveEpisodePage> with SingleTickerProvi
   /// Wrap up, or while paused one tap to resume first, with Wrap up beneath it.
   Widget _wrapUpBar(BuildContext context, EpisodeProvider episodes, {required bool paused}) {
     final l10n = context.l10n;
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: OmiColors.surface0,
-        border: Border(top: BorderSide(color: OmiColors.surface1)),
+        color: ios ? HmColors.recordingPage : OmiColors.surface0,
+        border: Border(top: BorderSide(color: ios ? HmColors.divider : OmiColors.surface1)),
       ),
       child: SafeArea(
         top: false,
@@ -663,10 +649,15 @@ class _SoFarCard extends StatelessWidget {
     // arrives at the end — so "aren't updating" would name a failure of something
     // that was never supposed to run.
     final notesUnavailable = unavailable && preview == null;
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
     return Container(
       key: const Key('live_episode_so_far'),
       padding: const EdgeInsets.all(OmiSpacing.md),
-      decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: OmiRadius.lgAll),
+      decoration: BoxDecoration(
+        color: ios ? HmColors.card : OmiColors.surface1,
+        borderRadius: OmiRadius.lgAll,
+        border: ios ? Border.all(color: HmColors.divider, width: 0.5) : null,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -769,10 +760,11 @@ class _CardHeader extends StatelessWidget {
 class _OnThisPhoneTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
     return Container(
       key: const Key('episode_on_this_phone_tag'),
       padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.xs, vertical: 3),
-      decoration: BoxDecoration(color: OmiColors.surface0, borderRadius: OmiRadius.pillAll),
+      decoration: BoxDecoration(color: ios ? HmColors.track : OmiColors.surface0, borderRadius: OmiRadius.pillAll),
       child: Text(
         context.l10n.episodeOnThisPhone,
         style: OmiType.footnote.copyWith(color: OmiColors.textTertiary),
@@ -825,12 +817,17 @@ class _LiveCard extends StatelessWidget {
   Widget _card(BuildContext context, List<TrimmedRun> runs) {
     if (runs.every((run) => run.text.trim().isEmpty)) return const SizedBox.shrink();
     final l10n = context.l10n;
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
     return Padding(
       padding: const EdgeInsets.only(top: OmiSpacing.sm),
       child: Container(
         key: const Key('live_episode_preview_card'),
         padding: const EdgeInsetsDirectional.fromSTEB(OmiSpacing.md, OmiSpacing.xxs, OmiSpacing.xxs, OmiSpacing.md),
-        decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: OmiRadius.lgAll),
+        decoration: BoxDecoration(
+          color: ios ? HmColors.card : OmiColors.surface1,
+          borderRadius: OmiRadius.lgAll,
+          border: ios ? Border.all(color: HmColors.divider, width: 0.5) : null,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -859,6 +856,58 @@ class _LiveCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _RenameLivePhoneSheet extends StatefulWidget {
+  const _RenameLivePhoneSheet({required this.initialTitle});
+
+  final String initialTitle;
+
+  @override
+  State<_RenameLivePhoneSheet> createState() => _RenameLivePhoneSheetState();
+}
+
+class _RenameLivePhoneSheetState extends State<_RenameLivePhoneSheet> {
+  late final TextEditingController _controller = TextEditingController(text: widget.initialTitle);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: _controller,
+      builder: (context, value, _) {
+        final trimmed = value.text.trim();
+        final isDirty = trimmed != widget.initialTitle.trim();
+        return OmiEditSheet(
+          title: context.l10n.renameConversation,
+          isDirty: isDirty,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: _controller,
+                maxLength: 160,
+                autofocus: true,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => Navigator.of(context).pop(trimmed),
+              ),
+              const SizedBox(height: OmiSpacing.md),
+              OmiButton(
+                label: context.l10n.save,
+                expand: true,
+                onPressed: () => Navigator.of(context).pop(trimmed),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

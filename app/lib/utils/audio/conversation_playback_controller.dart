@@ -22,6 +22,9 @@ class ConversationPlaybackController extends ChangeNotifier {
 
   List<TranscriptSegment> _segments;
   String? _currentSegmentId;
+  // Simultaneous speakers can cover the same wall time. Keep the cited line
+  // selected within its own interval, until another seek or reader gesture.
+  String? _preferredSegmentId;
   String? _followTargetSegmentId;
   bool _isPlaying = false;
   bool _isLoaded = false;
@@ -170,6 +173,7 @@ class ConversationPlaybackController extends ChangeNotifier {
       return;
     }
     _pausedWall = null;
+    _preferredSegmentId = segment.id;
     _pendingWall = segment.start;
     _pendingStrict = false;
     wallPosition.value = segment.start;
@@ -186,9 +190,10 @@ class ConversationPlaybackController extends ChangeNotifier {
   /// before the player exists. When the player is not loaded yet the intent is
   /// also recorded as pending so a later Play applies it; [play] forwards to
   /// the seek handler anyway, which initializes the player then seeks.
-  void seek(double wallSeconds, {bool play = false, bool strict = false}) {
+  void seek(double wallSeconds, {bool play = false, bool strict = false, String? segmentId}) {
     if (_isDisposed) return;
     _intentGeneration++;
+    _preferredSegmentId = segmentId;
     _pausedWall = null;
     // Pending is kept on every explicit seek — a stale in-flight seek must
     // never drop the newest intent; the bar clears it only after applying it.
@@ -225,8 +230,12 @@ class ConversationPlaybackController extends ChangeNotifier {
     String? follow;
     for (final segment in _segments) {
       if (wall >= segment.start && wall < segment.end) {
-        current = segment.id;
-        break;
+        current ??= segment.id;
+        if (_preferredSegmentId == null) break;
+        if (segment.id == _preferredSegmentId) {
+          current = segment.id;
+          break;
+        }
       }
     }
     if (current != null) {

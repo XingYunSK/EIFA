@@ -23,6 +23,7 @@ import 'package:omi/services/es100/health.dart';
 import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/pages/conversations/conversation_action_analytics.dart';
 import 'package:omi/pages/conversations/conversation_actions.dart';
+import 'package:omi/pages/workshop/workshop_page.dart';
 import 'package:omi/pages/paywall/value_moment_paywall.dart';
 import 'package:omi/providers/connectivity_provider.dart';
 import 'package:omi/providers/conversation_provider.dart';
@@ -59,7 +60,6 @@ import 'widgets/conversation_detail_tabs.dart';
 import 'widgets/conversation_graph_status.dart';
 import 'widgets/detail_search_bar.dart';
 import 'widgets/summary_tab.dart';
-import 'widgets/recording_state.dart';
 import 'widgets/ask_agent_sheet.dart';
 import 'widgets/share_to_contacts_sheet.dart';
 import 'widgets/summarized_apps_sheet.dart';
@@ -120,6 +120,7 @@ class ConversationDetailPage extends StatefulWidget {
   /// When set (e.g. from search match snippet), open transcript and play this moment.
   final double? initialSeekStart;
   final double? initialSeekEnd;
+  final String? initialSegmentId;
   final bool stopAtInitialSeekEnd;
 
   /// Resolve the health chart's recording-start marker after the transcript loads.
@@ -136,6 +137,7 @@ class ConversationDetailPage extends StatefulWidget {
     this.initialTab,
     this.initialSeekStart,
     this.initialSeekEnd,
+    this.initialSegmentId,
     this.stopAtInitialSeekEnd = false,
     this.playRecordingStartMarker = false,
     this.recordingMarkerAt,
@@ -180,6 +182,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
 
   // Search functionality
   bool _isSearching = false;
+  final ValueNotifier<int> _transcriptSelectTrigger = ValueNotifier<int>(0);
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
@@ -254,31 +257,35 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     if (_isSearching && _searchQuery.isEmpty) _closeSearch();
   }
 
-  static ConversationTab _tabForIndex(int index) =>
-      index == _transcriptTabIndex ? ConversationTab.transcript : ConversationTab.summary;
+  static ConversationTab _tabForIndex(int index) => switch (index) {
+        _transcriptTabIndex => ConversationTab.transcript,
+        _ => ConversationTab.summary,
+      };
 
   static int _indexForTab(ConversationTab tab) => switch (tab) {
         ConversationTab.transcript => _transcriptTabIndex,
-        ConversationTab.summary => _summaryTabIndex,
+        ConversationTab.summary || ConversationTab.tasks => _summaryTabIndex,
       };
 
   void _openTranscriptTab() {
     _hasExplicitTabSelection = true;
     setState(() => selectedTab = ConversationTab.transcript);
     _controller?.animateTo(_transcriptTabIndex);
-    _showTranscriptContent();
   }
 
   final _recordingHeaderScroll = ScrollController();
+  bool _transcriptWasActive = false;
   Es100HealthController? _ownedHealth;
 
   Es100HealthController? get _recordingHealth {
     if (defaultTargetPlatform != TargetPlatform.iOS) return null;
-    return widget.health ?? (_ownedHealth ??= Es100HealthController());
+    return widget.health ??
+        context.read<Es100HealthSession?>()?.controller ??
+        (_ownedHealth ??= Es100HealthController());
   }
 
   void _showTranscriptContent() {
-    if (!_recordingHeaderScroll.hasClients) return;
+    if (!mounted || selectedTab != ConversationTab.transcript || !_recordingHeaderScroll.hasClients) return;
     final position = _recordingHeaderScroll.position;
     if (!position.hasContentDimensions || position.pixels >= position.maxScrollExtent) return;
     if (MediaQuery.disableAnimationsOf(context)) {
@@ -301,18 +308,24 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
   }
 
   void _createTabController({required int initialIndex}) {
-    _controller = TabController(length: 2, vsync: this, initialIndex: initialIndex);
+    _controller = TabController(
+      length: 2,
+      vsync: this,
+      initialIndex: initialIndex == _transcriptTabIndex ? _transcriptTabIndex : _summaryTabIndex,
+    );
     _controller!.addListener(_onTabChanged);
   }
 
   void _onTabChanged() {
     final tab = _tabForIndex(_controller!.index);
     if (tab == selectedTab) return;
+    if (tab == ConversationTab.tasks && _isSearching) _closeSearch();
     setState(() {
       selectedTab = tab;
       PlatformManager.instance.analytics.conversationDetailTabChanged(switch (tab) {
         ConversationTab.transcript => 'Transcript',
         ConversationTab.summary => 'Summary',
+        ConversationTab.tasks => 'Tasks',
       });
       if (_searchQuery.isNotEmpty) _updateSearchResults();
     });
@@ -443,6 +456,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     return switch (selectedTab) {
       ConversationTab.transcript => conversation.transcriptSegments.any((segment) => segment.text.trim().isNotEmpty),
       ConversationTab.summary => provider.getSummarySelection().content.trim().isNotEmpty,
+      ConversationTab.tasks => conversation.structured.actionItems.any((item) => !item.deleted),
     };
   }
 
@@ -513,6 +527,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     _recordingHeaderScroll.dispose();
     _ownedHealth?.dispose();
     _playbackController.dispose();
+    _transcriptSelectTrigger.dispose();
     super.dispose();
   }
 
@@ -554,6 +569,8 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
         return context.l10n.transcriptTab;
       case ConversationTab.summary:
         return context.l10n.conversationTab;
+      case ConversationTab.tasks:
+        return context.l10n.tasks;
     }
   }
 
@@ -561,6 +578,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     if (_didInitialSeek || !mounted || _seekToSegmentCallback == null) return;
     var start = widget.initialSeekStart;
     var end = widget.initialSeekEnd;
+    var segmentId = widget.initialSegmentId;
     var stopAtEnd = widget.stopAtInitialSeekEnd;
     if (start == null && widget.playRecordingStartMarker) {
       final conversation = _detailProvider.conversationOrNull;
@@ -576,6 +594,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
       if (segment == null) return;
       start = segment.start;
       end = segment.end;
+      segmentId = segment.id;
       stopAtEnd = true;
     }
     if (start == null) return;
@@ -587,7 +606,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
       _controller?.animateTo(_transcriptTabIndex);
     }
     try {
-      await _seekToSegmentCallback!(start, end ?? start, stopAtEnd: stopAtEnd);
+      await _seekToSegmentCallback!(start, end ?? start, stopAtEnd: stopAtEnd, segmentId: segmentId);
       if (mounted) HapticFeedback.lightImpact();
     } catch (_) {
       // Audio may be unavailable offline; search still opened the transcript tab.
@@ -626,71 +645,6 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
           isFromOnboarding: widget.isFromOnboarding,
           initialTab: selectedTab,
           health: widget.health,
-        ),
-      ),
-    );
-  }
-
-  Future<void> _openEs100Chapters(ServerConversation conversation) async {
-    final members = widget.es100Chapters.isEmpty ? [conversation] : widget.es100Chapters;
-    final chapters = <({ServerConversation member, double start, String title})>[];
-    for (final original in members) {
-      final member = original.id == conversation.id ? conversation : original;
-      final segments = member.transcriptSegments;
-      if (segments.isEmpty) {
-        chapters.add((member: member, start: 0, title: member.structured.title));
-        continue;
-      }
-      final ordered = [...segments]..sort((a, b) => a.start.compareTo(b.start));
-      double? lastEnd;
-      for (final segment in ordered) {
-        if (segment.text.trim().isEmpty || segment.start < 0 || segment.end < segment.start) continue;
-        if (lastEnd == null || segment.start - lastEnd >= 120) {
-          chapters.add((member: member, start: segment.start, title: segment.text.trim()));
-        }
-        if (lastEnd == null || segment.end > lastEnd) lastEnd = segment.end;
-      }
-      if (lastEnd == null) chapters.add((member: member, start: 0, title: member.structured.title));
-    }
-    final selection = await showOmiSheet<int>(
-      context: context,
-      title: context.l10n.recordingDetails,
-      builder: (sheetContext) => ListView.builder(
-        shrinkWrap: true,
-        itemCount: chapters.length,
-        itemBuilder: (_, index) {
-          final chapter = chapters[index];
-          final origin = chapter.member.startedAt ?? chapter.member.occurredAt;
-          final time = origin.add(Duration(milliseconds: (chapter.start * 1000).round()));
-          return HmRow(
-            title: chapter.title,
-            subtitle: OmiDateFormat.of(sheetContext).time(time.toLocal()),
-            onTap: () => Navigator.pop(sheetContext, index),
-          );
-        },
-      ),
-    );
-    if (!mounted || selection == null) return;
-    final chapter = chapters[selection];
-    if (chapter.member.id == conversation.id) {
-      _openTranscriptTab();
-      final play = _seekToSegmentCallback;
-      if (play != null) {
-        await play(chapter.start, chapter.start);
-      } else {
-        OmiFeedback.info(context, context.l10n.playbackAudioUnavailable);
-      }
-      return;
-    }
-    Navigator.pushReplacement(
-      context,
-      omiPageRoute(
-        builder: (_) => ConversationDetailPage(
-          conversation: chapter.member,
-          initialTab: ConversationTab.transcript,
-          initialSeekStart: chapter.start,
-          health: widget.health,
-          es100Chapters: members,
         ),
       ),
     );
@@ -1012,18 +966,118 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     }
   }
 
+  Future<void> _showUnifiedShareSheet(BuildContext context, ConversationDetailProvider provider) async {
+    final l10n = context.l10n;
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final conversation = provider.conversation;
+    final summary = provider.getDisplayedSummarySelection().content.trim();
+    final hasAudio = conversation.hasAudio();
+    await showOmiSheet<void>(
+      context: context,
+      title: l10n.share,
+      padding: EdgeInsets.zero,
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xs, OmiSpacing.md, OmiSpacing.md),
+          child: HmGroup(children: [
+            HmRow(
+              title: zh ? '分享对话链接' : 'Share conversation link',
+              icon: Icons.link_rounded,
+              color: HmColors.text,
+              onTap: () {
+                Navigator.pop(sheetContext);
+                trackConversationAction(ConversationActionAction.share, ConversationActionSurface.topBar);
+                unawaited(_shareConversation(provider));
+              },
+            ),
+            if (summary.isNotEmpty)
+              HmRow(
+                title: zh ? '生成纪要分享卡片' : 'Share summary card',
+                icon: Icons.image_outlined,
+                color: HmColors.text,
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _handleMenuSelection(context, 'share_summary_card', provider);
+                },
+              ),
+            if (hasAudio)
+              HmRow(
+                title: l10n.shareAudio,
+                icon: Icons.graphic_eq_rounded,
+                color: HmColors.text,
+                onTap: _isDownloadingAudio
+                    ? null
+                    : () {
+                        Navigator.pop(sheetContext);
+                        _handleMenuSelection(context, 'download_audio', provider);
+                      },
+              ),
+            if (summary.isNotEmpty)
+              HmRow(
+                title: l10n.copySummary,
+                icon: Icons.content_copy_rounded,
+                color: HmColors.textSecondary,
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _handleMenuSelection(context, 'copy_summary', provider);
+                },
+              ),
+            if (conversation.transcriptSegments.isNotEmpty)
+              HmRow(
+                title: l10n.copyTranscript,
+                icon: Icons.subject_rounded,
+                color: HmColors.textSecondary,
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _handleMenuSelection(context, 'copy_transcript', provider);
+                },
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+
   List<PullDownMenuEntry> _menuItems(BuildContext context, ConversationDetailProvider provider) {
     final l10n = context.l10n;
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
     final showDeveloperTools = conversationDetailShowsDeveloperTools();
     final conversation = provider.conversation;
+    final starred = conversation.starred;
     final hasRecordings = CaptureGroupPresentation.recordings(conversation).isNotEmpty;
     final summarySelection = provider.getSummarySelection();
     final summaryApp =
         summarySelection.isApp ? provider.appsList.where((app) => app.id == summarySelection.appId).firstOrNull : null;
     // Grouped, with large dividers between groups: how the summary is written, then organising
     // the conversation, then finding and copying its words; developer tools (when on) sit last
-    // before Delete. Star and Share live in the top bar.
+    // before Delete.
     final summaryGroup = <PullDownMenuEntry>[
+      if (ios) ...[
+        PullDownMenuItem(
+          title: starred ? (zh ? '取消收藏' : l10n.unstarConversation) : (zh ? '收藏对话' : l10n.starConversation),
+          iconWidget: Icon(
+            starred ? Icons.star_rounded : Icons.star_outline_rounded,
+            size: 18,
+            color: starred ? HmColors.recordingHeartTrace : null,
+          ),
+          onTap: _isTogglingStarred
+              ? null
+              : () {
+                  trackConversationAction(
+                    starred ? ConversationActionAction.unstar : ConversationActionAction.star,
+                    ConversationActionSurface.overflow,
+                  );
+                  _toggleStarred(provider);
+                },
+        ),
+        PullDownMenuItem(
+          title: zh ? '分享' : l10n.share,
+          iconWidget: const Icon(Icons.ios_share_rounded, size: 17),
+          onTap: () => unawaited(_showUnifiedShareSheet(context, provider)),
+        ),
+      ],
       if (!conversation.discarded) ...[
         PullDownMenuItem(
           title: l10n.summaryTemplate,
@@ -1043,6 +1097,19 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
           onTap:
               provider.loadingReprocessConversation ? null : () => _handleMenuSelection(context, 'reprocess', provider),
         ),
+        if (defaultTargetPlatform == TargetPlatform.iOS &&
+            !conversation.isLocked &&
+            conversation.status == ConversationStatus.completed &&
+            !provider.isReprocessingOpenConversation &&
+            summarySelection.content.trim().isNotEmpty)
+          PullDownMenuItem(
+            title: Localizations.localeOf(context).languageCode == 'zh' ? '去工坊' : 'Workshop',
+            iconWidget: const Icon(Icons.auto_awesome_outlined, size: 17),
+            onTap: () {
+              final selection = provider.getDisplayedSummarySelection();
+              openWorkshopAnalysis(context, conversation.id, selection.sourceKey, selection.content);
+            },
+          ),
         if (KnowledgeGraphApi.usesRecordingGraph &&
             conversation.status == ConversationStatus.completed &&
             !conversation.isLocked &&
@@ -1115,6 +1182,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
           if (_isSearching) {
             _closeSearch();
           } else {
+            if (selectedTab == ConversationTab.tasks) _openSummaryTab();
             setState(() => _isSearching = true);
             _searchFocusNode.requestFocus();
             PlatformManager.instance.analytics.conversationDetailSearchClicked(
@@ -1129,18 +1197,28 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
         iconWidget: const FaIcon(FontAwesomeIcons.copy, size: 16),
         onTap: () => _handleMenuSelection(context, 'copy_transcript', provider),
       ),
+      if (defaultTargetPlatform == TargetPlatform.iOS &&
+          !conversation.isLocked &&
+          !conversation.discarded &&
+          conversation.transcriptSegments.isNotEmpty)
+        PullDownMenuItem(
+          title: l10n.selectOption,
+          iconWidget: const Icon(Icons.checklist_rounded, size: 17),
+          onTap: () {
+            if (selectedTab != ConversationTab.transcript) {
+              _openTranscriptTab();
+            }
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _transcriptSelectTrigger.value++;
+            });
+          },
+        ),
       PullDownMenuItem(
         title: l10n.copySummary,
         iconWidget: const FaIcon(FontAwesomeIcons.clone, size: 16),
         onTap: () => _handleMenuSelection(context, 'copy_summary', provider),
       ),
-      if (defaultTargetPlatform == TargetPlatform.iOS && provider.getDisplayedSummarySelection().content.isNotEmpty)
-        PullDownMenuItem(
-          title: Localizations.localeOf(context).languageCode == 'zh' ? '分享纪要卡片' : 'Share summary card',
-          iconWidget: const FaIcon(FontAwesomeIcons.image, size: 16),
-          onTap: () => _handleMenuSelection(context, 'share_summary_card', provider),
-        ),
-      if (provider.conversation.hasAudio())
+      if (!ios && provider.conversation.hasAudio())
         PullDownMenuItem(
           title: l10n.shareAudio,
           iconWidget: const FaIcon(FontAwesomeIcons.share, size: 16),
@@ -1197,55 +1275,79 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     );
   }
 
-  /// Header actions: Star and Share as 44pt icon buttons, then one overflow holding the summary
-  /// template, Rename, Move to Folder, Recordings and the rest, Delete last. Ask Omi is the bottom bar.
   Widget _buildHeaderActions(BuildContext context, ConversationDetailProvider provider) {
     final l10n = context.l10n;
     final starred = provider.conversation.starred;
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
+    Widget headerBtn({
+      Key? key,
+      required Widget icon,
+      required String label,
+      Color? color,
+      VoidCallback? onPressed,
+    }) =>
+        ios
+            ? HmGlassIconButton(
+                key: key,
+                icon: icon,
+                label: label,
+                color: color ?? HmColors.text,
+                onPressed: onPressed,
+              )
+            : OmiIconButton.filled(key: key, icon: icon, label: label, color: color, onPressed: onPressed);
     return Padding(
       padding: const EdgeInsets.only(right: OmiSpacing.xxs),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          OmiIconButton.filled(
-            key: const Key('conversation_star'),
-            icon: _isTogglingStarred
-                ? const OmiSpinner(size: OmiSpinnerSize.small)
-                : FaIcon(starred ? FontAwesomeIcons.solidStar : FontAwesomeIcons.star, size: 16),
-            label: starred ? l10n.unstarConversation : l10n.starConversation,
-            color: starred ? Colors.amber : null,
-            onPressed: _isTogglingStarred
-                ? null
-                : () {
-                    trackConversationAction(
-                      starred ? ConversationActionAction.unstar : ConversationActionAction.star,
-                      ConversationActionSurface.topBar,
-                    );
-                    _toggleStarred(provider);
-                  },
-          ),
-          // Also the share sheet's anchor (iPad needs one).
+          if (!ios)
+            headerBtn(
+              key: const Key('conversation_star'),
+              icon: _isTogglingStarred
+                  ? const OmiSpinner(size: OmiSpinnerSize.small)
+                  : FaIcon(starred ? FontAwesomeIcons.solidStar : FontAwesomeIcons.star, size: 16),
+              label: starred ? l10n.unstarConversation : l10n.starConversation,
+              color: starred ? Colors.amber : null,
+              onPressed: _isTogglingStarred
+                  ? null
+                  : () {
+                      trackConversationAction(
+                        starred ? ConversationActionAction.unstar : ConversationActionAction.star,
+                        ConversationActionSurface.topBar,
+                      );
+                      _toggleStarred(provider);
+                    },
+            ),
+          // Share button sits cleanly beside overflow menu (unified sheet on iOS).
           KeyedSubtree(
             key: _shareButtonKey,
-            child: OmiIconButton.filled(
+            child: headerBtn(
               key: const Key('conversation_share'),
               icon: _isSharing
                   ? const OmiSpinner(size: OmiSpinnerSize.small)
-                  : const FaIcon(FontAwesomeIcons.arrowUpFromBracket, size: 16),
+                  : ios
+                      ? const Icon(Icons.ios_share_rounded, size: 18)
+                      : const FaIcon(FontAwesomeIcons.arrowUpFromBracket, size: 16),
               label: l10n.share,
               onPressed: _isSharing
                   ? null
                   : () {
-                      trackConversationAction(ConversationActionAction.share, ConversationActionSurface.topBar);
-                      _shareConversation(provider);
+                      if (ios) {
+                        unawaited(_showUnifiedShareSheet(context, provider));
+                      } else {
+                        trackConversationAction(ConversationActionAction.share, ConversationActionSurface.topBar);
+                        _shareConversation(provider);
+                      }
                     },
             ),
           ),
           PullDownButton(
             itemBuilder: (context) => _menuItems(context, provider),
-            buttonBuilder: (context, showMenu) => OmiIconButton.filled(
+            buttonBuilder: (context, showMenu) => headerBtn(
               key: const Key('conversation_more'),
-              icon: const FaIcon(FontAwesomeIcons.ellipsisVertical, size: 16),
+              icon: ios
+                  ? const Icon(Icons.more_horiz_rounded, size: 19)
+                  : const FaIcon(FontAwesomeIcons.ellipsisVertical, size: 16),
               label: l10n.moreOptions,
               onPressed: () {
                 HapticFeedback.mediumImpact();
@@ -1314,17 +1416,32 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     } else {
       message = zh ? '手环未返回这段录音时段的心率采样。' : 'The band returned no heart-rate samples for this recording.';
     }
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: OmiSpacing.sm,
-      children: [
-        Text(message, style: HmType.caption),
-        if (days.isNotEmpty && health.connected && !reading)
-          TextButton(
-            onPressed: () => Future.wait(days.map(health.refreshDay)),
-            child: Text(context.l10n.tryAgain),
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(fontSize: 10.5, color: HmColors.textTertiary),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
-      ],
+          if (days.isNotEmpty && health.connected && !reading)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => Future.wait(days.map(health.refreshDay)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                child: Text(
+                  context.l10n.tryAgain,
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: HmColors.textSecondary),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -1388,27 +1505,57 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
       if (mounted && !_reviewInterrupted) setState(() => _reviewInterrupted = true);
     }
 
-    final title = ConversationDetailHeader(onOpenRecordings: _openRecordings);
+    final title = ConversationDetailHeader(
+      onOpenRecordings: _openRecordings,
+    );
+    Future<void> openSource(String id) async {
+      final segments = detailProvider.conversation.transcriptSegments;
+      final segment = segments.where((segment) => segment.id == id).firstOrNull;
+      if (segment == null) return;
+      _playbackController.updateSegments(segments);
+      final play = _seekToSegmentCallback;
+      if (ios && play != null) {
+        await play(segment.start, segment.end, stopAtEnd: true, segmentId: segment.id);
+      } else {
+        _openTranscriptTab();
+        _playbackController.seek(segment.start, strict: true, segmentId: segment.id);
+      }
+    }
+
+    // The transcript has its own playback-following list, so it cannot scroll
+    // the outer header itself. Reveal it once per entry, including deep links.
+    final transcriptActive = ios && selectedTab == ConversationTab.transcript;
+    if (transcriptActive && !_transcriptWasActive) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showTranscriptContent());
+    }
+    _transcriptWasActive = transcriptActive;
     final tabs = ConversationDetailTabs(
       controller: _controller!,
       onTap: (index) {
         _hasExplicitTabSelection = true;
-        if (index == _transcriptTabIndex) _showTranscriptContent();
+        if (index == _transcriptTabIndex && _transcriptWasActive) _showTranscriptContent();
       },
       segmented: ios,
-      showTranscript: !ios,
+      showTranscript: true,
+      showTasks: false,
     );
-    final recordingState = ios && health != null
-        ? RecordingState(
+    final inlinePlayerWidget = inlinePlayer
+        ? ConversationBottomBar(
+            key: ValueKey(('recording-player', conversation.id)),
+            mode: ConversationBottomBarMode.recordingDetailPlayer,
+            selectedTab: selectedTab,
             conversation: conversation,
-            health: health,
             heart: heart,
-            playback: _playbackController,
-            onPlay: (segment) => _seekToSegmentCallback?.call(segment.start, segment.end, stopAtEnd: true),
+            heartStatus: health == null || heart.isNotEmpty || window == null
+                ? null
+                : _recordingHeartStatus(context, health, readWindows),
+            playbackController: _playbackController,
+            onAudioInteraction: onAudioInteraction,
+            onSeekFunctionReady: seekReady,
           )
         : null;
 
-    return MessageListener<ConversationDetailProvider>(
+    final detail = MessageListener<ConversationDetailProvider>(
       showError: (error) {
         switch (error) {
           case 'REPROCESS_FAILED':
@@ -1446,198 +1593,249 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
       },
       child: Scaffold(
         key: scaffoldKey,
-        backgroundColor: ios ? HmColors.recordingPage : null,
+        backgroundColor: ios ? Colors.transparent : null,
         extendBody: true,
         appBar: AppBar(
-          backgroundColor: ios ? HmColors.recordingPage : null,
+          backgroundColor: ios ? Colors.transparent : null,
+          surfaceTintColor: ios ? Colors.transparent : null,
+          elevation: ios ? 0 : null,
+          scrolledUnderElevation: ios ? 0 : null,
           automaticallyImplyLeading: false,
-          leading: ios
-              ? Center(child: OmiBackButton(color: HmColors.recordingLink))
-              : const Center(child: OmiBackButton.circled()),
-          // No title: the tab bar below already names the active view, so a
-          // header label only crowds the row with the back button and actions.
-          // _getTabTitle still backs the `active_tab` search analytics property.
+          leading: Center(
+            child: ios
+                ? OmiBackButton.circled(
+                    color: HmColors.text,
+                    fillColor: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
+                    border: Border.all(
+                      color: HmColors.isDark ? HmColors.cardBorder : HmColors.glassBorder,
+                      width: 1,
+                    ),
+                    boxShadow: HmColors.cardShadowForTheme,
+                  )
+                : const OmiBackButton.circled(),
+          ),
+          centerTitle: ios ? true : null,
+          title: ios
+              ? _TopAnalysisTranscriptTabs(
+                  controller: _controller!,
+                  onTap: (index) {
+                    _hasExplicitTabSelection = true;
+                    if (index == _transcriptTabIndex && _transcriptWasActive) _showTranscriptContent();
+                  },
+                )
+              : null,
           titleSpacing: 0,
           actions: [_buildHeaderActions(context, detailProvider)],
         ),
         // Toasts float above the pinned Ask Omi bar instead of covering it.
-        body: OmiFeedbackClearance(
-          bottom: hasBar ? detailToastClearance(MediaQuery.viewPaddingOf(context).bottom) : 0,
-          child: Stack(
-            children: [
-              GestureDetector(
-                excludeFromSemantics: true,
-                behavior: HitTestBehavior.translucent,
-                // Tapping content closes an empty search. There is deliberately no horizontal
-                // gesture here: a sideways swipe moves between the tabs, never to another
-                // conversation (D2), and the iOS edge swipe always goes back.
-                onTap: _closeSearchIfEmpty,
-                child: Builder(builder: (context) {
-                  final content = TabBarView(
-                    controller: _controller,
-                    children: [
-                      SummaryTab(
-                        onOpenSource: (id) async {
-                          final segments = detailProvider.conversation.transcriptSegments;
-                          final segment = segments.where((segment) => segment.id == id).firstOrNull;
-                          if (segment == null) return;
-                          _playbackController.updateSegments(segments);
-                          final play = _seekToSegmentCallback;
-                          if (defaultTargetPlatform == TargetPlatform.iOS && play != null) {
-                            await play(segment.start, segment.end, stopAtEnd: true);
-                          } else {
-                            _openTranscriptTab();
-                            _playbackController.seek(segment.start, strict: true);
-                          }
-                        },
-                        reviewEnabled: !widget.isFromOnboarding &&
-                            widget.initialSeekStart == null &&
-                            !widget.playRecordingStartMarker &&
-                            selectedTab == ConversationTab.summary &&
-                            !_controller!.indexIsChanging &&
-                            !_isSearching &&
-                            !_isSharing &&
-                            !_isDownloadingAudio &&
-                            !_reviewInterrupted,
-                        searchQuery: _searchQuery,
-                        currentResultIndex: getCurrentResultIndexForHighlighting(),
-                        onTapWhenSearchEmpty: _closeSearchIfEmpty,
-                        onOpenTranscript: _openTranscriptTab,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
-                        child: TranscriptWidgets(
-                          searchQuery: _searchQuery,
-                          currentResultIndex: getCurrentResultIndexForHighlighting(),
-                          onTapWhenSearchEmpty: _closeSearchIfEmpty,
-                          heartSamples: heart,
-                          recordingStartedAt: conversation.startedAt,
-                          detailCardLayout: ios,
-                          onSegmentTap: (segment) async {
-                            if (selectedTab != ConversationTab.transcript) {
-                              setState(() {
-                                selectedTab = ConversationTab.transcript;
-                              });
-                              _controller!.animateTo(_transcriptTabIndex);
-                            }
-
-                            // Seek to segment start; playback keeps running past the segment end.
-                            if (_seekToSegmentCallback != null) {
-                              await _seekToSegmentCallback!(segment.start, segment.end);
-                            }
-                          },
-                          playbackController: _playbackController,
-                        ),
-                      ),
-                    ],
-                  );
-                  final deferred = conversation.processingDeferred
-                      ? const Padding(padding: EdgeInsets.all(OmiSpacing.xs), child: ProcessingDeferredMarker())
-                      : null;
-                  final activity = ConversationActivityStrip(summaryTabVisible: selectedTab == ConversationTab.summary);
-                  if (!ios) {
-                    return Column(
-                        children: [title, if (deferred != null) deferred, tabs, activity, Expanded(child: content)]);
-                  }
-                  return NestedScrollView(
-                    controller: _recordingHeaderScroll,
-                    headerSliverBuilder: (context, _) => [
-                      SliverToBoxAdapter(child: title),
-                      if (!conversation.isLocked &&
-                          conversation.source == ConversationSource.es100 &&
-                          (widget.es100Chapters.length > 1 ||
-                              conversation.transcriptSegments.any((segment) => segment.start >= 120)))
-                        SliverToBoxAdapter(
-                          child: HmRow(
-                            title: context.l10n.recordingDetails,
-                            onTap: () => _openEs100Chapters(conversation),
+        body: Builder(
+          builder: (context) {
+            final content = OmiFeedbackClearance(
+              bottom: hasBar ? detailToastClearance(MediaQuery.viewPaddingOf(context).bottom) : 0,
+              child: Stack(
+                children: [
+                  GestureDetector(
+                    excludeFromSemantics: true,
+                    behavior: HitTestBehavior.translucent,
+                    // Tapping content closes an empty search. There is deliberately no horizontal
+                    // gesture here: a sideways swipe moves between the tabs, never to another
+                    // conversation (D2), and the iOS edge swipe always goes back.
+                    onTap: _closeSearchIfEmpty,
+                    child: Builder(builder: (context) {
+                      final content = TabBarView(
+                        controller: _controller,
+                        children: [
+                          SummaryTab(
+                            initialSection: widget.initialTab == ConversationTab.tasks ? 1 : 0,
+                            headerBuilder: ios ? (_) => title : null,
+                            onOpenSource: openSource,
+                            reviewEnabled: !widget.isFromOnboarding &&
+                                widget.initialSeekStart == null &&
+                                !widget.playRecordingStartMarker &&
+                                selectedTab == ConversationTab.summary &&
+                                !_controller!.indexIsChanging &&
+                                !_isSearching &&
+                                !_isSharing &&
+                                !_isDownloadingAudio &&
+                                !_reviewInterrupted,
+                            searchQuery: _searchQuery,
+                            currentResultIndex: getCurrentResultIndexForHighlighting(),
+                            onTapWhenSearchEmpty: _closeSearchIfEmpty,
+                            onOpenTranscript: _openTranscriptTab,
                           ),
-                        ),
-                      if (deferred != null) SliverToBoxAdapter(child: deferred),
-                      if (recordingState != null || inlinePlayer)
-                        SliverPadding(
-                          padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
-                          sliver: SliverToBoxAdapter(
-                            child: Column(
-                              children: [
-                                if (recordingState != null) recordingState,
-                                if (inlinePlayer)
-                                  ConversationBottomBar(
-                                    key: ValueKey(('recording-player', conversation.id)),
-                                    mode: ConversationBottomBarMode.recordingDetailPlayer,
-                                    selectedTab: selectedTab,
-                                    conversation: conversation,
-                                    heart: heart,
-                                    heartStatus: health == null || heart.isNotEmpty || window == null
-                                        ? null
-                                        : _recordingHeartStatus(context, health, readWindows),
+                          Column(
+                            children: [
+                              if (inlinePlayerWidget != null)
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                      OmiSpacing.md, OmiSpacing.xs, OmiSpacing.md, OmiSpacing.xs),
+                                  child: inlinePlayerWidget,
+                                ),
+                              Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
+                                  child: TranscriptWidgets(
+                                    searchQuery: _searchQuery,
+                                    currentResultIndex: getCurrentResultIndexForHighlighting(),
+                                    onTapWhenSearchEmpty: _closeSearchIfEmpty,
+                                    heartSamples: heart,
+                                    recordingStartedAt: conversation.startedAt,
+                                    detailCardLayout: ios,
+                                    selectTrigger: ios ? _transcriptSelectTrigger : null,
+                                    hideInlineSelect: ios,
+                                    onSegmentTap: (segment) async {
+                                      if (selectedTab != ConversationTab.transcript) {
+                                        setState(() {
+                                          selectedTab = ConversationTab.transcript;
+                                        });
+                                        _controller!.animateTo(_transcriptTabIndex);
+                                      }
+
+                                      // Seek to segment start; playback keeps running past the segment end.
+                                      if (_seekToSegmentCallback != null) {
+                                        await _seekToSegmentCallback!(segment.start, segment.end, segmentId: segment.id);
+                                      }
+                                    },
                                     playbackController: _playbackController,
-                                    onAudioInteraction: onAudioInteraction,
-                                    onSeekFunctionReady: seekReady,
                                   ),
-                              ],
-                            ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                    ],
-                    body: Column(children: [tabs, activity, Expanded(child: content)]),
-                  );
-                }),
+                        ],
+                      );
+                      final deferred = conversation.processingDeferred
+                          ? const Padding(padding: EdgeInsets.all(OmiSpacing.xs), child: ProcessingDeferredMarker())
+                          : null;
+                      final activity =
+                          ConversationActivityStrip(summaryTabVisible: selectedTab == ConversationTab.summary);
+                      if (!ios) {
+                        return Column(children: [
+                          title,
+                          if (deferred != null) deferred,
+                          tabs,
+                          activity,
+                          Expanded(child: content)
+                        ]);
+                      }
+                      return Column(
+                        children: [
+                          if (deferred != null) deferred,
+                          activity,
+                          Expanded(child: content),
+                        ],
+                      );
+                    }),
+                  ),
+
+                  // Floating bottom bar — hidden while keyboard is up (e.g. inline summary edit). The page
+                  // colour fades in behind it so text never runs under the bar.
+                  if (MediaQuery.of(context).viewInsets.bottom == 0 && hasBar)
+                    _DetailBarBackdrop(barBottom: detailFloatingBarBottom(MediaQuery.viewPaddingOf(context).bottom)),
+                  if (MediaQuery.of(context).viewInsets.bottom == 0)
+                    Positioned(
+                      // Stable key so the body Stack's collection-`if` diff matches
+                      // by identity, not by slot+type. Without it the surviving
+                      // search-overlay Positioned below was being reused into this
+                      // slot when the keyboard rose, tearing down the search
+                      // TextField subtree and dropping the IME mid-frame.
+                      key: const ValueKey('detail_floating_bottom_bar'),
+                      bottom: detailFloatingBarBottom(MediaQuery.viewPaddingOf(context).bottom),
+                      left: 0,
+                      right: 0,
+                      child: ConversationBottomBar(
+                        onAudioInteraction: onAudioInteraction,
+                        mode: ConversationBottomBarMode.detail,
+                        onAskOmi: () => _openAskOmi(detailProvider),
+                        selectedTab: selectedTab,
+                        conversation: inlinePlayer ? null : conversation,
+                        hasSegments: hasBar,
+                        playbackController: inlinePlayer ? null : _playbackController,
+                        onSeekFunctionReady: inlinePlayer ? null : seekReady,
+                      ),
+                    ),
+
+                  // Search bar over the content
+                  if (_isSearching)
+                    Positioned(
+                      // Stable key — same reason as the floating bottom bar above.
+                      // Without it the keyboard pop-up flickered closed because
+                      // the body Stack's diff was reusing this Positioned's
+                      // element into the bar's slot and remounting the TextField.
+                      key: const ValueKey('detail_search_overlay'),
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: DetailSearchBar(
+                        controller: _searchController,
+                        focusNode: _searchFocusNode,
+                        query: _searchQuery,
+                        currentIndex: _currentSearchIndex,
+                        totalResults: _totalSearchResults,
+                        onChanged: _onSearchChanged,
+                        onPrevious: () => _navigateSearch(false),
+                        onNext: () => _navigateSearch(true),
+                        onCancel: _closeSearch,
+                      ),
+                    ),
+                ],
               ),
-
-              // Floating bottom bar — hidden while keyboard is up (e.g. inline summary edit). The page
-              // colour fades in behind it so text never runs under the bar.
-              if (MediaQuery.of(context).viewInsets.bottom == 0 && hasBar)
-                _DetailBarBackdrop(barBottom: detailFloatingBarBottom(MediaQuery.viewPaddingOf(context).bottom)),
-              if (MediaQuery.of(context).viewInsets.bottom == 0)
-                Positioned(
-                  // Stable key so the body Stack's collection-`if` diff matches
-                  // by identity, not by slot+type. Without it the surviving
-                  // search-overlay Positioned below was being reused into this
-                  // slot when the keyboard rose, tearing down the search
-                  // TextField subtree and dropping the IME mid-frame.
-                  key: const ValueKey('detail_floating_bottom_bar'),
-                  bottom: detailFloatingBarBottom(MediaQuery.viewPaddingOf(context).bottom),
-                  left: 0,
-                  right: 0,
-                  child: ConversationBottomBar(
-                    onAudioInteraction: onAudioInteraction,
-                    mode: ConversationBottomBarMode.detail,
-                    onAskOmi: () => _openAskOmi(detailProvider),
-                    selectedTab: selectedTab,
-                    conversation: inlinePlayer ? null : conversation,
-                    hasSegments: hasBar,
-                    playbackController: inlinePlayer ? null : _playbackController,
-                    onSeekFunctionReady: inlinePlayer ? null : seekReady,
-                  ),
-                ),
-
-              // Search bar over the content
-              if (_isSearching)
-                Positioned(
-                  // Stable key — same reason as the floating bottom bar above.
-                  // Without it the keyboard pop-up flickered closed because
-                  // the body Stack's diff was reusing this Positioned's
-                  // element into the bar's slot and remounting the TextField.
-                  key: const ValueKey('detail_search_overlay'),
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: DetailSearchBar(
-                    controller: _searchController,
-                    focusNode: _searchFocusNode,
-                    query: _searchQuery,
-                    currentIndex: _currentSearchIndex,
-                    totalResults: _totalSearchResults,
-                    onChanged: _onSearchChanged,
-                    onPrevious: () => _navigateSearch(false),
-                    onNext: () => _navigateSearch(true),
-                    onCancel: _closeSearch,
-                  ),
-                ),
-            ],
-          ),
+            );
+            return content;
+          },
         ),
+      ),
+    );
+    return ios ? HmBackground(washHeight: 280, child: detail) : detail;
+  }
+}
+
+class _TopAnalysisTranscriptTabs extends StatelessWidget {
+  const _TopAnalysisTranscriptTabs({required this.controller, required this.onTap});
+
+  final TabController controller;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final l10n = context.l10n;
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.4,
+      child: TabBar(
+        controller: controller,
+        isScrollable: true,
+        tabAlignment: TabAlignment.center,
+        padding: EdgeInsets.zero,
+        labelPadding: const EdgeInsets.symmetric(horizontal: 14),
+        indicatorSize: TabBarIndicatorSize.label,
+        indicator: UnderlineTabIndicator(
+          borderSide: BorderSide(color: HmColors.text, width: 2),
+          borderRadius: const BorderRadius.all(Radius.circular(2)),
+        ),
+        dividerHeight: 0,
+        labelColor: HmColors.text,
+        unselectedLabelColor: HmColors.textSecondary,
+        labelStyle: HmType.unit.copyWith(fontSize: 15, fontWeight: FontWeight.w600),
+        unselectedLabelStyle: HmType.unit.copyWith(fontSize: 15, fontWeight: FontWeight.w500),
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+        splashFactory: NoSplash.splashFactory,
+        onTap: (index) {
+          OmiHaptics.selection();
+          onTap(index);
+        },
+        tabs: [
+          Tab(
+            key: const Key('conversation_tab_summary'),
+            height: 40,
+            text: zh ? 'AI分析' : l10n.summary,
+          ),
+          Tab(
+            key: const Key('conversation_tab_transcript'),
+            height: 40,
+            text: zh ? '原文' : l10n.transcript,
+          ),
+        ],
       ),
     );
   }
@@ -1657,7 +1855,7 @@ class _DetailBarBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final height = barBottom + _barHeight + _fade;
-    final page = OmiColors.surface0;
+    final page = defaultTargetPlatform == TargetPlatform.iOS ? HmColors.recordingPage : OmiColors.surface0;
     return Positioned(
       key: const ValueKey('detail_bar_backdrop'),
       left: 0,

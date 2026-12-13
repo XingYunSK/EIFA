@@ -35,7 +35,7 @@ enum ConversationBottomBarMode {
 }
 
 /// The conversation page's tabs, in no particular order (the page owns the order).
-enum ConversationTab { transcript, summary }
+enum ConversationTab { transcript, summary, tasks }
 
 class _HollaMusePlaybackSource extends StreamAudioSource {
   _HollaMusePlaybackSource(this.uri) : _session = AuthService.instance.captureSessionSnapshot();
@@ -100,7 +100,8 @@ List<double> speechLevels(List<TranscriptSegment> segments, int count, {double? 
   return [for (final level in levels) level.clamp(0.0, 1.0)];
 }
 
-typedef ConversationSegmentPlayer = Future<void> Function(double start, double end, {bool stopAtEnd});
+typedef ConversationSegmentPlayer = Future<void> Function(double start, double end,
+    {bool stopAtEnd, String? segmentId});
 
 class ConversationBottomBar extends StatefulWidget {
   final ConversationBottomBarMode mode;
@@ -124,6 +125,10 @@ class ConversationBottomBar extends StatefulWidget {
   /// and records the reader's pending wall position across bar remounts.
   final ConversationPlaybackController? playbackController;
 
+  /// When true, omits the outer card chrome so [RecordingState] can embed the
+  /// player directly below the physiological metrics inside one unified card.
+  final bool embedded;
+
   const ConversationBottomBar({
     super.key,
     required this.mode,
@@ -139,6 +144,7 @@ class ConversationBottomBar extends StatefulWidget {
     this.onAskOmi,
     this.fetchAudioUrls,
     this.playbackController,
+    this.embedded = false,
   });
 
   @override
@@ -492,7 +498,7 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
   /// (#4471). Works on the dense conversation artifact and on a part playlist
   /// whose parts carry their start times; otherwise playback is unavailable.
   Future<void> seekToTranscriptSegment(double segmentStartSeconds, double segmentEndSeconds,
-      {bool stopAtEnd = false}) async {
+      {bool stopAtEnd = false, String? segmentId}) async {
     _requestedClip =
         stopAtEnd && segmentEndSeconds > segmentStartSeconds ? (segmentStartSeconds, segmentEndSeconds) : null;
     final conversationId = widget.conversation?.id ?? '';
@@ -505,7 +511,7 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
     );
     final controller = widget.playbackController;
     if (controller != null) {
-      controller.seek(segmentStartSeconds, play: true, strict: true);
+      controller.seek(segmentStartSeconds, play: true, strict: true, segmentId: segmentId);
     } else {
       unawaited(_seekWall(segmentStartSeconds, play: true, strict: true));
     }
@@ -1007,11 +1013,22 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
     );
   }
 
-  static BoxDecoration get _barDecoration => BoxDecoration(
+  static BoxDecoration _barDecorationFor(BuildContext context) {
+    final ios = Theme.of(context).platform == TargetPlatform.iOS;
+    if (!ios) {
+      return BoxDecoration(
         color: OmiColors.surface1,
         borderRadius: OmiRadius.pillAll,
         border: Border.all(color: OmiColors.border, width: 1),
       );
+    }
+    return BoxDecoration(
+      color: HmColors.tabBarGlass,
+      borderRadius: OmiRadius.pillAll,
+      border: Border.all(color: HmColors.tabBarBorder, width: 1),
+      boxShadow: HmColors.cardShadowForTheme,
+    );
+  }
 
   void _askOmi() {
     HapticFeedback.mediumImpact();
@@ -1020,7 +1037,8 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
 
   /// "Ask Omi", centred in a full-width 56 pt capsule.
   Widget _buildAskBar(BuildContext context) {
-    final label = Theme.of(context).platform == TargetPlatform.iOS
+    final ios = Theme.of(context).platform == TargetPlatform.iOS;
+    final label = ios
         ? (Localizations.localeOf(context).languageCode == 'zh' ? '问问 Hollamuse' : 'Ask Hollamuse')
         : context.l10n.askOmi;
     return Semantics(
@@ -1031,8 +1049,8 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
         key: const ValueKey('detail_ask_omi'),
         color: Colors.transparent,
         child: Ink(
-          height: 56,
-          decoration: _barDecoration,
+          height: ios ? 52 : 56,
+          decoration: _barDecorationFor(context),
           child: InkWell(
             borderRadius: OmiRadius.pillAll,
             onTap: _askOmi,
@@ -1040,11 +1058,18 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (Theme.of(context).platform == TargetPlatform.iOS) ...[
+                  if (ios) ...[
                     const _HollamuseOrb(),
-                    const SizedBox(width: OmiSpacing.xs),
+                    const SizedBox(width: 8),
                   ],
-                  Flexible(child: Text(label, style: OmiType.headline)),
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: ios
+                          ? TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: HmColors.text)
+                          : OmiType.headline,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -1099,12 +1124,17 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
         child: Center(
           child: DecoratedBox(
             decoration: inline
-                ? BoxDecoration(color: HmColors.primarySoft, borderRadius: OmiRadius.mdAll)
+                ? BoxDecoration(color: HmColors.chipBg, borderRadius: OmiRadius.pillAll)
                 : const BoxDecoration(),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.xs, vertical: OmiSpacing.xxs),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               child: Text('${_playbackRate.toStringAsFixed(1)}×',
-                  style: HmType.caption.copyWith(color: inline ? HmColors.recordingLink : null)),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: inline ? HmColors.chipText : null,
+                    fontWeight: inline ? FontWeight.w600 : null,
+                    fontFeatures: inline ? HmType.recordingDigits : null,
+                  )),
             ),
           ),
         ),
@@ -1126,7 +1156,7 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
         : Container(
             height: 56,
             padding: const EdgeInsetsDirectional.only(start: 4, end: OmiSpacing.md),
-            decoration: _barDecoration,
+            decoration: _barDecorationFor(context),
             child: Row(
               children: [
                 _buildPlayPauseButton(),
@@ -1180,60 +1210,32 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
   }
 
   Widget _buildRecordingDetailPlayer(Widget speed) {
-    final zh = Localizations.localeOf(context).languageCode == 'zh';
-    final origin = widget.conversation?.startedAt;
     final peak = widget.heart.isEmpty ? null : widget.heart.reduce((a, b) => a.value >= b.value ? a : b);
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildWaveform(speed: speed, playPause: _buildPlayPauseButton(), peak: peak),
+        if (widget.heartStatus case final status?) status,
+      ],
+    );
+    if (widget.embedded) return content;
     return HmCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ExcludeSemantics(child: Icon(Icons.favorite_rounded, size: 14, color: HmColors.recordingPeak)),
-                  const SizedBox(width: OmiSpacing.xs),
-                  Flexible(
-                    child: Text(
-                      peak == null
-                          ? (zh ? '录音波形' : 'Recording waveform')
-                          : (zh ? '录音与心率变化' : 'Recording and heart rate'),
-                      style: HmType.secondary,
-                    ),
-                  ),
-                ],
-              ),
-              if (peak != null && origin != null)
-                TextButton(
-                  onPressed: () =>
-                      widget.playbackController?.seek(peak.timestamp - origin.millisecondsSinceEpoch / 1000),
-                  child: Text(
-                    // omi-ux-allow: hardcoded-text -- bilingual label names the selected heart-rate peak
-                    '${zh ? '峰值' : 'Peak'} ${OmiDateFormat.of(context).time(DateTime.fromMillisecondsSinceEpoch(peak.timestamp * 1000))} · ${peak.value} BPM ↗',
-                    style: HmType.secondary.copyWith(color: HmColors.recordingPeak, fontWeight: FontWeight.w600),
-                  ),
-                ),
-            ],
-          ),
-          _buildWaveform(speed: speed, playPause: _buildPlayPauseButton(), peak: peak),
-          if (widget.heartStatus case final status?) status,
-        ],
-      ),
+      corners: HmCard.radiusSm,
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+      margin: const EdgeInsets.only(bottom: 10),
+      child: content,
     );
   }
 
-  /// Play/pause: a 40 pt circle in the primary ink, labelled for screen readers.
+  /// Play/pause: a 36 pt circle in the primary ink on iOS detail player, labelled for screen readers.
   Widget _buildPlayPauseButton() {
     final inline = widget.mode == ConversationBottomBarMode.recordingDetailPlayer;
     Widget button(bool isPlaying) => OmiIconButton.filled(
-          icon: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 22),
+          icon: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, size: inline ? 18 : 22),
           label: isPlaying ? context.l10n.pause : context.l10n.play,
-          diameter: inline ? 44 : 40,
-          fillColor: inline ? HmColors.recordingSelection : OmiColors.accent,
-          color: inline ? Colors.black87 : OmiColors.onAccent,
+          diameter: inline ? 36 : 40,
+          fillColor: inline ? HmColors.text : OmiColors.accent,
+          color: inline ? HmColors.card : OmiColors.onAccent,
           onPressed: _togglePlayPause,
         );
     const loading = SizedBox.square(
@@ -1341,20 +1343,20 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
                   onTapDown: canSeek ? (details) => seek(details.localPosition) : null,
                   onHorizontalDragUpdate: canSeek ? (details) => seek(details.localPosition) : null,
                   child: SizedBox(
-                    height: inline ? 56 : 44,
+                    height: inline ? 32 : 44,
                     child: SizedBox.expand(
                       child: CustomPaint(
                         key: const Key('detail_audio_waveform'),
                         painter: _WaveformPainter(
                           levels: levels,
                           progress: progress,
-                          played: inline ? HmColors.recordingSelection : OmiColors.textPrimary,
-                          unplayed: OmiColors.textPrimary.withValues(alpha: 0.3),
+                          played: inline ? HmColors.text.withValues(alpha: 0.85) : OmiColors.textPrimary,
+                          unplayed: inline ? HmColors.textTertiary.withValues(alpha: 0.28) : OmiColors.textPrimary.withValues(alpha: 0.3),
                           dimmed: OmiColors.textPrimary.withValues(alpha: 0.1),
                           dimRanges: _missingRanges,
                           hasUnplaceableMissing: _hasUnplaceableMissing,
-                          playhead: inline && !unmapped ? HmColors.steps : null,
-                          bottomAligned: inline,
+                          playhead: inline && !unmapped ? HmColors.accent : null,
+                          bottomAligned: false,
                           peakFraction: peakFraction,
                         ),
                         foregroundPainter: heartStart == null || heartEnd == null || widget.heart.isEmpty
@@ -1364,7 +1366,8 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
                                 color: inline ? HmColors.recordingHeartTrace : HmColors.heart,
                                 start: heartStart ~/ 1000,
                                 end: heartEnd,
-                                gapSeconds: Duration.secondsPerMinute,
+                                // Connect readings within this recording even when sampling is sparse.
+                                gapSeconds: heartEnd - heartStart ~/ 1000,
                                 drawBaseline: false,
                                 showPeakDot: inline,
                                 fillArea: !inline,
@@ -1678,15 +1681,8 @@ class _HollamuseOrb extends StatelessWidget {
   const _HollamuseOrb();
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-        child: ClipOval(
-            child: Image.asset(
-          'assets/images/hollamuse-ask-orb.jpg',
-          width: 32,
-          height: 32,
-          fit: BoxFit.cover,
-          cacheWidth: 96,
-        )),
+  Widget build(BuildContext context) => const ExcludeSemantics(
+        child: HmAuraOrb(size: 26, animated: false),
       );
 }
 

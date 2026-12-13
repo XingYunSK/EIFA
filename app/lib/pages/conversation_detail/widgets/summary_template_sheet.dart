@@ -386,7 +386,7 @@ class _OmiAvatar extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(color: OmiColors.accent, shape: BoxShape.circle),
       child: Image.asset(
-        Assets.images.herologo.path,
+        Assets.images.hollamuseLogo.path,
         width: 18,
         height: 18,
         color: OmiColors.onAccent,

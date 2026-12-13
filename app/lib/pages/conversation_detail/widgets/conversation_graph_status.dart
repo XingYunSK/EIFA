@@ -7,9 +7,10 @@ import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 
 Future<void> showConversationGraphStatus(BuildContext context, String conversationId) async {
-  await showModalBottomSheet<void>(
+  final zh = Localizations.localeOf(context).languageCode == 'zh';
+  await showOmiSheet<void>(
     context: context,
-    showDragHandle: true,
+    title: zh ? '本条录音图谱' : 'Recording graph',
     builder: (_) => _ConversationGraphStatus(conversationId: conversationId),
   );
 }
@@ -75,31 +76,32 @@ class _ConversationGraphStatusState extends State<_ConversationGraphStatus> {
               _copy('正在从逐字稿生成图谱，可以先关闭此页。', 'Building the graph from the transcript. You can close this sheet.'),
             'completed' => _copy('图谱已更新，可到记忆星云查看。', 'Graph updated. View it in the Knowledge Graph.'),
             'empty' => _copy('处理完成，未找到可展示的实体或关系。', 'Finished. No graph entities or relationships were found.'),
-            'failed' => _copy('图谱生成失败，可以重试。', 'Graph generation failed. You can retry.'),
+            'failed' => _copy('图谱生成失败，可以重试。', 'Graph generation failed. Try again.'),
             'not_started' => _copy('这条录音还没有生成图谱。', 'This recording has not been processed for the graph.'),
             _ => context.l10n.loadingKnowledgeGraph,
           };
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(OmiSpacing.lg, 0, OmiSpacing.lg, OmiSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(_copy('本条录音图谱', 'Recording graph'), style: HmType.cardTitle),
-            const SizedBox(height: OmiSpacing.sm),
-            Text(state, style: HmType.secondary),
-            const SizedBox(height: OmiSpacing.md),
-            if (_busy || (_pending && !_error))
-              const LinearProgressIndicator()
-            else
-              OmiButton.secondary(
-                label: _error || _status == 'failed' ? context.l10n.retry : _copy('重建本条图谱', 'Rebuild recording graph'),
-                onPressed: () => _read(enqueue: !_error),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: OmiSpacing.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: OmiSpacing.xs),
+          Text(state, style: HmType.secondary),
+          const SizedBox(height: OmiSpacing.md),
+          if (_busy || (_pending && !_error))
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: OmiSpacing.xs),
+                child: OmiSpinner(size: OmiSpinnerSize.small),
               ),
-          ],
-        ),
+            )
+          else
+            OmiButton.secondary(
+              label: _error || _status == 'failed' ? context.l10n.tryAgain : _copy('重建本条图谱', 'Rebuild recording graph'),
+              onPressed: () => _read(enqueue: !_error),
+            ),
+        ],
       ),
     );
   }

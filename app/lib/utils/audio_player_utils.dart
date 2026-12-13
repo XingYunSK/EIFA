@@ -10,6 +10,7 @@ import 'package:omi/utils/share_sheet.dart';
 
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/app_globals.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/utils/audio/wal_wav_worker.dart';
 import 'package:omi/services/wals.dart';
 import 'package:omi/utils/alerts/app_snackbar.dart';
@@ -191,7 +192,7 @@ class AudioPlayerUtils extends ChangeNotifier {
     final result = await SharePlus.instance.share(ShareParams(
       files: [XFile(audioFilePath, mimeType: 'audio/wav')],
       text:
-          'Omi Audio Recording - ${DateTime.fromMillisecondsSinceEpoch(wal.timerStart * 1000).toString().split('.')[0]}',
+          '${AppBrand.name} Audio Recording - ${DateTime.fromMillisecondsSinceEpoch(wal.timerStart * 1000).toString().split('.')[0]}',
       // No widget to anchor to here; the fallback is only required to be non-zero.
       sharePositionOrigin: shareSheetOrigin(),
     ));
@@ -245,7 +246,7 @@ class AudioPlayerUtils extends ChangeNotifier {
     }
     await SharePlus.instance.share(ShareParams(
       files: [XFile(file.path, mimeType: 'audio/wav')],
-      text: 'Omi Audio Recording - ${DateTime.fromMillisecondsSinceEpoch(start * 1000).toString().split('.')[0]}',
+      text: '${AppBrand.name} Audio Recording - ${DateTime.fromMillisecondsSinceEpoch(start * 1000).toString().split('.')[0]}',
       sharePositionOrigin: shareSheetOrigin(),
     ));
   }

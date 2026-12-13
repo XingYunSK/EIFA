@@ -17,6 +17,7 @@ import 'package:omi/pages/conversation_detail/widgets/note_sections_sliver.dart'
 import 'package:omi/pages/conversation_detail/widgets/summarized_apps_sheet.dart';
 import 'package:omi/pages/conversation_detail/widgets/summary_generation.dart';
 import 'package:omi/services/experiments/summary_generation_gate.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/other/temp.dart';
 import 'package:omi/widgets/extensions/string.dart';
@@ -225,25 +226,76 @@ class SummaryRetryWidget extends StatelessWidget {
   }
 }
 
-/// A centred sentence with one secondary button under it ("Summarize", "Generate Summary").
+/// A centred sentence with one primary action and optional explanation / template picker.
 class _SummaryCallToAction extends StatelessWidget {
-  const _SummaryCallToAction({super.key, required this.message, required this.actionLabel, required this.onPressed});
+  const _SummaryCallToAction({
+    super.key,
+    required this.message,
+    required this.actionLabel,
+    required this.onPressed,
+    this.explanation,
+    this.secondaryLabel,
+    this.onSecondaryPressed,
+  });
 
   final String message;
   final String actionLabel;
   final Future<void> Function() onPressed;
+  final String? explanation;
+  final String? secondaryLabel;
+  final Future<void> Function()? onSecondaryPressed;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: OmiSpacing.xxl),
-      child: Column(
-        children: [
-          Text(message, style: OmiType.title3, textAlign: TextAlign.center),
-          const SizedBox(height: OmiSpacing.xl),
-          OmiButton.secondary(label: actionLabel, onPressed: onPressed),
+    final ios = Theme.of(context).platform == TargetPlatform.iOS;
+    final body = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (ios) ...[
+          Icon(Icons.auto_awesome_outlined, size: 24, color: HmColors.accent),
+          const SizedBox(height: 10),
         ],
-      ),
+        Text(
+          message,
+          style: ios ? HmType.cardTitle : OmiType.title3,
+          textAlign: TextAlign.center,
+        ),
+        if (explanation != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            explanation!,
+            style: HmType.caption.copyWith(height: 1.5, color: HmColors.textSecondary),
+            textAlign: TextAlign.center,
+          ),
+        ],
+        const SizedBox(height: OmiSpacing.lg),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 10,
+          runSpacing: 8,
+          children: [
+            OmiButton(
+              variant: ios ? OmiButtonVariant.primary : OmiButtonVariant.secondary,
+              label: actionLabel,
+              onPressed: onPressed,
+            ),
+            if (secondaryLabel != null && onSecondaryPressed != null)
+              OmiButton.secondary(label: secondaryLabel!, onPressed: onSecondaryPressed),
+          ],
+        ),
+      ],
+    );
+    if (!ios) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: OmiSpacing.xxl),
+        child: body,
+      );
+    }
+    return HmCard(
+      corners: HmCard.radiusMd,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      margin: const EdgeInsets.only(top: 6, bottom: 12),
+      child: body,
     );
   }
 }
@@ -257,6 +309,7 @@ class AppResultDetailWidget extends StatefulWidget {
   final void Function(ConversationSummarySelection selection, String newContent)? onSaveSummarySelection;
   final void Function(ConversationSummarySelection selection)? onEditStarted;
   final void Function(ConversationSummarySelection selection)? onEditCancelled;
+  final VoidCallback? onEditFinished;
   final bool Function()? canStartEditing;
   final ValueChanged<String>? onOpenSource;
   final bool asSliver;
@@ -271,6 +324,7 @@ class AppResultDetailWidget extends StatefulWidget {
     this.onSaveSummarySelection,
     this.onEditStarted,
     this.onEditCancelled,
+    this.onEditFinished,
     this.canStartEditing,
     this.onOpenSource,
     this.asSliver = false,
@@ -289,6 +343,11 @@ class _AppResultDetailWidgetState extends State<AppResultDetailWidget> {
 
   @override
   void dispose() {
+    if (_isEditing && widget.onEditFinished != null) {
+      // Reprocessing can replace the editor without a Save or Cancel tap.
+      final finished = widget.onEditFinished!;
+      WidgetsBinding.instance.addPostFrameCallback((_) => finished());
+    }
     _controller?.dispose();
     _focusNode?.dispose();
     super.dispose();
@@ -310,7 +369,7 @@ class _AppResultDetailWidgetState extends State<AppResultDetailWidget> {
     });
     widget.onEditStarted?.call(selection);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      focusNode.requestFocus();
+      if (mounted && identical(_focusNode, focusNode)) focusNode.requestFocus();
     });
   }
 
@@ -328,6 +387,7 @@ class _AppResultDetailWidgetState extends State<AppResultDetailWidget> {
     controller?.dispose();
     focusNode?.dispose();
     if (cancelled) widget.onEditCancelled?.call(selection);
+    widget.onEditFinished?.call();
   }
 
   void _save() {
@@ -431,6 +491,7 @@ class GetAppsWidgets extends StatelessWidget {
   final void Function(ConversationSummarySelection selection, String newContent)? onSaveSummarySelection;
   final void Function(ConversationSummarySelection selection)? onEditStarted;
   final void Function(ConversationSummarySelection selection)? onEditCancelled;
+  final VoidCallback? onEditFinished;
   final bool Function()? canStartEditing;
   final ValueChanged<String>? onOpenSource;
 
@@ -443,6 +504,7 @@ class GetAppsWidgets extends StatelessWidget {
     this.onSaveSummarySelection,
     this.onEditStarted,
     this.onEditCancelled,
+    this.onEditFinished,
     this.canStartEditing,
     this.onOpenSource,
     this.onOpenTranscript,
@@ -487,7 +549,7 @@ class GetAppsWidgets extends StatelessWidget {
           return SliverMainAxisGroup(
             slivers: [
               if (failure != null) SliverToBoxAdapter(child: SummaryFailureCard(failure: failure)),
-              if (redesign && !provider.conversation.discarded)
+              if (redesign && Theme.of(context).platform != TargetPlatform.iOS && !provider.conversation.discarded)
                 SliverToBoxAdapter(child: SummarySourceChips(selection: selection)),
               if (!provider.conversation.discarded)
                 AppResultDetailWidget(
@@ -500,6 +562,7 @@ class GetAppsWidgets extends StatelessWidget {
                   onOpenSource: onOpenSource,
                   onEditStarted: onEditStarted == null ? null : (_) => onEditStarted!(selection),
                   onEditCancelled: onEditCancelled == null ? null : (_) => onEditCancelled!(selection),
+                  onEditFinished: onEditFinished,
                   onSaveSummarySelection: onSaveSummarySelection,
                   asSliver: true,
                 ),
@@ -507,10 +570,27 @@ class GetAppsWidgets extends StatelessWidget {
             ],
           );
         },
-        child: _SummaryCallToAction(
-          message: context.l10n.noSummaryForConversation,
-          actionLabel: context.l10n.generateSummary,
-          onPressed: () => showSummarizedAppsSheet(context),
+        child: Consumer<ConversationDetailProvider>(
+          builder: (context, provider, _) {
+            final zh = Localizations.localeOf(context).languageCode == 'zh';
+            final conversation = provider.conversation;
+            final isEs100Unprocessed =
+                conversation.source == ConversationSource.es100 && conversation.structured.overview.trim().isEmpty;
+            return _SummaryCallToAction(
+              message: context.l10n.noSummaryForConversation,
+              explanation: zh
+                  ? (isEs100Unprocessed
+                      ? '这段手环长录音当前只完成了语音转写同步，云端尚未运行 AI 总结，因此暂未生成摘要与标签。'
+                      : '暂未生成 AI 摘要。你可以一键立即生成默认总结，或点击下方挑选分析模版。')
+                  : (isEs100Unprocessed
+                      ? 'This recording finished syncing transcripts without an AI summary pass yet, so no summary or tags appear here.'
+                      : 'No AI summary has been generated yet. Run a quick summary now or choose a template.'),
+              actionLabel: context.l10n.generateSummary,
+              onPressed: () => startSummary(provider, resolvedDefaultSummaryTemplateId(provider)),
+              secondaryLabel: zh ? '选择 AI 模版' : 'Choose template',
+              onSecondaryPressed: () => showSummarizedAppsSheet(context),
+            );
+          },
         ),
       ),
     );

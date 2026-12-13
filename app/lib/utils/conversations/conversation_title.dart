@@ -59,6 +59,14 @@ String conversationDisplayTitle(
   return recordingFallbackTitle(conversation, l10n, dates: dates);
 }
 
+final _asrTitleStutterPattern = RegExp(r'([\u4e00-\u9fffA-Za-z]{1,2})([，,、\s]{0,2}\1){2,}[，,、\s]*');
+
+/// Collapses repetitive ASR stutters (e.g. "你，你，你，你…") while leaving normal text untouched.
+String cleanConversationAsrStutter(String raw) {
+  final cleaned = raw.replaceAllMapped(_asrTitleStutterPattern, (m) => m.group(1)!).trim();
+  return cleaned.isEmpty ? raw : cleaned;
+}
+
 /// [title] (default: the stored title) with citation debris repaired against the conversation's
 /// transcript, trimmed. Display only: never save it as the user's title.
 String presentableConversationTitle(ServerConversation conversation, {String? title}) {

@@ -1,23 +1,29 @@
 import 'dart:async';
-import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:provider/provider.dart';
 
 import 'package:omi/backend/http/api/action_items.dart';
 import 'package:omi/backend/http/api/conversations.dart';
+import 'package:omi/backend/http/api/wiki_api.dart';
 import 'package:omi/backend/schema/action_item.dart';
 import 'package:omi/backend/schema/conversation.dart';
 import 'package:omi/pages/conversation_detail/page.dart';
 import 'package:omi/pages/episodes/episode_moments_section.dart';
+import 'package:omi/pages/memories/widgets/wiki_pages.dart';
+import 'package:omi/pages/workshop/workshop_page.dart';
 import 'package:omi/providers/conversation_provider.dart';
 import 'package:omi/providers/action_items_provider.dart';
 import 'package:omi/utils/other/temp.dart';
 import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/backend/http/api/users.dart';
 import 'package:omi/pages/conversation_detail/conversation_detail_provider.dart';
+import 'package:omi/pages/conversation_detail/conversation_summary_selection.dart';
 import 'package:omi/pages/conversation_detail/widgets.dart';
+import 'package:omi/pages/conversation_detail/widgets/summarized_apps_sheet.dart';
+import 'package:omi/pages/conversation_detail/widgets/summary_generation.dart';
 import 'package:omi/pages/on_device/on_device_provenance_section.dart';
 import 'package:omi/providers/connectivity_provider.dart';
 import 'package:omi/services/app_review_service.dart';
@@ -40,6 +46,7 @@ import 'summary_task_recovery.dart';
 
 class SummaryTab extends StatefulWidget {
   final bool reviewEnabled;
+  final ValueChanged<bool>? onEditingChanged;
   final ValueChanged<String>? onOpenSource;
   final String searchQuery;
   final int currentResultIndex;
@@ -47,15 +54,24 @@ class SummaryTab extends StatefulWidget {
 
   /// Switches the page to the Transcript tab.
   final VoidCallback? onOpenTranscript;
+  final bool tasksOnly;
+  final bool active;
+  final int initialSection;
+  final WidgetBuilder? headerBuilder;
 
   const SummaryTab(
       {super.key,
       this.reviewEnabled = false,
+      this.onEditingChanged,
       this.onOpenSource,
       this.searchQuery = '',
       this.currentResultIndex = -1,
       this.onTapWhenSearchEmpty,
-      this.onOpenTranscript});
+      this.onOpenTranscript,
+      this.tasksOnly = false,
+      this.active = true,
+      this.initialSection = 0,
+      this.headerBuilder});
 
   @override
   State<SummaryTab> createState() => _SummaryTabState();
@@ -63,11 +79,37 @@ class SummaryTab extends StatefulWidget {
 
 class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMixin {
   bool _isEditing = false;
-  int _section = 0;
+  late int _section = widget.tasksOnly ? 1 : widget.initialSection;
   final _pendingTasks = <int>{};
   final _pendingSavedTasks = <String>{};
   String? _taskConversationId;
   Future<List<ActionItemWithMetadata>?>? _savedTasks;
+  bool _writingWiki = false;
+  int? _expandedOutlineIndex;
+  String? _expandedTaskSourceKey;
+
+  Future<void> _writeWiki(ServerConversation conversation, String topic) async {
+    if (_writingWiki) return;
+    setState(() => _writingWiki = true);
+    try {
+      final page = await WikiApi.compileTopic(topic: topic, conversationIds: [conversation.id]);
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      await routeToPage(context, WikiPageDetailPage(pageId: page.id, initialPage: page));
+    } catch (_) {
+      if (mounted) OmiFeedback.error(context, context.l10n.failedTryAgain);
+    } finally {
+      if (mounted) setState(() => _writingWiki = false);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant SummaryTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.tasksOnly && widget.active && !oldWidget.active) {
+      final id = context.read<ConversationDetailProvider>().conversationOrNull?.id;
+      if (id != null && _taskConversationId == id) _savedTasks = _loadSavedTasks(id);
+    }
+  }
 
   Future<List<ActionItemWithMetadata>?> _loadSavedTasks(String conversationId) async {
     try {
@@ -138,6 +180,10 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
     final notes = conversation.structured;
     final sections = notes.sections.where((section) => section.heading.trim().isNotEmpty).toList();
     final visibleActions = notes.actionItems.where((item) => !item.deleted).toList();
+    final availableSources = ConversationSummarySelection.available(conversation);
+    final selectedSource = provider.getDisplayedSummarySelection();
+    final appSources = [for (final source in availableSources) if (source.isApp) source];
+    final omiSource = availableSources.where((source) => !source.isApp).firstOrNull;
     if (_section == 1 && _taskConversationId != conversation.id) {
       _taskConversationId = conversation.id;
       _savedTasks = _loadSavedTasks(conversation.id);
@@ -145,82 +191,238 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final (index, label)
-                  in (zh ? ['核心纪要', '行动项', '内容大纲'] : ['Minutes', 'Action items', 'Outline']).indexed)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: OmiSpacing.xs),
-                  child: Semantics(
-                    selected: _section == index,
-                    child: TextButton(
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(44, 44),
-                        backgroundColor: _section == index ? HmColors.recordingSelection : HmColors.card,
-                        foregroundColor: _section == index ? Colors.black87 : HmColors.textSecondary,
-                        shape: const RoundedRectangleBorder(borderRadius: OmiRadius.mdAll),
+        if (!widget.tasksOnly)
+          Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 14),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final (i, (index, label)) in [
+                    (0, zh ? '核心纪要' : 'Minutes'),
+                    (2, zh ? '内容大纲' : 'Outline'),
+                    (
+                      1,
+                      zh
+                          ? (visibleActions.isNotEmpty ? '行动项 ${visibleActions.length}' : '行动项')
+                          : (visibleActions.isNotEmpty ? 'Tasks ${visibleActions.length}' : 'Tasks'),
+                    ),
+                  ].indexed) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Semantics(
+                      selected: !selectedSource.isApp && _section == index,
+                      button: true,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {
+                          if (selectedSource.isApp && omiSource != null) {
+                            provider.showSummarySource(omiSource);
+                          }
+                          setState(() {
+                            _section = index;
+                            if (index == 1) {
+                              _taskConversationId = conversation.id;
+                              _savedTasks = _loadSavedTasks(conversation.id);
+                            }
+                          });
+                        },
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 34),
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: !selectedSource.isApp && _section == index
+                                ? HmColors.segmentedThumb
+                                : HmColors.chipBg,
+                            borderRadius: OmiRadius.pillAll,
+                            boxShadow: !selectedSource.isApp && _section == index ? HmColors.cardShadowForTheme : null,
+                          ),
+                          child: Text(
+                            label,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: !selectedSource.isApp && _section == index ? FontWeight.w600 : FontWeight.w500,
+                              color:
+                                  !selectedSource.isApp && _section == index ? HmColors.text : HmColors.textSecondary,
+                            ),
+                          ),
+                        ),
                       ),
-                      onPressed: () {
-                        setState(() => _section = index);
-                        if (index == 1 && _taskConversationId == conversation.id) {
-                          _refreshSavedTasks(conversation.id);
-                        }
-                      },
-                      child: Text(label),
+                    ),
+                  ],
+                  for (final source in appSources) ...[
+                    const SizedBox(width: 8),
+                    Semantics(
+                      selected: selectedSource.sourceKey == source.sourceKey,
+                      button: true,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {
+                          provider.showSummarySource(source);
+                          if (_section != 0) setState(() => _section = 0);
+                        },
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 34),
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: selectedSource.sourceKey == source.sourceKey
+                                ? HmColors.segmentedThumb
+                                : HmColors.chipBg,
+                            borderRadius: OmiRadius.pillAll,
+                            boxShadow: selectedSource.sourceKey == source.sourceKey
+                                ? HmColors.cardShadowForTheme
+                                : null,
+                          ),
+                          child: Text(
+                            summarySourceName(provider, source.appId, context.l10n),
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: selectedSource.sourceKey == source.sourceKey
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                              color: selectedSource.sourceKey == source.sourceKey
+                                  ? HmColors.text
+                                  : HmColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(width: 8),
+                  Semantics(
+                    button: true,
+                    label: zh ? '添加或切换 AI 总结模版' : 'Add summary template',
+                    child: GestureDetector(
+                      key: const Key('summary_add_template_button'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => showSummarizedAppsSheet(context),
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 34, minWidth: 34),
+                        alignment: Alignment.center,
+                        padding: EdgeInsets.symmetric(horizontal: appSources.isEmpty ? 12 : 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: HmColors.chipBg,
+                          borderRadius: OmiRadius.pillAll,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.add_rounded, size: 15, color: HmColors.text),
+                            if (appSources.isEmpty) ...[
+                              const SizedBox(width: 3),
+                              Text(
+                                zh ? '添加模版' : 'Templates',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: HmColors.text,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-                ),
-            ],
+                ],
+              ),
+            ),
           ),
-        ),
-        const SizedBox(height: OmiSpacing.sm),
         if (_section == 1)
           HmCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(zh ? '行动项' : 'Action items', style: HmType.section),
+            Text(context.l10n.tasks, style: HmType.section),
             for (final (index, item) in notes.actionItems.indexed)
               if (!item.deleted) ...[
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(item.description, style: HmType.body),
-                  value: item.completed,
-                  onChanged: _pendingTasks.contains(index)
-                      ? null
-                      : (value) => _setItemState(provider, conversation, index, value ?? false),
-                ),
-                if (conversation.hasAudio() && widget.onOpenSource != null)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: ConversationSectionSourcesButton(
-                      heading: item.description,
-                      sourceIDs: [
-                        ...item.sourceSegmentIds,
-                        for (final claim in notes.noteClaims)
-                          if (claim.target == '/action_items/${item.sourceIndex ?? index}/description' &&
-                              item.description.contains(claim.text))
-                            for (final evidence in claim.evidenceSources ?? const [])
-                              if (evidence.sourceKind == 'speech' && evidence.sourceRef != null) evidence.sourceRef!,
+                Builder(
+                  builder: (context) {
+                    final disabled = _pendingTasks.contains(index);
+                    final taskKey = 'task:$index';
+                    final hasAudioSources = conversation.hasAudio() && widget.onOpenSource != null;
+                    final sourceIDs = <String>[
+                      ...item.sourceSegmentIds,
+                      for (final claim in notes.noteClaims)
+                        if (claim.target == '/action_items/${item.sourceIndex ?? index}/description' &&
+                            item.description.contains(claim.text))
+                          for (final evidence in claim.evidenceSources ?? const [])
+                            if (evidence.sourceKind == 'speech' && evidence.sourceRef != null) evidence.sourceRef!,
+                    ];
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: IgnorePointer(
+                                ignoring: disabled,
+                                child: Opacity(
+                                  opacity: disabled ? 0.5 : 1,
+                                  child: DefaultTextStyle.merge(
+                                    style: HmType.body,
+                                    child: OmiCheckboxRow(
+                                      label: item.description,
+                                      value: item.completed,
+                                      onChanged: (value) {
+                                        if (!disabled) _setItemState(provider, conversation, index, value);
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (hasAudioSources && sourceIDs.isNotEmpty)
+                              OmiIconButton(
+                                icon: Icon(
+                                  Icons.graphic_eq_rounded,
+                                  size: 16,
+                                  color: _expandedTaskSourceKey == taskKey
+                                      ? HmColors.accent
+                                      : HmColors.textTertiary,
+                                ),
+                                label: zh ? '听原声' : 'Play original',
+                                onPressed: () => setState(() =>
+                                    _expandedTaskSourceKey = _expandedTaskSourceKey == taskKey ? null : taskKey),
+                              ),
+                          ],
+                        ),
+                        if (hasAudioSources && _expandedTaskSourceKey == taskKey)
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: ConversationSectionSourcesButton(
+                              heading: item.description,
+                              sourceIDs: sourceIDs,
+                              transcriptSegments: conversation.transcriptSegments,
+                              onOpenSource: widget.onOpenSource!,
+                              textButton: true,
+                              showTime: true,
+                              recordingStart: conversation.startedAt,
+                            ),
+                          ),
                       ],
-                      transcriptSegments: conversation.transcriptSegments,
-                      onOpenSource: widget.onOpenSource!,
-                      textButton: true,
-                      showTime: true,
-                      recordingStart: conversation.startedAt,
-                    ),
-                  ),
+                    );
+                  },
+                ),
               ],
             FutureBuilder<List<ActionItemWithMetadata>?>(
               key: ValueKey(conversation.id),
               future: _savedTasks,
               builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) return const LinearProgressIndicator();
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: OmiSpacing.xs),
+                      child: OmiSpinner(size: OmiSpinnerSize.small),
+                    ),
+                  );
+                }
                 final saved = snapshot.data;
                 if (saved == null) {
                   return TextButton(
                     onPressed: () => _refreshSavedTasks(conversation.id),
-                    child: Text(zh ? '待办读取失败，点此重试' : 'Could not load tasks. Retry'),
+                    child: Text(context.l10n.couldNotLoadTasksTryAgain),
                   );
                 }
                 final embeddedDescriptions = visibleActions.map((item) => item.description.trim()).toSet();
@@ -229,38 +431,77 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (final item in extra) ...[
-                      CheckboxListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(item.description, style: HmType.body),
-                        value: item.completed,
-                        onChanged: item.isLocked || _pendingSavedTasks.contains(item.id)
-                            ? null
-                            : (value) => _setSavedItemState(conversation.id, item.id, value ?? false),
-                      ),
-                      if (conversation.hasAudio() && widget.onOpenSource != null)
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: ConversationSectionSourcesButton(
-                            heading: item.description,
-                            sourceIDs: [
-                              for (final source in item.provenance ?? const [])
-                                if (source.id == conversation.id) ...?source.transcriptSegmentIds,
+                      Builder(
+                        builder: (context) {
+                          final disabled = item.isLocked || _pendingSavedTasks.contains(item.id);
+                          final taskKey = 'saved:${item.id}';
+                          final sourceIDs = <String>[
+                            for (final source in item.provenance ?? const [])
+                              if (source.id == conversation.id) ...?source.transcriptSegmentIds,
+                          ];
+                          final hasAudioSources = conversation.hasAudio() && widget.onOpenSource != null;
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Expanded(
+                                    child: IgnorePointer(
+                                      ignoring: disabled,
+                                      child: Opacity(
+                                        opacity: disabled ? 0.5 : 1,
+                                        child: DefaultTextStyle.merge(
+                                          style: HmType.body,
+                                          child: OmiCheckboxRow(
+                                            label: item.description,
+                                            value: item.completed,
+                                            onChanged: (value) {
+                                              if (!disabled) _setSavedItemState(conversation.id, item.id, value);
+                                            },
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  if (hasAudioSources && sourceIDs.isNotEmpty)
+                                    OmiIconButton(
+                                      icon: Icon(
+                                        Icons.graphic_eq_rounded,
+                                        size: 16,
+                                        color: _expandedTaskSourceKey == taskKey
+                                            ? HmColors.accent
+                                            : HmColors.textTertiary,
+                                      ),
+                                      label: zh ? '听原声' : 'Play original',
+                                      onPressed: () => setState(() =>
+                                          _expandedTaskSourceKey = _expandedTaskSourceKey == taskKey ? null : taskKey),
+                                    ),
+                                ],
+                              ),
+                              if (hasAudioSources && _expandedTaskSourceKey == taskKey)
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: ConversationSectionSourcesButton(
+                                    heading: item.description,
+                                    sourceIDs: sourceIDs,
+                                    transcriptSegments: conversation.transcriptSegments,
+                                    onOpenSource: widget.onOpenSource!,
+                                    textButton: true,
+                                    showTime: true,
+                                    recordingStart: conversation.startedAt,
+                                  ),
+                                ),
                             ],
-                            transcriptSegments: conversation.transcriptSegments,
-                            onOpenSource: widget.onOpenSource!,
-                            textButton: true,
-                            showTime: true,
-                            recordingStart: conversation.startedAt,
-                          ),
-                        ),
+                          );
+                        },
+                      ),
                     ],
                     if (visibleActions.isEmpty && extra.isEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: OmiSpacing.xs),
                         child: Text(
-                          zh
-                              ? '行动项来自录音摘要和独立行动提取。当前没有识别到可执行事项，也可以手动添加。'
-                              : 'Action items come from the summary and the separate action extractor. None were found in this recording; you can add one manually.',
+                          context.l10n.tasksFromSummaryHint,
                           style: HmType.caption,
                         ),
                       ),
@@ -290,7 +531,7 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
                                 _refreshSavedTasks(conversation.id);
                               }
                             },
-                      child: Text(zh ? '重新提取行动项' : 'Extract action items again'),
+                      child: Text(context.l10n.extractTasksAgain),
                     ),
                 ],
               ),
@@ -304,28 +545,43 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
                 const SizedBox(height: OmiSpacing.sm),
                 for (final (index, section) in sections.indexed) ...[
                   if (index > 0) Divider(color: HmColors.divider, height: OmiSpacing.lg),
-                  Text(section.heading, style: HmType.cardTitle),
-                  if (section.bodyMarkdown.trim().isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: OmiSpacing.xs),
-                      child: MarkdownBody(
-                        data: section.bodyMarkdown,
-                        styleSheet: MarkdownStyleSheet(p: HmType.secondary.copyWith(height: 1.45)),
-                      ),
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: conversation.hasAudio() &&
+                            widget.onOpenSource != null &&
+                            (section.sourceSegmentIds?.isNotEmpty ?? false)
+                        ? () => setState(() => _expandedOutlineIndex = _expandedOutlineIndex == index ? null : index)
+                        : null,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(section.heading, style: HmType.cardTitle),
+                        if (section.bodyMarkdown.trim().isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: OmiSpacing.xs),
+                            child: MarkdownBody(
+                              data: section.bodyMarkdown,
+                              styleSheet: MarkdownStyleSheet(p: HmType.secondary.copyWith(height: 1.45)),
+                            ),
+                          ),
+                        if (_expandedOutlineIndex == index &&
+                            conversation.hasAudio() &&
+                            widget.onOpenSource != null)
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: ConversationSectionSourcesButton(
+                              heading: section.heading,
+                              sourceIDs: section.sourceSegmentIds ?? const [],
+                              transcriptSegments: conversation.transcriptSegments,
+                              onOpenSource: widget.onOpenSource!,
+                              textButton: true,
+                              showTime: true,
+                              recordingStart: conversation.startedAt,
+                            ),
+                          ),
+                      ],
                     ),
-                  if (conversation.hasAudio() && widget.onOpenSource != null)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: ConversationSectionSourcesButton(
-                        heading: section.heading,
-                        sourceIDs: section.sourceSegmentIds ?? const [],
-                        transcriptSegments: conversation.transcriptSegments,
-                        onOpenSource: widget.onOpenSource!,
-                        textButton: true,
-                        showTime: true,
-                        recordingStart: conversation.startedAt,
-                      ),
-                    ),
+                  ),
                 ],
                 if (sections.isEmpty) Text(zh ? '这条记录暂无内容大纲' : 'No outline for this recording', style: HmType.caption),
               ],
@@ -349,6 +605,27 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    if (widget.tasksOnly) {
+      return Consumer<ConversationDetailProvider>(
+        builder: (context, provider, _) {
+          final conversation = provider.conversationOrNull;
+          if (conversation == null) return const Center(child: OmiSpinner());
+          if (conversation.isLocked) {
+            return Center(child: Text(context.l10n.upgradeToUnlimited, style: HmType.secondary));
+          }
+          if (conversation.status != ConversationStatus.completed && !conversation.discarded) {
+            return Center(child: Text(context.l10n.processing, style: HmType.secondary));
+          }
+          if (conversation.discarded) {
+            return Center(child: Text(context.l10n.tasksFromSummaryHint, style: HmType.secondary));
+          }
+          return SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.md, OmiSpacing.md, 150),
+            child: _summarySections(context, conversation, provider),
+          );
+        },
+      );
+    }
     return GestureDetector(
       excludeFromSemantics: true,
       behavior: HitTestBehavior.translucent,
@@ -366,16 +643,24 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
           // Base the surrounding tab state on the summary the user is actually looking at
           // (the displayed source chip), not the canonical server selection.
           final summarySelection = provider.getDisplayedSummarySelection();
-          final showSections = Platform.isIOS &&
+          final wikiTopic = String.fromCharCodes((conversation?.structured.title ?? '').trim().runes.take(160));
+          final ios = defaultTargetPlatform == TargetPlatform.iOS;
+          final showRecordingActions = ios &&
+              conversation != null &&
+              !discarded &&
+              !conversation.isLocked &&
+              conversation.status == ConversationStatus.completed &&
+              !_isEditing &&
+              widget.searchQuery.isEmpty;
+          final showSections = ios &&
               conversation != null &&
               !discarded &&
               !conversation.isLocked &&
               conversation.status == ConversationStatus.completed &&
               !_isEditing &&
               widget.searchQuery.isEmpty &&
-              !summarySelection.isApp &&
               !provider.isReprocessingOpenConversation;
-          final showMinutes = !showSections || _section == 0;
+          final showMinutes = !showSections || summarySelection.isApp || _section == 0;
           // Room under the tab row (Omi v8 `.sum`). A leading section heading brings its own.
           final leadsWithHeading = summarySelection.content.trimLeft().startsWith('#');
           // App-result summaries require result coordinates for trustworthy
@@ -411,11 +696,14 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
                   // The page leaves the side margin to each tab; everything here sits inside it
                   // except the screenshot strip, which scrolls edge to edge.
                   slivers: [
+                    if (widget.headerBuilder case final buildHeader?)
+                      SliverToBoxAdapter(child: buildHeader(context)),
                     SliverPadding(
                       padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
                       sliver: SliverMainAxisGroup(slivers: [
-                        // Title and facts live in the page header, shared by every tab.
-                        SliverToBoxAdapter(child: SizedBox(height: leadsWithHeading ? 0 : 18)),
+                        // Room under header/title before summary sections or editor prose.
+                        SliverToBoxAdapter(
+                            child: SizedBox(height: widget.headerBuilder != null ? 4 : (leadsWithHeading ? 0 : 18))),
                         // Where the transcript and summary were made, when the phone made them.
                         // Redo with Omi Cloud waits on a re-transcription endpoint.
                         if (conversation != null && !discarded)
@@ -425,6 +713,7 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
                           const SliverToBoxAdapter(child: ReprocessDiscardedWidget())
                         else if (showMinutes)
                           GetAppsWidgets(
+                            key: ValueKey(('summary-editor', conversation?.id)),
                             onOpenSource: widget.onOpenSource,
                             searchQuery: widget.searchQuery,
                             currentResultIndex: widget.currentResultIndex,
@@ -439,12 +728,15 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
                             },
                             onEditStarted: (_) {
                               setState(() => _isEditing = true);
+                              widget.onEditingChanged?.call(true);
                               PlatformManager.instance.analytics.editSummaryStarted();
                             },
-                            onEditCancelled: (_) {
+                            onEditFinished: () {
+                              if (!mounted) return;
                               setState(() => _isEditing = false);
-                              PlatformManager.instance.analytics.editSummaryCancelled();
+                              widget.onEditingChanged?.call(false);
                             },
+                            onEditCancelled: (_) => PlatformManager.instance.analytics.editSummaryCancelled(),
                             onSaveSummarySelection: (selection, newContent) {
                               PlatformManager.instance.analytics.editSummarySaved();
                               context.read<ConversationDetailProvider>().saveEditingSummarySelection(
@@ -452,6 +744,49 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
                                     newContent,
                                   );
                             },
+                          ),
+                        if (showRecordingActions && showMinutes && _section == 0)
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 4, bottom: 8),
+                              child: HmCard(
+                                corners: HmCard.radiusSm,
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                                margin: EdgeInsets.zero,
+                                child: Wrap(
+                                  alignment: WrapAlignment.spaceBetween,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  spacing: 12,
+                                  runSpacing: 4,
+                                  children: [
+                                    if (wikiTopic.isNotEmpty)
+                                      OmiButton(
+                                        variant: OmiButtonVariant.tertiary,
+                                        label: Localizations.localeOf(context).languageCode == 'zh'
+                                            ? '同步到 Wiki ↗'
+                                            : 'Sync to Wiki ↗',
+                                        size: OmiButtonSize.compact,
+                                        colors: OmiButtonColors(background: Colors.transparent, foreground: HmColors.text),
+                                        isLoading: _writingWiki,
+                                        onPressed: _writingWiki ? null : () => _writeWiki(conversation, wikiTopic),
+                                      ),
+                                    if (!provider.isReprocessingOpenConversation &&
+                                        summarySelection.content.trim().isNotEmpty)
+                                      OmiButton(
+                                        variant: OmiButtonVariant.tertiary,
+                                        label: Localizations.localeOf(context).languageCode == 'zh'
+                                            ? '用此模版去工坊创作 →'
+                                            : 'Create in Workshop →',
+                                        size: OmiButtonSize.compact,
+                                        colors: OmiButtonColors(
+                                            background: Colors.transparent, foreground: HmColors.accent),
+                                        onPressed: () => openWorkshopAnalysis(
+                                            context, conversation.id, summarySelection.sourceKey, summarySelection.content),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
                         if (conversation != null &&
                             !_isEditing &&
@@ -490,7 +825,7 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
                             key: ValueKey('recording-feedback-${conversation.id}'),
                             recordingId: conversation.id,
                           ),
-                        if (conversation != null && !conversation.isLocked && Platform.isIOS)
+                        if (conversation != null && !conversation.isLocked && ios)
                           SliverToBoxAdapter(
                               child: RecordingScene(key: ValueKey(conversation.id), conversation: conversation))
                         else
