@@ -139,6 +139,10 @@ bool _isMono20msOpus(Uint8List packet) {
   return samples * count == _frameSamples;
 }
 
+class Es100ImportPaused implements Exception {
+  const Es100ImportPaused();
+}
+
 /// Imports the verified ES100 mono Opus recording format.
 Future<Wal?> importEs100Recording({
   required String owner,
@@ -154,11 +158,15 @@ Future<Wal?> importEs100Recording({
   final syncs = ServiceManager.instance().wal.getSyncs() as WalSyncs;
   final ledger = syncs.phone;
   final generation = ledger.sessionGeneration;
-  void checkOwner() {
+  void checkAccount() {
     if (generation != ledger.sessionGeneration || owner != SharedPreferencesUtil().uid) {
       throw StateError('账号已切换，已停止同步');
     }
-    if (canContinue != null && !canContinue()) throw StateError('手环同步已暂停');
+  }
+
+  void checkOwner() {
+    checkAccount();
+    if (canContinue != null && !canContinue()) throw const Es100ImportPaused();
   }
 
   await ledger.walReady;
@@ -264,11 +272,14 @@ Future<Wal?> importEs100Recording({
       await receipt.writeAsString(name, flush: true);
       await _recordImportTime(owner, device);
       _updateDownload(owner, device, key, null);
-      checkOwner();
+      checkAccount();
       return wal;
     } finally {
       if (!admitted) ledger.releaseStorageAdmission(bytes);
     }
+  } on Es100ImportPaused {
+    _updateDownload(owner, device, key, Es100DownloadState.waiting);
+    rethrow;
   } on FormatException catch (error) {
     unawaited(DebugLogManager.logEvent('es100_import_failed', {'session': session, 'reason': error.message}));
     _updateDownload(owner, device, key, Es100DownloadState.unsupported);

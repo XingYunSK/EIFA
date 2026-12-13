@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:omi/backend/http/api/es100.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/providers/sync_provider.dart';
 import 'package:omi/services/es100/bridge.dart';
@@ -15,6 +16,7 @@ import 'package:omi/ui/components/omi_nav_buttons.dart';
 import 'package:omi/ui/format/omi_date_format.dart';
 import 'package:omi/l10n/app_localizations.dart';
 import 'package:omi/utils/audio/wav_bytes.dart';
+import 'package:omi/utils/error_message.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/logger.dart';
 
@@ -31,6 +33,7 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
   Map device = {};
   bool busy = false;
   bool connecting = false;
+  bool boundToOtherAccount = false;
   int? battery;
   bool loadingBattery = false;
   bool batteryUnavailable = false;
@@ -45,6 +48,7 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
   bool storageUnsupported = false;
   String? dndSummary, dndError;
   bool dndUnsupported = false;
+  bool loadingDoNotDisturb = false;
   late final StreamSubscription<MethodCall> events;
   @override
   void initState() {
@@ -60,10 +64,43 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
 
   Future<void> connect() async {
     if (await refreshConnection() || !mounted) return;
-    await pairEs100(widget.deviceId);
+    if (await hasEs100OtherAccountBinding(widget.deviceId, SharedPreferencesUtil().uid)) {
+      if (mounted) setState(() => boundToOtherAccount = true);
+      throw Es100BoundToOtherAccountException(hardwareId: widget.deviceId);
+    }
+    try {
+      await pairEs100(widget.deviceId);
+    } on Es100BoundToOtherAccountException {
+      if (mounted) setState(() => boundToOtherAccount = true);
+      rethrow;
+    }
+    if (mounted) setState(() => boundToOtherAccount = false);
     if (mounted && connectedId == null && !await refreshConnection()) {
       throw StateError('手环已断开，请重试');
     }
+  }
+
+  Future<void> wipeAndRebind() async {
+    final confirmed = await showOmiConfirm(
+      context,
+      title: '将这台 ES100 换绑到当前账号？',
+      message: '这台手环已关联到其他账号。为保护隐私，换绑前会先清空手环内尚未同步的录音；已存到原账号手机上的录音不受影响。',
+      confirmLabel: '清空录音并换绑',
+      destructive: true,
+    );
+    if (confirmed != true || !mounted) return;
+    await run(() async {
+      await wipeAndRebindEs100(
+        widget.deviceId,
+        onStage: (stage) {
+          if (mounted) setState(() => message = stage);
+        },
+      );
+      if (!mounted) return;
+      setState(() => boundToOtherAccount = false);
+      await refreshConnection();
+    });
+    if (mounted && connectedId != null && devicePreferences == null) await readDevicePreferences();
   }
 
   Future<bool> refreshConnection() async {
@@ -108,6 +145,7 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
         dndSummary = null;
         dndError = null;
         dndUnsupported = false;
+        loadingDoNotDisturb = false;
         connectedId = data['connected'] == true ? data['id'] as String? : null;
         final status = data['status'];
         final error = data['error'];
@@ -203,41 +241,49 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
     });
   }
 
-  Future<void> readDoNotDisturb() async {
-    final revision = connectionRevision;
+  Future<void> _fetchDoNotDisturb(int revision) async {
     final l10n = context.l10n;
-    await run(() async {
+    if (mounted) {
       setState(() {
+        loadingDoNotDisturb = true;
+        dndUnsupported = false;
         dndSummary = null;
         dndError = null;
       });
-      try {
-        final result = await runEs100Operation(() async {
-          if (!isSameConnection(revision)) return null;
-          return deviceMetric<Map<Object?, Object?>>('doNotDisturb');
-        });
-        if (!isSameConnection(revision)) return;
-        if (result case {'allDay': final bool allDay, 'scheduled': final bool scheduled}) {
-          final start = result['start'];
-          final end = result['end'];
-          if (scheduled && (!isClockTime(start) || !isClockTime(end))) {
-            throw const FormatException('Invalid ES100 Do Not Disturb schedule');
-          }
-          setState(() => dndSummary = [
-                if (allDay || !scheduled) allDay ? l10n.on : l10n.off,
-                if (scheduled) '$start – $end',
-              ].join(' · '));
-        } else {
-          throw const FormatException('Invalid ES100 Do Not Disturb state');
+    }
+    try {
+      final result = await runEs100Operation(() async {
+        if (!isSameConnection(revision)) return null;
+        return deviceMetric<Map<Object?, Object?>>('doNotDisturb');
+      });
+      if (!isSameConnection(revision)) return;
+      if (result case {'allDay': final bool allDay, 'scheduled': final bool scheduled}) {
+        final start = result['start'];
+        final end = result['end'];
+        if (scheduled && (!isClockTime(start) || !isClockTime(end))) {
+          throw const FormatException('Invalid ES100 Do Not Disturb schedule');
         }
-      } on Exception catch (error) {
-        if (!isSameConnection(revision)) return;
-        setState(() {
-          dndUnsupported = error is PlatformException && error.code == 'unsupported';
-          dndError = deviceCommandError(l10n, error, dndUnsupported);
-        });
+        setState(() => dndSummary = [
+              if (allDay || !scheduled) allDay ? l10n.on : l10n.off,
+              if (scheduled) '$start – $end',
+            ].join(' · '));
+      } else {
+        throw const FormatException('Invalid ES100 Do Not Disturb state');
       }
-    });
+    } on Exception catch (error) {
+      if (!isSameConnection(revision)) return;
+      setState(() {
+        dndUnsupported = error is PlatformException && error.code == 'unsupported';
+        dndError = deviceCommandError(l10n, error, dndUnsupported);
+      });
+    } finally {
+      if (mounted) setState(() => loadingDoNotDisturb = false);
+    }
+  }
+
+  Future<void> readDoNotDisturb() async {
+    final revision = connectionRevision;
+    await run(() => _fetchDoNotDisturb(revision));
   }
 
   bool isClockTime(Object? value) => value is String && RegExp(r'^(?:[01][0-9]|2[0-3]):[0-5][0-9]$').hasMatch(value);
@@ -255,6 +301,7 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
         );
         if (!isSameConnection(revision) || activeSession != null) return;
         setState(() {
+          loadingDevicePreferences = false;
           if (!incomingCallsOnly || devicePreferences == null) {
             devicePreferences = preferences;
             return;
@@ -265,8 +312,11 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
           final error = preferences.errors['incomingCalls'];
           if (error != null) current.errors['incomingCalls'] = error;
         });
+        if (!incomingCallsOnly && isSameConnection(revision) && activeSession == null) {
+          await _fetchDoNotDisturb(revision);
+        }
       } finally {
-        if (mounted) setState(() => loadingDevicePreferences = false);
+        if (mounted && loadingDevicePreferences) setState(() => loadingDevicePreferences = false);
       }
     });
   }
@@ -296,21 +346,12 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
     if (!mounted || !isSameConnection(revision)) return;
     if (options == null || options.isEmpty) throw const FormatException('ES100 returned no screen duration options');
     final l10n = context.l10n;
-    final selected = await showDialog<int>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(l10n.es100ScreenOnDuration),
-        children: [
-          for (final seconds in options.cast<int>())
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, seconds),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [Text(l10n.secondsCount(seconds)), if (seconds == current) const Icon(Icons.check)],
-              ),
-            ),
-        ],
-      ),
+    final selected = await showHmOptionPickerSheet<int>(
+      context,
+      title: l10n.es100ScreenOnDuration,
+      options: options.cast<int>(),
+      initialValue: current,
+      labelBuilder: l10n.secondsCount,
     );
     if (!isSameConnection(revision) || selected == null || selected == current) return;
     if (activeSession != null) throw StateError(l10n.failedTryAgain);
@@ -354,9 +395,9 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
     } on TimeoutException {
       if (mounted) setState(() => message = timeoutMessage ?? '手环没有及时回应，请重试');
     } on PlatformException catch (error) {
-      if (mounted) setState(() => message = es100ConnectionMessage(error) ?? error.toString());
+      if (mounted) setState(() => message = es100ConnectionMessage(error) ?? readableError(error));
     } catch (error) {
-      if (mounted) setState(() => message = error.toString());
+      if (mounted) setState(() => message = readableError(error));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -450,20 +491,24 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
       child: Row(
         children: [
           Container(
-            width: 112,
-            height: 112,
+            width: 84,
+            height: 84,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [HmColors.card, HmColors.primarySoft],
+              color: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
+              border: Border.all(
+                color: HmColors.isDark ? HmColors.cardBorder : HmColors.glassBorder,
+                width: 1,
               ),
-              boxShadow: HmColors.cardShadow,
+              boxShadow: HmColors.cardShadowForTheme,
             ),
-            child: Icon(Icons.watch_rounded, size: 56, color: connected ? HmColors.primary : HmColors.textTertiary),
+            child: Icon(
+              Icons.watch_rounded,
+              size: 44,
+              color: connected ? HmColors.text : HmColors.textTertiary,
+            ),
           ),
-          const SizedBox(width: OmiSpacing.lg),
+          const SizedBox(width: OmiSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -530,61 +575,134 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
     );
   }
 
-  Widget _tile(String title, IconData icon, Color color, String? value, {String? method, VoidCallback? onTap}) {
-    final error = method == null ? null : devicePreferences?.errors[method];
-    final l10n = context.l10n;
-    final unsupported = error is PlatformException && error.code == 'unsupported';
-    final shown = loadingDevicePreferences && value == null
-        ? l10n.loading
-        : unsupported
-            ? '${l10n.statusLabel} · ${l10n.unknown}'
-            : error != null
-                ? deviceCommandError(l10n, error, false)
-                : value ?? l10n.unknown;
-    return HmCard(
-      margin: EdgeInsets.zero,
-      onTap: onTap,
-      semanticLabel: '$title $shown',
-      child: Row(
-        children: [
-          HmIconBadge(icon: icon, color: color, size: 42, solid: true),
-          const SizedBox(width: OmiSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: HmType.cardTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 4),
-                Text(shown, style: HmType.secondary, maxLines: 2, overflow: TextOverflow.ellipsis),
-              ],
+  Widget _retryChip(BuildContext context, {required VoidCallback? onTap}) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final label = zh ? '轻点重试' : context.l10n.tryAgain;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: HmColors.chipBg,
+        borderRadius: OmiRadius.pillAll,
+        border: Border.all(color: HmColors.divider, width: 1),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.refresh_rounded, size: 13, color: onTap == null ? HmColors.textTertiary : HmColors.textSecondary),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: HmType.caption.copyWith(
+                color: onTap == null ? HmColors.textTertiary : HmColors.textSecondary,
+                fontWeight: FontWeight.w500,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _grid(List<Widget> tiles) => LayoutBuilder(
-        builder: (context, constraints) {
-          final columns = constraints.maxWidth < 320 || MediaQuery.textScalerOf(context).scale(16) > 22 ? 1 : 2;
-          const gap = OmiSpacing.sm;
-          final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
-          return Wrap(
-            spacing: gap,
-            runSpacing: gap,
-            children: [for (final tile in tiles) SizedBox(width: width, child: tile)],
-          );
-        },
+  List<Widget> _buildAlertRows(BuildContext context, {required bool idle}) {
+    final l10n = context.l10n;
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final loadingLabel = zh ? '读取中...' : l10n.loading;
+    final prefs = devicePreferences;
+    final rows = <Widget>[];
+
+    bool isUnsupported(Exception? error) => error is PlatformException && error.code == 'unsupported';
+
+    void addPreferenceRow({
+      required String title,
+      required IconData icon,
+      required String? value,
+      required Exception? error,
+      required bool isLoading,
+      required VoidCallback? onRetry,
+    }) {
+      if (isUnsupported(error)) return;
+      if (!isLoading && prefs != null && value == null && error == null) return;
+      final hasError = error != null;
+      rows.add(
+        HmRow(
+          title: title,
+          icon: icon,
+          color: HmColors.textSecondary,
+          value: hasError ? null : (isLoading ? loadingLabel : value),
+          trailing: hasError ? _retryChip(context, onTap: onRetry) : null,
+          showChevron: false,
+          onTap: hasError ? onRetry : null,
+        ),
       );
+    }
+
+    final callsError = prefs?.errors['incomingCalls'];
+    addPreferenceRow(
+      title: l10n.es100CallAlerts,
+      icon: Icons.call_rounded,
+      value: preferenceSwitch(prefs?.incomingCalls),
+      error: callsError,
+      isLoading: loadingDevicePreferences && prefs?.incomingCalls == null && callsError == null,
+      onRetry: idle ? () => unawaited(readDevicePreferences(incomingCallsOnly: true)) : null,
+    );
+
+    final notifError = prefs?.errors['notificationTypes'];
+    addPreferenceRow(
+      title: l10n.es100SmsAlerts,
+      icon: Icons.sms_rounded,
+      value: preferenceSwitch(prefs?.sms),
+      error: notifError,
+      isLoading: loadingDevicePreferences && prefs?.sms == null && notifError == null,
+      onRetry: idle ? () => unawaited(readDevicePreferences()) : null,
+    );
+    addPreferenceRow(
+      title: l10n.es100OtherAppAlerts,
+      icon: Icons.phone_iphone_rounded,
+      value: preferenceSwitch(prefs?.otherApps),
+      error: notifError,
+      isLoading: loadingDevicePreferences && prefs?.otherApps == null && notifError == null,
+      onRetry: idle ? () => unawaited(readDevicePreferences()) : null,
+    );
+
+    final alarmsError = prefs?.errors['alarms'];
+    addPreferenceRow(
+      title: l10n.es100Alarms,
+      icon: Icons.alarm_rounded,
+      value: alarmTimes,
+      error: alarmsError,
+      isLoading: loadingDevicePreferences && prefs?.alarms == null && alarmsError == null,
+      onRetry: idle ? () => unawaited(readDevicePreferences()) : null,
+    );
+
+    if (!dndUnsupported) {
+      final dndLoading = loadingDoNotDisturb || (loadingDevicePreferences && dndSummary == null && dndError == null);
+      if (dndLoading || dndSummary != null || dndError != null) {
+        final hasDndError = dndError != null;
+        rows.add(
+          HmRow(
+            title: l10n.es100DoNotDisturb,
+            icon: Icons.do_not_disturb_on_rounded,
+            color: HmColors.textSecondary,
+            value: hasDndError ? null : (dndLoading ? loadingLabel : dndSummary),
+            trailing: hasDndError ? _retryChip(context, onTap: idle ? readDoNotDisturb : null) : null,
+            showChevron: false,
+            onTap: hasDndError && idle ? readDoNotDisturb : null,
+          ),
+        );
+      }
+    }
+
+    return rows;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
     final connected = connectedId != null;
     final idle = connected && !busy && activeSession == null;
-    final callError = devicePreferences?.errors['incomingCalls'];
-    final canRetryCalls =
-        idle && callError != null && !(callError is PlatformException && callError.code == 'unsupported');
+    final alertRows = connected ? _buildAlertRows(context, idle: idle) : const <Widget>[];
     return Scaffold(
       backgroundColor: HmColors.page,
       body: HmBackground(
@@ -595,12 +713,20 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
             children: [
               Row(
                 children: [
-                  const OmiBackButton(),
+                  OmiBackButton.circled(
+                    color: HmColors.text,
+                    fillColor: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
+                    border: Border.all(
+                      color: HmColors.isDark ? HmColors.cardBorder : HmColors.glassBorder,
+                      width: 1,
+                    ),
+                    boxShadow: HmColors.cardShadowForTheme,
+                  ),
                   Expanded(child: Text(l10n.device, textAlign: TextAlign.center, style: HmType.section)),
-                  HmCircleButton(
-                    icon: Icons.refresh_rounded,
-                    tooltip: l10n.refresh,
-                    onTap: idle
+                  HmGlassIconButton(
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    label: l10n.refresh,
+                    onPressed: idle
                         ? () {
                             unawaited(readBattery(force: true));
                             unawaited(readDevicePreferences());
@@ -612,7 +738,6 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
               _header(),
               if (message != null)
                 HmCard(
-                  color: HmColors.primarySoft,
                   child: Row(children: [
                     if (busy || connecting) ...[
                       const OmiSpinner(size: OmiSpinnerSize.small),
@@ -624,29 +749,25 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
               if (!connected && !busy && !connecting)
                 Padding(
                   padding: const EdgeInsets.only(bottom: OmiSpacing.md),
-                  child: HmPrimaryButton(label: l10n.captureBannerTryReconnect, onPressed: connectAndReadPreferences),
+                  child: boundToOtherAccount
+                      ? HmPrimaryButton(
+                          label: '清空手环录音并换绑到当前账号',
+                          onPressed: wipeAndRebind,
+                        )
+                      : HmPrimaryButton(label: l10n.captureBannerTryReconnect, onPressed: connectAndReadPreferences),
                 ),
               if (connected) ...[
-                _grid([
-                  _tile(
-                      l10n.es100SmsAlerts, Icons.sms_rounded, HmColors.danger, preferenceSwitch(devicePreferences?.sms),
-                      method: 'notificationTypes'),
-                  _tile(l10n.es100Alarms, Icons.alarm_rounded, HmColors.warning, alarmTimes, method: 'alarms'),
-                  _tile(l10n.es100CallAlerts, Icons.call_rounded, HmColors.steps,
-                      preferenceSwitch(devicePreferences?.incomingCalls),
-                      method: 'incomingCalls',
-                      onTap: canRetryCalls ? () => unawaited(readDevicePreferences(incomingCallsOnly: true)) : null),
-                  _tile(l10n.es100OtherAppAlerts, Icons.phone_iphone_rounded, HmColors.primary,
-                      preferenceSwitch(devicePreferences?.otherApps),
-                      method: 'notificationTypes'),
-                  _tile(
-                    l10n.es100DoNotDisturb,
-                    Icons.do_not_disturb_on_rounded,
-                    HmColors.sleep,
-                    dndError ?? dndSummary ?? (dndUnsupported ? null : '点按读取'),
-                    onTap: idle && !dndUnsupported ? readDoNotDisturb : null,
+                if (alertRows.isNotEmpty) ...[
+                  HmSectionTitle(zh ? '手环提醒与模式（只读）' : 'Band alerts & modes'),
+                  HmGroup(children: alertRows),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(OmiSpacing.xxs, 0, OmiSpacing.xxs, OmiSpacing.xs),
+                    child: Text(
+                      zh ? '在手环或系统蓝牙设置中调整' : 'Adjust these on your band or in system Bluetooth settings',
+                      style: HmType.caption,
+                    ),
                   ),
-                ]),
+                ],
                 const HmSectionTitle('其他'),
                 HmGroup(children: [
                   HmRow(
@@ -753,7 +874,7 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
     return HmRow(
       title: started == null ? '录制时间待确认' : _fileTime(started),
       subtitle: '$size 字节 · #$session',
-      trailing: canRead && started != null ? const Icon(Icons.download_rounded, color: HmColors.primary) : null,
+      trailing: canRead && started != null ? Icon(Icons.download_rounded, color: HmColors.primary) : null,
       showChevron: false,
       onTap: canRead && started != null ? () => run(() => download(file, owner: owner)) : null,
     );

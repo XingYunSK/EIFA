@@ -4,6 +4,7 @@ import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:flutter/material.dart';
 
 import 'package:omi/backend/schema/device_guide.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/ui/ui.dart';
@@ -28,24 +29,10 @@ class ConnectionGuideSheet extends StatelessWidget {
     return [
       DeviceGuideProduct(
         id: 'omi',
-        name: 'Omi',
+        name: AppBrand.name,
         pairingTitle: l10n.pairingTitleOmi,
         pairingDescription: l10n.pairingDescOmi,
         localImagePath: Assets.images.omiWithoutRope.path,
-      ),
-      DeviceGuideProduct(
-        id: 'omi_devkit',
-        name: 'Omi DevKit',
-        pairingTitle: l10n.pairingTitleOmiDevkit,
-        pairingDescription: l10n.pairingDescOmiDevkit,
-        localImagePath: Assets.images.omiDevkitWithoutRope.path,
-      ),
-      DeviceGuideProduct(
-        id: 'omi_glass',
-        name: 'Omi Glass',
-        pairingTitle: l10n.pairingTitleOmiGlass,
-        pairingDescription: l10n.pairingDescOmiGlass,
-        localImagePath: Assets.images.omiGlass.path,
       ),
       DeviceGuideProduct(
         id: 'plaud_note',

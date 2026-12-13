@@ -7,6 +7,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter_provider_utilities/flutter_provider_utilities.dart';
 import 'package:provider/provider.dart';
 
+import 'package:omi/backend/http/api/es100.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/gen/pigeon_communicator.g.dart';
@@ -63,6 +64,28 @@ class _FoundDevicesState extends State<FoundDevices> {
   String? _es100ConnectingId;
   String? _es100Error;
 
+  Future<bool> _confirmWipeAndRebindEs100(String id) async {
+    final confirmed = await showOmiConfirm(
+      context,
+      title: '将这台 ES100 换绑到当前账号？',
+      message: '这台手环已关联到其他账号。为保护隐私，换绑前会先清空手环内尚未同步的录音；已存到原账号手机上的录音不受影响。',
+      confirmLabel: '清空录音并换绑',
+      destructive: true,
+    );
+    if (!mounted) return false;
+    if (confirmed != true) {
+      unawaited(disconnectEs100(id));
+      setState(() => _es100ConnectingId = null);
+      return false;
+    }
+    await widget.onEs100Selected?.call();
+    if (!mounted) return false;
+    await wipeAndRebindEs100(id, onStage: (stage) {
+      if (mounted) setState(() => _es100Error = stage);
+    });
+    return true;
+  }
+
   Future<void> _pairEs100(String id) async {
     OmiHaptics.selection();
     setState(() {
@@ -86,11 +109,33 @@ class _FoundDevicesState extends State<FoundDevices> {
           return;
         }
         replaceDevelopmentBindingForOwner = owner;
+      } else if (await hasEs100OtherAccountBinding(id, owner)) {
+        if (!mounted) return;
+        if (!await _confirmWipeAndRebindEs100(id)) return;
+        if (!mounted) return;
+        setState(() {
+          _es100ConnectingId = null;
+          _es100Error = null;
+        });
+        (widget.onEs100Connected ?? widget.goNext)();
+        return;
       }
       if (!mounted) return;
       await widget.onEs100Selected?.call();
       if (!mounted) return;
       await pairEs100(id, replaceDevelopmentBindingForOwner: replaceDevelopmentBindingForOwner);
+    } on Es100BoundToOtherAccountException {
+      if (!mounted) return;
+      try {
+        if (!await _confirmWipeAndRebindEs100(id)) return;
+      } catch (error) {
+        if (!mounted) return;
+        setState(() {
+          _es100ConnectingId = null;
+          _es100Error = (error is PlatformException ? es100ConnectionMessage(error) : null) ?? readableError(error);
+        });
+        return;
+      }
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -100,7 +145,10 @@ class _FoundDevicesState extends State<FoundDevices> {
       return;
     }
     if (!mounted) return;
-    setState(() => _es100ConnectingId = null);
+    setState(() {
+      _es100ConnectingId = null;
+      _es100Error = null;
+    });
     (widget.onEs100Connected ?? widget.goNext)();
   }
 

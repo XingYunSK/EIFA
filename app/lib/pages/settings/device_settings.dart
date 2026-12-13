@@ -600,11 +600,12 @@ class _DeviceSettingsState extends State<DeviceSettings> {
             title: l10n.diagnostics,
             onTap: () => routeToPage(context, DeviceDiagnostics(deviceId: diagnosticsId)),
           ),
-        OmiSettingsRow(
-          leading: const FaIcon(FontAwesomeIcons.circleQuestion),
-          title: l10n.chargingIssues,
-          onTap: () => _openChargingHelp(provider),
-        ),
+        if (PlatformService.isIntercomSupported)
+          OmiSettingsRow(
+            leading: const FaIcon(FontAwesomeIcons.circleQuestion),
+            title: l10n.chargingIssues,
+            onTap: () => _openChargingHelp(provider),
+          ),
       ],
     );
   }

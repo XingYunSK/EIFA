@@ -53,13 +53,26 @@
     NSLog(@"[ES100] Starting SDK discovery");
     [ble startScanDevices];
 }
+static NSString *es100HardwareAddress(UTEModelDevice *model) {
+    if (!model) return @"";
+    if (model.addressStr.length) return model.addressStr;
+    if (model.advertisementAddress.length) return model.advertisementAddress;
+    if (model.element.address.length) return model.element.address;
+    return @"";
+}
+
 - (void)uteDiscoverDevices:(UTEModelDevice *)model {
     // The SDK already filters for ES100. Advertisement service UUIDs are optional.
     if (!model.identifier.length) return;
     dispatch_async(dispatch_get_main_queue(), ^{
         if (self.scanRequested) {
             NSLog(@"[ES100] SDK discovered a band, advertised services=%lu", (unsigned long)model.mServicesUUID.count);
-            [self emit:@"discovered" data:@{@"id":model.identifier, @"name":model.name ?: @"", @"rssi":@(model.rssi)}];
+            [self emit:@"discovered" data:@{
+                @"id":model.identifier,
+                @"name":model.name ?: @"",
+                @"rssi":@(model.rssi),
+                @"address":es100HardwareAddress(model),
+            }];
         }
         if ([self.scanTarget isEqualToString:model.identifier]) [self connectDiscoveredDevice:model];
     });
@@ -146,6 +159,7 @@
         }];
         event[@"firmware"] = model.version ?: @"";
         event[@"recording"] = @(model.hasAIRecording);
+        event[@"address"] = es100HardwareAddress(model);
     }
     [self emit:@"connection" data:event];
     if (self.directDevice && status != UTEDevicesStatusConnected &&
@@ -254,6 +268,121 @@ static void completeDeviceCommand(FlutterResult result, NSString *command, NSInt
     NSLog(@"[ES100] %@ SDK code=%ld", command, (long)code);
     complete(result, code, value);
 }
+
++ (NSString *)wipeBlockedMessageForResult:(NSInteger)deleteResult {
+    switch (deleteResult) {
+        case 1: return @"手环正在录音中，请先停止录音后再清空";
+        case 2: return @"手环中有已收藏的录音，无法在 App 端直接清空";
+        case 3: return @"手环正在播放录音，请先停止播放后再清空";
+        case 4: return @"手环处于 USB 模式，请断开连接后重试";
+        default: return @"手环暂不允许清空录音，请稍后重试";
+    }
+}
+
+- (void)deleteRecordFiles:(NSArray<NSDictionary<NSString *, NSNumber *> *> *)files
+                  atIndex:(NSUInteger)index
+                  deleted:(NSInteger)deleted
+                   record:(UTERecordMgr *)record
+                   result:(FlutterResult)result {
+    if (index >= files.count) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            result(@{@"deleted":@(deleted), @"total":@(files.count)});
+        });
+        return;
+    }
+    NSDictionary<NSString *, NSNumber *> *file = files[index];
+    NSInteger fileName = [file[@"fileName"] integerValue];
+    UTERecordingFileType fileType = (UTERecordingFileType)[file[@"type"] integerValue];
+    [record deletelRecordFile:fileName fileType:fileType Block:^(NSInteger code, NSInteger sessionId, NSInteger deleteResult) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (code != UTEDeviceErrorNil) {
+                completeDeviceCommand(result, @"deletelRecordFile", code, nil);
+                return;
+            }
+            if (deleteResult != 0) {
+                result([FlutterError errorWithCode:@"wipe_blocked"
+                                           message:[OmiEs100Plugin wipeBlockedMessageForResult:deleteResult]
+                                           details:@{@"result":@(deleteResult), @"session":@(sessionId),
+                                                     @"deleted":@(deleted), @"total":@(files.count)}]);
+                return;
+            }
+            NSLog(@"[ES100] Wiped recording session=%ld (%lu/%lu)",
+                  (long)sessionId, (unsigned long)(index + 1), (unsigned long)files.count);
+            [self deleteRecordFiles:files atIndex:index + 1 deleted:deleted + 1 record:record result:result];
+        });
+    }];
+}
+
+- (void)wipeRecordingsForRecordMgr:(UTERecordMgr *)record result:(FlutterResult)result {
+    void (^startListing)(void) = ^{
+        [record getRecordFileList:0 StartSession:0 OnlyOne:0 Block:^(NSInteger code, UTEModelRecordFileListInfo *model) {
+            // UTEModelRecordFileListInfo.fileArray is declared `assign` in the vendor SDK, so copy
+            // its entries synchronously inside the callback before dispatching to the main queue.
+            BOOL hasModel = (model != nil);
+            NSInteger expectedCount = model ? model.count : 0;
+            NSMutableArray<NSDictionary<NSString *, NSNumber *> *> *snapshot = [NSMutableArray array];
+            if (code == UTEDeviceErrorNil && model) {
+                for (UTEModelRecordFileInfo *file in model.fileArray) {
+                    [snapshot addObject:@{@"fileName": @(file.fileName), @"type": @(file.type)}];
+                }
+            }
+            NSArray<NSDictionary<NSString *, NSNumber *> *> *files = [snapshot copy];
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (code == UTEDeviceErrorDataEmpty || code == UTEDeviceErrorFileEmpty) {
+                    result(@{@"deleted":@0, @"total":@0});
+                    return;
+                }
+                if (code != UTEDeviceErrorNil) {
+                    completeDeviceCommand(result, @"getRecordFileList", code, nil);
+                    return;
+                }
+                if (!hasModel || (expectedCount > 0 && !files.count)) {
+                    result([FlutterError errorWithCode:@"invalid_directory"
+                                               message:@"ES100 returned no directory data"
+                                               details:nil]);
+                    return;
+                }
+                if (!files.count) {
+                    result(@{@"deleted":@0, @"total":@0});
+                    return;
+                }
+                [self deleteRecordFiles:files atIndex:0 deleted:0 record:record result:result];
+            });
+        }];
+    };
+
+    [record getRecordStatusBlock:^(NSInteger code, UTEModelRecordStatus *info) {
+        BOOL hasInfo = (info != nil);
+        UTERecordStateType state = info ? info.state : 0;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (code == UTEDeviceErrorNil && hasInfo) {
+                if (state == UTERecordStateTypeRecording) {
+                    result([FlutterError errorWithCode:@"wipe_blocked"
+                                               message:@"手环正在录音中，请先停止录音后再清空"
+                                               details:@{@"state":@(state)}]);
+                    return;
+                }
+                if (state == UTERecordStateTypePlaying) {
+                    result([FlutterError errorWithCode:@"wipe_blocked"
+                                               message:@"手环正在播放录音，请先停止播放后再清空"
+                                               details:@{@"state":@(state)}]);
+                    return;
+                }
+                if (state == UTERecordStateTypeUSBConnected) {
+                    result([FlutterError errorWithCode:@"wipe_blocked"
+                                               message:@"手环处于 USB 模式，请断开连接后重试"
+                                               details:@{@"state":@(state)}]);
+                    return;
+                }
+            }
+            if (code != UTEDeviceErrorNil && code != UTEDeviceErrorNotSupport) {
+                completeDeviceCommand(result, @"getRecordStatusBlock", code, nil);
+                return;
+            }
+            startListing();
+        });
+    }];
+}
 #endif
 
 - (void)handleMethodCall:(FlutterMethodCall *)call result:(FlutterResult)result {
@@ -330,7 +459,8 @@ static void completeDeviceCommand(FlutterResult result, NSString *command, NSInt
         BOOL connected = device && ble.connectStatus == UTEDevicesStatusConnected;
         result(connected ? @{@"connected":@YES, @"id":device.identifier,
                              @"name":device.name ?: @"", @"recording":@(device.hasAIRecording),
-                             @"firmware":device.version ?: @""} : @{@"connected":@NO});
+                             @"firmware":device.version ?: @"",
+                             @"address":es100HardwareAddress(device)} : @{@"connected":@NO});
         return;
     }
     if (!device || ble.connectStatus != UTEDevicesStatusConnected) {
@@ -340,6 +470,7 @@ static void completeDeviceCommand(FlutterResult result, NSString *command, NSInt
     UTEDeviceMgr *manager = ble.mgrDevice;
     UTERecordMgr *record = manager.recordMgr;
     if ([method isEqualToString:@"range"] || [method isEqualToString:@"files"] ||
+        [method isEqualToString:@"wipeRecordings"] ||
         [method isEqualToString:@"battery"] ||
         [method isEqualToString:@"status"] || [method isEqualToString:@"start"] || [method isEqualToString:@"stop"] ||
         [method isEqualToString:@"storage"] ||
@@ -571,6 +702,8 @@ static void completeDeviceCommand(FlutterResult result, NSString *command, NSInt
             completeDeviceCommand(result, @"getStorageCapacityInfoBlock", code,
                                   info ? @{@"totalKB":@(info.total), @"freeKB":@(info.free)} : nil);
         }];
+    } else if ([method isEqualToString:@"wipeRecordings"]) {
+        [self wipeRecordingsForRecordMgr:record result:result];
     } else {
         result(FlutterMethodNotImplemented);
     }

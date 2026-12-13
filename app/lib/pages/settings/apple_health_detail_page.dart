@@ -189,7 +189,7 @@ class _AppleHealthDetailPageState extends State<AppleHealthDetailPage> {
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(color: OmiColors.accent, shape: BoxShape.circle),
-          child: Image.asset(Assets.images.herologo.path, width: 36, color: OmiColors.onAccent),
+          child: Image.asset(Assets.images.hollamuseLogo.path, width: 36, color: OmiColors.onAccent),
         ),
         Transform.translate(
           offset: const Offset(-18, 0),

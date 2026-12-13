@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/services/es100/bridge.dart';
@@ -9,6 +10,26 @@ import 'package:omi/utils/logger.dart';
 
 // UTERecordMgr.h: list requests can go unanswered while recording or in USB mode.
 const _recordIdle = 1;
+
+final _autoSyncChanges = ValueNotifier(0);
+final _autoSyncValues = <String, bool>{};
+Listenable get es100AutoSyncChanges => _autoSyncChanges;
+
+String _autoSyncKey(String owner) => 'es100.autoSyncRecordings.$owner';
+
+bool es100AutoSyncEnabled(String owner) =>
+    _autoSyncValues[owner] ?? SharedPreferencesUtil().getBool(_autoSyncKey(owner), defaultValue: true);
+
+Future<bool> setEs100AutoSyncEnabled(String owner, bool value) async {
+  final prefs = SharedPreferencesUtil();
+  if (owner.isEmpty || owner != prefs.uid) return false;
+  final previous = _autoSyncValues.putIfAbsent(owner, () => es100AutoSyncEnabled(owner));
+  if (value == previous) return true;
+  if (!await prefs.saveBool(_autoSyncKey(owner), value)) return false;
+  _autoSyncValues[owner] = value;
+  _autoSyncChanges.value++;
+  return true;
+}
 
 class Es100AutomaticSync {
   Es100AutomaticSync({required this.owner});
@@ -22,10 +43,14 @@ class Es100AutomaticSync {
   bool _requested = false;
   String? _recordingDevice;
   int _recordingRevision = 0;
+  int _importRevision = 0;
+  late bool _importEnabled = es100AutoSyncEnabled(owner);
 
   bool get _active => !_disposed && _foreground && owner.isNotEmpty && SharedPreferencesUtil().uid == owner;
 
   Future<void> start({required bool foreground}) async {
+    _importEnabled = es100AutoSyncEnabled(owner);
+    es100AutoSyncChanges.addListener(_onAutoSyncChanged);
     _events = es100Events.listen(_onEvent);
     pairedEs100.addListener(_request);
     es100Downloads.addListener(_onDirectoryChanged);
@@ -70,7 +95,15 @@ class Es100AutomaticSync {
 
   void _onDirectoryChanged() {
     final directory = es100Downloads.value;
-    if (!_running && directory?.owner == owner && directory!.files.isNotEmpty) _request();
+    if (_importEnabled && !_running && directory?.owner == owner && directory!.files.isNotEmpty) _request();
+  }
+
+  void _onAutoSyncChanged() {
+    final enabled = es100AutoSyncEnabled(owner);
+    if (_importEnabled == enabled) return;
+    _importEnabled = enabled;
+    _importRevision++;
+    if (enabled) _request();
   }
 
   void _request([Duration delay = const Duration(milliseconds: 700)]) {
@@ -86,8 +119,10 @@ class Es100AutomaticSync {
     if (!_active || id == null || _running) return;
     _running = true;
     _requested = false;
+    final importRevision = _importRevision;
     bool stillPaired() => _active && pairedEs100.value == id;
-    bool canImport() => stillPaired() && !es100DiscoveryOpen && _recordingDevice != id;
+    bool importAllowed() => _importEnabled && _importRevision == importRevision && stillPaired() && !es100DiscoveryOpen;
+    bool canImport() => importAllowed() && _recordingDevice != id;
     var poll = false;
     try {
       if (!stillPaired() || !await ownsEs100(id, owner)) return;
@@ -97,8 +132,9 @@ class Es100AutomaticSync {
         if (!stillPaired()) return;
         await pairEs100(id, reconnectOnly: true);
       }
+      if (!importAllowed()) return;
       final files = await runEs100Operation(() async {
-        if (!stillPaired() || es100DiscoveryOpen || !await isEs100Connected(id)) return null;
+        if (!importAllowed() || !await isEs100Connected(id) || !importAllowed()) return null;
         final recordingRevision = _recordingRevision;
         try {
           final status = await es100Channel.invokeMethod<int>('status', {'id': id}).timeout(const Duration(seconds: 5));
@@ -120,7 +156,7 @@ class Es100AutomaticSync {
           if (started == null) continue;
           try {
             final wal = await runEs100Operation(() async {
-              if (!canImport()) throw StateError('手环同步已暂停');
+              if (!canImport()) return null;
               return importEs100Recording(
                 owner: owner,
                 device: id,
@@ -135,6 +171,8 @@ class Es100AutomaticSync {
             if (wal != null && SharedPreferencesUtil().uid == owner) {
               unawaited(RecordingTransferCoordinator.instance.wake(WakeTrigger.foregrounded));
             }
+          } on Es100ImportPaused {
+            break;
           } on FormatException catch (error) {
             Logger.debug('ES100 recording format for session $session ($size bytes): ${error.message}');
           } on PlatformException catch (error) {
@@ -158,6 +196,7 @@ class Es100AutomaticSync {
   void dispose() {
     _disposed = true;
     _scheduled?.cancel();
+    es100AutoSyncChanges.removeListener(_onAutoSyncChanged);
     pairedEs100.removeListener(_request);
     es100Downloads.removeListener(_onDirectoryChanged);
     unawaited(_events?.cancel());

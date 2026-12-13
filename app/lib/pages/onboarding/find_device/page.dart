@@ -7,14 +7,12 @@ import 'package:flutter/scheduler.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:omi/gen/assets.gen.dart';
 import 'package:omi/branding/app_brand.dart';
 import 'package:omi/providers/home_provider.dart';
 import 'package:omi/providers/onboarding_provider.dart';
 import 'package:omi/services/devices/bluetooth_readiness.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
-import 'package:omi/widgets/connection_guide_sheet.dart';
 import 'found_devices.dart';
 import 'es100_discovery.dart';
 
@@ -82,11 +80,6 @@ class _FindDevicesPageState extends State<FindDevicesPage> with Es100Discovery<F
     await _scanDevices();
   }
 
-  void _showConnectionGuide() {
-    PlatformManager.instance.analytics.connectionGuideOpened();
-    ConnectionGuideSheet.show(context);
-  }
-
   @override
   Widget build(BuildContext context) {
     return Consumer<OnboardingProvider>(
@@ -129,7 +122,7 @@ class _FindDevicesPageState extends State<FindDevicesPage> with Es100Discovery<F
             if (cantFind)
               OmiEmptyState(
                 key: const Key('find_devices_none'),
-                glyph: Assets.images.omiWithoutRopeTurnedOff.image(width: 112, height: 112),
+                glyph: const SizedBox.shrink(),
                 title: context.l10n.findDeviceNoneTitle,
                 message: context.l10n.findDeviceNoneMessage,
                 action: Column(
@@ -142,15 +135,6 @@ class _FindDevicesPageState extends State<FindDevicesPage> with Es100Discovery<F
                       label: context.l10n.scanAgain,
                       icon: Icons.refresh,
                       onPressed: _scanAgain,
-                    ),
-                    const SizedBox(height: OmiSpacing.xs),
-                    OmiButton(
-                      variant: OmiButtonVariant.secondary,
-                      labelStyle: OmiType.callout.copyWith(
-                          fontWeight: FontWeight.w600, fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily),
-                      key: const Key('find_devices_how_to_pair'),
-                      label: context.l10n.howToPair,
-                      onPressed: _showConnectionGuide,
                     ),
                     if (notNow != null) notNow,
                     if (AppBrand.supportUrl.isNotEmpty)

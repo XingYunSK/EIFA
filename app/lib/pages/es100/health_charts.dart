@@ -187,6 +187,7 @@ class HmTrendPainter extends CustomPainter {
     this.style = HmTrendStyle.line,
     this.markers = false,
     this.gridLines = 0,
+    this.showMidline = false,
     this.unit = '',
     this.gapSeconds = 15 * 60,
     this.drawBaseline = true,
@@ -202,6 +203,7 @@ class HmTrendPainter extends CustomPainter {
   final HmTrendStyle style;
   final bool markers;
   final int gridLines;
+  final bool showMidline;
   final String unit;
   final int gapSeconds;
   final bool drawBaseline;
@@ -238,6 +240,9 @@ class HmTrendPainter extends CustomPainter {
     for (var index = 1; index < gridLines; index++) {
       final x = size.width * index / gridLines;
       _dashedLine(canvas, Offset(x, 0), Offset(x, size.height), grid, vertical: true);
+    }
+    if (showMidline && size.width > 0) {
+      _dashedLine(canvas, Offset(0, size.height / 2), Offset(size.width, size.height / 2), grid);
     }
     if (drawBaseline) canvas.drawLine(Offset(0, size.height - .5), Offset(size.width, size.height - .5), grid);
 
@@ -391,6 +396,7 @@ class HmTrendPainter extends CustomPainter {
       oldDelegate.start != start ||
       oldDelegate.end != end ||
       oldDelegate.gapSeconds != gapSeconds ||
+      oldDelegate.showMidline != showMidline ||
       oldDelegate.drawBaseline != drawBaseline ||
       oldDelegate.showPeakDot != showPeakDot ||
       oldDelegate.fillArea != fillArea ||

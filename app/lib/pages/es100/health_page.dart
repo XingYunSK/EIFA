@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart' show CupertinoSlidingSegmentedControl;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -14,6 +13,7 @@ import 'package:omi/pages/chat/page.dart';
 import 'package:omi/backend/schema/conversation.dart';
 import 'package:omi/pages/conversation_detail/page.dart';
 import 'package:omi/pages/conversations/day_conversations_page.dart';
+import 'package:omi/pages/es100/device_page.dart';
 import 'package:omi/pages/es100/health_cards.dart';
 import 'package:omi/pages/es100/health_charts.dart';
 import 'package:omi/pages/home/device.dart';
@@ -74,8 +74,20 @@ Future<void> editEs100ActivityGoals(BuildContext context, Es100HealthController 
   if (!await health.saveGoals(selected) && context.mounted) OmiFeedback.error(context, context.l10n.failedTryAgain);
 }
 
-/// The selected day and the ES100 readings read for it, shared by the Health tab and the detail
-/// pages it opens so choosing a date on either one moves both.
+/// Shares the in-memory day snapshots and pending BLE reads across routes for one account.
+class Es100HealthSession {
+  Es100HealthController? _controller;
+
+  Es100HealthController get controller {
+    if (_controller case final current? when current._owner == SharedPreferencesUtil().uid) return current;
+    _controller?.dispose();
+    return _controller = Es100HealthController();
+  }
+
+  void dispose() => _controller?.dispose();
+}
+
+/// Owns the selected health date, day snapshots and reads from the connected band.
 class Es100HealthController extends ChangeNotifier {
   Es100HealthController() {
     final saved = SharedPreferencesUtil().getEs100ActivityGoals(_owner);
@@ -88,6 +100,8 @@ class Es100HealthController extends ChangeNotifier {
 
   final _snapshots = <DateTime, ({Es100HealthSnapshot data, DateTime readAt})>{};
   final _errors = <DateTime, Exception>{};
+  final _busyRetried = <DateTime>{};
+  Timer? _busyRetryTimer;
   late final StreamSubscription<MethodCall> _recordingEvents;
   final _owner = SharedPreferencesUtil().uid;
   Es100ActivityGoals _goals = defaultEs100ActivityGoals;
@@ -164,6 +178,8 @@ class Es100HealthController extends ChangeNotifier {
   void _deviceChanged() {
     _device = pairedEs100.value;
     _requestRevision++;
+    _busyRetryTimer?.cancel();
+    _busyRetried.clear();
     _snapshots.clear();
     _errors.clear();
     _pending.clear();
@@ -174,6 +190,8 @@ class Es100HealthController extends ChangeNotifier {
   void _linkChanged() {
     // A read from the previous link can finish after a fast reconnect.
     _requestRevision++;
+    _busyRetryTimer?.cancel();
+    _busyRetried.clear();
     _pending.clear();
     if (connected) {
       _errors.clear();
@@ -192,6 +210,13 @@ class Es100HealthController extends ChangeNotifier {
       ];
       for (final day in deferred) {
         unawaited(refreshDay(day));
+      }
+      if (_active) {
+        final endedAt = DateTime.now();
+        final pending = _pending[DateUtils.dateOnly(endedAt)] ?? Future<void>.value();
+        unawaited(pending.then((_) {
+          if (!_disposed && _active && id == _device) ensureDay(endedAt, through: endedAt);
+        }));
       }
     }
   }
@@ -270,9 +295,19 @@ class Es100HealthController extends ChangeNotifier {
         }
       } on Exception catch (error) {
         if (current()) {
-          _errors[day] = error;
-          Logger.info(
-              'ES100 health ${day.toIso8601String()}: ${error is PlatformException ? error.code : error.runtimeType}');
+          if (error is PlatformException && error.code == 'es100_busy' && _busyRetried.add(day)) {
+            Logger.info('ES100 health ${day.toIso8601String()}: band busy, scheduling retry');
+            _busyRetryTimer?.cancel();
+            _busyRetryTimer = Timer(const Duration(milliseconds: 1600), () {
+              if (!_disposed && connected && _pending[day] == null) {
+                unawaited(refreshDay(day));
+              }
+            });
+          } else {
+            _errors[day] = error;
+            Logger.info(
+                'ES100 health ${day.toIso8601String()}: ${error is PlatformException ? error.code : error.runtimeType}');
+          }
         }
       }
     }).whenComplete(() {
@@ -292,11 +327,11 @@ class Es100HealthController extends ChangeNotifier {
   Future<void> chooseDate(BuildContext context) async {
     final today = DateUtils.dateOnly(DateTime.now());
     final earliest = DateTime(today.year, today.month, today.day - 7);
-    final date = await showDatePicker(
-      context: context,
+    final date = await showHmDatePickerSheet(
+      context,
       // The band keeps about a week of history.
-      firstDate: earliest,
-      lastDate: today,
+      minimumDate: earliest,
+      maximumDate: today,
       initialDate: _day.isBefore(earliest) || _day.isAfter(today) ? today : _day,
     );
     if (date != null) selectDay(date);
@@ -313,6 +348,7 @@ class Es100HealthController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _busyRetryTimer?.cancel();
     unawaited(_recordingEvents.cancel());
     pairedEs100.removeListener(_deviceChanged);
     es100LinkState.removeListener(_linkChanged);
@@ -398,7 +434,9 @@ class _Es100HealthPageState extends State<Es100HealthPage> {
     final mood = snapshot.samplesFor(Es100HealthMetric.mood).lastOrNull;
     final sleepEfficiency = hmSleepEfficiency(snapshot.sleep);
     final activityMinutes = hmEstimatedActiveMinutes(snapshot);
+    final readiness = hmDailyReadinessScore(snapshot);
     final data = [
+      if (readiness != null) '${chinese ? '今日状态评分' : 'Daily readiness score'} $readiness',
       for (final entry in readings.entries)
         if (snapshot.readings[entry.key] case final reading?) '${entry.value} ${reading.value}',
       if (mood != null) '${chinese ? '设备记录的情绪' : 'Device-reported mood'} ${es100MoodLabel(context, mood.value)}',
@@ -425,53 +463,109 @@ class _Es100HealthPageState extends State<Es100HealthPage> {
     final l10n = context.l10n;
     final locale = MaterialLocalizations.of(context);
     final chinese = Localizations.localeOf(context).languageCode == 'zh';
-    final accent = Theme.of(context).brightness == Brightness.dark ? HmColors.primaryFill : HmColors.primary;
-    return Scaffold(
-      backgroundColor: HmColors.page,
-      appBar: AppBar(
-        backgroundColor: HmColors.page,
-        foregroundColor: HmColors.text,
-        surfaceTintColor: Colors.transparent,
-        centerTitle: true,
-        automaticallyImplyLeading: false,
-        leadingWidth: 88,
-        leading: OmiBackButton(
-          color: accent,
-          label: MediaQuery.textScalerOf(context).scale(14) > 21 ? null : l10n.today,
-        ),
-        title: Text(chinese ? '健康数据' : 'Health data', style: HmType.cardTitle),
-        actions: [
-          if (widget.onOpenSettings != null)
-            OmiIconButton(
-              icon: const Icon(Icons.settings_outlined),
-              label: l10n.settings,
-              color: accent,
-              onPressed: widget.onOpenSettings,
+    final formatter = OmiDateFormat.of(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final toolbarHeight = textScale > 1.2 ? kToolbarHeight * textScale.clamp(1.0, 1.45) : kToolbarHeight;
+
+    return HmBackground(
+      washHeight: 340,
+      child: ListenableBuilder(
+        listenable: Listenable.merge([_health, es100LinkState]),
+        builder: (context, _) {
+          final record = _health.record;
+          final hasDevice = _health.device != null;
+          final readings = record?.data.readings;
+          final sleep = int.tryParse(readings?[Es100HealthMetric.sleep]?.value ?? '');
+          final steps = int.tryParse(readings?[Es100HealthMetric.steps]?.value ?? '');
+          final heart = readings?[Es100HealthMetric.heart]?.value;
+          final stress = int.tryParse(readings?[Es100HealthMetric.stress]?.value ?? '');
+          final activity = record == null ? null : hmEstimatedActiveMinutes(record.data);
+          final heartSamples = record?.data.samplesFor(Es100HealthMetric.heart) ?? const <Es100HealthSample>[];
+          final summary = [
+            if (sleep != null) '${l10n.es100Sleep} ${OmiDuration.compact(sleep * 60, l10n)}',
+            if (steps != null)
+              chinese ? '${locale.formatDecimal(steps)} 步' : '${locale.formatDecimal(steps)} steps',
+            if (heart != null) '${l10n.es100LatestHeartRate} $heart',
+          ];
+          final dateLabel = formatter.weekdayDate(_health.day);
+          final updatedAt = record?.readAt;
+          final timestamp = updatedAt == null ? null : formatter.time(updatedAt);
+          final canSync = _health.connected && !_health.loading;
+          final syncInk = canSync ? HmColors.text : HmColors.textTertiary;
+
+          return Scaffold(
+            backgroundColor: Colors.transparent,
+            appBar: AppBar(
+              backgroundColor: Colors.transparent,
+              foregroundColor: HmColors.text,
+              surfaceTintColor: Colors.transparent,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              centerTitle: false,
+              titleSpacing: 4,
+              toolbarHeight: toolbarHeight,
+              automaticallyImplyLeading: false,
+              leadingWidth: 56,
+              leading: Center(
+                child: OmiBackButton.circled(
+                  color: HmColors.text,
+                  fillColor: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
+                  border: Border.all(
+                    color: HmColors.isDark ? HmColors.cardBorder : HmColors.glassBorder,
+                    width: 1,
+                  ),
+                  boxShadow: HmColors.cardShadowForTheme,
+                ),
+              ),
+              title: _HealthAppBarTitle(
+                title: chinese ? '健康数据' : 'Health data',
+                subtitle: timestamp == null ? dateLabel : '$dateLabel · $timestamp',
+              ),
+              actions: [
+                Center(
+                  widthFactor: 1,
+                  child: HmGlassPill(
+                    key: const Key('health_refresh'),
+                    semanticLabel: l10n.sync,
+                    height: 34,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    onTap: canSync ? _health.refresh : null,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 4,
+                      children: [
+                        OmiActivityRing(
+                          active: _health.loading,
+                          color: syncInk,
+                          diameter: 16,
+                          child: Icon(Icons.refresh_rounded, size: 14, color: syncInk),
+                        ),
+                        Text(l10n.sync, maxLines: 1, style: TextStyle(color: syncInk)),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                HmGlassIconButton(
+                  key: const Key('health_choose_date'),
+                  label: l10n.date,
+                  color: HmColors.text,
+                  icon: const Icon(Icons.calendar_today_outlined, size: 17),
+                  onPressed: () => _health.chooseDate(context),
+                ),
+                if (widget.onOpenSettings != null)
+                  HmGlassIconButton(
+                    icon: Icon(Icons.settings_outlined, size: 18, color: HmColors.text),
+                    label: l10n.settings,
+                    onPressed: widget.onOpenSettings,
+                  ),
+                const SizedBox(width: 8),
+              ],
             ),
-        ],
-      ),
-      body: HmBackground(
-        child: SafeArea(
-          bottom: false,
-          child: ListenableBuilder(
-            listenable: Listenable.merge([_health, es100LinkState]),
-            builder: (context, _) {
-              final record = _health.record;
-              final hasDevice = _health.device != null;
-              final readings = record?.data.readings;
-              final sleep = int.tryParse(readings?[Es100HealthMetric.sleep]?.value ?? '');
-              final steps = int.tryParse(readings?[Es100HealthMetric.steps]?.value ?? '');
-              final heart = readings?[Es100HealthMetric.heart]?.value;
-              final stress = int.tryParse(readings?[Es100HealthMetric.stress]?.value ?? '');
-              final activity = record == null ? null : hmEstimatedActiveMinutes(record.data);
-              final heartSamples = record?.data.samplesFor(Es100HealthMetric.heart) ?? const <Es100HealthSample>[];
-              final summary = [
-                if (sleep != null) '${l10n.es100Sleep} ${OmiDuration.compact(sleep * 60, l10n)}',
-                if (steps != null)
-                  chinese ? '${locale.formatDecimal(steps)} 步' : '${locale.formatDecimal(steps)} steps',
-                if (heart != null) '${l10n.es100LatestHeartRate} $heart',
-              ];
-              return RefreshIndicator(
+            body: SafeArea(
+              top: false,
+              bottom: false,
+              child: RefreshIndicator(
                 color: HmColors.primary,
                 onRefresh: _health.refresh,
                 child: ListView(
@@ -480,7 +574,7 @@ class _Es100HealthPageState extends State<Es100HealthPage> {
                   children: [
                     _HealthHero(
                       controller: _health,
-                      readAt: record?.readAt,
+                      snapshot: record?.data,
                       activityMinutes: activity,
                       stress: stress,
                       summary: summary,
@@ -498,7 +592,12 @@ class _Es100HealthPageState extends State<Es100HealthPage> {
                               subtitle: chinese
                                   ? '连接 ES100 手环后查看活动、睡眠和心率'
                                   : 'Connect your ES100 band to view activity, sleep, and heart rate.',
-                              onTap: () => routeToPage(context, const ConnectedDevice()),
+                              onTap: () => routeToPage(
+                                context,
+                                _health.device != null
+                                    ? Es100DevicePage(deviceId: _health.device!)
+                                    : const ConnectedDevice(),
+                              ),
                             ),
                           if (!_health.loading && (_health.error != null || (record?.data.errors.isNotEmpty ?? false)))
                             HmCard(
@@ -541,10 +640,10 @@ class _Es100HealthPageState extends State<Es100HealthPage> {
                     ),
                   ],
                 ),
-              );
-            },
-          ),
-        ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -709,6 +808,7 @@ class _HealthRecordingMatchesState extends State<_HealthRecordingMatches> {
     final l10n = context.l10n;
     final title = presentableConversationTitle(conversation);
     final stress = widget.controller.samplesDuring(conversation, Es100HealthMetric.stress).lastOrNull;
+    final stressFraction = stress == null ? null : (stress.value / 100).clamp(0.0, 1.0);
     final mood = widget.controller.samplesDuring(conversation, Es100HealthMetric.mood).lastOrNull;
     final contextLabel = [
       if (mood != null) es100MoodLabel(context, mood.value),
@@ -728,7 +828,7 @@ class _HealthRecordingMatchesState extends State<_HealthRecordingMatches> {
         );
       },
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 56),
+        constraints: const BoxConstraints(minHeight: 68),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md, vertical: OmiSpacing.sm),
           child: Row(
@@ -745,9 +845,34 @@ class _HealthRecordingMatchesState extends State<_HealthRecordingMatches> {
                   children: [
                     Text(
                       title.isEmpty ? recordingFallbackTitle(conversation, l10n, dates: dates) : title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: HmType.secondary.copyWith(color: HmColors.text, fontWeight: FontWeight.w600),
                     ),
-                    if (contextLabel.isNotEmpty) Text(contextLabel, style: HmType.caption),
+                    if (contextLabel.isNotEmpty) ...[
+                      const SizedBox(height: OmiSpacing.xxs),
+                      Wrap(
+                        spacing: OmiSpacing.xs,
+                        runSpacing: OmiSpacing.xxs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(contextLabel, style: HmType.caption),
+                          if (stressFraction != null)
+                            ExcludeSemantics(
+                              child: SizedBox(
+                                width: 56,
+                                child: LinearProgressIndicator(
+                                  value: stressFraction,
+                                  minHeight: OmiSpacing.xxs,
+                                  borderRadius: OmiRadius.pillAll,
+                                  backgroundColor: HmColors.track,
+                                  color: Color.lerp(HmColors.mint, HmColors.recordingHeartTrace, stressFraction),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -768,10 +893,40 @@ class _HealthRecordingMatchesState extends State<_HealthRecordingMatches> {
   }
 }
 
+class _HealthAppBarTitle extends StatelessWidget {
+  const _HealthAppBarTitle({required this.title, required this.subtitle});
+
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: HmType.section.copyWith(fontSize: 20),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Text(
+            subtitle,
+            style: HmType.caption.copyWith(fontSize: 10.5),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      );
+}
+
 class _HealthHero extends StatelessWidget {
   const _HealthHero({
     required this.controller,
-    required this.readAt,
+    required this.snapshot,
     required this.activityMinutes,
     required this.stress,
     required this.summary,
@@ -780,7 +935,7 @@ class _HealthHero extends StatelessWidget {
   });
 
   final Es100HealthController controller;
-  final DateTime? readAt;
+  final Es100HealthSnapshot? snapshot;
   final int? activityMinutes;
   final int? stress;
   final List<String> summary;
@@ -793,8 +948,6 @@ class _HealthHero extends StatelessWidget {
     final dates = MaterialLocalizations.of(context);
     final language = Localizations.localeOf(context);
     final chinese = language.languageCode == 'zh';
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final accent = dark ? HmColors.primaryFill : HmColors.primary;
     final today = DateUtils.dateOnly(DateTime.now());
     final day = controller.day;
     final daysBack =
@@ -803,11 +956,15 @@ class _HealthHero extends StatelessWidget {
     final quickDates = List.generate(3, (index) => DateTime(today.year, today.month, today.day - start - index));
     final formatter = OmiDateFormat.of(context);
     final weekday = DateFormat.E(formatter.localeName);
-    final dateLabel = formatter.weekdayDate(day);
-    final updatedAt = readAt;
-    final timestamp = updatedAt == null ? null : formatter.time(updatedAt);
+    final readiness = hmDailyReadinessScore(snapshot);
     final gauges = [
-      _HealthGauge(label: chinese ? '今日状态' : 'Daily readiness', color: HmColors.mint),
+      _HealthGauge(
+        label: chinese ? '今日状态' : 'Daily readiness',
+        color: HmColors.mint,
+        value: readiness,
+        progress: readiness == null ? null : readiness / 100,
+        onTap: () => showHmReadinessSheet(context, snapshot: snapshot, onOpen: onOpen),
+      ),
       _HealthGauge(
         label: chinese ? '活动（估算）' : 'Activity (est.)',
         color: HmColors.scheduleSelected,
@@ -825,152 +982,116 @@ class _HealthHero extends StatelessWidget {
       ),
     ];
 
-    return Stack(
-      children: [
-        if (dark)
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                image: DecorationImage(
-                  image: const ResizeImage(AssetImage('assets/images/hollamuse-health-horizon.jpg'), width: 960),
-                  fit: BoxFit.cover,
-                  opacity: .28,
-                  colorFilter: ColorFilter.mode(Colors.black.withValues(alpha: .45), BlendMode.darken),
-                ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xs, OmiSpacing.md, OmiSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            key: const Key('health_quick_dates'),
+            decoration: BoxDecoration(
+              color: HmColors.isDark ? HmColors.card : HmColors.glass,
+              borderRadius: OmiRadius.pillAll,
+              border: Border.all(
+                color: HmColors.isDark ? HmColors.cardBorder : HmColors.glassBorder,
+                width: 1,
               ),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [HmColors.page.withValues(alpha: .1), HmColors.page],
-                  ),
-                ),
-              ),
+              boxShadow: HmColors.cardShadowForTheme,
             ),
-          ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.sm, OmiSpacing.md, OmiSpacing.sm),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
+            padding: const EdgeInsets.all(3),
+            child: Material(
+              type: MaterialType.transparency,
+              child: Row(
                 children: [
-                  Expanded(
-                    child: Text(
-                      timestamp == null ? dateLabel : '$dateLabel · ${l10n.refresh} $timestamp',
-                      style: HmType.caption,
-                    ),
-                  ),
-                  TextButton.icon(
-                    key: const Key('health_refresh'),
-                    label: Text(l10n.sync),
-                    style: TextButton.styleFrom(
-                      foregroundColor: accent,
-                      disabledForegroundColor: HmColors.textSecondary,
-                      backgroundColor: HmColors.primaryFill.withValues(alpha: .18),
-                      minimumSize: const Size(44, 28),
-                      tapTargetSize: MaterialTapTargetSize.padded,
-                      padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.sm),
-                      textStyle: HmType.caption.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    icon: OmiActivityRing(
-                      active: controller.loading,
-                      color: accent,
-                      diameter: 20,
-                      child: const Icon(Icons.refresh_rounded, size: 15),
-                    ),
-                    onPressed: controller.connected && !controller.loading ? controller.refresh : null,
-                  ),
-                  OmiIconButton(
-                    key: const Key('health_choose_date'),
-                    label: l10n.date,
-                    color: accent,
-                    icon: const Icon(Icons.calendar_today_outlined, size: 19),
-                    onPressed: () => controller.chooseDate(context),
-                  ),
-                ],
-              ),
-              if (controller.device != null)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: HmStatusPill(
-                    label: hmLinkLabel(context),
-                    color: hmLinkColor(),
-                    onTap: () => routeToPage(context, const ConnectedDevice()),
-                  ),
-                ),
-              const SizedBox(height: OmiSpacing.sm),
-              CupertinoSlidingSegmentedControl<DateTime>(
-                key: const Key('health_quick_dates'),
-                groupValue: quickDates.contains(day) ? day : null,
-                backgroundColor: HmColors.track,
-                thumbColor: HmColors.card,
-                onValueChanged: (date) {
-                  if (date != null) controller.selectDay(date);
-                },
-                children: {
                   for (final date in quickDates)
-                    date: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 40),
-                      child: Center(
-                        child: Semantics(
-                          label: dates.formatFullDate(date),
-                          excludeSemantics: true,
-                          child: Text(
-                            '${weekday.format(date)} ${dates.formatDecimal(date.day)}',
-                            textAlign: TextAlign.center,
-                            style: HmType.caption.copyWith(
-                              color: date == day ? HmColors.text : HmColors.textSecondary,
-                              fontWeight: date == day ? FontWeight.w600 : FontWeight.w500,
+                    Expanded(
+                      child: Semantics(
+                        button: true,
+                        selected: date == day,
+                        label: dates.formatFullDate(date),
+                        excludeSemantics: true,
+                        child: InkWell(
+                          borderRadius: OmiRadius.pillAll,
+                          onTap: () {
+                            if (date != day) {
+                              OmiHaptics.selection();
+                              controller.selectDay(date);
+                            }
+                          },
+                          child: AnimatedContainer(
+                            duration: OmiMotion.of(context).standard,
+                            curve: OmiMotion.standardCurve,
+                            constraints: const BoxConstraints(minHeight: 38),
+                            padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.xs, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: date == day ? HmColors.segmentedThumb : Colors.transparent,
+                              borderRadius: OmiRadius.pillAll,
+                              boxShadow: date == day ? HmColors.cardShadowForTheme : null,
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              '${weekday.format(date)} ${dates.formatDecimal(date.day)}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: HmType.caption.copyWith(
+                                color: date == day ? HmColors.text : HmColors.textSecondary,
+                                fontWeight: date == day ? FontWeight.w600 : FontWeight.w500,
+                                fontFeatures: HmType.recordingDigits,
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                },
+                ],
               ),
-              const SizedBox(height: OmiSpacing.sm),
-              LayoutBuilder(builder: (context, constraints) {
-                const gap = OmiSpacing.sm;
-                final largeText = MediaQuery.textScalerOf(context).scale(14) > 21;
-                return constraints.maxWidth < 280 || largeText
-                    ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: gap, children: gauges)
-                    : Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: gap, children: [
-                        for (final gauge in gauges) Expanded(child: gauge),
-                      ]);
-              }),
-              if (onAsk != null) ...[
-                const SizedBox(height: OmiSpacing.sm),
-                HmCard(
-                  key: const Key('health_ask_summary'),
-                  onTap: onAsk,
-                  margin: EdgeInsets.zero,
-                  padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md, vertical: OmiSpacing.sm),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(chinese ? '今日小结' : 'Daily summary',
-                                style: HmType.caption.copyWith(color: accent, fontWeight: FontWeight.w600)),
-                            const SizedBox(height: 2),
-                            Text(summary.isEmpty ? (chinese ? '问问 Hollamuse' : 'Ask Hollamuse') : summary.join(' · '),
-                                style: HmType.cardTitle.copyWith(fontSize: 14)),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: OmiSpacing.xs),
-                      Icon(Icons.north_east_rounded, size: 16, color: accent),
-                    ],
-                  ),
-                ),
-              ],
-            ],
+            ),
           ),
-        ),
-      ],
+          const SizedBox(height: OmiSpacing.sm),
+          LayoutBuilder(builder: (context, constraints) {
+            const gap = OmiSpacing.sm;
+            final largeText = MediaQuery.textScalerOf(context).scale(14) > 21;
+            return constraints.maxWidth < 280 || largeText
+                ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: gap, children: gauges)
+                : Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: gap, children: [
+                    for (final gauge in gauges) Expanded(child: gauge),
+                  ]);
+          }),
+          if (onAsk != null) ...[
+            const SizedBox(height: OmiSpacing.sm),
+            HmCard(
+              key: const Key('health_ask_summary'),
+              onTap: onAsk,
+              margin: EdgeInsets.zero,
+              padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md, vertical: OmiSpacing.sm),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          chinese ? '今日小结' : 'Daily summary',
+                          style: HmType.caption.copyWith(
+                            color: HmColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(summary.isEmpty ? (chinese ? '问问 Hollamuse' : 'Ask Hollamuse') : summary.join(' · '),
+                            style: HmType.secondary.copyWith(color: HmColors.text, fontWeight: FontWeight.w600)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: OmiSpacing.xs),
+                  Icon(Icons.north_east_rounded, size: 16, color: HmColors.textSecondary),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -1004,9 +1125,10 @@ class _HealthGauge extends StatelessWidget {
               Column(
                 children: [
                   Text(reading == null ? '—' : MaterialLocalizations.of(context).formatDecimal(reading),
-                      style: HmType.display.copyWith(fontSize: 19)),
+                      style: OmiType.title3.copyWith(color: HmColors.text, fontWeight: FontWeight.w700)),
                   if (reading != null && unit != null)
-                    Text(unit!, textAlign: TextAlign.center, style: HmType.caption.copyWith(fontSize: 10)),
+                    Text(unit!,
+                        textAlign: TextAlign.center, style: OmiType.caption.copyWith(color: HmColors.textTertiary)),
                 ],
               ),
             ],
@@ -1031,7 +1153,7 @@ class HmConnectCard extends StatelessWidget {
         onTap: onTap,
         child: Row(
           children: [
-            const HmIconBadge(icon: Icons.watch_rounded, color: HmColors.primary, size: 44),
+            HmIconBadge(icon: Icons.watch_rounded, color: HmColors.primary, size: 44),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
