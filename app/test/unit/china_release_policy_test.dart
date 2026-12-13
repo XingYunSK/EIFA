@@ -6,6 +6,8 @@ import 'package:omi/backend/preferences.dart';
 import 'package:omi/branding/app_brand.dart';
 import 'package:omi/env/backend_url_override.dart';
 import 'package:omi/env/env.dart';
+import 'package:omi/env/environment_profile.dart';
+import 'package:omi/services/connectivity_service.dart';
 import 'package:omi/services/es100/bridge.dart';
 import 'package:omi/services/es100/health.dart';
 
@@ -13,9 +15,17 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('China release uses the pinned backend for HTTP and websocket credentials', () {
-    const backend = String.fromEnvironment('OMI_API_BASE_URL');
+    const backend =
+        String.fromEnvironment('HOLLAMUSE_API_BASE_URL', defaultValue: String.fromEnvironment('OMI_API_BASE_URL'));
     const fixture = 'https://api.hollamuse.example/';
     if (!AppBrand.chinaRelease || backend != fixture) return;
+    expect(Env.configuredApiBaseUrl, fixture);
+    final probes = connectivityProbeOptions(
+      physicalQualification: false,
+      profile: AppEnvironmentProfile.production,
+      apiBaseUrl: Env.configuredApiBaseUrl,
+    );
+    expect(probes.single.uri, Uri.parse('${fixture}v1/health'));
     Env.validateStartupRouting(productionFamily: true, configuredApiBaseUrl: backend);
     expect(BackendUrlOverride.restore('https://other.example/'), isFalse);
     expect(shouldAttachOmiCredentials(fixture), isTrue);

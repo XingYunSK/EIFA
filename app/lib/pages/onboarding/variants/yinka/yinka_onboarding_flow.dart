@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:omi/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -153,9 +153,9 @@ class _YinkaOnboardingFlowState extends State<YinkaOnboardingFlow> {
           goNext: () {
             _goNext();
             IntercomManager.instance.updateUser(
-              FirebaseAuth.instance.currentUser!.email,
-              FirebaseAuth.instance.currentUser!.displayName,
-              FirebaseAuth.instance.currentUser!.uid,
+              AuthService.instance.currentUser!.email,
+              AuthService.instance.currentUser!.displayName,
+              AuthService.instance.currentUser!.uid,
             );
             PlatformManager.instance.analytics.onboardingStepCompleted('Name');
           },

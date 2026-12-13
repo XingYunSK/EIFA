@@ -1,6 +1,7 @@
 import re
 from typing import Any, Dict, Optional, cast
 
+from utils import hollamuse_auth
 from firebase_admin import auth
 
 from database._client import get_firestore_client
@@ -17,6 +18,8 @@ def _firebase_get_user(uid: str) -> Any:
     surface as partially-unknown. Sealing the call here lets callers treat the
     result as Any and read fields without propagating Unknown.
     """
+    if hollamuse_auth.enabled():
+        return hollamuse_auth.get_user(uid)
     return auth.get_user(uid)  # type: ignore[reportUnknownMemberType]  # firebase_admin.auth stub gap
 
 

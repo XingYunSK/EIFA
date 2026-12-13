@@ -10,7 +10,6 @@ import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 
 import 'package:omi/backend/http/api/knowledge_graph_api.dart';
@@ -613,12 +612,12 @@ class _OnboardingWrapperState extends State<OnboardingWrapper> with TickerProvid
         onAgree: () async {
           if (!mounted) return;
           final prefs = SharedPreferencesUtil();
-          final owner = FirebaseAuth.instance.currentUser?.uid;
+          final owner = AuthService.instance.currentUser?.uid;
           if (owner == null || !await prefs.recordAiConsent(owner)) {
             if (context.mounted) OmiFeedback.error(context, context.l10n.failedTryAgain);
             return;
           }
-          if (!context.mounted || FirebaseAuth.instance.currentUser?.uid != owner) return;
+          if (!context.mounted || AuthService.instance.currentUser?.uid != owner) return;
           unawaited(RecordingTransferCoordinator.instance.wake(WakeTrigger.userRetry));
           PlatformManager.instance.analytics.onboardingStepCompleted('AI Consent');
           // If the server says this user already completed onboarding, jump
@@ -636,9 +635,9 @@ class _OnboardingWrapperState extends State<OnboardingWrapper> with TickerProvid
         goNext: () {
           _goNext(); // Go to Primary Language page
           IntercomManager.instance.updateUser(
-            FirebaseAuth.instance.currentUser!.email,
-            FirebaseAuth.instance.currentUser!.displayName,
-            FirebaseAuth.instance.currentUser!.uid,
+            AuthService.instance.currentUser!.email,
+            AuthService.instance.currentUser!.displayName,
+            AuthService.instance.currentUser!.uid,
           );
           PlatformManager.instance.analytics.onboardingStepCompleted('Name');
         },

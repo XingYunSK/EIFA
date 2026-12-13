@@ -7,6 +7,7 @@ from typing import Any, Callable, Dict, Optional, TypeVar, cast
 from fastapi import Depends, Header, HTTPException, WebSocketException
 from fastapi import Request
 from starlette.websockets import WebSocket
+from utils import hollamuse_auth
 from firebase_admin import auth
 from firebase_admin.auth import CertificateFetchError, ExpiredIdTokenError, InvalidIdTokenError, RevokedIdTokenError
 import logging
@@ -114,6 +115,8 @@ def enforce_account_deletion_ws_access(uid: str) -> None:
 
 
 def get_user(uid: str) -> Any:
+    if hollamuse_auth.enabled():
+        return hollamuse_auth.get_user(uid)
     return auth.get_user(uid)  # type: ignore[reportUnknownVariableType,reportUnknownMemberType]  # firebase_admin auth untyped
 
 
@@ -150,6 +153,9 @@ def verify_token(token: str) -> str:
             impersonated_uid = token[len(admin_key) :]
             logger.warning('ADMIN_KEY auth used to impersonate uid=%s', impersonated_uid)
             return impersonated_uid
+
+    if hollamuse_auth.enabled():
+        return hollamuse_auth.session(token)['uid']
 
     # Verify Firebase token
     try:
@@ -767,5 +773,8 @@ def timeit(func: F) -> F:
 
 
 def delete_account(uid: str) -> Dict[str, str]:
-    auth.delete_user(uid)  # type: ignore[reportUnknownMemberType]  # firebase_admin auth untyped
+    if hollamuse_auth.enabled():
+        hollamuse_auth.revoke(uid, delete=True)
+    else:
+        auth.delete_user(uid)  # type: ignore[reportUnknownMemberType]  # firebase_admin auth untyped
     return {"message": "User deleted"}

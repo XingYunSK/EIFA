@@ -28,6 +28,8 @@ Read the guide for the area you are changing. `CLAUDE.md` points here.
 
 ## Repository conventions
 
+- 用户要求本项目每次完成改动并进行相关验证后，自动创建本地 Git commit，无需再次询问。提交说明应概括实际改动。
+
 - Use a task worktree based on current `origin/main`. `make setup` installs the repository hooks, including staged-file formatting. Keep Git identity in the user's configuration; temporary test identities use `git -c`.
 - Upstream `main` changes land through PRs with merge commits, never squash or direct pushes.
 - macOS development uses dev or `omi-*` named bundles. Do not stop or replace the production Omi or Omi Beta apps; bundle details and commands live in the macOS guide.

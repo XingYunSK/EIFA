@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/env/env.dart';
 import 'package:omi/env/environment_profile.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
@@ -187,7 +188,7 @@ List<InternetCheckOption> connectivityProbeOptions({
   required String apiBaseUrl,
 }) {
   final base = Uri.parse(apiBaseUrl.endsWith('/') ? apiBaseUrl : '$apiBaseUrl/');
-  final privateProbe = physicalQualification || profile != AppEnvironmentProfile.production;
+  final privateProbe = AppBrand.chinaRelease || physicalQualification || profile != AppEnvironmentProfile.production;
   // Even a dev override must not restore the production edge's periodic load.
   final uris = privateProbe && base.host != 'api.omi.me'
       ? [base.resolve('v1/health')]

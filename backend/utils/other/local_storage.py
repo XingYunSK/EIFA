@@ -271,6 +271,11 @@ def storage_client_project() -> str:
 
 
 def create_storage_client():
+    from utils.other.hollamuse_disk_storage import HollamuseDiskStorage
+
+    disk_client = HollamuseDiskStorage.from_env()
+    if disk_client is not None:
+        return disk_client
     local_client = LocalStorageClient.from_env()
     if local_client is not None:
         return local_client

@@ -1,0 +1,95 @@
+# Single-host storage and search. Supply the existing API's identity, database,
+# encryption and AI configuration via HOLLAMUSE_BACKEND_ENV (outside the build context).
+name: hollamuse
+services:
+  api:
+    platform: linux/amd64
+    build:
+      context: ../..
+      dockerfile: backend/Dockerfile
+      args:
+        PYTHON_BASE_IMAGE: python:3.11-slim-bookworm
+    env_file: ${HOLLAMUSE_BACKEND_ENV:?Set the absolute backend environment file path}
+    environment:
+      HOLLAMUSE_CN_RELEASE: 'true'
+      HOLLAMUSE_AUTH_PROVIDER: postgres
+      HOLLAMUSE_AUTH_DSN: 'host=accounts dbname=hollamuse user=hollamuse'
+      PGPASSWORD: ${HOLLAMUSE_POSTGRES_PASSWORD:?Set the database password}
+      HOLLAMUSE_OTP_KEY: ${HOLLAMUSE_OTP_KEY:?Set an independent random OTP key}
+      HOLLAMUSE_APPLE_CLIENT_ID: ${HOLLAMUSE_APPLE_CLIENT_ID:?Set the iOS bundle ID}
+      # Set HOLLAMUSE_SMS_ACCESS_KEY_ID, HOLLAMUSE_SMS_ACCESS_KEY_SECRET,
+      # HOLLAMUSE_SMS_SIGN_NAME and HOLLAMUSE_SMS_TEMPLATE_CODE in HOLLAMUSE_BACKEND_ENV.
+      HOLLAMUSE_STORAGE_PROVIDER: disk
+      HOLLAMUSE_STORAGE_ROOT: /var/lib/hollamuse
+      HOLLAMUSE_STORAGE_BASE_URL: ${HOLLAMUSE_API_ORIGIN:?Set the public HTTPS origin}/hollamuse/media
+      HOLLAMUSE_STORAGE_SIGNING_KEY: ${HOLLAMUSE_STORAGE_SIGNING_KEY:?Set a private signing key of at least 32 bytes}
+      BUCKET_PRIVATE_CLOUD_SYNC: hollamuse-recordings
+      BUCKET_TEMPORAL_SYNC_LOCAL: hollamuse-sync
+      BUCKET_SPEECH_PROFILES: hollamuse-voices
+      BUCKET_POSTPROCESSING: hollamuse-processing
+      BUCKET_MEMORIES_RECORDINGS: hollamuse-memories
+      REDIS_DB_PASSWORD: ''
+      REDIS_DB_HOST: redis
+      REDIS_DB_PORT: '6379'
+      TYPESENSE_HOST: typesense
+      TYPESENSE_HOST_PORT: '8108'
+      TYPESENSE_PROTOCOL: http
+      TYPESENSE_API_KEY: ${HOLLAMUSE_SEARCH_KEY:?Set a private search key}
+    ports:
+      - '127.0.0.1:8080:8080'
+    volumes:
+      - recordings:/var/lib/hollamuse
+    depends_on:
+      accounts:
+        condition: service_healthy
+      prepare-storage:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      typesense:
+        condition: service_started
+    restart: unless-stopped
+  accounts:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: hollamuse
+      POSTGRES_DB: hollamuse
+      POSTGRES_PASSWORD: ${HOLLAMUSE_POSTGRES_PASSWORD:?Set the database password}
+    volumes:
+      - accounts:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'hollamuse']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+  prepare-storage:
+    image: redis:8-alpine
+    user: '0:0'
+    entrypoint: ['chown', '10001:10001', '/var/lib/hollamuse']
+    volumes:
+      - recordings:/var/lib/hollamuse
+  redis:
+    image: redis:8-alpine
+    command: ['redis-server', '--appendonly', 'yes']
+    volumes:
+      - cache:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+  typesense:
+    image: typesense/typesense:27.1
+    environment:
+      TYPESENSE_API_KEY: ${HOLLAMUSE_SEARCH_KEY:?Set a private search key}
+      TYPESENSE_DATA_DIR: /data
+    volumes:
+      - search:/data
+    restart: unless-stopped
+volumes:
+  accounts:
+  recordings:
+  cache:
+  search:

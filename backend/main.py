@@ -110,6 +110,18 @@ if _local_storage_root is not None:
     _local_storage_root.mkdir(parents=True, exist_ok=True)
     app.mount('/_local/storage', StaticFiles(directory=_local_storage_root), name='local-storage')
 
+from utils.other.hollamuse_disk_storage import HollamuseDiskStorage, hollamuse_media_app
+
+if os.getenv('HOLLAMUSE_AUTH_PROVIDER') == 'postgres':
+    from routers.hollamuse_auth import router as hollamuse_auth_router
+
+    app.include_router(hollamuse_auth_router)
+
+_hollamuse_storage = HollamuseDiskStorage.from_env()
+if _hollamuse_storage is not None:
+    app.mount('/hollamuse/media', hollamuse_media_app(_hollamuse_storage), name='hollamuse-media')
+
+
 # Explicit, default-deny CORS: this API is Bearer-token authenticated (mobile/
 # desktop apps, not ambient browser cookies), so no cross-origin browser
 # caller needs to be allowed by default. CORS_ALLOWED_ORIGINS lets an operator

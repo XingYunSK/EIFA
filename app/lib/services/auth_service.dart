@@ -7,6 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'package:app_links/app_links.dart';
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:omi/services/auth/hollamuse_auth.dart';
+
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
@@ -90,7 +92,7 @@ class AuthService {
   static AuthService get instance => _instance;
 
   AuthService._internal()
-      : _tokenGateway = _FirebaseAuthTokenGateway(),
+      : _tokenGateway = HollamuseAuth.enabled ? HollamuseAuth.instance : _FirebaseAuthTokenGateway(),
         _refreshAttemptTimeout = _defaultRefreshAttemptTimeout,
         _refreshDelay = _defaultRefreshDelay,
         _recordTelemetry = _recordProductionTelemetry,
@@ -219,6 +221,8 @@ class AuthService {
   /// covers identity reads too: the production gateway still answers from
   /// FirebaseAuth; the local hermetic harness answers from its synthetic
   /// principal. No behavior change for real builds.
+  AuthUserSnapshot? get currentUser => _tokenGateway.currentUser;
+
   bool isSignedIn() {
     final user = _tokenGateway.currentUser;
     return user != null && !user.isAnonymous;
@@ -228,7 +232,7 @@ class AuthService {
   static const _pkceCharset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
 
   getFirebaseUser() {
-    return FirebaseAuth.instance.currentUser;
+    return HollamuseAuth.enabled ? null : FirebaseAuth.instance.currentUser;
   }
 
   /// Google Sign In using the standard google_sign_in package (iOS, Android)
@@ -271,6 +275,7 @@ class AuthService {
 
   /// Obtain a fresh code for the signed-in Apple account before deleting it.
   Future<void> revokeAppleAuthorizationForDeletion() async {
+    if (HollamuseAuth.enabled) return HollamuseAuth.instance.revokeApple();
     final auth = FirebaseAuth.instance;
     final user = auth.currentUser;
     if (user == null) throw StateError('Account deletion requires an authenticated user');
@@ -963,7 +968,7 @@ class AuthService {
 
   Future<void> updateGivenName(String fullName) async {
     try {
-      var user = FirebaseAuth.instance.currentUser;
+      var user = HollamuseAuth.enabled ? null : FirebaseAuth.instance.currentUser;
 
       SharedPreferencesUtil().givenName = fullName.split(' ')[0];
       if (fullName.split(' ').length > 1) {

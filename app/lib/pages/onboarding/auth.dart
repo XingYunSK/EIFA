@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:omi/services/auth/hollamuse_auth.dart';
 
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
@@ -51,8 +54,12 @@ class _AuthComponentState extends State<AuthComponent> {
 
               const SizedBox(height: 32),
 
-              // Sign in buttons
-              if (!provider.isLocalDevProfile && (Platform.isIOS || Platform.isAndroid)) ...[
+              if (HollamuseAuth.enabled) ...[
+                _HollamusePhoneLogin(provider: provider, onSignIn: widget.onSignIn),
+                const SizedBox(height: 16),
+              ],
+              if (!provider.isLocalDevProfile &&
+                  (Platform.isIOS || (Platform.isAndroid && !AppBrand.chinaRelease))) ...[
                 SizedBox(
                   width: double.infinity,
                   height: 56,
@@ -176,5 +183,99 @@ class _AuthComponentState extends State<AuthComponent> {
         );
       },
     );
+  }
+}
+
+class _HollamusePhoneLogin extends StatefulWidget {
+  const _HollamusePhoneLogin({required this.provider, required this.onSignIn});
+  final AuthenticationProvider provider;
+  final VoidCallback onSignIn;
+
+  @override
+  State<_HollamusePhoneLogin> createState() => _HollamusePhoneLoginState();
+}
+
+class _HollamusePhoneLoginState extends State<_HollamusePhoneLogin> {
+  final _phone = TextEditingController();
+  final _code = TextEditingController();
+  Timer? _timer;
+  int _remaining = 0;
+  bool _sending = false;
+  bool _failed = false;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _phone.dispose();
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    setState(() {
+      _sending = true;
+      _failed = false;
+    });
+    try {
+      await HollamuseAuth.instance.sendCode(_phone.text);
+      if (!mounted) return;
+      _remaining = 60;
+      _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+        setState(() => _remaining--);
+        if (_remaining == 0) timer.cancel();
+      });
+    } catch (_) {
+      _failed = true;
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = !widget.provider.loading && !_sending && RegExp(r'^1[3-9][0-9]{9}$').hasMatch(_phone.text);
+    return AutofillGroup(
+        child: Column(children: [
+      TextField(
+        controller: _phone,
+        enabled: !_sending && !widget.provider.loading,
+        decoration: InputDecoration(prefixText: '+86 ', labelText: context.l10n.phoneNumberHint),
+        keyboardType: TextInputType.phone,
+        autofillHints: const [AutofillHints.telephoneNumberNational],
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(11)],
+        onChanged: (_) => setState(() {
+          _failed = false;
+          _code.clear();
+        }),
+      ),
+      TextField(
+        controller: _code,
+        enabled: !widget.provider.loading,
+        keyboardType: TextInputType.number,
+        autofillHints: const [AutofillHints.oneTimeCode],
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          labelText: context.l10n.phoneSetupStep2Title,
+          errorText: _failed ? context.l10n.somethingWentWrong : null,
+          suffixIcon: TextButton(
+              onPressed: ready && _remaining == 0 ? _send : null,
+              child: Text(_remaining > 0 ? '${_remaining}s' : context.l10n.chatAppsGetNewCode)),
+        ),
+      ),
+      const SizedBox(height: 20),
+      SizedBox(
+          width: double.infinity,
+          height: 56,
+          child: FilledButton(
+            onPressed: ready && _code.text.length == 6
+                ? () {
+                    FocusScope.of(context).unfocus();
+                    widget.provider.onHollamuseSignIn(widget.onSignIn, phone: _phone.text, code: _code.text);
+                  }
+                : null,
+            child: Text(context.l10n.signInButton),
+          )),
+    ]));
   }
 }

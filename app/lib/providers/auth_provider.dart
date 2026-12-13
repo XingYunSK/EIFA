@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:omi/branding/app_brand.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:omi/services/auth/hollamuse_auth.dart';
+
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -52,6 +54,7 @@ class AuthenticationProvider extends BaseProvider {
   bool _requiresReauthentication = false;
   AuthSessionExpirationReason? _sessionExpirationReason;
   int _sessionExpirationGeneration = 0;
+  StreamSubscription<String?>? _hollamuseSubscription;
   StreamSubscription<User?>? _authStateSubscription;
   StreamSubscription<User?>? _idTokenSubscription;
   StreamSubscription<User?>? _siriIdTokenSubscription;
@@ -74,7 +77,7 @@ class AuthenticationProvider extends BaseProvider {
   Future<ApiResult<AccountDeletionStatus>>? _deletionStatus;
 
   Future<ApiResult<AccountDeletionStatus>> checkAccountDeletion({bool refresh = false}) {
-    final uid = _auth.currentUser?.uid;
+    final uid = AuthService.instance.currentUser?.uid;
     if (refresh || uid != _deletionStatusUid || _deletionStatus == null) {
       _deletionStatusUid = uid;
       _deletionStatus = _readDeletionStatusForOwner(uid);
@@ -86,7 +89,7 @@ class AuthenticationProvider extends BaseProvider {
     if (uid == null || uid.isEmpty) return const ApiFailure(ApiProblem(ApiProblemKind.authTerminal));
     final prefs = SharedPreferencesUtil();
     final result = await readAccountDeletionForSignIn();
-    if (_auth.currentUser?.uid != uid) return const ApiFailure(ApiProblem(ApiProblemKind.authTerminal));
+    if (AuthService.instance.currentUser?.uid != uid) return const ApiFailure(ApiProblem(ApiProblemKind.authTerminal));
     if (result case ApiSuccess<AccountDeletionStatus>(:final data)) {
       final pending = prefs.getStringList(_pendingDeletionUidsKey).toSet();
       final changed = data.pendingDeletion ? pending.add(uid) : pending.remove(uid);
@@ -99,7 +102,7 @@ class AuthenticationProvider extends BaseProvider {
     final connectivityFailure = problem.kind == ApiProblemKind.transport ||
         (problem.kind == ApiProblemKind.authTransient && problem.statusCode == null);
     if (!connectivityFailure || !isSignedIn()) return false;
-    final uid = _auth.currentUser?.uid ?? '';
+    final uid = AuthService.instance.currentUser?.uid ?? '';
     final prefs = SharedPreferencesUtil();
     return uid == prefs.uid &&
         canUseCachedAccountOffline(
@@ -112,11 +115,32 @@ class AuthenticationProvider extends BaseProvider {
 
   void _initializeAuthListeners() {
     _startupUid = SharedPreferencesUtil().uid;
-    // DEBUG: Log initial state
-    Logger.debug(
-      'DEBUG AuthProvider: Initial currentUser=${_auth.currentUser?.uid}, isAnonymous=${_auth.currentUser?.isAnonymous}',
-    );
-
+    _sessionExpiredSubscription = AuthService.instance.sessionExpiredEvents.listen((event) async {
+      _requiresReauthentication = true;
+      _sessionExpirationReason = event.reason;
+      _sessionExpirationGeneration++;
+      user = null;
+      authToken = null;
+      final rootContext = globalNavigatorKey.currentContext;
+      if (rootContext != null && rootContext.mounted) {
+        clearAllUserState(rootContext);
+      }
+      notifyListeners();
+      await SiriIntegration.instance.accountChanged(null);
+    });
+    if (HollamuseAuth.enabled) {
+      _hollamuseSubscription = HollamuseAuth.instance.changes.listen((uid) {
+        if (uid != null) return;
+        AuthService.instance.handleAuthUserChanged(null);
+        _deletionStatus = null;
+        _deletionStatusUid = null;
+        authToken = null;
+        PlatformManager.instance.analytics.bindIdentity(null);
+        unawaited(AccountCutoverRuntime.instance.bindAuthenticatedOwner(null));
+        notifyListeners();
+      });
+      return;
+    }
     Future.microtask(() {
       _authStateSubscription = _auth.authStateChanges().distinct((p, n) => p?.uid == n?.uid).listen((User? user) async {
         PlatformManager.instance.analytics.bindIdentity(user?.uid);
@@ -172,30 +196,18 @@ class AuthenticationProvider extends BaseProvider {
         }
         notifyListeners();
       });
-      _sessionExpiredSubscription = AuthService.instance.sessionExpiredEvents.listen((event) async {
-        _requiresReauthentication = true;
-        _sessionExpirationReason = event.reason;
-        _sessionExpirationGeneration++;
-        user = null;
-        authToken = null;
-        final rootContext = globalNavigatorKey.currentContext;
-        if (rootContext != null && rootContext.mounted) {
-          clearAllUserState(rootContext);
-        }
-        notifyListeners();
-        await SiriIntegration.instance.accountChanged(null);
-      });
     });
   }
 
   bool isSignedIn() {
-    return !_requiresReauthentication && _auth.currentUser != null && !_auth.currentUser!.isAnonymous;
+    return !_requiresReauthentication && AuthService.instance.isSignedIn();
   }
 
   bool get _hasFirebaseUser => _auth.currentUser != null && !_auth.currentUser!.isAnonymous;
 
   @override
   void dispose() {
+    _hollamuseSubscription?.cancel();
     _authStateSubscription?.cancel();
     _idTokenSubscription?.cancel();
     _siriIdTokenSubscription?.cancel();
@@ -264,7 +276,38 @@ class AuthenticationProvider extends BaseProvider {
     }
   }
 
+  Future<void> onHollamuseSignIn(Function() onSignIn, {String? phone, String? code}) async {
+    if (loading) return;
+    setLoading(true);
+    try {
+      await HollamuseAuth.instance.login(phone: phone, code: code);
+      final service = AuthService.instance;
+      final uid = service.currentUser!.uid;
+      service.markAuthenticatedUser(uid);
+      final session = service.captureSessionSnapshot()!;
+      authToken = SharedPreferencesUtil().authToken;
+      PlatformManager.instance.analytics.bindIdentity(uid);
+      await AccountCutoverRuntime.instance.bindAuthenticatedOwner(uid);
+      if (!service.isSessionSnapshotCurrent(session)) return;
+      final deletion = await checkAccountDeletion(refresh: true);
+      if (!service.isSessionSnapshotCurrent(session)) return;
+      if (deletion case ApiSuccess<AccountDeletionStatus>(data: final status) when !status.pendingDeletion) {
+        await service.restoreOnboardingState();
+      }
+      if (!service.isSessionSnapshotCurrent(session)) return;
+      _requiresReauthentication = false;
+      notifyListeners();
+      onSignIn();
+    } catch (_) {
+      AppSnackbar.showSnackbarError(
+          globalNavigatorKey.currentContext?.l10n.authenticationFailed ?? 'Authentication failed');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   Future<void> onAppleSignIn(Function() onSignIn) async {
+    if (HollamuseAuth.enabled) return onHollamuseSignIn(onSignIn);
     final useWebAuth = Env.useWebAuth;
     if (!loading) {
       setLoadingState(true);
@@ -345,7 +388,7 @@ class AuthenticationProvider extends BaseProvider {
         PlatformManager.instance.analytics.accountCreated(authProvider: authProvider);
       }
       final deletion = await checkAccountDeletion(refresh: true);
-      if (_auth.currentUser?.uid != newUid) return;
+      if (AuthService.instance.currentUser?.uid != newUid) return;
       if (deletion case ApiSuccess<AccountDeletionStatus>(data: final status) when !status.pendingDeletion) {
         NotificationService.instance.saveNotificationToken();
         try {

@@ -96,7 +96,7 @@ def prepare(app_dir):
         'HOLLAMUSE_FIREBASE_PROJECT_ID': project,
         'HOLLAMUSE_ES100_HEALTH_METRICS': health_metrics,
         'HOLLAMUSE_AI_CONSENT_VERSION': consent_version,
-        'OMI_API_BASE_URL': api_url,
+        'HOLLAMUSE_API_BASE_URL': api_url,
         'OMI_SHARE_BASE_URL': share_url,
         **consent,
     }

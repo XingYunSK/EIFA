@@ -9,6 +9,7 @@ import time
 from datetime import datetime, timezone
 from typing import Any, Callable, Literal, TypedDict, cast
 
+from utils import hollamuse_auth
 from firebase_admin import auth as firebase_auth
 
 from database import vector_db
@@ -464,7 +465,10 @@ def background_wipe_user_data(
         billing_parked = False
         if isinstance(e, DeletionBillingError):
             try:
-                firebase_auth.get_user(uid)
+                if hollamuse_auth.enabled():
+                    hollamuse_auth.get_user(uid)
+                else:
+                    firebase_auth.get_user(uid)
                 billing_parked = (
                     _retry_firestore_write(
                         lambda: users_db.mark_user_deletion_billing_failed(uid, e.subscription_id, sanitize(str(e))),
@@ -608,7 +612,10 @@ def _run_immediate_deletion_steps(uid: str) -> None:
     except Exception as error:
         failures.append(error)
     try:
-        firebase_auth.revoke_refresh_tokens(uid)
+        if hollamuse_auth.enabled():
+            hollamuse_auth.revoke(uid)
+        else:
+            firebase_auth.revoke_refresh_tokens(uid)
     except firebase_auth.UserNotFoundError:
         logger.info('delete_account immediate revocation observed Firebase Auth user already absent')
     except Exception as error:

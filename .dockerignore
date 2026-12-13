@@ -8,3 +8,13 @@ backend/charts
 omi/
 .hermes/
 backend/edge/target
+.local/
+backend/.env
+backend/.env.*
+backend/.openapi-venv/
+backend/syncing/
+backend/_temp/
+backend/_samples/
+backend/_segments/
+backend/_speech_profiles/
+backend/**/__pycache__/

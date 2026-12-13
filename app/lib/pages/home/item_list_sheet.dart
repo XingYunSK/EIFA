@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:omi/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -57,13 +57,13 @@ class ItemListLoader {
     var ownerRead = false;
     String? uidAtOpen() {
       if (!ownerRead) {
-        owner = FirebaseAuth.instance.currentUser?.uid;
+        owner = AuthService.instance.currentUser?.uid;
         ownerRead = true;
       }
       return owner;
     }
 
-    bool ownerIsCurrent() => uidAtOpen() != null && FirebaseAuth.instance.currentUser?.uid == uidAtOpen();
+    bool ownerIsCurrent() => uidAtOpen() != null && AuthService.instance.currentUser?.uid == uidAtOpen();
 
     final memoryIds = {
       for (final item in items)

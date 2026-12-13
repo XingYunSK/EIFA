@@ -7,7 +7,10 @@ import 'environment_profile.dart';
 
 abstract class Env {
   static const productionApiBaseUrl = 'https://api.omi.me/';
-  static const _apiBaseUrlFromDefine = String.fromEnvironment('OMI_API_BASE_URL');
+  static const _legacyApiBaseUrl = String.fromEnvironment('OMI_API_BASE_URL');
+  static const _apiBaseUrlFromDefine = AppBrand.chinaRelease
+      ? String.fromEnvironment('HOLLAMUSE_API_BASE_URL', defaultValue: _legacyApiBaseUrl)
+      : _legacyApiBaseUrl;
   static const firebaseAuthEmulatorHost = String.fromEnvironment(
     'OMI_FIREBASE_AUTH_EMULATOR_HOST',
     defaultValue: '127.0.0.1',

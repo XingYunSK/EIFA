@@ -16,6 +16,8 @@ import 'package:marionette_flutter/marionette_flutter.dart';
 
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:omi/services/auth/hollamuse_auth.dart';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -361,11 +363,11 @@ Future _init() async {
 
   bool isAuth = await PhysicalQualification.startupStage(
     'resolve_auth',
-    () => resolveStartupAuth(() => AuthService.instance.getIdToken()),
+    () => resolveStartupAuth(HollamuseAuth.enabled ? HollamuseAuth.instance.restore : AuthService.instance.getIdToken),
   );
   if (isAuth) {
     OnboardingSyncRuntime.wake();
-    final firebaseUser = FirebaseAuth.instance.currentUser;
+    final firebaseUser = HollamuseAuth.enabled ? null : FirebaseAuth.instance.currentUser;
     PlatformManager.instance.analytics.identify(
       authMethod:
           firebaseUser == null || firebaseUser.providerData.isEmpty ? null : firebaseUser.providerData.first.providerId,
@@ -378,7 +380,7 @@ Future _init() async {
     }
     // Fail-closed cutover gate before product traffic / offline uploads.
     // Anonymous Firebase sessions are not cutover product owners.
-    final bootstrapUser = FirebaseAuth.instance.currentUser;
+    final bootstrapUser = AuthService.instance.currentUser;
     if (bootstrapUser != null && !bootstrapUser.isAnonymous) {
       await PhysicalQualification.startupStage(
         'bind_owner',
@@ -407,13 +409,13 @@ Future _init() async {
   }
   if (isAuth) {
     PlatformManager.instance.crashReporter.identifyUser(
-      FirebaseAuth.instance.currentUser?.email ?? '',
+      AuthService.instance.currentUser?.email ?? '',
       SharedPreferencesUtil().fullName,
       SharedPreferencesUtil().uid,
     );
   }
   if (!PhysicalQualification.enabled) {
-    AnalyticsManager().bindIdentity(FirebaseAuth.instance.currentUser?.uid);
+    AnalyticsManager().bindIdentity(AuthService.instance.currentUser?.uid);
   } else {
     FlutterError.onError = (details) {
       unawaited(PhysicalQualification.runtimeEvent('flutter_error', error: details.exception, stack: details.stack));
@@ -629,7 +631,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     }
     // Apply fresh cutover control before waking WAL recovery so a stale
     // legacy/allow projection cannot admit one offline upload.
-    final resumeUser = FirebaseAuth.instance.currentUser;
+    final resumeUser = AuthService.instance.currentUser;
     final resumeOwner = (resumeUser != null && !resumeUser.isAnonymous) ? resumeUser.uid : null;
     await AccountCutoverRuntime.instance.bindAuthenticatedOwner(resumeOwner);
     SyncReconciler.instance.onForeground();
