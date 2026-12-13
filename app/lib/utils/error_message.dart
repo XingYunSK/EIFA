@@ -16,11 +16,14 @@ String readableError(Object? error, {int maxLength = 160}) {
 
 String _unwrap(Object? error) {
   if (error == null) return '';
+  if (error is StateError) {
+    return error.message.trim();
+  }
   if (error is PlatformException) {
     final message = error.message?.trim();
     return (message != null && message.isNotEmpty) ? message : error.code;
   }
-  final text = error.toString().trim().replaceFirst(RegExp(r'^_?\w*(Exception|Error):\s*'), '');
+  final text = error.toString().trim().replaceFirst(RegExp(r'^(?:_?\w*(Exception|Error)|Bad state):\s*'), '');
   return _detailFromJson(text) ?? text;
 }
 

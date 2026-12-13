@@ -23,6 +23,7 @@ enum SettingsDestination {
   offlineSync,
   device,
   integrations,
+  summaryTemplates,
   taskIntegrations,
   permissions,
   memories,
@@ -209,6 +210,8 @@ final List<SettingsSearchEntry> settingsSearchEntries = [
 
   // Integrations (opens the Integrations page directly)
   SettingsSearchEntry('integrations', (l) => l.integrations, SettingsDestination.integrations, _drawer),
+  SettingsSearchEntry('summaryTemplate', (l) => l.summaryTemplate, SettingsDestination.summaryTemplates, _drawer,
+      visible: (scope) => !scope.android),
   SettingsSearchEntry('taskIntegrations', (l) => l.taskIntegrations, SettingsDestination.taskIntegrations,
       'lib/pages/settings/integrations_page.dart'),
 

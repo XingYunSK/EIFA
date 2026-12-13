@@ -458,7 +458,7 @@ class _HelpAboutGroupPageState extends State<HelpAboutGroupPage> with _GroupRows
       pageKey: 'settings_page_help',
       title: l10n.helpAndAbout,
       children: [
-        Image.asset('assets/images/herologo.png', height: 64, color: OmiColors.textPrimary),
+        Image.asset('assets/images/hollamuse-logo.png', height: 64, color: OmiColors.textPrimary),
         const SizedBox(height: OmiSpacing.md),
         Text(l10n.appTitle, style: OmiType.title1, textAlign: TextAlign.center),
         const SizedBox(height: OmiSpacing.xs),

@@ -15,6 +15,7 @@ import 'package:omi/providers/appearance_provider.dart';
 import 'package:omi/pages/settings/widgets/plans/plan_display_name.dart';
 import 'package:omi/pages/settings/settings_search_index.dart';
 import 'package:omi/providers/device_provider.dart';
+import 'package:omi/services/es100/automatic_sync.dart';
 import 'package:omi/services/es100/bridge.dart';
 import 'package:omi/providers/capture_provider.dart';
 import 'package:omi/ui/hm/hm_style.dart';
@@ -56,6 +57,7 @@ class SettingsDrawer extends StatefulWidget {
 class _SettingsDrawerState extends State<SettingsDrawer> {
   bool _isSearching = false;
   String _searchQuery = '';
+  bool _savingEs100AutoSync = false;
   final _searchController = TextEditingController();
   final _searchFocusNode = FocusNode();
 
@@ -225,6 +227,13 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
               icon: FontAwesomeIcons.terminal,
               title: l10n.connectAnAgent,
             ),
+            if (PlatformService.isIOS)
+              _row(
+                SettingsDestination.summaryTemplates,
+                key: 'settings_summary_templates',
+                icon: FontAwesomeIcons.wandMagicSparkles,
+                title: l10n.summaryTemplate,
+              ),
             _row(
               SettingsDestination.privacyGroup,
               key: 'settings_group_privacy',
@@ -326,19 +335,23 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
             Container(
               width: 44,
               height: 44,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [HmColors.mint, HmColors.primaryFill, HmColors.scheduleSelected],
+                gradient: const RadialGradient(
+                  center: Alignment(-0.36, -0.44),
+                  radius: 0.92,
+                  colors: [Color(0xFFFFFFFF), Color(0xFFC7E3FF), Color(0xFF82B2FF), Color(0xFFFFD1B8)],
+                  stops: [0.0, 0.24, 0.60, 1.0],
                 ),
-                boxShadow: HmColors.cardShadow,
+                boxShadow: HmColors.cardShadowForTheme,
               ),
               alignment: Alignment.center,
               child: initial == null
-                  ? const Icon(Icons.person_rounded, size: 27, color: HmColors.primaryInk)
-                  : Text(initial, style: HmType.section.copyWith(color: HmColors.primaryInk)),
+                  ? const Icon(Icons.person_rounded, size: 24, color: Colors.white)
+                  : Text(
+                      initial,
+                      style: HmType.section.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+                    ),
             ),
             const SizedBox(width: OmiSpacing.sm),
             Expanded(
@@ -408,8 +421,33 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
             ),
         ]),
         const SizedBox(height: OmiSpacing.xs),
+        _deviceCard(context),
+        const SizedBox(height: OmiSpacing.xs),
         HmGroup(children: [
-          _deviceRow(context, hero: false),
+          _hmRow(SettingsDestination.integrations,
+              key: 'settings_group_integrations',
+              icon: Icons.hub_rounded,
+              color: HmColors.primary,
+              title: l10n.integrations,
+              trailing: SettingsTag(l10n.beta, HmColors.warning)),
+          _hmRow(SettingsDestination.connectAgent,
+              key: 'settings_row_connect_agent',
+              icon: Icons.terminal_rounded,
+              color: HmColors.text,
+              title: l10n.connectAnAgent),
+          _hmRow(SettingsDestination.summaryTemplates,
+              key: 'settings_summary_templates',
+              icon: Icons.auto_awesome_rounded,
+              color: HmColors.methodologyInk,
+              title: l10n.summaryTemplate),
+          _hmRow(SettingsDestination.privacyGroup,
+              key: 'settings_group_privacy',
+              icon: Icons.shield_rounded,
+              color: HmColors.success,
+              title: l10n.dataAndPrivacy),
+        ]),
+        const SizedBox(height: OmiSpacing.xs),
+        HmGroup(children: [
           _hmRow(SettingsDestination.recordingGroup,
               key: 'settings_group_recording',
               icon: Icons.mic_rounded,
@@ -465,25 +503,6 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
         ]),
         const SizedBox(height: OmiSpacing.xs),
         HmGroup(children: [
-          _hmRow(SettingsDestination.integrations,
-              key: 'settings_group_integrations',
-              icon: Icons.hub_rounded,
-              color: HmColors.primary,
-              title: l10n.integrations,
-              trailing: SettingsTag(l10n.beta, HmColors.warning)),
-          _hmRow(SettingsDestination.connectAgent,
-              key: 'settings_row_connect_agent',
-              icon: Icons.terminal_rounded,
-              color: HmColors.text,
-              title: l10n.connectAnAgent),
-          _hmRow(SettingsDestination.privacyGroup,
-              key: 'settings_group_privacy',
-              icon: Icons.shield_rounded,
-              color: HmColors.success,
-              title: l10n.dataAndPrivacy),
-        ]),
-        const SizedBox(height: OmiSpacing.xs),
-        HmGroup(children: [
           _hmRow(SettingsDestination.helpGroup,
               key: 'settings_group_help', icon: Icons.help_rounded, color: HmColors.mood, title: l10n.helpAndAbout),
           if (AppBrand.supportUrl.isNotEmpty)
@@ -500,12 +519,26 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
     );
   }
 
-  Widget _deviceRow(BuildContext context, {required bool hero}) {
+  Future<void> _setEs100AutoSync(String owner, bool value) async {
+    if (_savingEs100AutoSync) return;
+    setState(() => _savingEs100AutoSync = true);
+    try {
+      if (await setEs100AutoSyncEnabled(owner, value)) return;
+      if (mounted) OmiFeedback.error(context, context.l10n.somethingWentWrongTryAgain);
+    } catch (_) {
+      if (mounted) OmiFeedback.error(context, context.l10n.somethingWentWrongTryAgain);
+    } finally {
+      if (mounted) setState(() => _savingEs100AutoSync = false);
+    }
+  }
+
+  Widget _deviceCard(BuildContext context) {
     final l10n = context.l10n;
     return ListenableBuilder(
-      listenable: Listenable.merge([pairedEs100, es100LinkState, es100BatteryReading]),
+      listenable: Listenable.merge([pairedEs100, es100LinkState, es100BatteryReading, es100AutoSyncChanges]),
       builder: (context, _) {
         final paired = pairedEs100.value;
+        final owner = SharedPreferencesUtil().uid;
         final status = switch (es100LinkState.value) {
           Es100LinkState.connected => l10n.connected,
           Es100LinkState.connecting => l10n.deviceConnecting,
@@ -515,19 +548,29 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
         final battery = es100BatteryPercentFor(paired);
         final batteryText = battery == null ? null : l10n.batteryLevelSemantics(battery);
         final subtitle = [
-          if (paired != null && !hero) 'ES100',
-          if (paired != null && !hero) status,
+          if (paired != null) status,
           if (batteryText != null) batteryText,
         ].join(' · ');
-        return _hmRow(
-          hero && paired != null ? SettingsDestination.device : SettingsDestination.deviceGroup,
-          key: hero ? 'settings_es100_hero' : 'settings_group_device',
-          icon: Icons.watch_rounded,
-          color: HmColors.methodologyInk,
-          title: hero && paired != null ? 'ES100 · $status' : l10n.device,
-          subtitle: subtitle.isEmpty ? null : subtitle,
-          onTap: hero && paired != null ? () => routeToPage(context, Es100DevicePage(deviceId: paired)) : null,
-        );
+        return HmGroup(children: [
+          _hmRow(
+            paired != null ? SettingsDestination.device : SettingsDestination.deviceGroup,
+            key: 'settings_es100_hero',
+            icon: Icons.watch_rounded,
+            color: HmColors.methodologyInk,
+            title: paired != null ? 'HollaMuse ES100' : l10n.device,
+            subtitle: subtitle.isEmpty ? null : subtitle,
+            onTap: paired == null ? null : () => routeToPage(context, Es100DevicePage(deviceId: paired)),
+          ),
+          if (paired != null && owner.isNotEmpty)
+            OmiSettingsRow.toggle(
+              key: const ValueKey('settings_es100_auto_sync'),
+              leading: const Icon(Icons.sync_rounded),
+              title: l10n.autoSync,
+              subtitle: l10n.autoSyncDescription,
+              value: es100AutoSyncEnabled(owner),
+              onChanged: _savingEs100AutoSync ? null : (value) => _setEs100AutoSync(owner, value),
+            ),
+        ]);
       },
     );
   }
@@ -537,106 +580,64 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
     final searching = _isSearching && _searchQuery.trim().isNotEmpty;
     return Scaffold(
       backgroundColor: HmColors.page,
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.only(bottom: OmiSpacing.xxl),
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          children: [
-            if (!searching) ...[
-              Stack(
-                fit: StackFit.passthrough,
-                children: [
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: 208,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Image.asset('assets/images/hollamuse-es100-hero.jpg', fit: BoxFit.cover),
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Colors.black.withValues(alpha: .6), Colors.transparent, HmColors.page],
-                              stops: const [0, .48, 1],
-                            ),
+      body: HmBackground(
+        child: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xs, OmiSpacing.md, OmiSpacing.xxl),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            children: [
+              if (!searching)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: OmiSpacing.sm),
+                  child: Row(
+                    children: [
+                      OmiBackButton.circled(
+                        color: HmColors.text,
+                        fillColor: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
+                        border: Border.all(
+                          color: HmColors.isDark ? HmColors.cardBorder : HmColors.glassBorder,
+                          width: 1,
+                        ),
+                        boxShadow: HmColors.cardShadowForTheme,
+                      ),
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            Localizations.localeOf(context).languageCode == 'zh' ? '我的与硬件' : l10n.settings,
+                            textAlign: TextAlign.center,
+                            style: HmType.cardTitle,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      HmGlassIconButton(
+                        icon: Icon(Icons.search_rounded, size: 19, color: HmColors.text),
+                        label: l10n.searchSettings,
+                        onPressed: _startSearch,
+                      ),
+                    ],
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(OmiSpacing.md, 168, OmiSpacing.md, 0),
-                    child: HmCard(
-                      padding: EdgeInsets.zero,
-                      child: _deviceRow(context, hero: true),
+                ),
+              if (_isSearching)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: OmiSpacing.xs),
+                  child: Row(children: [
+                    Expanded(
+                      child: OmiSearchField(
+                        placeholder: l10n.searchSettings,
+                        controller: _searchController,
+                        focusNode: _searchFocusNode,
+                        autofocus: true,
+                        onChanged: (value) => setState(() => _searchQuery = value),
+                      ),
                     ),
-                  ),
-                  Positioned(
-                    top: OmiSpacing.xs,
-                    left: OmiSpacing.md,
-                    right: OmiSpacing.md,
-                    child: Row(
-                      children: [
-                        DecoratedBox(
-                          decoration: ShapeDecoration(
-                            shape: const StadiumBorder(),
-                            color: Colors.black.withValues(alpha: .45),
-                          ),
-                          child: OmiBackButton(color: Colors.white, label: l10n.back),
-                        ),
-                        const SizedBox(width: OmiSpacing.xs),
-                        Expanded(
-                          child: Semantics(
-                            header: true,
-                            child: Text(l10n.settings, style: HmType.section.copyWith(color: Colors.white)),
-                          ),
-                        ),
-                        OmiIconButton.filled(
-                          icon: const Icon(Icons.search_rounded),
-                          label: l10n.searchSettings,
-                          color: Colors.white,
-                          fillColor: Colors.black.withValues(alpha: .45),
-                          onPressed: _startSearch,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+                    OmiButton.tertiary(label: l10n.cancel, size: OmiButtonSize.compact, onPressed: _stopSearch),
+                  ]),
+                ),
+              if (searching) _buildSearchResults(context) else _buildProfile(context),
             ],
-            if (_isSearching) ...[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xs, OmiSpacing.xs, OmiSpacing.xs),
-                child: Row(children: [
-                  Expanded(
-                    child: OmiSearchField(
-                      placeholder: l10n.searchSettings,
-                      controller: _searchController,
-                      focusNode: _searchFocusNode,
-                      autofocus: true,
-                      onChanged: (value) => setState(() => _searchQuery = value),
-                    ),
-                  ),
-                  OmiButton.tertiary(label: l10n.cancel, size: OmiButtonSize.compact, onPressed: _stopSearch),
-                ]),
-              ),
-            ],
-            if (searching)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(OmiSpacing.md, 0, OmiSpacing.md, 0),
-                child: _buildSearchResults(context),
-              )
-            else
-              Padding(
-                padding: const EdgeInsets.fromLTRB(OmiSpacing.md, 0, OmiSpacing.md, 0),
-                child: _buildProfile(context),
-              ),
-          ],
+          ),
         ),
       ),
     );

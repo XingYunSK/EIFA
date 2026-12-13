@@ -55,7 +55,12 @@ Future<void> clearPreferencesForSignOut() async {
   final kept = <String, Object>{};
   for (final key in {
     ...kPreferencesKeptOnSignOut,
-    ...prefs.getKeys().where((key) => key.startsWith(es100OwnerKeyPrefix))
+    ...prefs.getKeys().where(
+          (key) =>
+              key.startsWith(es100OwnerKeyPrefix) ||
+              key.startsWith(es100HardwareKeyPrefix) ||
+              key.startsWith('$es100PairedDeviceKey.'),
+        )
   }) {
     final value = prefs.get(key);
     if (value != null) kept[key] = value;
@@ -75,6 +80,7 @@ Future<void> clearPreferencesForSignOut() async {
       await prefs.setStringList(entry.key, List<String>.from(value)); // untyped after a cold start
     }
   }
+  await loadPairedEs100();
 }
 
 Future<void> finishCaptureForSignOut(BuildContext context) async {
