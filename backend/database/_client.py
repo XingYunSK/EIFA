@@ -205,6 +205,11 @@ def _client_kwargs(credentials: Any, project: str) -> dict[str, Any]:
 
 
 def _build_firestore_client() -> Any:
+    if os.getenv('HOLLAMUSE_DATABASE_DSN'):
+        from database.hollamuse_postgres import postgres_client
+
+        return postgres_client()
+
     # Production safety: only override project/database when pointed at a local
     # Firestore emulator. Without FIRESTORE_EMULATOR_HOST set (i.e. real Firestore),
     # never let bare GOOGLE_CLOUD_PROJECT (often the GKE compute project) repoint
@@ -252,6 +257,8 @@ def _build_customer_firestore_client() -> Any:
     Compute-local state (``agentVm``, GCE) keeps using ``get_firestore_client()``
     so development Cloud Run ADC can stay on ``based-hardware-dev``.
     """
+    if os.getenv("HOLLAMUSE_DATABASE_DSN"):
+        return get_firestore_client()
     if os.environ.get("FIRESTORE_EMULATOR_HOST"):
         return _build_firestore_client()
 
@@ -295,7 +302,7 @@ def _build_data_plane_firestore_client() -> Any:
     Compute-local state (``agentVm``, GCE) must keep using
     ``get_firestore_client()`` directly rather than this seam.
     """
-    if os.environ.get("FIRESTORE_EMULATOR_HOST"):
+    if os.getenv("HOLLAMUSE_DATABASE_DSN") or os.environ.get("FIRESTORE_EMULATOR_HOST"):
         return get_firestore_client()
 
     data_plane_project = os.environ.get("OMI_FIRESTORE_DATA_PLANE_PROJECT", "").strip()

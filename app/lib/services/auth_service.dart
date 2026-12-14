@@ -451,7 +451,7 @@ class AuthService {
   /// must stay a failed refresh there, because silently re-authenticating would
   /// hide exactly the signal an expired or revoked session is meant to give.
   void _scheduleLocalDevRecovery() {
-    if (Env.profile != AppEnvironmentProfile.localDev) return;
+    if (HollamuseAuth.enabled || Env.profile != AppEnvironmentProfile.localDev) return;
     if (_localDevRecoveryInFlight) return;
     _localDevRecoveryInFlight = true;
 

@@ -300,7 +300,7 @@ Future _init() async {
     );
   }
 
-  if (Env.profile.usesFirebaseAuthEmulator) {
+  if (Env.profile.usesFirebaseAuthEmulator && !HollamuseAuth.enabled) {
     await PhysicalQualification.startupStage(
       'auth_emulator',
       () => FirebaseAuth.instance.useAuthEmulator(Env.firebaseAuthEmulatorHost, Env.firebaseAuthEmulatorPort),

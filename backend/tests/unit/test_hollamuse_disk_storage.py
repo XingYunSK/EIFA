@@ -135,10 +135,18 @@ def test_provider_configuration_is_explicit(tmp_path, monkeypatch):
 
     monkeypatch.setenv('HOLLAMUSE_STORAGE_PROVIDER', 'disk')
     monkeypatch.setenv('HOLLAMUSE_STORAGE_ROOT', str(tmp_path / 'audio'))
+    monkeypatch.delenv('HOLLAMUSE_LOCAL_DEV', raising=False)
     monkeypatch.setenv('HOLLAMUSE_STORAGE_BASE_URL', 'https://api.hollamuse.test/hollamuse/media')
     monkeypatch.setenv('HOLLAMUSE_STORAGE_SIGNING_KEY', 'k' * 32)
     monkeypatch.delenv('OMI_LOCAL_STORAGE_ROOT', raising=False)
     assert isinstance(create_storage_client(), HollamuseDiskStorage)
+    monkeypatch.setenv('HOLLAMUSE_STORAGE_BASE_URL', 'http://192.168.0.42:8080/hollamuse/media')
+    with pytest.raises(ValueError):
+        create_storage_client()
+    monkeypatch.setenv('HOLLAMUSE_LOCAL_DEV', 'true')
+    assert isinstance(create_storage_client(), HollamuseDiskStorage)
+    monkeypatch.setenv('HOLLAMUSE_LOCAL_DEV', 'false')
+    monkeypatch.setenv('HOLLAMUSE_STORAGE_BASE_URL', 'https://api.hollamuse.test/hollamuse/media')
     monkeypatch.setenv('HOLLAMUSE_STORAGE_SIGNING_KEY', 'short')
     with pytest.raises(ValueError):
         create_storage_client()

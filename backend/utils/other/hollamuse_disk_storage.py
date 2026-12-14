@@ -7,6 +7,7 @@ import datetime
 import hashlib
 import hmac
 import io
+import ipaddress
 import json
 import mimetypes
 import os
@@ -42,6 +43,18 @@ def _object_name(value: str, *, bucket: bool = False) -> str:
     ):
         raise ValueError('Invalid Hollamuse storage object name')
     return value
+
+
+def _is_private_local_host(host: str | None) -> bool:
+    if not host:
+        return False
+    if host.casefold() == 'localhost':
+        return True
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return address.is_private and not address.is_loopback and not address.is_link_local
 
 
 class HollamuseDiskStorage:
@@ -91,8 +104,14 @@ class HollamuseDiskStorage:
             raise ValueError('HOLLAMUSE_STORAGE_PROVIDER must be disk or gcs')
         root = os.getenv('HOLLAMUSE_STORAGE_ROOT', '').strip()
         url = os.getenv('HOLLAMUSE_STORAGE_BASE_URL', '').rstrip('/')
-        if not url.endswith('/hollamuse/media') or urlsplit(url).scheme != 'https':
-            raise ValueError('HOLLAMUSE_STORAGE_BASE_URL must use HTTPS and end in /hollamuse/media')
+        parsed_url = urlsplit(url)
+        local_http = os.getenv('HOLLAMUSE_LOCAL_DEV') == 'true' and _is_private_local_host(parsed_url.hostname)
+        if not url.endswith('/hollamuse/media') or (
+            parsed_url.scheme != 'https' and not (parsed_url.scheme == 'http' and local_http)
+        ):
+            raise ValueError(
+                'HOLLAMUSE_STORAGE_BASE_URL must use HTTPS, except for an explicitly enabled private local development host'
+            )
         if not root or not Path(root).is_absolute() or Path(root).resolve() == Path('/'):
             raise ValueError('HOLLAMUSE_STORAGE_ROOT must be an absolute directory below the filesystem root')
         return cls(

@@ -12,8 +12,10 @@ services:
     env_file: ${HOLLAMUSE_BACKEND_ENV:?Set the absolute backend environment file path}
     environment:
       HOLLAMUSE_CN_RELEASE: 'true'
+      HOLLAMUSE_LOCAL_DEV: ${HOLLAMUSE_LOCAL_DEV:-false}
+      HOLLAMUSE_DATABASE_DSN: &hollamuse_database 'host=accounts dbname=hollamuse user=hollamuse'
       HOLLAMUSE_AUTH_PROVIDER: postgres
-      HOLLAMUSE_AUTH_DSN: 'host=accounts dbname=hollamuse user=hollamuse'
+      HOLLAMUSE_AUTH_DSN: *hollamuse_database
       PGPASSWORD: ${HOLLAMUSE_POSTGRES_PASSWORD:?Set the database password}
       HOLLAMUSE_OTP_KEY: ${HOLLAMUSE_OTP_KEY:?Set an independent random OTP key}
       HOLLAMUSE_APPLE_CLIENT_ID: ${HOLLAMUSE_APPLE_CLIENT_ID:?Set the iOS bundle ID}
@@ -36,7 +38,7 @@ services:
       TYPESENSE_PROTOCOL: http
       TYPESENSE_API_KEY: ${HOLLAMUSE_SEARCH_KEY:?Set a private search key}
     ports:
-      - '127.0.0.1:8080:8080'
+      - '${HOLLAMUSE_BIND_HOST:-127.0.0.1}:8080:8080'
     volumes:
       - recordings:/var/lib/hollamuse
     depends_on:

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
@@ -17,7 +18,10 @@ class HollamuseAuthException implements Exception {
 
 final class HollamuseAuth implements AuthTokenGateway {
   static final instance = HollamuseAuth();
-  static bool get enabled => AppBrand.chinaRelease && Env.profile != AppEnvironmentProfile.localDev;
+  static const _pairingCode = String.fromEnvironment('HOLLAMUSE_DEV_PAIRING');
+  static bool get localPairing =>
+      kDebugMode && !AppBrand.chinaRelease && Env.profile == AppEnvironmentProfile.localDev && _pairingCode.isNotEmpty;
+  static bool get enabled => localPairing || (AppBrand.chinaRelease && Env.profile != AppEnvironmentProfile.localDev);
   HollamuseAuth({http.Client? client}) : _client = client ?? http.Client();
   final http.Client _client;
   final _changes = StreamController<String?>.broadcast();
@@ -34,7 +38,9 @@ final class HollamuseAuth implements AuthTokenGateway {
   Future<Map<String, dynamic>> _post(String path, {Map<String, String>? body, String? token}) async {
     final base = Env.apiBaseUrl!.replaceFirst(RegExp(r'/+$'), '');
     final uri = Uri.parse('$base/v1/hollamuse/auth/$path');
-    if (uri.scheme != 'https' || (AppBrand.chinaRelease && !Env.isHollamuseApiAuthority(uri))) {
+    if (localPairing) {
+      Env.validateStartupRouting(productionFamily: false);
+    } else if (uri.scheme != 'https' || (AppBrand.chinaRelease && !Env.isHollamuseApiAuthority(uri))) {
       throw StateError('Untrusted Hollamuse login endpoint');
     }
     final response = await _client
@@ -88,6 +94,19 @@ final class HollamuseAuth implements AuthTokenGateway {
   Future<String?> restore() async {
     final prefs = SharedPreferencesUtil();
     final token = prefs.authToken;
+    if (localPairing) {
+      try {
+        final data = await _post('pair', body: {'code': _pairingCode});
+        _apply(data, data['token'] as String);
+        return _token;
+      } on HollamuseAuthException catch (error) {
+        if (error.status != 401) rethrow;
+      } on TimeoutException {
+        // Existing paired devices can still restore their cached session.
+      } on http.ClientException {
+        // Continue with the normal offline restore path.
+      }
+    }
     if (!token.startsWith('hm1_')) return null;
     final generation = ++_generation;
     try {

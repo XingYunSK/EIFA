@@ -86,6 +86,19 @@ def keyed(value: str):
     return hmac.new(os.environ['HOLLAMUSE_OTP_KEY'].encode(), value.encode(), 'sha256').hexdigest()
 
 
+if os.getenv('HOLLAMUSE_LOCAL_DEV') == 'true':
+
+    class Pairing(BaseModel):
+        code: str = Field(pattern=r'^[a-f0-9]{64}$')
+
+    @router.post('/pair')
+    def pair(data: Pairing):
+        key = 'hollamuse:pair:' + hashlib.sha256(data.code.encode()).hexdigest()
+        if not r.getdel(key):
+            raise HTTPException(401, 'Invalid or expired pairing code')
+        return accounts.issue('development', 'local-iphone')
+
+
 @router.post('/sms/send')
 def send(data: Phone, request: Request):
     key = 'hollamuse:sms:' + keyed(data.phone)

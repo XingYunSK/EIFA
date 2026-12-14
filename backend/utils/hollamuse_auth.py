@@ -45,6 +45,10 @@ def issue(provider: str, subject: str):
             ON CONFLICT (provider, subject) DO UPDATE SET subject=excluded.subject RETURNING uid''',
             ('hm_' + secrets.token_hex(16), provider, subject),
         ).fetchone()
+        if os.getenv('HOLLAMUSE_DATABASE_DSN'):
+            from database.hollamuse_postgres import create_profile
+
+            create_profile(db, uid)
         db.execute('DELETE FROM hollamuse_sessions WHERE uid=%s AND expires_at <= now()', (uid,))
         (expires,) = db.execute(
             'INSERT INTO hollamuse_sessions (digest, uid) VALUES (%s,%s) RETURNING expires_at', (digest(token), uid)
