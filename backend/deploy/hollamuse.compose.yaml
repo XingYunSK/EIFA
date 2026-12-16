@@ -10,6 +10,7 @@ services:
       args:
         PYTHON_BASE_IMAGE: python:3.11-slim-bookworm
     # Local ES100 testing only: set OMI_ENV_STAGE=local and HOLLAMUSE_LOCAL_SYNC=1 in this file.
+    # HOLLAMUSE_ES100_FUN_ASR=1 enables speaker turns via a temporary HTTPS audio URL on that stack.
     env_file: ${HOLLAMUSE_BACKEND_ENV:?Set the absolute backend environment file path}
     environment:
       HOLLAMUSE_CN_RELEASE: 'true'

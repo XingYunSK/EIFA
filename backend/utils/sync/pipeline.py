@@ -1710,12 +1710,36 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
         if local_qwen:
             # Private harness storage is unreachable by Qwen file transcription.
             # Send the decoded WAV through Qwen's real short-audio endpoint.
-            from utils.stt.qwen import byte_transcript, configuration
+            from utils.stt.qwen import byte_transcript, configuration, file_transcript
 
             model = configuration().short_model
 
             def transcribe_local_segment(_url, *, return_language, language, **_kwargs):
+                nonlocal model
                 hint = user_language or language
+                if (
+                    not empty_retried
+                    and not cap_recovery
+                    and source == ConversationSource.es100
+                    and local_hollamuse_sync()
+                    and os.getenv('HOLLAMUSE_ES100_FUN_ASR') == '1'
+                ):
+                    try:
+                        result = file_transcript(_url, language=hint, return_language=return_language, fun_asr=True)
+                        model = 'fun-asr'
+                        return result
+                    except TranscriptionFailure:
+                        if cap_enforced():
+                            raise
+                        record_fallback(
+                            component='stt_selection',
+                            from_mode='fun_asr',
+                            to_mode='qwen_short',
+                            reason='other',
+                            outcome='degraded',
+                            log=logger,
+                        )
+                model = configuration().short_model
                 if empty_retried:
                     pcm, _duration, spans = empty_recovery.inspect_strict(path)
                     if not spans:

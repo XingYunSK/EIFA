@@ -71,7 +71,9 @@ def _public_url(value):
         raise ValueError('Qwen cannot fetch private audio storage')
 
 
-def file_transcript(audio_url, *, language=None, keywords=None, return_language=False, deadline=None, **kwargs):
+def file_transcript(
+    audio_url, *, language=None, keywords=None, return_language=False, deadline=None, fun_asr=False, **kwargs
+):
     config = configuration()
     try:
         _public_url(audio_url)
@@ -79,9 +81,12 @@ def file_transcript(audio_url, *, language=None, keywords=None, return_language=
         raise TranscriptionFailure(TranscriptionOutcome.CONFIG_ERROR, provider=PROVIDER, retryable=False) from error
     parameters = {'channel_id': [0], 'enable_itn': False, 'enable_words': True}
     hint = language_hint(language)
-    if hint:
+    if fun_asr:
+        # Single-channel Fun-ASR returns speaker IDs on sentences, not audio channels.
+        parameters = {'channel_id': [0], 'diarization_enabled': True}
+    elif hint:
         parameters['language'] = hint
-    if keywords:
+    if keywords and not fun_asr:
         parameters['corpus'] = {'text': ', '.join(keywords)}
     deadline = (
         min(deadline, time.monotonic() + config.file_timeout)
@@ -97,7 +102,11 @@ def file_transcript(audio_url, *, language=None, keywords=None, return_language=
                 client.post(
                     config.submit_url,
                     headers={**headers, 'X-DashScope-Async': 'enable'},
-                    json={'model': config.file_model, 'input': {'file_url': audio_url}, 'parameters': parameters},
+                    json={
+                        'model': 'fun-asr' if fun_asr else config.file_model,
+                        'input': {'file_urls': [audio_url]} if fun_asr else {'file_url': audio_url},
+                        'parameters': parameters,
+                    },
                 )
             )
             task_id = submitted['output']['task_id']
@@ -116,7 +125,8 @@ def file_transcript(audio_url, *, language=None, keywords=None, return_language=
                 )['output']
                 status = task['task_status']
                 if status == 'SUCCEEDED':
-                    result_url = task['result']['transcription_url']
+                    entry = task['results'][0] if fun_asr else task['result']
+                    result_url = entry['transcription_url']
                     _public_url(result_url)
                     # Signed result URLs go to storage without the API credential.
                     result = response_json(
@@ -143,7 +153,14 @@ def file_transcript(audio_url, *, language=None, keywords=None, return_language=
                     languages.add(sentence['language'])
                 # Word timestamps are optional for some languages. Sentence
                 # timestamps are part of the filetrans response contract.
-                for row in sentence.get('words') or [sentence]:
+                speaker = None
+                if fun_asr:
+                    speaker_id = sentence.get('speaker_id')
+                    if type(speaker_id) is not int or speaker_id < 0:
+                        raise ValueError('Missing Fun-ASR speaker label')
+                    speaker = f'SPEAKER_{speaker_id:02d}'
+                rows = [sentence] if fun_asr else sentence.get('words') or [sentence]
+                for row in rows:
                     text = row['text']
                     start, end = row['begin_time'] / 1000.0, row['end_time'] / 1000.0
                     if (
@@ -156,7 +173,7 @@ def file_transcript(audio_url, *, language=None, keywords=None, return_language=
                         raise ValueError('Invalid Qwen timestamped text')
                     if text.strip():
                         words.append(
-                            {'timestamp': [start, end], 'speaker': None, 'text': text + row.get('punctuation', '')}
+                            {'timestamp': [start, end], 'speaker': speaker, 'text': text + row.get('punctuation', '')}
                         )
         words.sort(key=lambda word: word['timestamp'][0])
         if not words:
