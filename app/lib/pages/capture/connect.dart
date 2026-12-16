@@ -26,10 +26,11 @@ Future<void> openHollamuseStore({Future<bool> Function(Uri)? launcher}) async {
 }
 
 class ConnectDevicePage extends StatefulWidget {
-  const ConnectDevicePage({super.key, this.onConnected, this.onSkip});
+  const ConnectDevicePage({super.key, this.onConnected, this.onEs100Connected, this.onSkip});
 
   /// Onboarding returns to its completion owner before Home can be entered.
   final VoidCallback? onConnected;
+  final VoidCallback? onEs100Connected;
 
   /// Onboarding's "Not now". Home passes nothing, so Home shows no skip.
   final VoidCallback? onSkip;
@@ -90,6 +91,7 @@ class _ConnectDevicePageState extends State<ConnectDevicePage> {
                 ],
               ),
               FindDevicesPage(
+                onEs100Connected: widget.onEs100Connected,
                 isFromOnboarding: widget.onConnected != null,
                 goNext: () {
                   Logger.debug('onConnected from FindDevicesPage');

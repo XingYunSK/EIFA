@@ -25,11 +25,13 @@ class FindDevicesPage extends StatefulWidget {
   final VoidCallback goNext;
   final VoidCallback? onSkip;
   final bool includeSkip;
+  final VoidCallback? onEs100Connected;
 
   const FindDevicesPage({
     super.key,
     required this.goNext,
     this.includeSkip = true,
+    this.onEs100Connected,
     this.isFromOnboarding = false,
     this.onSkip,
   });
@@ -204,6 +206,7 @@ class _FindDevicesPageState extends State<FindDevicesPage> {
               onRescan: _scanAgain,
               es100Devices: _es100Devices,
               onEs100Selected: _stopEs100Scan,
+              onEs100Connected: widget.onEs100Connected,
               showStatus: !cantFind && provider.pairingFailureReason == null,
             ),
             // Pairing instructions stay available without a configured support destination.

@@ -83,24 +83,30 @@ class _OnboardingCompleteScreenState extends State<OnboardingCompleteScreen> {
     _choose(OnboardingFirstCaptureChoiceSelectedChoice.omi);
     setState(() => _routing = true);
     bool paired;
+    var pairedEs100 = false;
     if (widget.pairDevice != null) {
       paired = await widget.pairDevice!(context);
     } else {
       final connected = await Navigator.of(context).push<bool>(omiPageRoute(
         builder: (routeContext) => ConnectDevicePage(
           onConnected: () => Navigator.of(routeContext).pop(true),
+          onEs100Connected: () {
+            pairedEs100 = true;
+            Navigator.of(routeContext).pop(true);
+          },
         ),
       ));
       if (!mounted) return;
       paired = connected == true &&
-          context.read<OnboardingProvider>().isConnected &&
-          context.read<OnboardingProvider>().deviceType == DeviceType.omi;
+          (pairedEs100 ||
+              (context.read<OnboardingProvider>().isConnected &&
+                  context.read<OnboardingProvider>().deviceType == DeviceType.omi));
     }
     if (!mounted) return;
     setState(() => _routing = false);
     if (paired) {
-      _pairedOmi = true;
-      _property('has_omi_device', true);
+      _pairedOmi = !pairedEs100;
+      _property('has_omi_device', !pairedEs100);
       _complete();
     } // Home owns the existing CV1 tutorial gate.
   }

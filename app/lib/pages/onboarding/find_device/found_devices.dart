@@ -39,6 +39,7 @@ class FoundDevices extends StatefulWidget {
     this.showStatus = true,
     this.es100Devices = const {},
     this.onEs100Selected,
+    this.onEs100Connected,
   });
 
   /// Draws the "Searching for devices" / "N devices found" line. Off once a scan has ended with
@@ -46,6 +47,7 @@ class FoundDevices extends StatefulWidget {
   final bool showStatus;
   final Map<String, String> es100Devices;
   final Future<void> Function()? onEs100Selected;
+  final VoidCallback? onEs100Connected;
 
   /// Scans again; offered on an offline saved device's "Try Again".
   final Future<void> Function()? onRescan;
@@ -105,7 +107,7 @@ class _FoundDevicesState extends State<FoundDevices> {
     }
     if (!mounted) return;
     setState(() => _es100ConnectingId = null);
-    widget.goNext();
+    (widget.onEs100Connected ?? widget.goNext)();
   }
 
   @override
