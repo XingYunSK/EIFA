@@ -192,7 +192,7 @@ def revoke_apple(data: AppleAuthorization, authorization: str = Header('')):
 class BandRequest(BaseModel):
     device: str = Field(pattern=r'^[0-9a-f]{64}$')
     action: Literal['bind', 'check', 'release', 'appeal']
-    previous_owner: str | None = Field(default=None, pattern=r'^hm_[0-9a-f]{32}$')
+    previous_owner: str | None = Field(default=None, pattern=r'^(hm_[0-9a-f]{32}|local-dev-user)$')
 
 
 @router.post('/es100')
@@ -228,7 +228,8 @@ def manage_band(db, uid, data):
     if not row:
         if data.action != 'bind':
             raise HTTPException(404, 'Pair the band first')
-        if data.previous_owner and data.previous_owner != uid:
+        # The original local build used this fixed placeholder before PostgreSQL accounts existed.
+        if data.previous_owner not in (None, uid, 'local-dev-user'):
             legacy = db.execute(
                 'SELECT provider FROM hollamuse_accounts WHERE uid=%s', (data.previous_owner,)
             ).fetchone()

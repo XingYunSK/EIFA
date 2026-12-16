@@ -30,6 +30,9 @@ def test_hollamuse_band():
 
         run(alice, 'check', status=404)
         run(alice, 'bind', previous=bob, status=403)
+        run(alice, 'bind', previous='local-dev-user')
+        run(bob, 'bind', previous='local-dev-user', status=409)
+        run(alice, 'release')
         first = run(alice, 'bind', previous=dev)
         assert first['since'] > 0
         assert run(alice, 'bind') == run(alice, 'check') == first
