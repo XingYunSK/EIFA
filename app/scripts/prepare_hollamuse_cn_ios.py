@@ -3,7 +3,6 @@
 
 import json
 import os
-import plistlib
 import re
 import sys
 from pathlib import Path
@@ -61,24 +60,6 @@ def prepare(app_dir):
     privacy_url, _ = release_url('HOLLAMUSE_PRIVACY_URL')
     terms_url, _ = release_url('HOLLAMUSE_TERMS_URL')
     support_url, _ = release_url('HOLLAMUSE_SUPPORT_URL')
-    plist_bytes = required('HOLLAMUSE_GOOGLE_SERVICE_INFO_PLIST').encode()
-    try:
-        firebase = plistlib.loads(plist_bytes)
-    except (ValueError, plistlib.InvalidFileException):
-        raise ValueError('HOLLAMUSE_GOOGLE_SERVICE_INFO_PLIST must contain the Firebase iOS plist') from None
-    if not isinstance(firebase, dict) or firebase.get('BUNDLE_ID') != bundle:
-        raise ValueError('Firebase iOS BUNDLE_ID must match HOLLAMUSE_IOS_BUNDLE_ID')
-    project = firebase.get('PROJECT_ID', '')
-    if not isinstance(project, str) or not re.fullmatch(r'[a-z0-9][a-z0-9-]*', project) or project in {
-        'based-hardware', 'based-hardware-dev', 'based-hardware-prod', 'demo-omi-local'
-    }:
-        raise ValueError('The Firebase plist must identify a Hollamuse project')
-    for key in ('GOOGLE_APP_ID', 'GCM_SENDER_ID', 'API_KEY'):
-        if not isinstance(firebase.get(key), str) or not firebase[key].strip():
-            raise ValueError(f'Firebase iOS plist is missing {key}')
-    reverse_client_id = firebase.get('REVERSED_CLIENT_ID', bundle)
-    if not isinstance(reverse_client_id, str) or not re.fullmatch(r'[A-Za-z0-9.-]+', reverse_client_id):
-        raise ValueError('Firebase REVERSED_CLIENT_ID has an invalid format')
 
     build_version = matching('HOLLAMUSE_BUILD_VERSION', r'[0-9]+(?:\.[0-9]+){2}')
     build_number = matching('HOLLAMUSE_BUILD_NUMBER', r'[1-9][0-9]*')
@@ -93,7 +74,6 @@ def prepare(app_dir):
         'HOLLAMUSE_PRIVACY_URL': privacy_url,
         'HOLLAMUSE_TERMS_URL': terms_url,
         'HOLLAMUSE_SUPPORT_URL': support_url,
-        'HOLLAMUSE_FIREBASE_PROJECT_ID': project,
         'HOLLAMUSE_ES100_HEALTH_METRICS': health_metrics,
         'HOLLAMUSE_AI_CONSENT_VERSION': consent_version,
         'HOLLAMUSE_API_BASE_URL': api_url,
@@ -105,13 +85,10 @@ def prepare(app_dir):
             defines[key], _ = release_url(key)
     config = app_dir / 'ios' / 'Config' / 'Prod'
     config.mkdir(parents=True, exist_ok=True)
-    (config / 'GoogleService-Info.plist').write_bytes(plist_bytes)
-    (app_dir / 'ios' / 'Runner' / 'GoogleService-Info.plist').write_bytes(plist_bytes)
     (app_dir / 'ios' / 'Flutter' / 'HollamuseRelease.xcconfig').write_text(
         'HOLLAMUSE_RELEASE_IDENTITY = hollamuse\n'
         f'APP_BUNDLE_IDENTIFIER = {bundle}\n'
         f'HOLLAMUSE_DEVELOPMENT_TEAM_hollamuse = {team}\n'
-        f'GOOGLE_REVERSE_CLIENT_ID = {reverse_client_id}\n'
         f'AUTH_CALLBACK_SCHEME = hollamuse\n'
         f'OMI_APP_GROUP = group.{bundle}\n'
         f'OMI_PRIMARY_APPLINK = applinks:{share_host}\n'

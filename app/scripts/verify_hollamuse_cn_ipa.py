@@ -54,16 +54,14 @@ def verify(ipa):
                 if f'group.{bundle}' not in entitlements.get('com.apple.security.application-groups', []):
                     raise ValueError(f'Missing Hollamuse app group for {target.name}')
             if target == app:
-                if entitlements.get('aps-environment') != 'production':
-                    raise ValueError('Hollamuse release requires production push signing')
+                if entitlements.get('aps-environment') is not None:
+                    raise ValueError('Hollamuse release must not enable remote push in this test build')
                 share_host = urlsplit(os.environ['HOLLAMUSE_SHARE_BASE_URL'].strip()).hostname
                 if entitlements.get('com.apple.developer.associated-domains') != [f'applinks:{share_host}']:
                     raise ValueError('Wrong associated domain in the Hollamuse release')
 
-        firebase = plistlib.loads((app / 'GoogleService-Info.plist').read_bytes())
-        configured = plistlib.loads(os.environ['HOLLAMUSE_GOOGLE_SERVICE_INFO_PLIST'].strip().encode())
-        if firebase.get('BUNDLE_ID') != bundle or firebase.get('PROJECT_ID') != configured['PROJECT_ID']:
-            raise ValueError('IPA does not contain the Hollamuse Firebase configuration')
+        if (app / 'GoogleService-Info.plist').exists():
+            raise ValueError('Hollamuse IPA must not contain GoogleService-Info.plist')
         subprocess.run(['codesign', '--verify', '--deep', '--strict', str(app)], check=True)
     print('Hollamuse IPA identity verified.')
 

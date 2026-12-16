@@ -149,10 +149,13 @@ Future<FirebaseApp> _ensureFirebaseApp() async {
 
 /// WorkManager's retained entry point uses exactly the UI Firebase profile.
 @pragma('vm:entry-point')
-Future<void> onDeviceOverflowBackground() => runOnDeviceBackground(initialize: () async {
+Future<void> onDeviceOverflowBackground() {
+  if (AppBrand.chinaRelease) return Future<void>.value();
+  return runOnDeviceBackground(initialize: () async {
       await _ensureFirebaseApp();
       initOpus(await opus_flutter.load());
     });
+}
 
 /// Background message handler for FCM data messages
 @pragma('vm:entry-point')
@@ -267,9 +270,11 @@ Future _init() async {
   LimitlessDeviceConnection.realtimeSuppressionPolicy = () => SharedPreferencesUtil().batchModeEnabled;
 
   // Firebase
-  await PhysicalQualification.startupStage('firebase_init', _ensureFirebaseApp);
+  if (!AppBrand.chinaRelease) {
+    await PhysicalQualification.startupStage('firebase_init', _ensureFirebaseApp);
+  }
 
-  if (!PhysicalQualification.enabled) {
+  if (!PhysicalQualification.enabled && !AppBrand.chinaRelease) {
     await BootCrashHandlers.install(
       initialize: CrashlyticsManager.init,
       flutterError: (details) {
@@ -312,7 +317,7 @@ Future _init() async {
   await PhysicalQualification.startupStage('notification_service', NotificationService.instance.initialize);
 
   // Register FCM background message handler
-  if (PlatformManager().isFCMSupported) {
+  if (!AppBrand.chinaRelease && PlatformManager().isFCMSupported) {
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   }
 
@@ -335,7 +340,7 @@ Future _init() async {
     SharedPreferencesUtil().migrateAutoRemoveSyncedCopiesDefault,
   );
   OnboardingSyncRuntime.initialize();
-  SiriIntegration.instance.installEvents();
+  if (!AppBrand.chinaRelease) SiriIntegration.instance.installEvents();
   // The sync health watchdog's periodic loop: app bootstrap owns the timer
   // (DeviceProvider only wires its evaluation callback, so tests that
   // construct the provider directly never see a pending timer).
@@ -348,7 +353,7 @@ Future _init() async {
   }
 
   if (PhysicalQualification.enabled) {
-    final restored = FirebaseAuth.instance.currentUser;
+    final restored = AppBrand.chinaRelease ? null : FirebaseAuth.instance.currentUser;
     if (restored != null && restored.uid != PhysicalQualification.fixtureUid) {
       throw StateError('Physical qualification refuses a different persisted principal.');
     }
@@ -367,7 +372,7 @@ Future _init() async {
   );
   if (isAuth) {
     OnboardingSyncRuntime.wake();
-    final firebaseUser = HollamuseAuth.enabled ? null : FirebaseAuth.instance.currentUser;
+    final firebaseUser = (HollamuseAuth.enabled || AppBrand.chinaRelease) ? null : FirebaseAuth.instance.currentUser;
     PlatformManager.instance.analytics.identify(
       authMethod:
           firebaseUser == null || firebaseUser.providerData.isEmpty ? null : firebaseUser.providerData.first.providerId,
@@ -404,7 +409,7 @@ Future _init() async {
       };
     });
   }
-  if (PhysicalQualification.enabled) {
+  if (PhysicalQualification.enabled && !AppBrand.chinaRelease) {
     await PhysicalQualification.startupStage('crash_reporter', CrashlyticsManager.init);
   }
   if (isAuth) {

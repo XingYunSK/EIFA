@@ -3,9 +3,11 @@
 
 import 'package:omi/services/notifications/notification_interface.dart';
 import 'package:omi/services/notifications/notification_service_fcm.dart' as fcm;
+import 'package:omi/branding/app_brand.dart';
 
 /// Factory function to create the notification service
 NotificationInterface _createPlatformNotificationService() {
+  if (AppBrand.chinaRelease) return fcm.createLocalOnlyNotificationService();
   return fcm.createNotificationService();
 }
 

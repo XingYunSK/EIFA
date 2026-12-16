@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:firebase_core/firebase_core.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 import 'package:omi/utils/build_provenance.dart';
@@ -21,7 +22,7 @@ class CrashlyticsManager {
   }
 
   static Future<void> init() async {
-    if (PhysicalQualification.enabled) return;
+    if (PhysicalQualification.enabled || AppBrand.chinaRelease) return;
     // Disable Crashlytics collection in debug mode
     if (kDebugMode) {
       await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(false);
@@ -37,7 +38,7 @@ class CrashlyticsManager {
   /// Attach git SHA / build number so a Crashlytics issue resolves to a
   /// commit. Safe to call only after [Firebase.initializeApp].
   static Future<void> applyBuildProvenanceKeys() async {
-    if (!_deliverable) return;
+    if (!_deliverable || AppBrand.chinaRelease) return;
     final keys = BuildProvenance.fromEnvironment().asProperties;
     for (final entry in keys.entries) {
       await FirebaseCrashlytics.instance.setCustomKey(entry.key, entry.value);
@@ -45,7 +46,7 @@ class CrashlyticsManager {
   }
 
   void identifyUser(String email, String name, String userId) {
-    if (!_deliverable) return;
+    if (!_deliverable || AppBrand.chinaRelease) return;
     FirebaseCrashlytics.instance.setUserIdentifier(userId);
     if (email.isNotEmpty) {
       FirebaseCrashlytics.instance.setCustomKey('user_email', email);
@@ -56,37 +57,37 @@ class CrashlyticsManager {
   }
 
   void logInfo(String message) {
-    if (PhysicalQualification.enabled) return;
+    if (PhysicalQualification.enabled || AppBrand.chinaRelease) return;
     FirebaseCrashlytics.instance.log(message);
   }
 
   void logError(String message) {
-    if (PhysicalQualification.enabled) return;
+    if (PhysicalQualification.enabled || AppBrand.chinaRelease) return;
     FirebaseCrashlytics.instance.log('ERROR: $message');
   }
 
   void logWarn(String message) {
-    if (PhysicalQualification.enabled) return;
+    if (PhysicalQualification.enabled || AppBrand.chinaRelease) return;
     FirebaseCrashlytics.instance.log('WARN: $message');
   }
 
   void logDebug(String message) {
-    if (PhysicalQualification.enabled) return;
+    if (PhysicalQualification.enabled || AppBrand.chinaRelease) return;
     FirebaseCrashlytics.instance.log('DEBUG: $message');
   }
 
   void logVerbose(String message) {
-    if (PhysicalQualification.enabled) return;
+    if (PhysicalQualification.enabled || AppBrand.chinaRelease) return;
     FirebaseCrashlytics.instance.log('VERBOSE: $message');
   }
 
   /// No Firebase app means there is no Crashlytics to talk to (host test
   /// lane). Same guard main.dart's zone handler uses; without it the report
   /// throws [core/no-app] and masks the original error.
-  static bool get _deliverable => !PhysicalQualification.enabled && Firebase.apps.isNotEmpty;
+  static bool get _deliverable => !AppBrand.chinaRelease && !PhysicalQualification.enabled && Firebase.apps.isNotEmpty;
 
   void setUserAttribute(String key, String value) {
-    if (!_deliverable) return;
+    if (!_deliverable || AppBrand.chinaRelease) return;
     try {
       unawaited(FirebaseCrashlytics.instance.setCustomKey(key, value).catchError((Object _) {}));
     } catch (_) {
@@ -95,7 +96,7 @@ class CrashlyticsManager {
   }
 
   void setEnabled(bool isEnabled) {
-    if (!_deliverable) return;
+    if (!_deliverable || AppBrand.chinaRelease) return;
     FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(isEnabled && !PhysicalQualification.enabled);
   }
 
@@ -104,7 +105,7 @@ class CrashlyticsManager {
     StackTrace stackTrace, {
     Map<String, String>? userAttributes,
   }) async {
-    if (!_deliverable) return;
+    if (!_deliverable || AppBrand.chinaRelease) return;
     if (userAttributes != null) {
       for (final entry in userAttributes.entries) {
         await FirebaseCrashlytics.instance.setCustomKey(entry.key, entry.value);
@@ -118,7 +119,7 @@ class CrashlyticsManager {
     StackTrace stackTrace, {
     Map<String, String> userAttributes = const {},
   }) async {
-    if (!_deliverable) return;
+    if (!_deliverable || AppBrand.chinaRelease) return;
     await recordNonFatalFailure(
       exception,
       stackTrace,

@@ -326,3 +326,74 @@ class _FCMNotificationService implements NotificationInterface {
 
 /// Factory function to create the FCM notification service
 NotificationInterface createNotificationService() => _FCMNotificationService._();
+
+
+/// Local notifications remain available in Hollamuse; this service never
+/// initializes Firebase Messaging, registers a remote token, or contacts FCM.
+NotificationInterface createLocalOnlyNotificationService() => _LocalOnlyNotificationService();
+
+class _LocalOnlyNotificationService implements NotificationInterface {
+  final AwesomeNotifications _notifications = AwesomeNotifications();
+  late final NotificationChannel _channel;
+  final _messages = StreamController<ServerMessage>.broadcast();
+
+  @override
+  Future<void> initialize() async {
+    await NotificationChannelStrings.loadAppLocale();
+    _channel = NotificationChannel(
+      channelKey: 'channel',
+      channelName: NotificationChannelStrings.omiChannelName,
+      channelDescription: NotificationChannelStrings.omiChannelDescription,
+      defaultColor: const Color(0xFF9D50DD),
+      ledColor: Colors.white,
+    );
+    await _notifications.initialize('resource://drawable/icon', [_channel], debug: false);
+  }
+
+  @override
+  Future<void> showNotification({
+    required int id,
+    required String title,
+    required String body,
+    Map<String, String?>? payload,
+    bool wakeUpScreen = false,
+    NotificationSchedule? schedule,
+    NotificationLayout layout = NotificationLayout.Default,
+  }) async {
+    if (!await _notifications.isNotificationAllowed()) return;
+    await _notifications.createNotification(content: NotificationContent(
+      id: id,
+      channelKey: _channel.channelKey!,
+      title: title,
+      body: body,
+      payload: payload,
+      notificationLayout: layout,
+    ));
+  }
+
+  @override
+  Future<bool> requestNotificationPermissions() => _notifications.requestPermissionToSendNotifications();
+  @override
+  Future<bool> hasNotificationPermissions() => _notifications.isNotificationAllowed();
+  @override
+  Future<void> register() async {}
+  @override
+  Future<String> getTimeZone() async => (await FlutterTimezone.getLocalTimezone()).identifier;
+  @override
+  Future<void> saveFcmToken(String? token) async {}
+  @override
+  void saveNotificationToken() {}
+  @override
+  Future<bool> createNotification({String title = '', String body = '', int notificationId = 1,
+      Map<String, String?>? payload}) async {
+    if (!await hasNotificationPermissions()) return false;
+    await showNotification(id: notificationId, title: title, body: body, payload: payload);
+    return true;
+  }
+  @override
+  void clearNotification(int id) { _notifications.cancel(id); }
+  @override
+  Future<void> listenForMessages() async {}
+  @override
+  Stream<ServerMessage> get listenForServerMessages => _messages.stream;
+}

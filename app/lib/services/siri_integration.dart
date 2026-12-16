@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:clock/clock.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -162,7 +163,7 @@ class SiriIntegration extends SiriEventsApi {
   final Duration _retryBase;
   final Future<void> Function(Duration) _delay;
   void installEvents() {
-    if (!_isIOS) return;
+    if (!_isIOS || AppBrand.chinaRelease) return;
     SiriEventsApi.setUp(this);
     // Intents can finish while Flutter is absent; drain the native buffer on
     // every launch, then again after the signed-in session mirror is refreshed.

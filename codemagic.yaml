@@ -421,9 +421,7 @@ workflows:
       - name: Prepare Hollamuse release
         script: |
           set -euo pipefail
-          bash scripts/install_release_firebase_config.sh
           python3 scripts/prepare_hollamuse_cn_ios.py
-          plutil -lint ios/Config/Prod/GoogleService-Info.plist
       - name: Build signed IPA
         script: |
           set -euo pipefail
