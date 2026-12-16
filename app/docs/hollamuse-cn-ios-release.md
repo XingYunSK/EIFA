@@ -38,7 +38,7 @@
 
 在镜像外的 `HOLLAMUSE_BACKEND_ENV` 文件配置以下服务端参数。
 
-- 阿里云短信使用 `HOLLAMUSE_SMS_ACCESS_KEY_ID`、`HOLLAMUSE_SMS_ACCESS_KEY_SECRET`、`HOLLAMUSE_SMS_SIGN_NAME`、`HOLLAMUSE_SMS_TEMPLATE_CODE`。模板参数为 `${code}`，六位数字，五分钟有效。`HOLLAMUSE_SMS_DAILY_LIMIT` 默认 500 次。反向代理需正确传递客户端 IP，并限制可信代理来源。
+- 火山引擎短信 SendSms 使用 `VOLCENGINE_ACCESS_KEY_ID`、`VOLCENGINE_SECRET_ACCESS_KEY`、`SMS_ACCOUNT`（消息组 ID）、`SMS_SIGN_NAME`（已审核签名）、`SMS_TEMPLATE_ID`（验证码模板 ID）。模板参数为 `${code}`，六位数字，五分钟有效。`HOLLAMUSE_SMS_DAILY_LIMIT` 默认 500 次。反向代理需正确传递客户端 IP，并限制可信代理来源。
 - Apple 账号注销使用 `HOLLAMUSE_APPLE_TEAM_ID`、`HOLLAMUSE_APPLE_KEY_ID` 和 `HOLLAMUSE_APPLE_PRIVATE_KEY`（PEM，支持字面量 `\n`）。
 
 同一手机号或同一 Apple 身份再次登录会使用原用户 ID。两种方式分别建号，国区首次部署使用空数据库和新存储卷，跳过已有 Firebase 账号、开发环境录音和历史业务数据的导入。会话有效期 30 天。离线退出后本机清除凭据，服务端对应会话会在到期时失效。

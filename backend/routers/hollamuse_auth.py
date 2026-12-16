@@ -2,11 +2,8 @@
 
 import hashlib
 import hmac
-import json
 import os
 import secrets
-from datetime import datetime, timezone
-from urllib.parse import quote, urlencode
 
 import jwt
 import requests
@@ -15,6 +12,7 @@ from pydantic import BaseModel, Field
 
 from database.redis_db import r
 from utils import hollamuse_auth as accounts
+from utils.hollamuse_sms import send_sms
 
 router = APIRouter(prefix='/v1/hollamuse/auth')
 apple_keys = jwt.PyJWKClient('https://appleid.apple.com/auth/keys', timeout=5)
@@ -37,49 +35,6 @@ def limit(key: str, count: int, seconds: int):
     hits, _ = r.pipeline().incr(key).expire(key, seconds, nx=True).execute()
     if hits > count:
         raise HTTPException(429, 'Too many requests')
-
-
-def send_sms(phone: str, code: str):
-    # Alibaba Cloud RPC SendSms, ACS3 signature. Keep the phone and code in the POST body.
-    body = urlencode(
-        sorted(
-            {
-                'PhoneNumbers': phone,
-                'SignName': os.environ['HOLLAMUSE_SMS_SIGN_NAME'],
-                'TemplateCode': os.environ['HOLLAMUSE_SMS_TEMPLATE_CODE'],
-                'TemplateParam': json.dumps({'code': code}, separators=(',', ':')),
-            }.items()
-        ),
-        quote_via=quote,
-    ).encode()
-    payload_hash = hashlib.sha256(body).hexdigest()
-    headers = {
-        'host': 'dysmsapi.aliyuncs.com',
-        'content-type': 'application/x-www-form-urlencoded',
-        'x-acs-action': 'SendSms',
-        'x-acs-version': '2017-05-25',
-        'x-acs-content-sha256': payload_hash,
-        'x-acs-date': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-        'x-acs-signature-nonce': secrets.token_hex(16),
-    }
-    names = ';'.join(sorted(headers))
-    canonical = ''.join(f'{key}:{headers[key]}\n' for key in sorted(headers))
-    request = f'POST\n/\n\n{canonical}\n{names}\n{payload_hash}'
-    message = 'ACS3-HMAC-SHA256\n' + hashlib.sha256(request.encode()).hexdigest()
-    signature = hmac.new(os.environ['HOLLAMUSE_SMS_ACCESS_KEY_SECRET'].encode(), message.encode(), 'sha256').hexdigest()
-    headers['authorization'] = (
-        f"ACS3-HMAC-SHA256 Credential={os.environ['HOLLAMUSE_SMS_ACCESS_KEY_ID']},"
-        f'SignedHeaders={names},Signature={signature}'
-    )
-    try:
-        result = requests.post(
-            'https://dysmsapi.aliyuncs.com/', data=body, headers=headers, timeout=6, allow_redirects=False
-        )
-        if result.status_code == 200 and result.json().get('Code') == 'OK':
-            return
-    except (requests.RequestException, ValueError):
-        pass
-    raise HTTPException(503, 'SMS delivery unavailable')
 
 
 def keyed(value: str):
