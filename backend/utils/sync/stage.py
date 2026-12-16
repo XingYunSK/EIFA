@@ -47,3 +47,15 @@ def require_http_stage() -> None:
         current_stage()
     except InvalidSyncStage as error:
         raise HTTPException(status_code=503, detail='Sync runtime stage is unavailable') from error
+
+
+def local_hollamuse_sync() -> bool:
+    """Opt in only on a single-host test stack with local persistence."""
+    return (
+        os.getenv('OMI_ENV_STAGE') == 'local'
+        and os.getenv('HOLLAMUSE_LOCAL_SYNC') == '1'
+        and os.getenv('HOLLAMUSE_AUTH_PROVIDER') == 'postgres'
+        and bool(os.getenv('HOLLAMUSE_DATABASE_DSN'))
+        and os.getenv('HOLLAMUSE_STORAGE_PROVIDER') == 'disk'
+        and bool(os.getenv('HOLLAMUSE_STORAGE_ROOT'))
+    )

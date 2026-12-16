@@ -25,6 +25,7 @@ import math
 import os
 import shutil
 from utils.other.local_storage import local_storage_root_from_env
+from utils.sync.stage import local_hollamuse_sync
 from config.transcription_models import qwen_config, qwen_enabled
 from utils.other.owned_paths import owned_scratch_path
 import threading
@@ -973,12 +974,14 @@ def _merge_and_cap_vad_segments(voice_segments: list) -> list:
     return merge_and_cap_vad_segments(voice_segments, limit)
 
 
-def _uses_local_qwen_audio() -> bool:
-    return (
-        os.getenv('OMI_ENV_STAGE') == 'local'
-        and local_storage_root_from_env() is not None
-        and qwen_enabled()
+def _uses_local_audio() -> bool:
+    return local_hollamuse_sync() or (
+        os.getenv('OMI_ENV_STAGE') == 'local' and local_storage_root_from_env() is not None
     )
+
+
+def _uses_local_qwen_audio() -> bool:
+    return _uses_local_audio() and qwen_enabled()
 
 
 @sync_phase('decode_vad')
@@ -1702,7 +1705,7 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
         transcript_segments: List[TranscriptSegment] = []
         speech_offset = 0.0
         transcribe_segment = prerecorded
-        local_harness_audio = os.getenv('OMI_ENV_STAGE') == 'local' and local_storage_root_from_env() is not None
+        local_harness_audio = _uses_local_audio()
         local_qwen = provider == 'qwen' and local_harness_audio
         if local_qwen:
             # Private harness storage is unreachable by Qwen file transcription.
@@ -1722,8 +1725,8 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
                     compact = bytearray()
                     prior_end = 0
                     for span in spans:
-                        start = max(prior_end, int((span['start'] - .2) * 16000))
-                        end = min(len(pcm) // 2, math.ceil((span['end'] + .2) * 16000))
+                        start = max(prior_end, int((span['start'] - 0.2) * 16000))
+                        end = min(len(pcm) // 2, math.ceil((span['end'] + 0.2) * 16000))
                         if end > start:
                             compact.extend(pcm[2 * start : 2 * end])
                             prior_end = end

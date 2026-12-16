@@ -1,5 +1,6 @@
 from utils import funded_processing
 from utils.sync import processing_hold
+from utils.sync.stage import local_hollamuse_sync
 from utils.conversations.summary_delivery import PROCESS_CONTEXT
 from utils.processing_backlog import defer_estimate
 import os
@@ -620,7 +621,10 @@ def _get_structured(
             # Release-probe STT yield varies; every tier must retain it (run 35583992730).
             exempt=is_release_probe_uid(uid),
             trusted_wake_word=has_wake_word_marker,
-            model_discards=model_discards,
+            # Keep ambiguous ES100 test recordings visible without bypassing noise rules.
+            model_discards=(
+                None if main_conv.source == ConversationSource.es100 and local_hollamuse_sync() else model_discards
+            ),
             occasion_retains=occasion_reason,
             calendar_retains=lambda: _calendar_overlap_retains_conversation(
                 uid, main_conv.started_at, main_conv.finished_at

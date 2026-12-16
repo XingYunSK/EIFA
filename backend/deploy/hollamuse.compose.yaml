@@ -9,6 +9,7 @@ services:
       dockerfile: backend/Dockerfile
       args:
         PYTHON_BASE_IMAGE: python:3.11-slim-bookworm
+    # Local ES100 testing only: set OMI_ENV_STAGE=local and HOLLAMUSE_LOCAL_SYNC=1 in this file.
     env_file: ${HOLLAMUSE_BACKEND_ENV:?Set the absolute backend environment file path}
     environment:
       HOLLAMUSE_CN_RELEASE: 'true'

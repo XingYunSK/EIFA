@@ -288,7 +288,7 @@ _LOCAL_WORKER_STARTED_AT = time.time()
 
 
 def _local_inline_backfill_enabled() -> bool:
-    return (
+    return sync_stage.local_hollamuse_sync() or (
         os.getenv('OMI_ENV_STAGE') == 'local'
         and os.getenv('OMI_HARNESS_INLINE_BACKFILL') == '1'
         and bool(os.getenv('FIREBASE_AUTH_EMULATOR_HOST'))

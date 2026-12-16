@@ -69,3 +69,30 @@ def test_known_stages_choose_only_their_own_names(monkeypatch, value):
     assert uid_sequencer.foreign_delivery({'lane': 'backfill'}) is (value != 'prod')
     assert sync_backfill_sequencer.production_stage() is (value == 'prod')
     assert sync_stage.require_http_stage() is None
+
+
+@pytest.mark.parametrize(
+    'key,invalid',
+    [
+        ('OMI_ENV_STAGE', 'prod'),
+        ('OMI_ENV_STAGE', 'dev'),
+        ('OMI_ENV_STAGE', 'offline'),
+        ('HOLLAMUSE_LOCAL_SYNC', '0'),
+        ('HOLLAMUSE_AUTH_PROVIDER', 'firebase'),
+        ('HOLLAMUSE_DATABASE_DSN', ''),
+        ('HOLLAMUSE_STORAGE_PROVIDER', 'gcs'),
+        ('HOLLAMUSE_STORAGE_ROOT', ''),
+    ],
+)
+def test_local_hollamuse_sync_requires_explicit_single_host_stack(monkeypatch, key, invalid):
+    monkeypatch.setenv('OMI_ENV_STAGE', 'local')
+    monkeypatch.setenv('HOLLAMUSE_LOCAL_SYNC', '1')
+    monkeypatch.setenv('HOLLAMUSE_AUTH_PROVIDER', 'postgres')
+    monkeypatch.setenv('HOLLAMUSE_DATABASE_DSN', 'host=accounts')
+    monkeypatch.setenv('HOLLAMUSE_STORAGE_PROVIDER', 'disk')
+    monkeypatch.setenv('HOLLAMUSE_STORAGE_ROOT', '/var/lib/hollamuse')
+    assert sync_stage.local_hollamuse_sync()
+    monkeypatch.setenv(key, invalid)
+    assert not sync_stage.local_hollamuse_sync()
+    monkeypatch.delenv(key)
+    assert not sync_stage.local_hollamuse_sync()
