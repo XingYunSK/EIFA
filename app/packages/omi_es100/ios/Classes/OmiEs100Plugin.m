@@ -11,6 +11,8 @@
 @property(nonatomic) BOOL scanRequested;
 @property(nonatomic,copy) NSString *scanTarget;
 @property(nonatomic,copy) NSString *connectedIdentifier;
+@property(nonatomic,copy) NSString *verifiedAddress;
+@property(nonatomic) NSUInteger linkGeneration;
 @property(nonatomic,copy) FlutterResult pendingConnect;
 @property(nonatomic,copy) NSString *connectingIdentifier;
 @property(nonatomic) NSUInteger connectionAttempt;
@@ -125,6 +127,8 @@
           (long)status, error.domain ?: @"none", (long)error.code);
     NSString *targetIdentifier = self.connectingIdentifier;
     NSString *identifier = status == UTEDevicesStatusConnected ? model.identifier : (targetIdentifier ?: model.identifier ?: self.connectedIdentifier);
+    self.linkGeneration++;
+    self.verifiedAddress = nil;
     if (status == UTEDevicesStatusConnected) self.connectedIdentifier = identifier;
     if (status == UTEDevicesStatusDisconnected) self.connectedIdentifier = nil;
     if (identifier) event[@"id"] = identifier;
@@ -325,7 +329,7 @@ static void completeDeviceCommand(FlutterResult result, NSString *command, NSInt
         BOOL connected = device && ble.connectStatus == UTEDevicesStatusConnected;
         result(connected ? @{@"connected":@YES, @"id":device.identifier,
                              @"name":device.name ?: @"", @"recording":@(device.hasAIRecording),
-                             @"address":device.addressStr ?: @"", @"firmware":device.version ?: @""} : @{@"connected":@NO});
+                             @"address":self.verifiedAddress ?: device.addressStr ?: @"", @"firmware":device.version ?: @""} : @{@"connected":@NO});
         return;
     }
     if (!device || ble.connectStatus != UTEDevicesStatusConnected) {
@@ -333,6 +337,35 @@ static void completeDeviceCommand(FlutterResult result, NSString *command, NSInt
         return;
     }
     UTEDeviceMgr *manager = ble.mgrDevice;
+    if ([method isEqualToString:@"hardwareAddress"]) {
+        NSString *identifier = call.arguments[@"id"];
+        if (![device.identifier isEqualToString:identifier]) {
+            result([FlutterError errorWithCode:@"device_changed" message:@"手环连接已变化，请重试" details:nil]);
+            return;
+        }
+        NSUInteger generation = self.linkGeneration;
+        __block BOOL done = NO;
+        void (^finish)(NSString *) = ^(NSString *address) {
+            if (done) return;
+            done = YES;
+            if (generation != self.linkGeneration || ble.connectStatus != UTEDevicesStatusConnected ||
+                ![ble.connnectModel.identifier isEqualToString:identifier]) {
+                result([FlutterError errorWithCode:@"device_changed" message:@"手环连接已变化，请重试" details:nil]);
+                return;
+            }
+            if (address.length) self.verifiedAddress = address;
+            result(address ?: @"");
+        };
+        [manager getDeviceInfo:^(UTEModelDeviceElement *info, NSInteger code, NSDictionary *dict) {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                finish(code == UTEDeviceErrorNil && info.address.length ? info.address : device.element.address);
+            });
+        }];
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 6 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+            finish(device.element.address);
+        });
+        return;
+    }
     UTERecordMgr *record = manager.recordMgr;
     if ([method isEqualToString:@"range"] || [method isEqualToString:@"files"] ||
         [method isEqualToString:@"battery"] ||

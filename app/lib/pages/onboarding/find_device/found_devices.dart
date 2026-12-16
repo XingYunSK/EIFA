@@ -99,7 +99,7 @@ class _FoundDevicesState extends State<FoundDevices> {
           error is PlatformException ? es100ConnectionMessage(error) ?? readableError(error) : readableError(error);
       setState(() {
         _es100ConnectingId = null;
-        _es100Error = message;
+        _es100Error = error is StateError ? error.message : message;
       });
       return;
     }

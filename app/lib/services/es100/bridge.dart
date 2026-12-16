@@ -110,7 +110,7 @@ class BandConflict implements Exception {
 }
 
 String es100Digest(String address) {
-  final value = address.replaceAll(RegExp('[:-]'), '').toLowerCase();
+  final value = address.trim().toLowerCase().replaceFirst(RegExp(r'^0x'), '').replaceAll(RegExp(r'[:\s-]'), '');
   if (!RegExp(r'^[0-9a-f]{12}$').hasMatch(value) || value == '000000000000' || value == 'ffffffffffff') {
     throw StateError('未能读取手环硬件地址，请唤醒手环后重试');
   }
@@ -120,7 +120,13 @@ String es100Digest(String address) {
 Future<String> _hardwareKey(String id) async {
   final current = await es100Channel.invokeMapMethod<String, dynamic>('current');
   if (current?['connected'] != true || current?['id'] != id) throw StateError('手环已断开，请重新连接');
-  return es100Digest(current?['address'] as String? ?? '');
+  try {
+    return es100Digest(current?['address'] as String? ?? '');
+  } on StateError {
+    // UTE can report a connected peripheral before it populates addressStr.
+    final address = await es100Channel.invokeMethod<String>('hardwareAddress', {'id': id});
+    return es100Digest(address ?? '');
+  }
 }
 
 Future<int> _serverBand(String action, String key, String owner, {String? previous}) async {
