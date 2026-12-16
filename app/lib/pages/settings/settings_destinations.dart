@@ -9,6 +9,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:omi/backend/http/api/announcements.dart';
 import 'package:omi/backend/preferences.dart';
+import 'package:omi/backend/schema/app.dart';
+import 'package:omi/pages/apps/widgets/capability_apps_page.dart';
 import 'package:omi/pages/announcements/changelog_sheet.dart';
 import 'package:omi/pages/conversations/auto_sync_page.dart';
 import 'package:omi/pages/conversations/sync_page.dart';
@@ -41,6 +43,7 @@ import 'package:omi/pages/settings/sign_out.dart';
 import 'package:omi/pages/settings/transcription_settings_page.dart';
 import 'package:omi/pages/settings/usage_page.dart';
 import 'package:omi/pages/settings/voice_settings_page.dart';
+import 'package:omi/providers/app_provider.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/other/temp.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
@@ -88,6 +91,12 @@ Future<void> openSettingsDestination(BuildContext context, SettingsDestination d
       await routeToPage(context, const DeviceSettings());
     case SettingsDestination.integrations:
       await routeToPage(context, const IntegrationsPage());
+    case SettingsDestination.summaryTemplates:
+      final apps = context.read<AppProvider>().apps.where((app) => app.worksWithMemories()).toList();
+      await routeToPage(
+        context,
+        CapabilityAppsPage(capability: AppCapability(title: context.l10n.summaryTemplate, id: 'memories'), apps: apps),
+      );
     case SettingsDestination.taskIntegrations:
       await routeToPage(context, const TaskIntegrationsPage());
     case SettingsDestination.permissions:

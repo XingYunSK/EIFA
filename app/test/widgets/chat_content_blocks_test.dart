@@ -58,8 +58,9 @@ class _RecordingMessageProvider extends MessageProvider {
   final List<String> sent = [];
 
   @override
-  Future sendMessageStreamToServer(String text, {ChatPageContext? context}) async {
+  Future<ServerMessage?> sendMessageStreamToServer(String text, {ChatPageContext? context}) async {
     sent.add(text);
+    return null;
   }
 }
 

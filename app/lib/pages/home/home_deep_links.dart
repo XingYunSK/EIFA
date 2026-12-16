@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:omi/services/auth_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:provider/provider.dart';
@@ -19,6 +20,7 @@ import 'package:omi/pages/chat/chat_route.dart';
 import 'package:omi/pages/chat/page.dart';
 import 'package:omi/pages/action_items/widgets/action_item_form_sheet.dart';
 import 'package:omi/pages/conversation_detail/page.dart';
+import 'package:omi/pages/es100/device_page.dart';
 import 'package:omi/pages/home/item_list_sheet.dart';
 import 'package:omi/pages/memories/page.dart';
 import 'package:omi/pages/memories/widgets/memory_edit_sheet.dart';
@@ -27,7 +29,9 @@ import 'package:omi/pages/settings/data_privacy_page.dart';
 import 'package:omi/pages/settings/device_settings.dart';
 import 'package:omi/pages/settings/wrapped_2025_page.dart';
 import 'package:omi/providers/app_provider.dart';
+import 'package:omi/providers/device_provider.dart';
 import 'package:omi/providers/memories_provider.dart';
+import 'package:omi/services/es100/bridge.dart';
 import 'package:omi/services/siri_integration.dart';
 import 'package:omi/providers/message_provider.dart';
 import 'package:omi/providers/capture_provider.dart';
@@ -172,14 +176,14 @@ Future<bool> openHomeDeepLink(
   switch (link.alias) {
     case 'capture':
       final capture = context.read<CaptureProvider>();
-      context.read<HomeProvider>().setIndex(HomeProvider.homeTab);
+      context.read<HomeProvider>().selectTodayTab(innerIndex: HomeProvider.homeTab);
       // A card for a recording that has since ended leaves Home on screen.
       if (capture.activeRecordingId == null || capture.activeRecordingId != link.query['recording']) return false;
       unawaited(routeToPage(context, const LiveEpisodePage(initialTab: LiveEpisodeTab.transcript)));
     case 'conversations':
-      context.read<HomeProvider>().setIndex(HomeProvider.homeTab);
+      context.read<HomeProvider>().selectTodayTab(innerIndex: HomeProvider.homeTab);
     case 'action-items':
-      context.read<HomeProvider>().setIndex(HomeProvider.tasksTab);
+      context.read<HomeProvider>().selectTodayTab(innerIndex: HomeProvider.tasksTab);
     case 'memory':
       if (id == null) return false;
       final provider = context.read<MemoriesProvider>();
@@ -228,7 +232,7 @@ Future<bool> openHomeDeepLink(
       unawaited(showItemListSheet(context, link.itemList));
     case 'search':
       final query = link.query['q']?.trim() ?? '';
-      context.read<HomeProvider>().setIndex(HomeProvider.homeTab);
+      context.read<HomeProvider>().selectTodayTab(innerIndex: HomeProvider.homeTab);
       // Pushed, not awaited: the overlay is on screen when this resolves.
       unawaited(openSearch?.call(query: query.isEmpty ? null : query));
     case 'apps':
@@ -248,7 +252,23 @@ Future<bool> openHomeDeepLink(
       // The sheet is pushed synchronously, so a page pushed next lands on top of it.
       unawaited(openSettings());
       if (id == 'data-privacy') unawaited(routeToPage(context, const DataPrivacyPage()));
-      if (id == 'device') unawaited(routeToPage(context, const DeviceSettings()));
+      if (id == 'device') {
+        final deviceProvider = context.read<DeviceProvider>();
+        if (defaultTargetPlatform == TargetPlatform.iOS && !deviceProvider.isConnected) {
+          if (pairedEs100.value == null && !deviceProvider.hasRememberedDevice) {
+            try {
+              await loadPairedEs100();
+            } catch (_) {}
+          }
+          if (!context.mounted || (canOpen != null && !canOpen())) return false;
+          if (pairedEs100.value case final es100Id?
+              when es100LinkState.value == Es100LinkState.connected || !deviceProvider.hasRememberedDevice) {
+            unawaited(routeToPage(context, Es100DevicePage(deviceId: es100Id)));
+            break;
+          }
+        }
+        unawaited(routeToPage(context, const DeviceSettings()));
+      }
     case 'memories':
     case 'facts':
       unawaited(routeToPage(context, const MemoriesPage()));

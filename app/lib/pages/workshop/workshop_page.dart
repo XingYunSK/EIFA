@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/cupertino.dart' show CupertinoSlidingSegmentedControl;
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:omi/backend/preferences.dart';
@@ -14,6 +17,30 @@ import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/other/temp.dart';
+
+String _outputLabel(BuildContext context, String format) => switch (format) {
+      'spoken' => workshopLabel(context, '口播脚本', 'Spoken script'),
+      'xiaohongshu' => workshopLabel(context, '小红书图文', 'Xiaohongshu'),
+      'journal' => workshopLabel(context, '情绪手记', 'Mood journal'),
+      'quote' => workshopLabel(context, '金句卡片', 'Quote card'),
+      _ => workshopPlatform(format),
+    };
+
+String _outputMeta(BuildContext context, String format) => switch (format) {
+      'spoken' => workshopLabel(context, '60s 短视频 · 钩子+反转', '60s short video · hook + twist'),
+      'xiaohongshu' => workshopLabel(context, '封面标题 + 5页滑屏结构', 'Cover hook + 5-slide outline'),
+      'journal' => workshopLabel(context, '结合 ES100 心率曲线', 'Paired with ES100 heart rhythm'),
+      'quote' => workshopLabel(context, '美术馆极简长图', 'Minimal gallery quote card'),
+      _ => '',
+    };
+
+String _draftFormatLabel(BuildContext context, WorkshopJson draft) {
+  final format = draft['output_format'] as String?;
+  return format == null ? workshopPlatform(draft['platform'] as String) : _outputLabel(context, format);
+}
+
+List<WorkshopJson> _dayTopics(WorkshopJson day) =>
+    [...workshopRows(day['topics']), ...workshopRows(day['previous_topics']).reversed];
 
 Future<void> openWorkshopRecording(
   BuildContext context,
@@ -31,6 +58,25 @@ Future<void> openWorkshopRecording(
           initialSkill: skill,
         ),
       ));
+}
+
+Future<void> openWorkshopAnalysis(BuildContext context, String id, String analysisKey, String content) async {
+  final excerpt = content.trim();
+  if (excerpt.runes.length > 20000) {
+    OmiFeedback.error(
+        context, workshopLabel(context, '分析内容超过 20000 字，请选择较短的分析', 'Choose an analysis under 20,000 characters.'));
+    return;
+  }
+  await routeToPage(
+    context,
+    Scaffold(
+      body: WorkshopPage(
+        active: true,
+        recording: (conversationId: id, segmentIds: const [], excerpt: excerpt),
+        analysisKey: analysisKey,
+      ),
+    ),
+  );
 }
 
 Future<void> openWorkshopDraft(
@@ -59,17 +105,15 @@ class RecordingDraftButton extends StatefulWidget {
   const RecordingDraftButton({
     super.key,
     required this.conversationId,
-    required this.segmentId,
+    required this.segmentIds,
     required this.excerpt,
-    this.showCover = false,
     this.buttonStyle,
     this.buttonIcon,
   });
 
   final String conversationId;
-  final String segmentId;
+  final List<String> segmentIds;
   final String excerpt;
-  final bool showCover;
   final ButtonStyle? buttonStyle;
   final Widget? buttonIcon;
 
@@ -78,112 +122,96 @@ class RecordingDraftButton extends StatefulWidget {
 }
 
 class _RecordingDraftButtonState extends State<RecordingDraftButton> {
-  late Future<WorkshopRecordingDraft?> _lookup = _find();
   bool _opening = false;
 
-  WorkshopApi _account() => WorkshopApi(SharedPreferencesUtil().uid);
-
-  Future<WorkshopRecordingDraft?> _find() async {
-    final api = _account();
-    try {
-      if (!await api.hasCredentials()) return null;
-      return await api.findRecordingDraft(widget.conversationId, [widget.segmentId]);
-    } finally {
-      api.close();
-    }
-  }
-
-  Future<void> _open(WorkshopRecordingDraft? result) async {
+  Future<void> _open() async {
     if (_opening) return;
+    if (widget.segmentIds.length == 1 && widget.excerpt.trim().runes.length > 8000) {
+      OmiFeedback.error(
+        context,
+        workshopLabel(context, '单个片段不能超过 8000 字，请选择较短的原文', 'Choose an excerpt under 8,000 characters.'),
+      );
+      return;
+    }
+    final conversationId = widget.conversationId;
+    final segmentIds = List<String>.unmodifiable(widget.segmentIds);
+    final excerpt = widget.excerpt;
     setState(() => _opening = true);
-    final api = _account();
+    final api = WorkshopApi(SharedPreferencesUtil().uid);
     try {
-      if (result == null) {
-        await openWorkshopRecording(context, widget.conversationId, [widget.segmentId], widget.excerpt);
-      } else {
-        final day = await api.day(date: result.date);
-        final match = api.recordingDraft(day, widget.conversationId, [widget.segmentId], draftId: result.id);
-        if (mounted && match != null) {
-          await openWorkshopDraft(context, api, match.topic, match.draft);
-        } else if (mounted) {
-          OmiFeedback.error(context, context.l10n.failedTryAgain);
+      final existing = await api.hasCredentials() ? await api.findRecordingDraft(conversationId, segmentIds) : null;
+      if (!mounted) return;
+      if (existing != null) {
+        final openExisting = await showOmiSheet<bool>(
+          context: context,
+          title: workshopLabel(context, '用所选原声创作', 'Create from selected excerpts'),
+          builder: (sheetContext) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              OmiButton(
+                label: workshopLabel(sheetContext, '去创作选格式', 'Choose a format'),
+                onPressed: () => Navigator.pop(sheetContext, false),
+              ),
+              const SizedBox(height: OmiSpacing.xs),
+              OmiButton.secondary(
+                label: workshopLabel(sheetContext, '查看已有草稿', 'Open existing draft'),
+                onPressed: () => Navigator.pop(sheetContext, true),
+              ),
+            ],
+          ),
+        );
+        if (!mounted || openExisting == null) return;
+        if (openExisting) {
+          final day = await api.day(date: existing.date);
+          final match = api.recordingDraft(day, conversationId, segmentIds, draftId: existing.id);
+          if (mounted && match != null) {
+            await openWorkshopDraft(context, api, match.topic, match.draft);
+          } else if (mounted) {
+            OmiFeedback.error(context, context.l10n.failedTryAgain);
+          }
+          return;
         }
       }
+      await openWorkshopRecording(context, conversationId, segmentIds, excerpt);
     } catch (failure) {
       if (mounted) OmiFeedback.error(context, workshopError(context, failure));
     } finally {
       api.close();
-      if (mounted) {
-        setState(() {
-          _opening = false;
-          _lookup = _find();
-        });
-      }
+      if (mounted) setState(() => _opening = false);
     }
   }
 
   @override
-  void didUpdateWidget(covariant RecordingDraftButton oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.conversationId != widget.conversationId || oldWidget.segmentId != widget.segmentId) {
-      _lookup = _find();
-    }
+  Widget build(BuildContext context) {
+    final label = Text(workshopLabel(context, '去创作', 'Create'));
+    final onPressed = _opening ? null : _open;
+    final icon = widget.buttonIcon;
+    return icon == null
+        ? TextButton(onPressed: onPressed, style: widget.buttonStyle, child: label)
+        : TextButton.icon(onPressed: onPressed, style: widget.buttonStyle, icon: icon, label: label);
   }
-
-  @override
-  Widget build(BuildContext context) => FutureBuilder(
-        future: _lookup,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Padding(
-              padding: EdgeInsets.all(12),
-              child: OmiSpinner(size: OmiSpinnerSize.small),
-            );
-          }
-          if (snapshot.hasError) {
-            return TextButton(
-              onPressed: () => setState(() => _lookup = _find()),
-              child: Text(workshopLabel(context, '重试查询图文', 'Retry draft lookup')),
-            );
-          }
-          final match = snapshot.data;
-          final label = Text(match == null
-              ? workshopLabel(context, '去写图文', 'Write a draft')
-              : workshopLabel(context, '查看图文', 'Open draft'));
-          final action = widget.buttonIcon == null
-              ? TextButton(
-                  onPressed: _opening ? null : () => _open(match),
-                  style: widget.buttonStyle,
-                  child: label,
-                )
-              : TextButton.icon(
-                  onPressed: _opening ? null : () => _open(match),
-                  style: widget.buttonStyle,
-                  icon: widget.buttonIcon!,
-                  label: label,
-                );
-          return widget.showCover && match?.coverUrl != null
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ClipRRect(
-                      borderRadius: OmiRadius.mdAll,
-                      child: WorkshopCover(topic: const {}, selected: match!.coverUrl),
-                    ),
-                    action,
-                  ],
-                )
-              : action;
-        },
-      );
 }
 
-class WorkshopPage extends StatefulWidget {
-  const WorkshopPage({super.key, required this.active, this.recording, this.onOpenProfile, this.initialSkill});
+enum _WorkshopCoverStyle { magazine, editorial, nocturnal }
 
+enum _WorkshopSection { daily, schedule, skills, trends }
+
+class WorkshopPage extends StatefulWidget {
+  const WorkshopPage(
+      {super.key,
+      required this.active,
+      this.recording,
+      this.analysisKey,
+      this.onOpenProfile,
+      this.initialSkill,
+      this.emptyDraftBuilder});
+
+  final WidgetBuilder? emptyDraftBuilder;
   final bool active;
   final VoidCallback? onOpenProfile;
   final WorkshopSkillSelection? initialSkill;
+  final String? analysisKey;
   final ({String conversationId, List<String> segmentIds, String excerpt})? recording;
 
   @override
@@ -204,14 +232,53 @@ class _WorkshopPageState extends State<WorkshopPage> {
   String? _recordingDate;
   String? _draftDate;
   String? _recordingDraftId;
+  bool _waitingForRecording = false;
   late WorkshopSkillSelection? _selectedSkill = widget.initialSkill;
+  int _creatorFormatIndex = 0;
+  static const _creatorFormats = ['spoken', 'xiaohongshu', 'journal', 'quote'];
+  String get _creatorFormat => _creatorFormats[_creatorFormatIndex];
+  String? get _analysisHash => widget.analysisKey == null || widget.recording == null
+      ? null
+      : sha256.convert(utf8.encode(widget.recording!.excerpt)).toString();
+  _WorkshopSection _section = _WorkshopSection.daily;
+  String? _previewDraftId;
+  final _dailyScroll = ScrollController();
   int _dayRequest = 0;
   int _scheduleRequest = 0;
+  _WorkshopCoverStyle _coverStyle = _WorkshopCoverStyle.magazine;
+
+  String _coverStyleLabel(BuildContext context, _WorkshopCoverStyle style) => switch (style) {
+        _WorkshopCoverStyle.magazine => workshopLabel(context, '实景杂志风', 'Magazine'),
+        _WorkshopCoverStyle.editorial => workshopLabel(context, '极简大字报', 'Editorial'),
+        _WorkshopCoverStyle.nocturnal => workshopLabel(context, '暗夜质感', 'Nocturnal'),
+      };
 
   ({WorkshopJson topic, WorkshopJson draft})? _matchingDraft(WorkshopJson? day) {
     final recording = widget.recording;
     if (day == null || recording == null) return null;
-    return _api.recordingDraft(day, recording.conversationId, recording.segmentIds, draftId: _recordingDraftId);
+    final analysisKey = widget.analysisKey;
+    return analysisKey == null
+        ? _api.recordingDraft(day, recording.conversationId, recording.segmentIds,
+            draftId: _recordingDraftId, outputFormat: _creatorFormat)
+        : _api.analysisDraft(day, recording.conversationId, analysisKey, _analysisHash!,
+            draftId: _recordingDraftId, outputFormat: _creatorFormat);
+  }
+
+  void _selectCreatorFormat(int index) {
+    if (_busy || (index == _creatorFormatIndex && _previewDraftId == null)) return;
+    setState(() {
+      _creatorFormatIndex = index;
+      _previewDraftId = null;
+      _waitingForRecording = false;
+      if (widget.recording != null) {
+        _recordingDate = null;
+        _recordingDraftId = null;
+        _day = null;
+        _loadedDate = null;
+        _dayError = null;
+      }
+    });
+    if (widget.recording != null && _connected) unawaited(_loadDay());
   }
 
   Future<void> _createFromRecording() async {
@@ -225,11 +292,15 @@ class _WorkshopPageState extends State<WorkshopPage> {
         segmentIds: recording.segmentIds,
         date: date,
         skillId: _selectedSkill?.reference,
+        outputFormat: _creatorFormat,
+        analysisKey: widget.analysisKey,
+        analysisContent: widget.analysisKey == null ? null : recording.excerpt,
       );
       if (!mounted) return;
       setState(() {
         _recordingDate = date;
         _recordingDraftId = result['draft_id'] as String?;
+        _waitingForRecording = _recordingDraftId == null && result['status'] != 'completed';
       });
       await _loadDay();
     } catch (failure) {
@@ -255,6 +326,7 @@ class _WorkshopPageState extends State<WorkshopPage> {
   @override
   void dispose() {
     _poll?.cancel();
+    _dailyScroll.dispose();
     _api.close();
     super.dispose();
   }
@@ -272,11 +344,11 @@ class _WorkshopPageState extends State<WorkshopPage> {
 
   Future<void> _connect() async {
     if (_busy) return;
-    if (_link == null || _link!.expired) {
-      setState(() => _link = WorkshopLink());
-      return;
+    final link = (_link == null || _link!.expired) ? WorkshopLink() : _link!;
+    if (!identical(link, _link)) {
+      setState(() => _link = link);
     }
-    final url = _link!.url;
+    final url = link.url;
     try {
       if (url.scheme != 'https' || !await launchUrl(url, mode: LaunchMode.externalApplication)) {
         if (mounted) OmiFeedback.error(context, context.l10n.failedTryAgain);
@@ -342,7 +414,10 @@ class _WorkshopPageState extends State<WorkshopPage> {
         _recordingDate = null;
         _draftDate = null;
         _recordingDraftId = null;
+        _waitingForRecording = false;
         _selectedSkill = null;
+        _section = _WorkshopSection.daily;
+        _previewDraftId = null;
       });
     } on Exception catch (failure) {
       if (mounted) OmiFeedback.error(context, workshopError(context, failure));
@@ -360,21 +435,35 @@ class _WorkshopPageState extends State<WorkshopPage> {
     final draftDate = _draftDate;
     try {
       final recording = widget.recording;
-      if (recording != null && !generate && _recordingDraftId == null && _recordingDate == null) {
-        final match = await _api.findRecordingDraft(recording.conversationId, recording.segmentIds);
+      if (recording != null &&
+          !generate &&
+          _recordingDraftId == null &&
+          (_recordingDate == null || _waitingForRecording)) {
+        final analysisKey = widget.analysisKey;
+        final match = analysisKey == null
+            ? await _api.findRecordingDraft(recording.conversationId, recording.segmentIds,
+                outputFormat: _creatorFormat)
+            : await _api.findAnalysisDraft(recording.conversationId, analysisKey, _analysisHash!,
+                outputFormat: _creatorFormat);
         if (!isCurrent()) return;
-        _recordingDate = match?.date;
-        _recordingDraftId = match?.id;
+        if (match != null) {
+          _recordingDate = match.date;
+          _recordingDraftId = match.id;
+          _waitingForRecording = false;
+        }
       }
       final date = draftDate ?? (generate ? null : _recordingDate) ?? WorkshopApi.businessDate();
-      final day = await _api.day(generate: generate, date: date);
+      final day = await _api.day(generate: generate, date: date, outputFormat: generate ? _creatorFormat : null);
       if (!isCurrent()) return;
       setState(() {
         _day = day;
         _loadedDate = date;
         _dayError = null;
+        if (_waitingForRecording && !const {'pending', 'queued', 'processing', 'running'}.contains(day['status'])) {
+          _waitingForRecording = false;
+        }
       });
-      final topics = workshopRows(day['topics']);
+      final topics = _dayTopics(day);
       const activeStatuses = {'pending', 'processing', 'running', 'queued'};
       final active = activeStatuses.contains(day['status']) ||
           topics.any((topic) => activeStatuses.contains((topic['cover'] as WorkshopJson?)?['status']));
@@ -386,11 +475,11 @@ class _WorkshopPageState extends State<WorkshopPage> {
 
   Future<void> _pickDraftDate() async {
     final today = DateTime.parse(WorkshopApi.businessDate());
-    final selected = await showDatePicker(
-      context: context,
+    final selected = await showHmDatePickerSheet(
+      context,
       initialDate: _draftDate == null ? today : DateTime.parse(_draftDate!),
-      firstDate: DateTime(2020),
-      lastDate: today,
+      minimumDate: DateTime(2020),
+      maximumDate: today,
     );
     if (!mounted || selected == null) return;
     final date = DateUtils.isSameDay(today, selected) ? null : selected.toIso8601String().split('T').first;
@@ -400,6 +489,7 @@ class _WorkshopPageState extends State<WorkshopPage> {
       _day = null;
       _loadedDate = null;
       _dayError = null;
+      _previewDraftId = null;
     });
     await _loadDay();
   }
@@ -429,6 +519,10 @@ class _WorkshopPageState extends State<WorkshopPage> {
   }
 
   Future<void> _openSchedule() async {
+    if (widget.recording == null) {
+      setState(() => _section = _WorkshopSection.schedule);
+      return;
+    }
     await routeToPage(context, WorkshopSchedulePage(api: _api));
     if (mounted) await _reload();
   }
@@ -442,6 +536,54 @@ class _WorkshopPageState extends State<WorkshopPage> {
     if (mounted) await _reload();
   }
 
+  Future<void> _generateDaily() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _previewDraftId = null;
+    });
+    try {
+      await _loadDay(generate: true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _showDraftPreview(WorkshopJson draft) {
+    final formatIndex = _creatorFormats.indexOf(draft['output_format'] as String? ?? '');
+    setState(() {
+      _previewDraftId = draft['id'] as String;
+      if (formatIndex >= 0) _creatorFormatIndex = formatIndex;
+    });
+    if (_dailyScroll.hasClients) {
+      final duration = OmiMotion.of(context).standard;
+      if (duration == Duration.zero) {
+        _dailyScroll.jumpTo(0);
+      } else {
+        unawaited(_dailyScroll.animateTo(0, duration: duration, curve: Curves.easeOut));
+      }
+    }
+  }
+
+  Widget _formatPicker(BuildContext context, {bool showSelection = true}) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          spacing: 6,
+          children: [
+            for (final (index, format) in _creatorFormats.indexed)
+              OmiFilterChip(
+                label: _outputLabel(context, format),
+                selected: showSelection && _creatorFormatIndex == index,
+                selectedFill: HmColors.text,
+                selectedInk: HmColors.card,
+                idleFill: HmColors.chipBg,
+                idleInk: HmColors.chipText,
+                onSelected: () => _selectCreatorFormat(index),
+              ),
+          ],
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     String label(String zh, String en) => workshopLabel(context, zh, en);
@@ -450,70 +592,123 @@ class _WorkshopPageState extends State<WorkshopPage> {
     final today = WorkshopApi.businessDate();
     final shownDate = _loadedDate ?? _draftDate ?? _recordingDate ?? today;
     final viewingPastDrafts = shownDate != today;
-    final topics = day == null
-        ? const <WorkshopJson>[]
-        : [...workshopRows(day['topics']), if (viewingPastDrafts) ...workshopRows(day['previous_topics'])];
+    final topics = day == null ? const <WorkshopJson>[] : _dayTopics(day);
+    final drafts = [
+      for (final topic in topics)
+        for (final draft in workshopRows(topic['drafts'])) (topic: topic, draft: draft),
+    ];
     final draftHeading =
         viewingPastDrafts ? label('历史自动成稿', 'Past automatic drafts') : label('今日自动成稿', 'Today’s automatic drafts');
-    final draftCount = topics.fold(0, (count, topic) => count + workshopRows(topic['drafts']).length);
-    final draftTotal = topics.length == draftCount
-        ? label('$draftCount 篇', '$draftCount')
-        : label('${topics.length} 个选题 · $draftCount 篇稿件', '${topics.length} topics · $draftCount drafts');
+    final draftCount = drafts.length;
+    final draftTotal = label('$draftCount 篇', '$draftCount');
     final recording = widget.recording;
     final draftMatch = _matchingDraft(day);
     final generating = const {'pending', 'queued', 'processing', 'running'}.contains(day?['status']);
+    final dayError = day?['error'];
+    final emptyDraftBuilder = widget.emptyDraftBuilder;
+    final showHighlights = day != null &&
+        draftCount == 0 &&
+        !generating &&
+        recording == null &&
+        !viewingPastDrafts &&
+        _dayError == null &&
+        (dayError == null || dayError == '') &&
+        emptyDraftBuilder != null;
     final scheduled = _scheduledCount;
     final desktopOrigin = WorkshopApi.localWebOrigin;
-    return HmBackground(
-      child: SafeArea(
-        bottom: false,
-        child: RefreshIndicator(
-          onRefresh: _connected ? _reload : _restore,
+    final header = Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        if (recording != null) const OmiBackButton(),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'CREATOR STUDIO',
+                style: HmType.caption.copyWith(
+                  fontSize: 10.5,
+                  letterSpacing: 0.7,
+                  fontWeight: FontWeight.w500,
+                  color: HmColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 1),
+              Semantics(
+                header: true,
+                child: Text(
+                  label('灵感工坊', 'Inspiration Workshop'),
+                  style: HmType.dockTitle,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (_connected)
+          HmGlassPill(
+            onTap: _editSettings,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.tune_rounded, size: 13, color: HmColors.textSecondary),
+                const SizedBox(width: 5),
+                Text(
+                  day == null || viewingPastDrafts
+                      ? context.l10n.settings
+                      : label('今日 $draftCount 篇', '$draftCount today'),
+                  style: TextStyle(color: HmColors.textSecondary),
+                ),
+              ],
+            ),
+          ),
+        if (widget.onOpenProfile != null) ...[
+          const SizedBox(width: 6),
+          HmGlassIconButton(
+            icon: Icon(Icons.person_outline_rounded, size: 19, color: HmColors.text),
+            label: context.l10n.settings,
+            onPressed: widget.onOpenProfile,
+          ),
+        ],
+      ],
+    );
+    final navigation = [
+      (
+        _WorkshopSection.daily,
+        label('每日灵感', 'Daily ideas'),
+        day == null ? null : label('$draftCount 篇', '$draftCount'),
+        Icons.auto_awesome_outlined,
+      ),
+      (
+        _WorkshopSection.schedule,
+        label('内容排期', 'Schedule'),
+        scheduled == null ? null : label('$scheduled 篇', '$scheduled'),
+        Icons.calendar_today_outlined,
+      ),
+      (_WorkshopSection.skills, label('方法论', 'Playbooks'), null, Icons.auto_stories_outlined),
+      (_WorkshopSection.trends, label('全域热榜', 'Trending'), null, Icons.local_fire_department_outlined),
+    ];
+    final section = recording == null && _connected ? _section : _WorkshopSection.daily;
+    final preview = drafts.where((item) => item.draft['id'] == _previewDraftId).firstOrNull ??
+        drafts.where((item) => item.draft['output_format'] == _creatorFormat).firstOrNull;
+    final previewHasFormat = preview == null || _creatorFormats.contains(preview.draft['output_format']);
+    final previewText = preview == null ? null : _draftPages(preview.draft).join('\n\n');
+
+    final content = switch (section) {
+      _WorkshopSection.schedule => WorkshopSchedulePage(api: _api, embedded: true, onScheduleChanged: _loadSchedule),
+      _WorkshopSection.skills => WorkshopSkillsPage(api: _api, embedded: true),
+      _WorkshopSection.trends => WorkshopTrendsPage(api: _api, embedded: true),
+      _WorkshopSection.daily => RefreshIndicator(
+          onRefresh: _connected
+              ? () async {
+                  if (!_busy) await _reload();
+                }
+              : _restore,
           child: ListView(
+            key: const PageStorageKey('workshop_daily_scroll'),
+            controller: _dailyScroll,
             padding: const EdgeInsets.all(OmiSpacing.md),
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (recording != null) const OmiBackButton(),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(OmiDateFormat.of(context).weekdayDate(DateTime.parse(today)), style: HmType.caption),
-                        const SizedBox(height: 2),
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            label('灵感工坊', 'Inspiration Workshop'),
-                            style: HmType.pageTitle.copyWith(fontSize: 28),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (_connected)
-                    TextButton.icon(
-                      style: TextButton.styleFrom(
-                        backgroundColor: HmColors.card,
-                        foregroundColor: HmColors.recordingLink,
-                        padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.sm),
-                      ),
-                      onPressed: _editSettings,
-                      icon: const Icon(Icons.tune_rounded, size: 15),
-                      label: Text(label('每日 3 篇', '3 per day')),
-                    ),
-                  if (widget.onOpenProfile != null)
-                    OmiIconButton(
-                      icon: const Icon(Icons.account_circle_outlined, size: 23),
-                      label: context.l10n.settings,
-                      onPressed: widget.onOpenProfile,
-                      color: HmColors.recordingLink,
-                    ),
-                ],
-              ),
-              const SizedBox(height: OmiSpacing.sm),
               if (!_connected) ...[
                 HmCard(
                   child: HmRow(
@@ -524,40 +719,92 @@ class _WorkshopPageState extends State<WorkshopPage> {
                 ),
                 const SizedBox(height: OmiSpacing.md),
                 HmCard(
+                  corners: HmCard.radiusLg,
+                  padding: const EdgeInsets.all(OmiSpacing.lg),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(label('连接 HollaMuse', 'Connect HollaMuse'), style: HmType.cardTitle),
-                      const SizedBox(height: OmiSpacing.xs),
+                      Row(
+                        children: [
+                          HmIconBadge(
+                            icon: Icons.auto_awesome_outlined,
+                            color: HmColors.primary,
+                            size: 38,
+                            roundedSquare: true,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(label('连接 HollaMuse', 'Connect HollaMuse'), style: HmType.cardTitle),
+                                const SizedBox(height: 2),
+                                Text(WorkshopApi.origin.host, style: HmType.caption),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: OmiSpacing.sm),
                       Text(
                         label(
-                          '使用网页上的 HollaMuse 账号访问自动成稿、排期、运营 Skill 和热榜。',
-                          'Use your HollaMuse web account to access drafts, schedules, skills, and trends.',
+                          '授权使用 hollamuse.com 网页账号，同步自动成稿、内容排期、运营 Skill 和全域热榜。',
+                          'Authorize your hollamuse.com account to sync drafts, schedules, skills, and trends.',
                         ),
                         style: HmType.secondary,
                       ),
                       if (link != null) ...[
                         const SizedBox(height: OmiSpacing.md),
-                        Text(label('网页授权确认码', 'Browser confirmation code'), style: HmType.caption),
-                        SelectableText(link.confirmation, style: HmType.display),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md, vertical: OmiSpacing.sm),
+                          decoration: BoxDecoration(
+                            color: HmColors.chipBg,
+                            borderRadius: HmCard.radius,
+                            border: Border.all(color: HmColors.glassHairline),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(label('网页授权确认码（请在浏览器核对）', 'Browser confirmation code'), style: HmType.caption),
+                              const SizedBox(height: 2),
+                              SelectableText(
+                                link.confirmation,
+                                style: HmType.display.copyWith(fontFeatures: HmType.recordingDigits),
+                              ),
+                            ],
+                          ),
+                        ),
                       ],
                       const SizedBox(height: OmiSpacing.md),
                       HmPrimaryButton(
+                        color: HmColors.text,
+                        foregroundColor: HmColors.card,
                         label: link == null
-                            ? label('开始授权', 'Start authorization')
+                            ? label('授权连接 hollamuse.com', 'Authorize hollamuse.com')
                             : label('打开网页授权', 'Authorize in browser'),
                         onPressed: _busy ? null : _connect,
                       ),
-                      if (link != null)
-                        TextButton(
-                          onPressed: _busy ? null : _finishConnection,
-                          child: Text(label('完成连接', 'Finish connecting')),
+                      if (link != null) ...[
+                        const SizedBox(height: OmiSpacing.xs),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextButton.icon(
+                                onPressed:
+                                    _busy ? null : () => _copyDesktopAuthorization(desktopOrigin ?? WorkshopApi.origin),
+                                icon: const Icon(Icons.copy_rounded, size: 16),
+                                label: Text(label('复制授权链接', 'Copy auth link')),
+                              ),
+                            ),
+                            Expanded(
+                              child: FilledButton.tonal(
+                                onPressed: _busy ? null : _finishConnection,
+                                child: Text(label('我已授权，完成连接', 'Finish connecting')),
+                              ),
+                            ),
+                          ],
                         ),
-                      if (link != null && desktopOrigin != null)
-                        TextButton(
-                          onPressed: _busy ? null : () => _copyDesktopAuthorization(desktopOrigin),
-                          child: Text(label('复制电脑授权链接', 'Copy desktop authorization link')),
-                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -567,9 +814,33 @@ class _WorkshopPageState extends State<WorkshopPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(label('所选录音片段', 'Selected recording excerpt'), style: HmType.cardTitle),
+                        Text(
+                          widget.analysisKey == null
+                              ? label('所选录音片段', 'Selected recording excerpt')
+                              : label('当前分析', 'Selected analysis'),
+                          style: HmType.cardTitle,
+                        ),
                         const SizedBox(height: OmiSpacing.xs),
-                        Text(recording.excerpt, style: HmType.secondary),
+                        if (widget.analysisKey != null)
+                          MarkdownBody(
+                            data: recording.excerpt,
+                            selectable: true,
+                            styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
+                              p: HmType.secondary.copyWith(height: 1.5),
+                              h1: HmType.cardTitle,
+                              h2: HmType.unit.copyWith(color: HmColors.text, fontWeight: FontWeight.w600, height: 1.3),
+                              h3: HmType.secondary.copyWith(color: HmColors.text, fontWeight: FontWeight.w600),
+                              h2Padding: const EdgeInsets.only(top: OmiSpacing.xxs),
+                              h3Padding: const EdgeInsets.only(top: OmiSpacing.xxs),
+                              blockSpacing: OmiSpacing.xs,
+                              listBullet: HmType.secondary,
+                              strong: HmType.secondary.copyWith(color: HmColors.text, fontWeight: FontWeight.w600),
+                            ),
+                          )
+                        else
+                          Text(recording.excerpt, style: HmType.secondary),
+                        const SizedBox(height: OmiSpacing.xs),
+                        _formatPicker(context),
                         if (draftMatch == null)
                           TextButton(
                             onPressed: _busy || generating || day == null || _dayError != null
@@ -595,12 +866,14 @@ class _WorkshopPageState extends State<WorkshopPage> {
                           ),
                         HmPrimaryButton(
                           label: draftMatch != null
-                              ? label('查看图文', 'Open draft')
+                              ? label('打开草稿', 'Open draft')
                               : generating
                                   ? context.l10n.inProgress
-                                  : recording.segmentIds.length == 1
-                                      ? label('用这段原声成稿', 'Write a draft from this excerpt')
-                                      : label('用所选原声成稿', 'Write a draft from selected excerpts'),
+                                  : widget.analysisKey != null
+                                      ? label('用当前分析成稿', 'Write a draft from this analysis')
+                                      : recording.segmentIds.length == 1
+                                          ? label('用这段原声成稿', 'Write a draft from this excerpt')
+                                          : label('用所选原声成稿', 'Write a draft from selected excerpts'),
                           onPressed: draftMatch != null
                               ? () => _openDraft(draftMatch.topic, draftMatch.draft)
                               : _busy || generating || day == null || _dayError != null
@@ -610,80 +883,163 @@ class _WorkshopPageState extends State<WorkshopPage> {
                       ],
                     ),
                   ),
-                HmCard(
-                  padding: EdgeInsets.zero,
-                  child: IntrinsicHeight(
-                    child: Row(
+                if (recording == null)
+                  HmCard(
+                    corners: HmCard.radiusLg,
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(
-                          child: _WorkshopPortal(
-                            icon: Icons.calendar_today_outlined,
-                            title: label('内容排期', 'Schedule'),
-                            subtitle: scheduled == null
-                                ? _scheduleError == null
-                                    ? label('正在读取', 'Loading')
-                                    : label('读取失败', 'Could not load')
-                                : label('$scheduled 篇排期', '$scheduled scheduled'),
-                            tint: HmColors.primaryFill,
-                            foreground: HmColors.recordingLink,
-                            onTap: _openSchedule,
+                        _formatPicker(context, showSelection: previewHasFormat),
+                        const SizedBox(height: 8),
+                        if (_outputMeta(context, _creatorFormat).isNotEmpty) ...[
+                          Text(
+                            _outputMeta(context, _creatorFormat),
+                            style: HmType.caption.copyWith(fontSize: 11, color: HmColors.textTertiary),
                           ),
-                        ),
-                        VerticalDivider(width: 1, thickness: .5, color: HmColors.divider),
-                        Expanded(
-                          child: _WorkshopPortal(
-                            icon: Icons.menu_book_rounded,
-                            title: label('方法论', 'Methodology'),
-                            subtitle: label('运营 Skill', 'Publishing skills'),
-                            tint: HmColors.mint,
-                            foreground: HmColors.methodologyInk,
-                            onTap: () => routeToPage(context, WorkshopSkillsPage(api: _api)),
+                          const SizedBox(height: 6),
+                        ],
+                        if (preview != null) ...[
+                          if (!previewHasFormat)
+                            Text('${context.l10n.preview} · ${_draftFormatLabel(context, preview.draft)}',
+                                style: HmType.caption),
+                          Text(preview.draft['title'] as String, style: HmType.cardTitle),
+                          const SizedBox(height: OmiSpacing.xs),
+                          Text(
+                            previewText!,
+                            style: HmType.secondary,
+                            maxLines: 6,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                        VerticalDivider(width: 1, thickness: .5, color: HmColors.divider),
-                        Expanded(
-                          child: _WorkshopPortal(
-                            icon: Icons.local_fire_department_rounded,
-                            title: label('全域热榜', 'Trending'),
-                            tint: HmColors.scheduleSelected,
-                            foreground: HmColors.recordingPeak,
-                            onTap: () => routeToPage(context, WorkshopTrendsPage(api: _api)),
+                        ] else
+                          Text(
+                            generating
+                                ? context.l10n.inProgress
+                                : day == null
+                                    ? context.l10n.loading
+                                    : label('这一天还没有这种格式的草稿。', 'No drafts in this format for this day.'),
+                            style: HmType.secondary,
                           ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: OmiSpacing.xs,
+                          runSpacing: OmiSpacing.xs,
+                          children: [
+                            Wrap(
+                              spacing: OmiSpacing.xs,
+                              runSpacing: OmiSpacing.xs,
+                              children: [
+                                if (_draftDate == null && previewHasFormat)
+                                  OmiButton(
+                                    label: label('生成${_outputLabel(context, _creatorFormat)}',
+                                        'Generate ${_outputLabel(context, _creatorFormat)}'),
+                                    size: OmiButtonSize.compact,
+                                    isLoading: _busy || generating,
+                                    colors: OmiButtonColors(background: HmColors.text, foreground: HmColors.card),
+                                    onPressed:
+                                        _busy || generating || day == null || _dayError != null ? null : _generateDaily,
+                                  ),
+                                if (preview != null) ...[
+                                  OmiButton.secondary(
+                                    label: label('打开草稿', 'Open draft'),
+                                    size: OmiButtonSize.compact,
+                                    onPressed: () => _openDraft(preview.topic, preview.draft),
+                                  ),
+                                  OmiButton.tertiary(
+                                    label: context.l10n.copy,
+                                    size: OmiButtonSize.compact,
+                                    onPressed: () => OmiClipboard.copy(context, previewText!),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            if (showHighlights)
+                              HmGlassPill(
+                                onTap: _busy ? null : _pickDraftDate,
+                                semanticLabel: label('选择成稿日期', 'Choose draft date'),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.calendar_today_outlined, size: 12, color: HmColors.textSecondary),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      label('历史成稿', 'Past drafts'),
+                                      style: TextStyle(color: HmColors.textSecondary),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                ),
-                if (_scheduleError case final error?) WorkshopError(error: error, onRetry: _loadSchedule),
-                HmSectionTitle(
-                  day == null ? draftHeading : '$draftHeading · $draftTotal',
-                  trailing: recording == null
-                      ? Row(
-                          mainAxisSize: MainAxisSize.min,
+                if (recording == null && !showHighlights)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.xxs),
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: OmiSpacing.xs,
+                      runSpacing: OmiSpacing.xs,
+                      children: [
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: OmiSpacing.xs,
                           children: [
-                            OmiIconButton(
-                              onPressed: _busy ? null : _pickDraftDate,
-                              icon: const Icon(Icons.calendar_today_outlined, size: 16),
-                              label: label('选择成稿日期', 'Choose draft date'),
-                              color: viewingPastDrafts ? HmColors.recordingLink : HmColors.textSecondary,
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                day == null || showHighlights ? draftHeading : '$draftHeading · $draftTotal',
+                                style: HmType.unit.copyWith(fontWeight: FontWeight.w600),
+                              ),
                             ),
-                            if (_draftDate == null)
-                              OmiButton.tertiary(
-                                label: label('生成', 'Generate'),
-                                size: OmiButtonSize.compact,
-                                onPressed: _busy || generating
-                                    ? null
-                                    : () async {
-                                        setState(() => _busy = true);
-                                        await _loadDay(generate: true);
-                                        if (mounted) setState(() => _busy = false);
-                                      },
+                            if (draftCount > 0)
+                              Semantics(
+                                button: true,
+                                label: _coverStyleLabel(context, _coverStyle),
+                                child: InkWell(
+                                  borderRadius: OmiRadius.pillAll,
+                                  onTap: () => setState(() {
+                                    const styles = _WorkshopCoverStyle.values;
+                                    _coverStyle = styles[(styles.indexOf(_coverStyle) + 1) % styles.length];
+                                  }),
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(minHeight: kOmiMinTapTarget),
+                                    child: Center(
+                                      widthFactor: 1,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.xs),
+                                        child: Text(
+                                          '· ${_coverStyleLabel(context, _coverStyle)}',
+                                          style: HmType.caption,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
                           ],
-                        )
-                      : null,
-                ),
+                        ),
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: OmiSpacing.xxs,
+                          children: [
+                            if (recording == null) ...[
+                              OmiIconButton(
+                                onPressed: _busy ? null : _pickDraftDate,
+                                icon: const Icon(Icons.calendar_today_outlined, size: 16),
+                                label: label('选择成稿日期', 'Choose draft date'),
+                                color: viewingPastDrafts ? HmColors.recordingLink : HmColors.textSecondary,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
                 if (recording == null && viewingPastDrafts)
                   Text(OmiDateFormat.of(context).date(DateTime.parse(shownDate)), style: HmType.caption),
                 if (_dayError case final error?)
@@ -707,35 +1063,79 @@ class _WorkshopPageState extends State<WorkshopPage> {
                       ],
                     ),
                   ),
-                if (day == null && _dayError == null) const LinearProgressIndicator(),
+                if (day == null && _dayError == null)
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: OmiSpacing.md),
+                      child: OmiSpinner(size: OmiSpinnerSize.small),
+                    ),
+                  ),
                 if (day != null) ...[
                   if (recording != null) Text(shownDate, style: HmType.caption),
                   if (day['error'] case final String error when error.isNotEmpty) Text(error, style: HmType.secondary),
-                  if (topics.isEmpty)
+                  if (showHighlights && widget.active) emptyDraftBuilder(context),
+                  if (recording == null && draftCount == 0 && !showHighlights)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: OmiSpacing.sm),
                       child: Text(
-                        {'pending', 'queued', 'processing', 'running'}.contains(day['status'])
-                            ? context.l10n.inProgress
-                            : label('当天暂无成稿', 'No drafts for this day'),
+                        generating ? context.l10n.inProgress : label('当天暂无成稿', 'No drafts for this day'),
                         style: HmType.secondary,
                       ),
                     ),
-                  for (final topic in topics)
-                    for (final draft in workshopRows(topic['drafts']))
+                  if (recording == null)
+                    for (final item in drafts)
                       _WorkshopDraftCard(
-                        key: ValueKey(draft['id']),
-                        topic: topic,
-                        draft: draft,
+                        key: ValueKey(item.draft['id']),
+                        topic: item.topic,
+                        draft: item.draft,
                         api: _api,
-                        onOpen: () => _openDraft(topic, draft),
-                        onEdit: () => _openDraft(topic, draft, edit: true),
+                        coverStyle: _coverStyle,
+                        onOpen: () => _openDraft(item.topic, item.draft),
+                        onPreview: !_busy ? () => _showDraftPreview(item.draft) : null,
+                        onEdit: () => _openDraft(item.topic, item.draft, edit: true),
                         onOpenSchedule: _openSchedule,
                       ),
                 ],
               ],
             ],
           ),
+        ),
+    };
+    return HmBackground(
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.md, OmiSpacing.md, 0), child: header),
+            if (_connected && recording == null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.sm, OmiSpacing.md, 0),
+                child: IntrinsicHeight(
+                  child: Row(
+                    spacing: 6,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (target, title, count, icon) in navigation)
+                        Expanded(
+                          child: _WorkshopPortal(
+                            title: title,
+                            count: count,
+                            icon: icon,
+                            selected: target == section,
+                            onTap: () => setState(() => _section = target),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            if (_scheduleError case final error? when section == _WorkshopSection.schedule)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
+                child: WorkshopError(error: error, onRetry: _loadSchedule),
+              ),
+            Expanded(child: content),
+          ],
         ),
       ),
     );
@@ -744,51 +1144,71 @@ class _WorkshopPageState extends State<WorkshopPage> {
 
 class _WorkshopPortal extends StatelessWidget {
   const _WorkshopPortal({
-    required this.icon,
     required this.title,
-    this.subtitle,
-    required this.tint,
-    required this.foreground,
+    this.count,
+    this.icon,
+    required this.selected,
     required this.onTap,
   });
 
-  final IconData icon;
   final String title;
-  final String? subtitle;
-  final Color tint;
-  final Color foreground;
+  final String? count;
+  final IconData? icon;
+  final bool selected;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => InkWell(
+  Widget build(BuildContext context) {
+    final ink = selected ? HmColors.card : HmColors.text;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: HmCard(
+        color: selected ? HmColors.text : null,
+        borderColor: selected ? Colors.transparent : null,
+        corners: HmCard.radius,
+        margin: EdgeInsets.zero,
+        padding: EdgeInsets.zero,
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(OmiSpacing.sm),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(color: tint.withValues(alpha: .24), borderRadius: OmiRadius.smAll),
-                    child: Icon(icon, color: foreground, size: 16),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: kOmiMinTapTarget),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (count != null)
+                  Text(
+                    count!,
+                    style: HmType.cardTitle.copyWith(
+                      fontSize: 13.5,
+                      color: ink,
+                      height: 1.1,
+                      fontFeatures: HmType.recordingDigits,
+                    ),
+                    textAlign: TextAlign.center,
+                  )
+                else if (icon != null)
+                  Icon(icon, size: 15, color: ink.withValues(alpha: selected ? 0.92 : 0.72)),
+                const SizedBox(height: 4),
+                Text(
+                  title,
+                  style: HmType.caption.copyWith(
+                    fontSize: 10.5,
+                    color: ink.withValues(alpha: selected ? 0.88 : 0.8),
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   ),
-                  const ExcludeSemantics(
-                    child: Icon(Icons.chevron_right_rounded, size: 16, color: HmColors.textTertiary),
-                  ),
-                ],
-              ),
-              const SizedBox(height: OmiSpacing.xs),
-              Text(title, style: HmType.cardTitle.copyWith(fontSize: 13)),
-              if (subtitle != null)
-                Text(subtitle!, style: HmType.caption.copyWith(color: foreground, fontWeight: FontWeight.w600)),
-            ],
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 List<String> _draftPages(WorkshopJson draft) => switch ((draft['pages'] as List?)?.cast<String>()) {
@@ -802,7 +1222,9 @@ class _WorkshopDraftCard extends StatefulWidget {
     required this.topic,
     required this.draft,
     required this.api,
+    this.coverStyle = _WorkshopCoverStyle.magazine,
     required this.onOpen,
+    this.onPreview,
     required this.onEdit,
     required this.onOpenSchedule,
   });
@@ -810,7 +1232,9 @@ class _WorkshopDraftCard extends StatefulWidget {
   final WorkshopJson topic;
   final WorkshopJson draft;
   final WorkshopApi api;
+  final _WorkshopCoverStyle coverStyle;
   final VoidCallback onOpen;
+  final VoidCallback? onPreview;
   final VoidCallback onEdit;
   final VoidCallback onOpenSchedule;
 
@@ -890,13 +1314,19 @@ class _WorkshopDraftCardState extends State<_WorkshopDraftCard> {
     final pages = _draftPages(draft);
     final page = math.min(_page, pages.length - 1);
     return HmCard(
+      corners: HmCard.radiusSm,
       padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           InkWell(
-            onTap: widget.onOpen,
-            child: _DraftPoster(topic: widget.topic, draft: draft, date: date),
+            onTap: widget.onPreview ?? widget.onOpen,
+            child: _DraftPoster(
+              topic: widget.topic,
+              draft: draft,
+              date: date,
+              coverStyle: widget.coverStyle,
+            ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
@@ -924,7 +1354,7 @@ class _WorkshopDraftCardState extends State<_WorkshopDraftCard> {
                                     height: 6,
                                     decoration: BoxDecoration(
                                       color: index == page ? HmColors.primaryFill : HmColors.textTertiary,
-                                      borderRadius: BorderRadius.circular(3),
+                                      borderRadius: OmiRadius.pillAll,
                                     ),
                                   ),
                                   label: label('速览第 ${index + 1} 页', 'Preview page ${index + 1}'),
@@ -972,11 +1402,17 @@ class _WorkshopDraftCardState extends State<_WorkshopDraftCard> {
 }
 
 class _DraftPoster extends StatelessWidget {
-  const _DraftPoster({required this.topic, required this.draft, required this.date});
+  const _DraftPoster({
+    required this.topic,
+    required this.draft,
+    required this.date,
+    this.coverStyle = _WorkshopCoverStyle.magazine,
+  });
 
   final WorkshopJson topic;
   final WorkshopJson draft;
   final DateTime? date;
+  final _WorkshopCoverStyle coverStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -986,6 +1422,69 @@ class _DraftPoster extends StatelessWidget {
         .where((title) => title.trim().isNotEmpty)
         .firstOrNull;
     final fontScale = MediaQuery.textScalerOf(context).scale(18) / 18;
+    final minHeight = math.max(188.0, 145 * fontScale);
+    if (coverStyle == _WorkshopCoverStyle.editorial) {
+      return Container(
+        constraints: BoxConstraints(minHeight: minHeight),
+        color: HmColors.card,
+        padding: const EdgeInsets.all(OmiSpacing.md),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: HmColors.divider, width: .5)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: OmiSpacing.xs),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: OmiSpacing.sm,
+                  children: [
+                    Text(
+                      _draftFormatLabel(context, draft),
+                      style: HmType.caption.copyWith(color: HmColors.text, fontWeight: FontWeight.w600),
+                    ),
+                    if (date case final time?)
+                      Text(
+                        OmiDateFormat.of(context).dateTime(time),
+                        style: HmType.caption.copyWith(fontFeatures: HmType.recordingDigits),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: OmiSpacing.sm),
+              child: Text(
+                draft['title'] as String,
+                style: HmType.section,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: HmColors.divider, width: .5)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(top: OmiSpacing.xs),
+                child: Text(
+                  source ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: HmType.caption.copyWith(color: HmColors.methodologyInk, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final nocturnal = coverStyle == _WorkshopCoverStyle.nocturnal;
     return Stack(
       fit: StackFit.passthrough,
       children: [
@@ -995,6 +1494,7 @@ class _DraftPoster extends StatelessWidget {
             child: WorkshopCover(topic: topic, selected: draft['cover_url'] as String?, poster: true),
           ),
         ),
+        if (nocturnal) const Positioned.fill(child: ColoredBox(color: Colors.black54)),
         const Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -1006,8 +1506,22 @@ class _DraftPoster extends StatelessWidget {
             ),
           ),
         ),
+        if (nocturnal)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Padding(
+                padding: const EdgeInsets.all(OmiSpacing.sm),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: OmiRadius.mdAll,
+                    border: Border.all(color: Colors.white24, width: .5),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ConstrainedBox(
-          constraints: BoxConstraints(minHeight: math.max(188, 145 * fontScale)),
+          constraints: BoxConstraints(minHeight: minHeight),
           child: Padding(
             padding: const EdgeInsets.all(OmiSpacing.md),
             child: Column(
@@ -1020,7 +1534,7 @@ class _DraftPoster extends StatelessWidget {
                   spacing: OmiSpacing.sm,
                   runSpacing: OmiSpacing.xxs,
                   children: [
-                    Text(workshopPlatform(draft['platform'] as String), style: HmType.posterMetadata),
+                    Text(_draftFormatLabel(context, draft), style: HmType.posterMetadata),
                     if (date case final time?)
                       Text(OmiDateFormat.of(context).dateTime(time), style: HmType.posterMetadata),
                   ],
@@ -1041,7 +1555,8 @@ class _DraftPoster extends StatelessWidget {
                               child: Text(source,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: HmType.posterMetadata.copyWith(color: HmColors.mint)),
+                                  style: HmType.posterMetadata
+                                      .copyWith(color: nocturnal ? HmColors.recordingHeartTrace : HmColors.mint)),
                             ),
                           ),
                         ),
@@ -1251,11 +1766,10 @@ class _WorkshopDraftPageState extends State<WorkshopDraftPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final topicId = _topic['id'] as String;
-    final platform = widget.draft['platform'] as String;
     final published = _scheduleStatus == 'published';
     final editing = _editing && !published;
     return WorkshopScaffold(
-      title: workshopPlatform(platform),
+      title: _draftFormatLabel(context, widget.draft),
       children: [
         if (!published)
           CupertinoSlidingSegmentedControl<bool>(
@@ -1403,6 +1917,8 @@ class _WorkshopDraftPageState extends State<WorkshopDraftPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (source['system'] == 'omi_analysis')
+                  Text(workshopLabel(context, '录音分析', 'Recording analysis'), style: HmType.caption),
                 if (source['title'] case final String title when title.isNotEmpty) Text(title, style: HmType.cardTitle),
                 if (source['time'] case final String time when time.isNotEmpty) Text(time, style: HmType.caption),
                 if (source['excerpt'] case final String excerpt when excerpt.isNotEmpty)
@@ -1412,6 +1928,21 @@ class _WorkshopDraftPageState extends State<WorkshopDraftPage> {
                     onPressed: _busy ? null : () => _run(() => _playRecording(source)),
                     icon: const Icon(Icons.play_circle_outline_rounded),
                     label: Text(workshopLabel(context, '听原声', 'Play the original recording')),
+                  ),
+                if (source['system'] == 'omi_analysis' &&
+                    source['owner_id'] == widget.api.owner &&
+                    source['conversation_id'] is String)
+                  TextButton.icon(
+                    onPressed: _busy
+                        ? null
+                        : () => _run(() async {
+                              final conversation = await getConversationById(source['conversation_id'] as String);
+                              if (!context.mounted) return;
+                              if (conversation == null) throw StateError('Recording unavailable');
+                              await routeToPage(context, ConversationDetailPage(conversation: conversation));
+                            }),
+                    icon: const Icon(Icons.description_outlined),
+                    label: Text(workshopLabel(context, '打开录音', 'Open recording')),
                   ),
               ],
             ),

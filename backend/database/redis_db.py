@@ -1548,3 +1548,27 @@ def store_screen_frame_adjudication_response(
     key = f'screen_frame:adjudication:{uid}:{purpose}:{attempt_id}'
     payload = _serialize_cache_value({'fingerprint': fingerprint, 'response': response})
     r.set(key, payload, ex=ttl)
+
+
+def try_acquire_wiki_distill_lock(uid: str, token: str, ttl: int = 180) -> bool:
+    """Per-user in-flight lock for Wiki distillation; fail-open if Redis is unavailable."""
+    try:
+        result = r.set(f'users:{uid}:wiki_distill_lock', token, ex=ttl, nx=True)
+        return result is not None
+    except Exception as error:
+        logger.warning('Wiki distill lock acquire degraded (fail-open) uid=%s: %s', uid, error)
+        return True
+
+
+def release_wiki_distill_lock(uid: str, token: str) -> None:
+    """Release the per-user Wiki distillation lock if still owned by token."""
+    key = f'users:{uid}:wiki_distill_lock'
+    try:
+        current = r.get(key)
+        if current is None:
+            return
+        current_str = current.decode('utf-8') if isinstance(current, (bytes, bytearray)) else str(current)
+        if current_str == token:
+            r.delete(key)
+    except Exception as error:
+        logger.warning('Failed to release wiki distill lock uid=%s: %s', uid, error)

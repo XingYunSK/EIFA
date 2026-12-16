@@ -1,5 +1,6 @@
 from database import conversation_visibility_counts, processing_backlog, speaker_auto_enroll, capture_group_notes
 from database import conversation_recorded_time
+from database import conversation_graph as recording_graph_db
 from utils.conversations import summary_delivery, lifecycle_clocks
 from utils.sync import processing_hold, bridge_pending
 from config.refactor_modes import serving_for, shadow_or_serve
@@ -1184,21 +1185,25 @@ def upsert_conversation_with_lifecycle(uid: str, conversation_data: dict):
                 write_data.setdefault('structured', {})['overview'] = existing['user_overview']
 
             _reapply_current_manual_assignments(uid, write_data, existing)
+            graph_write = recording_graph_db.prepare_processing_write(transaction, conversation_ref, write_data, existing)
             guard_match_score_size(write_data, existing, getattr(conversation_ref, 'path', None))
 
             summary_receipt = summary_delivery.merge_result(existing, write_data, uid)
             summary_changed = processing_backlog.stage_transition(
                 transaction, uid, conversation_data['id'], existing, write_data, firestore_client=db
             )
+            recording_graph_db.stage_processing_write(transaction, graph_write)
             transaction.set(conversation_ref, write_data, merge=True)
             return
 
         write_data.setdefault('has_photos', False)
+        graph_write = recording_graph_db.prepare_processing_write(transaction, conversation_ref, write_data, {})
 
         summary_receipt = summary_delivery.creation_result(write_data, uid)
         summary_changed = processing_backlog.stage_transition(
             transaction, uid, conversation_data['id'], {}, write_data, firestore_client=db
         )
+        recording_graph_db.stage_processing_write(transaction, graph_write)
         transaction.set(conversation_ref, write_data)
 
     run_transactional(db, _write_processing_result)
@@ -1409,12 +1414,14 @@ def persist_processing_result_with_lifecycle(
             write_data.setdefault('structured', {})['overview'] = existing['user_overview']
 
         _reapply_current_manual_assignments(uid, write_data, existing)
+        graph_write = recording_graph_db.prepare_processing_write(transaction, conversation_ref, write_data, existing)
         guard_match_score_size(write_data, existing, getattr(conversation_ref, 'path', None))
 
         summary_receipt = summary_delivery.merge_result(existing, write_data, uid)
         summary_changed = processing_backlog.stage_transition(
             transaction, uid, conversation_data['id'], existing, write_data, firestore_client=db
         )
+        recording_graph_db.stage_processing_write(transaction, graph_write)
         transaction.set(conversation_ref, write_data, merge=True)
         if notes_refresh_state_write is not None:
             state_document, state_update = notes_refresh_state_write

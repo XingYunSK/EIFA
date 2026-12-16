@@ -208,6 +208,7 @@ class _TranscriptWidgetState extends State<TranscriptWidget> {
   // Cache for person data to avoid repeated lookups
   // Cache for decoded text to avoid repeated decoding
   final Map<String, String> _decodedTextCache = {};
+  final Set<String> _expandedDetailSegmentIds = {};
 
   // ScrollController to enable proper scrolling
   late final ScrollController _scrollController;
@@ -283,7 +284,7 @@ class _TranscriptWidgetState extends State<TranscriptWidget> {
 
   Widget _getSpeakerAvatar(int speakerId, bool isUser, Person? person) {
     if (speakerId == omiSpeakerId) {
-      return Image.asset('assets/images/hollamuse-logo.png', height: 16, width: 16, color: OmiColors.textPrimary);
+      return Image.asset(Assets.images.hollamuseLogo.path, height: 16, width: 16, color: OmiColors.textPrimary);
     }
     if (isUser) {
       return Image.asset(Assets.images.speaker0Icon.path, width: 24, height: 24);
@@ -1324,44 +1325,61 @@ class _TranscriptWidgetState extends State<TranscriptWidget> {
             crossAxisAlignment: widget.detailCardLayout ? CrossAxisAlignment.center : CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              if (widget.detailCardLayout) ...[
-                Container(
-                  width: 32,
-                  height: 32,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: HmColors.recordingSelection, shape: BoxShape.circle),
-                  child: Text(
-                    speakerName.characters.isEmpty ? '•' : speakerName.characters.first.toUpperCase(),
-                    style: HmType.cardTitle.copyWith(color: HmColors.text),
+              if (widget.detailCardLayout)
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: _speakerTarget(
+                          data,
+                          Text(
+                            speakerName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: HmType.cardTitle.copyWith(fontSize: 15, fontWeight: FontWeight.w600, color: HmColors.text),
+                          ),
+                        ),
+                      ),
+                      if (startsTurn && person != null && !isTagging) ...[
+                        const SizedBox(width: 4),
+                        SpeakerLabelBadge(source: data.speakerLabelSource),
+                      ],
+                      if (isTagging) ...[const SizedBox(width: 6), const OmiSpinner(size: OmiSpinnerSize.small)],
+                    ],
                   ),
-                ),
-                const SizedBox(width: OmiSpacing.sm),
-              ],
-              Flexible(
-                child: _speakerTarget(
-                  data,
-                  Text(
-                    speakerName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: (widget.detailCardLayout ? HmType.cardTitle : label).copyWith(
-                      decoration: unnamed ? TextDecoration.underline : null,
-                      decorationStyle: TextDecorationStyle.dotted,
-                      decorationColor: labelColor,
+                )
+              else ...[
+                Flexible(
+                  child: _speakerTarget(
+                    data,
+                    Text(
+                      speakerName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: label.copyWith(
+                        decoration: unnamed ? TextDecoration.underline : null,
+                        decorationStyle: TextDecorationStyle.dotted,
+                        decorationColor: labelColor,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              if (startsTurn && person != null && !isTagging) ...[
-                const SizedBox(width: 4),
-                SpeakerLabelBadge(source: data.speakerLabelSource),
+                if (startsTurn && person != null && !isTagging) ...[
+                  const SizedBox(width: 4),
+                  SpeakerLabelBadge(source: data.speakerLabelSource),
+                ],
+                if (isTagging) ...[const SizedBox(width: 6), const OmiSpinner(size: OmiSpinnerSize.small)],
               ],
               if (time != null) ...[
                 const SizedBox(width: 8),
                 Text(
                   time,
                   style: widget.detailCardLayout
-                      ? HmType.secondary
+                      ? HmType.caption.copyWith(
+                          fontSize: 13,
+                          color: HmColors.textTertiary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        )
                       : label.copyWith(
                           fontWeight: FontWeight.w400,
                           fontFeatures: const [FontFeature.tabularFigures()],
@@ -1369,10 +1387,13 @@ class _TranscriptWidgetState extends State<TranscriptWidget> {
                 ),
               ],
               if (detail != null) ...[const SizedBox(width: 8), detail],
-              if (isTagging) ...[const SizedBox(width: 6), const OmiSpinner(size: OmiSpinnerSize.small)],
             ],
           );
 
+    final decodedText = _getDecodedText(data.text);
+    final collapsible =
+        widget.detailCardLayout && decodedText.runes.length > 140 && widget.searchQuery.isEmpty;
+    final isExpanded = _expandedDetailSegmentIds.contains(data.id);
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -1381,11 +1402,20 @@ class _TranscriptWidgetState extends State<TranscriptWidget> {
           data,
           segmentIdx,
           data.isUser,
-          style: OmiType.body.copyWith(
-            color: data.isUser || isCurrent ? transcriptTextColor : transcriptTextColor.withValues(alpha: 0.8),
-            letterSpacing: 0.0,
-            height: 1.5,
-          ),
+          style: widget.detailCardLayout
+              ? HmType.body.copyWith(
+                  fontSize: 14.5,
+                  height: 1.6,
+                  color: HmColors.textSecondary,
+                  letterSpacing: 0.0,
+                )
+              : OmiType.body.copyWith(
+                  color: data.isUser || isCurrent ? transcriptTextColor : transcriptTextColor.withValues(alpha: 0.8),
+                  letterSpacing: 0.0,
+                  height: 1.5,
+                ),
+          maxLines: (collapsible && !isExpanded) ? 5 : null,
+          overflow: (collapsible && !isExpanded) ? TextOverflow.ellipsis : null,
         ),
         if (data.translations.isNotEmpty) ...[
           for (final translation in data.translations)
@@ -1427,6 +1457,42 @@ class _TranscriptWidgetState extends State<TranscriptWidget> {
       children: [
         if (showSpeakerHeader || isTagging) ...[who, const SizedBox(height: OmiSpacing.sm)],
         words,
+        if (collapsible && !selecting)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: GestureDetector(
+              key: ValueKey('transcript_expand_${data.id}'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() {
+                if (isExpanded) {
+                  _expandedDetailSegmentIds.remove(data.id);
+                } else {
+                  _expandedDetailSegmentIds.add(data.id);
+                }
+              }),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    isExpanded
+                        ? (Localizations.localeOf(context).languageCode == 'zh' ? '收起内容' : 'Show less')
+                        : (Localizations.localeOf(context).languageCode == 'zh' ? '展开全文' : 'Show more'),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                      color: HmColors.accent,
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  Icon(
+                    isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                    size: 16,
+                    color: HmColors.accent,
+                  ),
+                ],
+              ),
+            ),
+          ),
         if (asksToConfirm)
           Padding(
             padding: const EdgeInsets.only(top: OmiSpacing.xxs),
@@ -1448,8 +1514,11 @@ class _TranscriptWidgetState extends State<TranscriptWidget> {
               decoration: BoxDecoration(
                 color: HmColors.card,
                 borderRadius: HmCard.radius,
-                border: Border.all(color: isCurrent ? HmColors.recordingLink : HmColors.divider),
-                boxShadow: HmColors.cardShadow,
+                border: Border.all(
+                  color: HmColors.cardBorder,
+                  width: 0.5,
+                ),
+                boxShadow: HmColors.cardShadowForTheme,
               ),
               child: Padding(padding: const EdgeInsets.all(OmiSpacing.md), child: rowContent),
             ),
@@ -1513,9 +1582,18 @@ class _TranscriptWidgetState extends State<TranscriptWidget> {
     );
   }
 
-  Widget _buildSegmentText(TranscriptSegment data, int segmentIdx, bool isUser, {TextStyle? style}) {
+  Widget _buildSegmentText(
+    TranscriptSegment data,
+    int segmentIdx,
+    bool isUser, {
+    TextStyle? style,
+    int? maxLines,
+    TextOverflow? overflow,
+  }) {
     final richText = RichText(
       textAlign: TextAlign.left,
+      maxLines: maxLines,
+      overflow: overflow ?? TextOverflow.clip,
       text: TextSpan(
         style: style ?? OmiType.subhead.copyWith(letterSpacing: 0.0, height: 1.4),
         children: widget.searchQuery.isNotEmpty

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any, Literal, Optional, cast
 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
 
@@ -16,8 +17,13 @@ from models.structured_extraction import (
     ExtractedOpenLoop,
     ExtractedObservedIssue,
     ExtractedRichSection,
+    HIGHLIGHT_QUOTE_DESCRIPTION,
+    HIGHLIGHT_REASON_DESCRIPTION,
+    HIGHLIGHT_SEGMENT_IDS_DESCRIPTION,
     MeetingType,
     SALIENCE_DESCRIPTION,
+    apply_highlight_fields_to_structured,
+    sanitize_highlight_fields,
     scrub_open_loop_fields,
 )
 
@@ -27,6 +33,15 @@ from models.structured_extraction import (
 # is the deterministic stand-in; it is re-exported here for the existing
 # notes-output importers (backfill tooling, tests).
 __all__ = ['CATEGORY_EMOJI', 'DEFAULT_EMOJI', 'NEUTRAL_EMOJI', 'fallback_emoji']
+
+
+_ASR_STUTTER_RE = re.compile(r'([\u4e00-\u9fffA-Za-z]{1,2}[，,、\s]{0,2})\1{3,}')
+
+
+def sanitize_asr_stutter(text: str) -> str:
+    """Collapse repetitive ASR hallucination loops (e.g. '你，你，你，你...') down to one token."""
+    cleaned = _ASR_STUTTER_RE.sub(r'\1', text).strip()
+    return cleaned or text
 
 
 class NotesOutput(BaseModel):
@@ -41,6 +56,9 @@ class NotesOutput(BaseModel):
     events: list[ExtractedEvent] = Field(default_factory=list)
     participants: list[AgentNotesParticipant] = Field(default_factory=list)
     salience: Optional[Literal['highlight', 'background']] = Field(default=None, description=SALIENCE_DESCRIPTION)
+    highlight_quote: Optional[str] = Field(default=None, description=HIGHLIGHT_QUOTE_DESCRIPTION)
+    highlight_segment_ids: list[str] = Field(default_factory=list, description=HIGHLIGHT_SEGMENT_IDS_DESCRIPTION)
+    highlight_reason: Optional[str] = Field(default=None, description=HIGHLIGHT_REASON_DESCRIPTION)
     meeting_type: Optional[MeetingType] = None
     insights: list[ExtractedInsight] = Field(default_factory=list)
 
@@ -51,9 +69,12 @@ class NotesOutput(BaseModel):
         if not isinstance(data, dict):
             return data
         data = dict(data)
+        data = sanitize_highlight_fields(data)
         for field in ('title', 'overview', 'emoji'):
             if data.get(field) is None:
                 data.pop(field, None)
+        if isinstance(data.get('title'), str):
+            data['title'] = sanitize_asr_stutter(data['title'])
         for field, vocabulary in (('salience', ('highlight', 'background')), ('meeting_type', MeetingType.__args__)):
             value = data.get(field)
             if value is not None:
@@ -111,6 +132,7 @@ class NotesOutput(BaseModel):
             structured.meeting_type = self.meeting_type
         if self.insights:
             structured.insights = [insight.to_insight() for insight in self.insights]
+        apply_highlight_fields_to_structured(self, structured)
         return structured
 
 

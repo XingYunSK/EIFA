@@ -2,6 +2,7 @@ import 'package:omi/pages/chat/widgets/chat_budget_pause.dart';
 import 'dart:async';
 
 import 'package:omi/utils/platform/platform_manager.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -28,6 +29,7 @@ import 'package:omi/pages/chat/widgets/ai_message.dart';
 import 'package:omi/pages/chat/widgets/jump_to_latest_button.dart';
 import 'package:omi/pages/paywall/paywall_router.dart';
 import 'package:omi/pages/settings/widgets/plans_sheet.dart';
+import 'package:omi/pages/settings/settings_drawer.dart';
 import 'package:omi/pages/chat/widgets/user_message.dart';
 import 'package:omi/pages/chat/widgets/voice_recorder_widget.dart';
 import 'package:omi/pages/settings/integrations_page.dart';
@@ -50,7 +52,6 @@ import 'package:omi/pages/chat/widgets/chat_chrome.dart';
 import 'package:omi/pages/chat/widgets/chat_entrance.dart';
 import 'package:omi/pages/chat/widgets/chat_followup_chip.dart';
 import 'package:omi/pages/chat/widgets/chat_recording_picker.dart';
-import 'package:omi/pages/settings/settings_drawer.dart';
 import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 
@@ -64,6 +65,7 @@ class ChatPage extends StatefulWidget {
   final String? standaloneTitle;
   final bool visible;
   final VoidCallback? onOpenRecordings;
+  final VoidCallback? onExit;
   final VoidCallback? onOpenProfile;
   final Future<bool> Function(BuildContext context, String text)? onSaveGeneratedDraft;
 
@@ -78,6 +80,7 @@ class ChatPage extends StatefulWidget {
     this.standaloneTitle,
     this.visible = true,
     this.onOpenRecordings,
+    this.onExit,
     this.onOpenProfile,
     this.onSaveGeneratedDraft,
   });
@@ -227,6 +230,17 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
 
   bool get _canPresentChatUi => mounted && widget.visible && ModalRoute.of(context)?.isCurrent != false;
 
+  void focusComposer() {
+    if (!mounted) return;
+    textFieldFocusNode.requestFocus();
+  }
+
+  void startVoiceMode() {
+    if (!mounted) return;
+    textFieldFocusNode.unfocus();
+    context.read<VoiceRecorderProvider>().startRecording();
+  }
+
   void _updateReadAloudVisibility() {
     _messageProvider?.readAloud.setChatVisible(
       this,
@@ -359,6 +373,8 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
         builder: (context, _, child) {
           final provider = context.read<MessageProvider>();
           final connectivityProvider = context.read<ConnectivityProvider>();
+          final ios = defaultTargetPlatform == TargetPlatform.iOS;
+          final isPushed = widget.standaloneTitle != null || !(ModalRoute.of(context)?.isFirst ?? true);
           // Empty, the sheet is glass over the blurred page underneath (chat_route.dart); once there
           // is a transcript it turns solid so long answers stay readable.
           final isGlass = !widget.standalone &&
@@ -367,73 +383,82 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
               !provider.isClearingChat;
           final PreferredSizeWidget appBar;
           if (widget.standalone) {
-            appBar = PreferredSize(
-              preferredSize: const Size.fromHeight(56),
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(OmiSpacing.xs, OmiSpacing.xxs, OmiSpacing.sm, 0),
-                  child: Row(
-                    children: [
-                      if (widget.standaloneTitle != null)
-                        OmiBackButton(label: context.l10n.back, color: HmColors.recordingLink),
-                      OmiIconButton(
-                        icon: const Icon(Icons.history_rounded),
-                        label: context.l10n.pastChats,
-                        color: HmColors.recordingLink,
-                        onPressed: provider.canSwitchChat ? () => _openPastChats(provider) : null,
+            final selectedAppId = context.select<AppProvider?, String?>((a) => a?.selectedChatAppId);
+            final selectedApp =
+                selectedAppId == null ? null : provider.chatApps.firstWhereOrNull((app) => app.id == selectedAppId);
+            final headerTitle = widget.standaloneTitle ?? selectedApp?.getName() ?? context.l10n.askOmi;
+            final showBack = isPushed || widget.onExit != null;
+            final headerContent = SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xxs, OmiSpacing.sm, 0),
+                child: Row(
+                  children: [
+                    if (showBack) ...[
+                      OmiBackButton.circled(
+                        onPressed: isPushed ? null : widget.onExit,
+                        color: HmColors.text,
+                        fillColor: HmColors.isDark ? HmColors.tabBarGlass : HmColors.glassStrong,
+                        border: Border.all(
+                          color: HmColors.isDark ? HmColors.tabBarBorder : HmColors.glassBorder,
+                          width: 1.0,
+                        ),
+                        boxShadow: HmColors.cardShadowForTheme,
                       ),
-                      const SizedBox(width: OmiSpacing.xxs),
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              ClipOval(
-                                child: Image.asset(
-                                  'assets/images/hollamuse-ask-orb.jpg',
-                                  width: 28,
-                                  height: 28,
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                              const SizedBox(width: OmiSpacing.xs),
-                              Flexible(
-                                child: Text(
-                                  widget.standaloneTitle ?? 'Hollamuse',
-                                  style: HmType.section,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
+                      const SizedBox(width: 8),
+                    ],
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Row(
+                          mainAxisAlignment: ios ? MainAxisAlignment.start : MainAxisAlignment.center,
+                          children: [
+                            if (selectedApp != null && widget.standaloneTitle == null)
+                              ChatAppAvatar(app: selectedApp)
+                            else
+                              HmBreathingOrb(size: isPushed ? 28 : 32),
+                            const SizedBox(width: 10),
+                            Flexible(
+                              child: ios && selectedApp == null
+                                  ? ChatHeadingText(title: widget.standaloneTitle)
+                                  : Text(
+                                      headerTitle,
+                                      style: HmType.section,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                            ),
+                          ],
                         ),
                       ),
-                      OmiIconButton(
-                        icon: const Icon(Icons.add_rounded),
-                        label: context.l10n.newChat,
-                        color: HmColors.recordingLink,
-                        onPressed: provider.canSwitchChat
-                            ? () {
-                                if (provider.startFreshChat()) _resetStandaloneDraft();
-                              }
-                            : null,
+                    ),
+                    HmGlassIconButton(
+                      icon: Icon(Icons.history_rounded, size: 18, color: HmColors.text),
+                      label: context.l10n.pastChats,
+                      onPressed: provider.canSwitchChat ? () => _openPastChats(provider) : null,
+                    ),
+                    if (!isPushed)
+                      HmGlassIconButton(
+                        icon: Icon(Icons.person_outline_rounded, size: 18, color: HmColors.text),
+                        label: context.l10n.settings,
+                        onPressed: () => SettingsDrawer.show(context),
                       ),
-                      OmiIconButton(
-                        icon: const Icon(Icons.account_circle_outlined),
-                        label: context.l10n.profile,
-                        color: HmColors.recordingLink,
-                        onPressed: widget.onOpenProfile ??
-                            () => routeToPage(
-                                  context,
-                                  const SettingsDrawer(standalone: true),
-                                ),
-                      ),
-                    ],
-                  ),
+                    const SizedBox(width: 2),
+                    HmGlassIconButton(
+                      icon: Icon(Icons.add_rounded, size: 20, color: HmColors.text),
+                      label: context.l10n.newChat,
+                      onPressed: provider.canSwitchChat
+                          ? () {
+                              if (provider.startFreshChat()) _resetStandaloneDraft();
+                            }
+                          : null,
+                    ),
+                  ],
                 ),
               ),
+            );
+            appBar = PreferredSize(
+              preferredSize: const Size.fromHeight(56),
+              child: headerContent,
             );
           } else {
             appBar = ChatHeader(provider: provider);
@@ -456,56 +481,96 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
             },
             body: GestureDetector(
               onTap: () {
-                // Hide keyboard when tapping outside textfield
                 FocusScope.of(context).unfocus();
               },
-              child: Column(
-                children: [
-                  if (provider.historyProblem != null)
-                    OmiErrorState(message: context.l10n.somethingWentWrong, onRetry: provider.refreshMessages),
-                  if (provider.hasOlderMessages)
-                    TextButton(
-                      key: const Key('chat_load_older'),
-                      onPressed: provider.loadingOlderMessages || !provider.canSwitchChat
-                          ? null
-                          : () => _loadOlderMessages(provider),
-                      child: provider.loadingOlderMessages
-                          ? const OmiSpinner(size: OmiSpinnerSize.small)
-                          : Text(context.l10n.showMore),
-                    ),
-                  // Messages area - takes up remaining space
-                  Expanded(
-                    child: provider.isLoadingMessages && !provider.hasCachedMessages
-                        ? OmiLoadingState(label: provider.firstTimeLoadingText)
-                        : provider.isClearingChat
-                            ? OmiLoadingState(label: context.l10n.deletingMessages)
-                            : (provider.messages.isEmpty)
-                                ? ChatGreeting(
-                                    isConnected: connectivityProvider.isConnected,
-                                    name: prefs.givenName,
-                                    standalone: widget.standalone,
-                                    onOpenRecordings: widget.onOpenRecordings,
-                                    onStarter: widget.standalone
-                                        ? (prompt) {
-                                            if (provider.canSwitchChat && !provider.isUploadingFiles) {
-                                              _sendMessageUtil(prompt);
+              child: LayoutBuilder(builder: (context, constraints) {
+                final fitKeyboard = ios && widget.standalone;
+                // The inner Scaffold has already removed the keyboard and header.
+                // Keep typing and send controls together, even with attachments.
+                final height = constraints.maxHeight;
+                final composer = _buildComposer(
+                  context,
+                  provider,
+                  connectivityProvider,
+                  availableHeight: fitKeyboard ? height : null,
+                );
+                return Column(
+                  children: [
+                    if (provider.historyProblem != null || provider.hasOlderMessages)
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxHeight: fitKeyboard ? height * .25 : double.infinity),
+                        child: SingleChildScrollView(
+                          primary: false,
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [
+                            if (provider.historyProblem != null)
+                              OmiErrorState(
+                                  message: context.l10n.somethingWentWrong, onRetry: provider.refreshMessages),
+                            if (provider.hasOlderMessages)
+                              TextButton(
+                                key: const Key('chat_load_older'),
+                                onPressed: provider.loadingOlderMessages || !provider.canSwitchChat
+                                    ? null
+                                    : () => _loadOlderMessages(provider),
+                                child: provider.loadingOlderMessages
+                                    ? const OmiSpinner(size: OmiSpinnerSize.small)
+                                    : Text(context.l10n.showMore),
+                              ),
+                          ]),
+                        ),
+                      ),
+                    // Messages area - takes up remaining space
+                    Expanded(
+                      child: provider.isLoadingMessages && !provider.hasCachedMessages
+                          ? OmiLoadingState(label: provider.firstTimeLoadingText)
+                          : provider.isClearingChat
+                              ? OmiLoadingState(label: context.l10n.deletingMessages)
+                              : (provider.messages.isEmpty)
+                                  ? ChatGreeting(
+                                      isConnected: connectivityProvider.isConnected,
+                                      name: prefs.givenName,
+                                      standalone: widget.standalone,
+                                      onOpenRecordings: widget.onOpenRecordings,
+                                      onStarter: widget.standalone
+                                          ? (prompt) {
+                                              if (provider.canSwitchChat && !provider.isUploadingFiles) {
+                                                _sendMessageUtil(prompt);
+                                              }
                                             }
-                                          }
-                                        : null,
-                                  )
-                                : _buildTranscript(provider),
-                  ),
-                  const ChatBudgetPause(),
-                  _buildComposer(context, provider, connectivityProvider),
-                ],
-              ),
+                                          : null,
+                                    )
+                                  : _buildTranscript(provider),
+                    ),
+                    if (fitKeyboard)
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxHeight: height * .75),
+                        child: SingleChildScrollView(
+                          primary: false,
+                          reverse: true,
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [
+                            const ChatBudgetPause(),
+                            composer,
+                          ]),
+                        ),
+                      )
+                    else ...[
+                      const ChatBudgetPause(),
+                      composer,
+                    ],
+                  ],
+                );
+              }),
             ),
           );
-          if (widget.standalone) return HmBackground(washHeight: 420, child: scaffold);
+          if (widget.standalone) {
+            final page = HmBackground(washHeight: 420, child: scaffold);
+            // The chat tab lives in an IndexedStack and has no route to swipe back.
+            if (!ios || widget.onExit == null) return page;
+            return _ChatTabBackSwipe(onExit: widget.onExit!, child: page);
+          }
           return AnimatedContainer(
             duration: const Duration(milliseconds: 260),
             curve: Curves.easeOut,
-            color: isGlass ? Colors.transparent : OmiColors.surface0,
+            color: isGlass ? Colors.transparent : (ios ? HmColors.page : OmiColors.surface0),
             child: scaffold,
           );
         },
@@ -528,7 +593,7 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
     textFieldFocusNode.unfocus();
     final session = await showOmiSurfaceSheet<ChatSessionSummary>(
       context: context,
-      surface: () => OmiColors.surface0,
+      surface: () => defaultTargetPlatform == TargetPlatform.iOS ? HmColors.page : OmiColors.surface0,
       builder: (context) => FractionallySizedBox(heightFactor: .82, child: _PastChats(api: provider.chatSessionsApi)),
     );
     if (!mounted || session == null) return;
@@ -618,7 +683,12 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
 
   /// The composer card: the field (or the voice waveform) on top; attach, who answers, and the
   /// mic or send button underneath.
-  Widget _buildComposer(BuildContext context, MessageProvider provider, ConnectivityProvider connectivityProvider) {
+  Widget _buildComposer(
+    BuildContext context,
+    MessageProvider provider,
+    ConnectivityProvider connectivityProvider, {
+    double? availableHeight,
+  }) {
     if (provider.chatAtCap != null) return const SizedBox.shrink();
     return Consumer<VoiceRecorderProvider>(
       builder: (context, voiceRecorderProvider, child) {
@@ -633,7 +703,11 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
                 !provider.isClearingChat
             ? latest.followUpQuestion
             : null;
-        final compactFollowUp = MediaQuery.sizeOf(context).height - MediaQuery.viewInsetsOf(context).bottom < 400;
+        final compactFollowUp =
+            (availableHeight ?? (MediaQuery.sizeOf(context).height - MediaQuery.viewInsetsOf(context).bottom)) < 400;
+        final lineHeight = MediaQuery.textScalerOf(context).scale(OmiType.callout.fontSize!) * 1.3;
+        final maxLines = availableHeight == null ? 8 : (availableHeight * .35 / lineHeight).floor().clamp(1, 8);
+        final useHmComposer = widget.standalone || defaultTargetPlatform == TargetPlatform.iOS;
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -644,22 +718,27 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
                 latest != null &&
                 latest.id == _generatedDraftReply?.id &&
                 !provider.chatMutationInProgress)
-              TextButton.icon(
-                icon: const Icon(Icons.save_outlined),
-                label: Text(Localizations.localeOf(context).languageCode == 'zh' ? '将回复存为草稿' : 'Save reply as draft'),
-                onPressed: _savingGeneratedDraft
-                    ? null
-                    : () async {
-                        setState(() => _savingGeneratedDraft = true);
-                        try {
-                          final saved = await widget.onSaveGeneratedDraft!(context, latest.text);
-                          if (mounted && saved && _generatedDraftReply?.id == latest.id) {
-                            setState(() => _generatedDraftReply = null);
+              Padding(
+                padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xs, OmiSpacing.md, 0),
+                child: OmiButton.secondary(
+                  label: Localizations.localeOf(context).languageCode == 'zh' ? '将回复存为草稿' : 'Save reply as draft',
+                  leading: const Icon(Icons.save_outlined, size: 16),
+                  size: OmiButtonSize.compact,
+                  isLoading: _savingGeneratedDraft,
+                  onPressed: _savingGeneratedDraft
+                      ? null
+                      : () async {
+                          setState(() => _savingGeneratedDraft = true);
+                          try {
+                            final saved = await widget.onSaveGeneratedDraft!(context, latest.text);
+                            if (mounted && saved && _generatedDraftReply?.id == latest.id) {
+                              setState(() => _generatedDraftReply = null);
+                            }
+                          } finally {
+                            if (mounted) setState(() => _savingGeneratedDraft = false);
                           }
-                        } finally {
-                          if (mounted) setState(() => _savingGeneratedDraft = false);
-                        }
-                      },
+                        },
+                ),
               ),
             // Scope chip (#4515) — clears an active conversation scope (Ask about this)
             Builder(
@@ -673,7 +752,7 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
                 final l10n = context.l10n;
                 final zh = Localizations.localeOf(context).languageCode == 'zh';
                 final modes = {
-                  ChatRequestMode.memory: zh ? '全量记忆' : 'All memories',
+                  ChatRequestMode.memory: zh ? '记忆问答' : 'Memory Q&A',
                   ChatRequestMode.personalIp: zh ? 'IP 选题' : 'Content ideas',
                   ChatRequestMode.health: zh ? '健康数据' : 'Health data',
                 };
@@ -692,11 +771,15 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
                           for (final entry in modes.entries)
                             Padding(
                               padding: const EdgeInsetsDirectional.only(end: OmiSpacing.xs),
-                              child: ChoiceChip(
-                                label: Text(entry.value),
+                              child: OmiFilterChip(
+                                label: entry.value,
                                 selected: scope?.mode == entry.key,
-                                onSelected: (selected) => setState(
-                                  () => _chatScope = selected ? ChatPageContext(type: 'recap', mode: entry.key) : null,
+                                selectedFill: HmColors.primarySoft,
+                                selectedInk: HmColors.primary,
+                                idleFill: HmColors.card,
+                                idleInk: HmColors.textSecondary,
+                                onSelected: () => setState(
+                                  () => _chatScope = ChatPageContext(type: 'recap', mode: entry.key),
                                 ),
                               ),
                             ),
@@ -738,15 +821,22 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
               bottom: true,
               maintainBottomViewPadding: false,
               child: Container(
-                margin: EdgeInsets.fromLTRB(widget.standalone ? OmiSpacing.md : 10,
-                    provider.selectedFiles.isNotEmpty ? 0 : 8, widget.standalone ? OmiSpacing.md : 10, 10),
-                padding: const EdgeInsets.fromLTRB(16, 8, 6, 4),
-                decoration: widget.standalone
+                margin: EdgeInsets.fromLTRB(
+                  useHmComposer ? OmiSpacing.md : 10,
+                  provider.selectedFiles.isNotEmpty ? 0 : 8,
+                  useHmComposer ? OmiSpacing.md : 10,
+                  10,
+                ),
+                padding: widget.standalone && !voiceActive
+                    ? const EdgeInsets.symmetric(horizontal: 6, vertical: 4)
+                    : EdgeInsets.fromLTRB(16, useHmComposer ? 6 : 8, 6, 4),
+                decoration: useHmComposer
                     ? BoxDecoration(
-                        color: HmColors.card,
-                        borderRadius: const BorderRadius.all(Radius.circular(28)),
-                        border: Border.all(color: HmColors.divider),
-                        boxShadow: HmColors.cardShadow,
+                        color: HmColors.isDark ? HmColors.tabBarGlass : HmColors.glassStrong,
+                        borderRadius: const BorderRadius.all(Radius.circular(26)),
+                        border: Border.all(
+                            color: HmColors.isDark ? HmColors.tabBarBorder : HmColors.glassBorder, width: 1.0),
+                        boxShadow: HmColors.cardShadowForTheme,
                       )
                     : BoxDecoration(
                         color: OmiColors.surface1,
@@ -754,177 +844,196 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
                         border: Border.all(color: OmiColors.border),
                         boxShadow: kChatComposerShadow,
                       ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (_selectedContext != null && !voiceActive)
-                      _SelectedTextChip(
-                        text: _selectedContext!,
-                        onRemove: () => setState(() => _selectedContext = null),
-                      ),
-                    if (voiceActive)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 10, top: 4),
-                        child: VoiceRecorderWidget(
-                          onTranscriptReady: (transcript, autoSend) {
-                            if (!mounted) return;
-                            textController.text = transcript;
-                            voiceRecorderProvider.close();
-                            this.context.read<MessageProvider>().setNextMessageOriginIsVoice(true);
-                            if (autoSend && transcript.trim().isNotEmpty) {
-                              _sendMessageUtil(transcript.trim());
-                            }
-                          },
-                          onClose: () {
-                            voiceRecorderProvider.close();
-                          },
-                        ),
-                      )
-                    else
-                      Theme(
-                        data: Theme.of(context).copyWith(
-                          textSelectionTheme: TextSelectionThemeData(
-                            selectionColor: OmiColors.textSecondary.withValues(alpha: 0.4),
-                            selectionHandleColor: OmiColors.textPrimary,
-                          ),
-                        ),
-                        child: TextField(
-                          key: const ValueKey('omi.chat.input'),
-                          enabled: true,
-                          controller: textController,
-                          focusNode: textFieldFocusNode,
-                          obscureText: false,
-                          textAlign: TextAlign.start,
-                          decoration: InputDecoration(
-                            hintText: widget.standalone
-                                ? (Localizations.localeOf(context).languageCode == 'zh'
-                                    ? '结合录音、心率与图谱随便问问'
-                                    : 'Ask about recordings, heart rate, or your memories')
-                                : context.l10n.askAnything,
-                            hintStyle: OmiType.callout.copyWith(color: OmiColors.textTertiary),
-                            border: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            contentPadding: const EdgeInsets.only(top: 6, bottom: 4, right: 10),
-                            isDense: true,
-                          ),
-                          minLines: 1,
-                          maxLines: 8,
-                          keyboardType: TextInputType.multiline,
-                          textCapitalization: TextCapitalization.sentences,
-                          style: OmiType.callout.copyWith(height: 1.3),
+                child: Builder(
+                  builder: (context) {
+                    final singleRowStandalone = widget.standalone && !voiceActive;
+                    final composerField = Theme(
+                      data: Theme.of(context).copyWith(
+                        textSelectionTheme: TextSelectionThemeData(
+                          selectionColor: OmiColors.textSecondary.withValues(alpha: 0.4),
+                          selectionHandleColor: OmiColors.textPrimary,
                         ),
                       ),
-                    Row(
+                      child: TextField(
+                        key: const ValueKey('omi.chat.input'),
+                        enabled: true,
+                        controller: textController,
+                        focusNode: textFieldFocusNode,
+                        obscureText: false,
+                        textAlign: TextAlign.start,
+                        decoration: InputDecoration(
+                          hintText: widget.standalone
+                              ? (Localizations.localeOf(context).languageCode == 'zh'
+                                  ? '结合录音、心率与图谱随便问问'
+                                  : 'Ask about recordings, heart rate, or your memories')
+                              : context.l10n.askAnything,
+                          hintStyle: OmiType.callout.copyWith(color: OmiColors.textTertiary),
+                          border: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          contentPadding: singleRowStandalone
+                              ? const EdgeInsets.symmetric(vertical: 11, horizontal: 4)
+                              : const EdgeInsets.only(top: 6, bottom: 4, right: 10),
+                          isDense: true,
+                        ),
+                        minLines: 1,
+                        maxLines: maxLines,
+                        keyboardType: TextInputType.multiline,
+                        textCapitalization: TextCapitalization.sentences,
+                        style: OmiType.callout.copyWith(height: 1.3),
+                      ),
+                    );
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (voiceActive || !widget.standalone)
-                          Transform.translate(
-                            // Line up the circle with the text inset, inside its 44pt target.
-                            offset: const Offset(-10, 0),
-                            child: voiceActive
-                                ? ChatComposerSideButton(
-                                    key: const ValueKey('omi.chat.voice.discard'),
-                                    icon: const Icon(Icons.close),
-                                    label: context.l10n.chatDiscardRecording,
-                                    onPressed: () {
-                                      OmiHaptics.light();
-                                      voiceRecorderProvider.discardRecording();
-                                    },
-                                  )
-                                : _buildAttachButton(),
+                        if (_selectedContext != null && !voiceActive)
+                          Padding(
+                            padding: singleRowStandalone ? const EdgeInsets.fromLTRB(10, 4, 10, 2) : EdgeInsets.zero,
+                            child: _SelectedTextChip(
+                              text: _selectedContext!,
+                              onRemove: () => setState(() => _selectedContext = null),
+                            ),
                           ),
-                        if (!voiceActive)
-                          Flexible(
-                            child: widget.standalone
-                                ? _buildScopeMenu(context)
-                                : Transform.translate(
-                                    offset: const Offset(-10, 0),
-                                    child: _buildAppChip(context, provider),
+                        if (voiceActive)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 10, top: 4),
+                            child: VoiceRecorderWidget(
+                              onTranscriptReady: (transcript, autoSend) {
+                                if (!mounted) return;
+                                textController.text = transcript;
+                                voiceRecorderProvider.close();
+                                this.context.read<MessageProvider>().setNextMessageOriginIsVoice(true);
+                                if (autoSend && transcript.trim().isNotEmpty) {
+                                  _sendMessageUtil(transcript.trim());
+                                }
+                              },
+                              onClose: () {
+                                voiceRecorderProvider.close();
+                              },
+                            ),
+                          )
+                        else if (!singleRowStandalone)
+                          composerField,
+                        Row(
+                          crossAxisAlignment: singleRowStandalone ? CrossAxisAlignment.end : CrossAxisAlignment.center,
+                          children: [
+                            if (singleRowStandalone) ...[
+                              _buildAttachButton(),
+                              const SizedBox(width: 2),
+                              Expanded(child: composerField),
+                              const SizedBox(width: 4),
+                            ] else ...[
+                              Transform.translate(
+                                // Line up the circle with the text inset, inside its 44pt target.
+                                offset: const Offset(-10, 0),
+                                child: voiceActive
+                                    ? ChatComposerSideButton(
+                                        key: const ValueKey('omi.chat.voice.discard'),
+                                        icon: const Icon(Icons.close),
+                                        label: context.l10n.chatDiscardRecording,
+                                        onPressed: () {
+                                          OmiHaptics.light();
+                                          voiceRecorderProvider.discardRecording();
+                                        },
+                                      )
+                                    : _buildAttachButton(),
+                              ),
+                              if (!voiceActive)
+                                Expanded(
+                                  child: Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: Transform.translate(
+                                      offset: const Offset(-10, 0),
+                                      child: _buildAppChip(context, provider),
+                                    ),
                                   ),
-                          ),
-                        const Spacer(),
-                        if (widget.standalone && !voiceActive) _buildAttachButton(),
-                        // Stop fills the draft; Send transcribes and sends.
-                        if (recording)
-                          ChatComposerRoundButton(
-                            standalone: widget.standalone,
-                            buttonKey: const ValueKey('omi.chat.voice.transcribe'),
-                            icon: const Icon(Icons.stop),
-                            label: context.l10n.stopRecording,
-                            onPressed: () {
-                              OmiHaptics.light();
-                              voiceRecorderProvider.processRecording();
-                            },
-                          ),
-                        if (recording)
-                          ChatComposerRoundButton(
-                            standalone: widget.standalone,
-                            buttonKey: const ValueKey('omi.chat.voice.send'),
-                            icon: const FaIcon(FontAwesomeIcons.arrowUp),
-                            label: context.l10n.chatSendMessage,
-                            onPressed: () {
-                              OmiHaptics.medium();
-                              voiceRecorderProvider.requestAutoSendOnNextTranscript();
-                              voiceRecorderProvider.processRecording();
-                            },
-                          ),
-                        // Mic and send follow the draft. Keeping that listen local avoids
-                        // rebuilding the transcript on every keystroke.
-                        if (!voiceActive)
-                          ValueListenableBuilder<TextEditingValue>(
-                            valueListenable: textController,
-                            builder: (context, value, child) {
-                              // While Omi answers, the empty composer offers Stop.
-                              if (value.text.isEmpty && provider.canStopReply) {
-                                return ChatComposerRoundButton(
-                                  standalone: widget.standalone,
-                                  buttonKey: const ValueKey('omi.chat.stop'),
-                                  icon: const Icon(Icons.stop),
-                                  label: context.l10n.stop,
-                                  onPressed: () {
-                                    OmiHaptics.light();
-                                    provider.stopReply();
-                                  },
-                                );
-                              }
-                              if (value.text.isEmpty) {
-                                return ChatComposerRoundButton(
-                                  standalone: widget.standalone,
-                                  icon: const FaIcon(FontAwesomeIcons.microphone),
-                                  label: context.l10n.startVoiceRecording,
-                                  onPressed: () {
-                                    OmiHaptics.light();
-                                    FocusScope.of(context).unfocus();
-                                    voiceRecorderProvider.startRecording();
-                                  },
-                                );
-                              }
-                              final hasText = value.text.trim().isNotEmpty;
-                              // A message sent while Omi answers replaces that reply.
-                              if (!hasText || (provider.sendingMessage && !provider.canStopReply)) {
-                                return const SizedBox.shrink();
-                              }
-                              final canSend = !provider.isUploadingFiles && connectivityProvider.isConnected;
-                              return ChatComposerRoundButton(
+                                )
+                              else
+                                const Spacer(),
+                            ],
+                            // Stop fills the draft; Send transcribes and sends.
+                            if (recording)
+                              ChatComposerRoundButton(
                                 standalone: widget.standalone,
-                                buttonKey: const ValueKey('omi.chat.send'),
+                                buttonKey: const ValueKey('omi.chat.voice.transcribe'),
+                                icon: const Icon(Icons.stop),
+                                label: context.l10n.stopRecording,
+                                onPressed: () {
+                                  OmiHaptics.light();
+                                  voiceRecorderProvider.processRecording();
+                                },
+                              ),
+                            if (recording)
+                              ChatComposerRoundButton(
+                                standalone: widget.standalone,
+                                buttonKey: const ValueKey('omi.chat.voice.send'),
                                 icon: const FaIcon(FontAwesomeIcons.arrowUp),
                                 label: context.l10n.chatSendMessage,
-                                onPressed: canSend
-                                    ? () {
-                                        OmiHaptics.medium();
-                                        final message = value.text.trim();
-                                        if (message.isEmpty) return;
-                                        _sendMessageUtil(message);
-                                      }
-                                    : null,
-                              );
-                            },
-                          ),
+                                onPressed: () {
+                                  OmiHaptics.medium();
+                                  voiceRecorderProvider.requestAutoSendOnNextTranscript();
+                                  voiceRecorderProvider.processRecording();
+                                },
+                              ),
+                            // Mic and send follow the draft. Keeping that listen local avoids
+                            // rebuilding the transcript on every keystroke.
+                            if (!voiceActive)
+                              ValueListenableBuilder<TextEditingValue>(
+                                valueListenable: textController,
+                                builder: (context, value, child) {
+                                  // While Omi answers, the empty composer offers Stop.
+                                  if (value.text.isEmpty && provider.canStopReply) {
+                                    return ChatComposerRoundButton(
+                                      standalone: widget.standalone,
+                                      buttonKey: const ValueKey('omi.chat.stop'),
+                                      icon: const Icon(Icons.stop),
+                                      label: context.l10n.stop,
+                                      onPressed: () {
+                                        OmiHaptics.light();
+                                        provider.stopReply();
+                                      },
+                                    );
+                                  }
+                                  if (value.text.isEmpty) {
+                                    return ChatComposerRoundButton(
+                                      standalone: widget.standalone,
+                                      icon: const FaIcon(FontAwesomeIcons.microphone),
+                                      label: context.l10n.startVoiceRecording,
+                                      onPressed: () {
+                                        OmiHaptics.light();
+                                        FocusScope.of(context).unfocus();
+                                        voiceRecorderProvider.startRecording();
+                                      },
+                                    );
+                                  }
+                                  final hasText = value.text.trim().isNotEmpty;
+                                  // A message sent while Omi answers replaces that reply.
+                                  if (!hasText || (provider.sendingMessage && !provider.canStopReply)) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  final canSend = !provider.isUploadingFiles && connectivityProvider.isConnected;
+                                  return ChatComposerRoundButton(
+                                    standalone: widget.standalone,
+                                    buttonKey: const ValueKey('omi.chat.send'),
+                                    icon: const FaIcon(FontAwesomeIcons.arrowUp),
+                                    label: context.l10n.chatSendMessage,
+                                    onPressed: canSend
+                                        ? () {
+                                            OmiHaptics.medium();
+                                            final message = value.text.trim();
+                                            if (message.isEmpty) return;
+                                            _sendMessageUtil(message);
+                                          }
+                                        : null,
+                                  );
+                                },
+                              ),
+                          ],
+                        ),
                       ],
-                    ),
-                  ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -1022,35 +1131,6 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
     OmiHaptics.selection();
     FocusScope.of(context).unfocus();
     WidgetsBinding.instance.addPostFrameCallback((_) => scaffoldKey.currentState?.openEndDrawer());
-  }
-
-  Widget _buildScopeMenu(BuildContext context) {
-    final zh = Localizations.localeOf(context).languageCode == 'zh';
-    final modes = {
-      ChatRequestMode.memory: zh ? '全量记忆' : 'All memories',
-      ChatRequestMode.personalIp: zh ? 'IP 选题' : 'Content ideas',
-      ChatRequestMode.health: zh ? '健康数据' : 'Health data',
-    };
-    final scope = _chatScope;
-    final activeMode = scope?.mode ?? (scope?.title == null ? ChatRequestMode.memory : null);
-    return PullDownButton(
-      itemBuilder: (context) => [
-        for (final entry in modes.entries)
-          PullDownMenuItem.selectable(
-            title: entry.value,
-            selected: activeMode == entry.key,
-            onTap: () => setState(() => _chatScope = ChatPageContext(type: 'recap', mode: entry.key)),
-          ),
-        PullDownMenuItem(title: zh ? '切换助手' : 'Switch assistant', onTap: _openChatAppsDrawer),
-      ],
-      buttonBuilder: (context, showMenu) => ChatAppChip(
-        name: modes[activeMode] ?? (zh ? '关联上下文' : 'Attached context'),
-        avatar: ClipOval(
-          child: Image.asset('assets/images/hollamuse-ask-orb.jpg', width: 22, height: 22, fit: BoxFit.cover),
-        ),
-        onPressed: showMenu,
-      ),
-    );
   }
 
   _sendMessageUtil(String text) async {
@@ -1465,7 +1545,91 @@ class ChatPageState extends State<ChatPage> with AutomaticKeepAliveClientMixin, 
   }
 }
 
-/// "You're offline" above the composer; Send is disabled until the connection returns.
+// Restrict the drag recognizer without placing a hit-test overlay over messages or controls.
+class _ChatBackRecognizer extends HorizontalDragGestureRecognizer {
+  double edgeWidth = 0;
+
+  @override
+  bool isPointerAllowed(PointerEvent event) => event.localPosition.dx <= edgeWidth && super.isPointerAllowed(event);
+}
+
+class _ChatTabBackSwipe extends StatefulWidget {
+  const _ChatTabBackSwipe({required this.onExit, required this.child});
+
+  final VoidCallback onExit;
+  final Widget child;
+
+  @override
+  State<_ChatTabBackSwipe> createState() => _ChatTabBackSwipeState();
+}
+
+class _ChatTabBackSwipeState extends State<_ChatTabBackSwipe> with SingleTickerProviderStateMixin {
+  late final _offset = AnimationController.unbounded(vsync: this, value: 0);
+  bool _settling = false;
+
+  Future<void> _finish(double width, {double velocity = 0, bool cancelled = false}) async {
+    if (_settling) return;
+    final distance = _offset.value;
+    if (distance == 0) return;
+    final exit = !cancelled && ((distance >= width * .22 && velocity > -400) || (distance >= 20 && velocity >= 500));
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    _settling = true;
+    try {
+      await _offset
+          .animateTo(
+            exit ? width : 0,
+            duration: reduceMotion ? Duration.zero : Duration(milliseconds: exit ? 190 : 210),
+            curve: Curves.easeOutCubic,
+          )
+          .orCancel;
+    } on TickerCanceled {
+      return;
+    }
+    if (!mounted) return;
+    _settling = false;
+    if (exit) widget.onExit();
+    _offset.value = 0;
+  }
+
+  @override
+  void dispose() {
+    _offset.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final width = media.size.width;
+    return RawGestureDetector(
+      gestures: {
+        _ChatBackRecognizer: GestureRecognizerFactoryWithHandlers<_ChatBackRecognizer>(
+          _ChatBackRecognizer.new,
+          (gesture) => gesture
+            ..edgeWidth = 32 + media.padding.left
+            ..dragStartBehavior = DragStartBehavior.down
+            ..onUpdate = (event) {
+              if (!_settling) _offset.value = (_offset.value + event.delta.dx).clamp(0.0, width);
+            }
+            ..onEnd = (event) {
+              unawaited(_finish(width, velocity: event.primaryVelocity ?? 0));
+            }
+            ..onCancel = () {
+              unawaited(_finish(width, cancelled: true));
+            },
+        ),
+      },
+      child: ClipRect(
+        child: AnimatedBuilder(
+          animation: _offset,
+          child: widget.child,
+          builder: (context, child) => Transform.translate(offset: Offset(_offset.value, 0), child: child),
+        ),
+      ),
+    );
+  }
+}
+
 class _PastChats extends StatefulWidget {
   const _PastChats({required this.api});
 
@@ -1539,6 +1703,7 @@ class _PastChatsState extends State<_PastChats> {
   }
 }
 
+/// "You're offline" above the composer; Send is disabled until the connection returns.
 class _OfflineHint extends StatelessWidget {
   const _OfflineHint();
 

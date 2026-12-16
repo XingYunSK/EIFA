@@ -1,3 +1,4 @@
+import 'package:omi/gen/assets.gen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:provider/provider.dart';
@@ -9,6 +10,7 @@ import 'package:omi/pages/conversation_detail/conversation_detail_provider.dart'
 import 'package:omi/pages/conversation_detail/conversation_summary_selection.dart';
 import 'package:omi/pages/conversation_detail/widgets/summarized_apps_sheet.dart';
 import 'package:omi/providers/people_provider.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/widgets/extensions/string.dart';
@@ -49,7 +51,7 @@ class _OmiMark extends StatelessWidget {
   Widget build(BuildContext context) {
     return ExcludeSemantics(
       child: Image.asset(
-        'assets/images/hollamuse-logo.png',
+        Assets.images.hollamuseLogo.path,
         width: 18,
         height: 18,
         color: OmiColors.onAccent,
@@ -387,9 +389,12 @@ class SummarySourceChips extends StatelessWidget {
     if (!sources.any((source) => source.sourceKey == selection.sourceKey)) sources.insert(0, selection);
     String name(ConversationSummarySelection source) =>
         source.isApp ? (provider.findAppById(source.appId)?.name.decodeString ?? l10n.unknownApp) : l10n.omiAppName;
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final ios = Theme.of(context).platform == TargetPlatform.iOS;
+    final addLabel = ios ? (zh ? '切换模版' : 'Templates') : '';
     return Padding(
       key: const Key('summary_source_chips'),
-      padding: const EdgeInsets.only(bottom: OmiSpacing.sm),
+      padding: const EdgeInsets.only(bottom: 10),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
@@ -399,16 +404,22 @@ class SummarySourceChips extends StatelessWidget {
                 key: Key('summary_source_${source.sourceKey}'),
                 label: name(source),
                 selected: source.sourceKey == selection.sourceKey,
+                selectedFill: ios ? HmColors.text : null,
+                selectedInk: ios ? HmColors.card : null,
+                idleFill: ios ? (HmColors.isDark ? HmColors.card : HmColors.glassStrong) : null,
+                idleInk: ios ? HmColors.textSecondary : null,
                 onSelected: () => provider.showSummarySource(source),
               ),
-              const SizedBox(width: OmiSpacing.xs),
+              const SizedBox(width: 6),
             ],
             OmiFilterChip(
               key: const Key('summary_source_add'),
-              label: '',
+              label: addLabel,
               icon: Icons.add,
               semanticsLabel: l10n.summaryUseDifferentTemplate,
               selected: false,
+              idleFill: ios ? (HmColors.isDark ? HmColors.card : HmColors.glassStrong) : null,
+              idleInk: ios ? HmColors.textSecondary : null,
               onSelected: () => showSummarizedAppsSheet(context),
             ),
           ],

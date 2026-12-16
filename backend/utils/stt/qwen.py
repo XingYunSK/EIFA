@@ -19,6 +19,7 @@ from pydub import AudioSegment
 from config.transcription_models import qwen_config
 from config.prerecorded_stt import TranscriptionOutcome
 from utils.stt.outcomes import TranscriptionFailure
+from utils.speakers.display import DiarizationLabel
 
 PROVIDER = 'qwen'
 logger = logging.getLogger(__name__)
@@ -155,10 +156,7 @@ def file_transcript(
                 # timestamps are part of the filetrans response contract.
                 speaker = None
                 if fun_asr:
-                    speaker_id = sentence.get('speaker_id')
-                    if type(speaker_id) is not int or speaker_id < 0:
-                        raise ValueError('Missing Fun-ASR speaker label')
-                    speaker = f'SPEAKER_{speaker_id:02d}'
+                    speaker = DiarizationLabel.from_asr_index(sentence.get('speaker_id')).raw_for_transport
                 rows = [sentence] if fun_asr else sentence.get('words') or [sentence]
                 for row in rows:
                     text = row['text']

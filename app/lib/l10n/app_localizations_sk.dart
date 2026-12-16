@@ -15020,4 +15020,110 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Budíky';
+
+  @override
+  String get summaryAndHighlights => 'Zhrnutie a hlavné momenty';
+
+  @override
+  String get memoryConstellation => 'Súhvezdie spomienok';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Úlohy sa nepodarilo načítať. Skúsiť znova';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Úlohy pochádzajú zo zhrnutia a samostatného extraktora úloh. V tomto zázname sa žiadne nenašli; môžete ich pridať ručne.';
+
+  @override
+  String get extractTasksAgain => 'Znova extrahovať úlohy';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Prihlásiť sa do $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Telefón overený. Pokračujte v pripojení služby nahrávania.';
+
+  @override
+  String get smsVerificationCode => 'Overovací kód';
+
+  @override
+  String get getVerificationCode => 'Získať kód';
+
+  @override
+  String get inviteCodeOptional => 'Kód pozvánky (voliteľné)';
+
+  @override
+  String get acceptTermsAndPrivacy =>
+      'Prečítal som si a súhlasím s Podmienkami používania a Zásadami ochrany osobných údajov';
+
+  @override
+  String get reloadSignInSettings => 'Znova načítať nastavenia prihlásenia';
+
+  @override
+  String get connectRecordingService => 'Pripojiť službu nahrávania';
+
+  @override
+  String get useAnotherPhoneNumber => 'Použiť iné telefónne číslo';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Prihlásené, ale nepodarilo sa spojiť so službou nahrávania. Skúste znova.';
+
+  @override
+  String get networkErrorTryAgain => 'Pripojenie zlyhalo. Skontrolujte sieť a skúste znova.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Aktualizuje sa na poludnie miestneho času, alebo vygenerujte teraz.';
+
+  @override
+  String get playOriginalAudio => 'Pôvodný zvuk';
+
+  @override
+  String get yesterdaysHighlights => 'Včerajšie najzaujímavejšie momenty';
+
+  @override
+  String get generateNow => 'Vygenerovať teraz';
+
+  @override
+  String get highlightsLoadFailed => 'Nepodarilo sa načítať najzaujímavejšie momenty. Skúste to znova.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Pre včerajšok nie sú k dispozícii žiadne poznámky z konverzácií.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Aktualizovaných $count včerajších momentov.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Moment $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Prečo tento moment';
+
+  @override
+  String get hideHighlightEvidence => 'Skryť dôvod';
+
+  @override
+  String get shareHighlight => 'Zdieľať moment';
+
+  @override
+  String get hideHighlight => 'Skryť moment';
+
+  @override
+  String get highlightHidden => 'Moment bol skrytý.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Nedávne momenty · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Aktualizovaných $count momentov ($date).';
+  }
 }

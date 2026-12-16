@@ -4,10 +4,8 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:omi/pages/action_items/widgets/action_item_form_sheet.dart';
 import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
-import 'package:omi/utils/l10n_extensions.dart';
 
 Widget getMarkdownWidget(
   BuildContext context,
@@ -123,62 +121,23 @@ class _ChatTaskListBuilder extends MarkdownElementBuilder {
   }
 }
 
-class _ChatTaskListRow extends StatefulWidget {
+class _ChatTaskListRow extends StatelessWidget {
   const _ChatTaskListRow({super.key, required this.label, required this.item});
 
   final String label;
   final TextSpan item;
 
   @override
-  State<_ChatTaskListRow> createState() => _ChatTaskListRowState();
-}
-
-class _ChatTaskListRowState extends State<_ChatTaskListRow> {
-  bool _saved = false;
-
-  @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final text = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ExcludeSemantics(child: Text(widget.label, style: HmType.body.copyWith(color: HmColors.methodologyInk))),
-        const SizedBox(width: OmiSpacing.xs),
-        Expanded(child: Text.rich(widget.item)),
-      ],
-    );
-    final action = SelectionContainer.disabled(
-      child: _saved
-          ? Padding(
-              padding: const EdgeInsets.symmetric(vertical: OmiSpacing.sm),
-              child: Text(l10n.saved, style: HmType.caption.copyWith(color: HmColors.methodologyInk)),
-            )
-          : Semantics(
-              label: l10n.addTask,
-              child: OmiButton(
-                label: '+ ${l10n.tabToDo}',
-                size: OmiButtonSize.compact,
-                colors: OmiButtonColors(background: Colors.transparent, foreground: HmColors.recordingLink),
-                labelStyle: HmType.caption.copyWith(fontWeight: FontWeight.w600),
-                onPressed: () => showActionItemFormSheet(
-                  context,
-                  initialDescription: widget.item.toPlainText(),
-                  onRefresh: () {
-                    if (mounted) setState(() => _saved = true);
-                  },
-                ),
-              ),
-            ),
-    );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: OmiSpacing.xxs),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final stacked = constraints.maxWidth < 240 || MediaQuery.textScalerOf(context).scale(14) > 19;
-          return stacked
-              ? Column(crossAxisAlignment: CrossAxisAlignment.end, children: [text, action])
-              : Row(children: [Expanded(child: text), action]);
-        },
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ExcludeSemantics(child: Text(label, style: HmType.body.copyWith(color: HmColors.methodologyInk))),
+          const SizedBox(width: OmiSpacing.xs),
+          Expanded(child: Text.rich(item)),
+        ],
       ),
     );
   }

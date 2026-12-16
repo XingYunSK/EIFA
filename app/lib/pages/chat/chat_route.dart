@@ -1,8 +1,10 @@
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:omi/pages/chat/page.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/navigation/omi_edge_swipe.dart';
 import 'package:omi/ui/ui.dart';
 
@@ -169,9 +171,10 @@ class ChatSheetTransition extends StatelessWidget {
             animation: backdrop,
             builder: (context, _) {
               final t = backdrop.value;
+              final surface = defaultTargetPlatform == TargetPlatform.iOS ? HmColors.page : OmiColors.surface0;
               return BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 18 * t, sigmaY: 18 * t),
-                child: ColoredBox(color: OmiColors.surface0.withValues(alpha: 0.55 * t)),
+                child: ColoredBox(color: surface.withValues(alpha: 0.55 * t)),
               );
             },
           ),

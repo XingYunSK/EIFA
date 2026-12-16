@@ -15059,4 +15059,110 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Modinātāji';
+
+  @override
+  String get summaryAndHighlights => 'Kopsavilkums un spilgtākie mirkļi';
+
+  @override
+  String get memoryConstellation => 'Atmiņu zvaigznājs';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Neizdevās ielādēt uzdevumus. Mēģināt vēlreiz';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Uzdevumi nāk no kopsavilkuma un atsevišķā uzdevumu izgūšanas rīka. Šajā ierakstā neviens netika atrasts; varat pievienot manuāli.';
+
+  @override
+  String get extractTasksAgain => 'Atkārtoti izgūt uzdevumus';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Pierakstīties lietotnē $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Tālrunis verificēts. Turpiniet ierakstīšanas pakalpojuma savienošanu.';
+
+  @override
+  String get smsVerificationCode => 'Verifikācijas kods';
+
+  @override
+  String get getVerificationCode => 'Saņemt kodu';
+
+  @override
+  String get inviteCodeOptional => 'Ielūguma kods (neobligāti)';
+
+  @override
+  String get acceptTermsAndPrivacy =>
+      'Esmu izlasījis un piekrītu Pakalpojumu sniegšanas noteikumiem un Privātuma politikai';
+
+  @override
+  String get reloadSignInSettings => 'Pārlādēt pierakstīšanās iestatījumus';
+
+  @override
+  String get connectRecordingService => 'Savienot ierakstīšanas pakalpojumu';
+
+  @override
+  String get useAnotherPhoneNumber => 'Izmantot citu tālruņa numuru';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Pierakstīšanās izdevās, taču nevarēja sasniegt ierakstīšanas pakalpojumu. Mēģiniet vēlreiz.';
+
+  @override
+  String get networkErrorTryAgain => 'Savienojums neizdevās. Pārbaudiet tīklu un mēģiniet vēlreiz.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Atjaunojas pusdienlaikā pēc vietējā laika vai ģenerējiet tūlīt.';
+
+  @override
+  String get playOriginalAudio => 'Oriģinālais audio';
+
+  @override
+  String get yesterdaysHighlights => 'Vakardienas spilgtākie mirkļi';
+
+  @override
+  String get generateNow => 'Ģenerēt tūlīt';
+
+  @override
+  String get highlightsLoadFailed => 'Nevarēja ielādēt spilgtākos mirkļus. Lūdzu, mēģiniet vēlreiz.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Par vakardienu vēl nav pieejamu sarunu piezīmju.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Atjaunināti $count vakardienas spilgtākie mirkļi.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Mirkļi $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Kāpēc šis mirklis';
+
+  @override
+  String get hideHighlightEvidence => 'Paslēpt pamatojumu';
+
+  @override
+  String get shareHighlight => 'Kopīgot mirkli';
+
+  @override
+  String get hideHighlight => 'Paslēpt mirkli';
+
+  @override
+  String get highlightHidden => 'Mirklis paslēpts.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Nesenie spilgtākie mirkļi · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Atjaunināti $count spilgtākie mirkļi ($date).';
+  }
 }

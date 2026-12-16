@@ -22,6 +22,7 @@ from config.episodes import episodes_enabled_for
 from config.rollout_cohorts import warm_rollout_cohorts
 
 from database import conversations as conversations_db
+from database import conversation_graph as recording_graph_db
 from database import conversation_finalization_jobs as finalization_jobs_db
 from database.firestore_read_metrics import FirestoreReadSite
 from database.redis_db import get_cached_user_geolocation
@@ -48,6 +49,7 @@ from utils.conversations.process_conversation import (
     process_conversation,
     save_structured_vector,
 )
+from utils.conversations.reprocess_contract import derived_effects_transcript_digest
 from utils.conversations import lifecycle as lifecycle_service
 from utils.conversations.lifecycle_clocks import overlap_snapshot
 from utils.episodes.client_gate import client_seen as episode_client_seen
@@ -613,12 +615,21 @@ async def finalize_persisted_conversation(
             )
         elif derived_effects:
             await run_blocking(lifecycle_executor(uid), derived_effects[0])
-        elif not lazy_effects and not getattr(conversation, 'discarded', False):
+        elif not getattr(conversation, 'discarded', False):
+            if conversation.transcript_segments:
+                await run_blocking(
+                    db_executor,
+                    recording_graph_db.enqueue,
+                    uid,
+                    conversation.id,
+                    input_digest=derived_effects_transcript_digest(conversation.transcript_segments),
+                )
             # A finalization job owns a durable lease. Keep canonical memory
             # extraction inside that lease so a temporary fail-closed gate
             # leaves the job retryable instead of dropping the source.
-            stage = 'memory_extraction'
-            await run_blocking(lifecycle_executor(uid), extract_memories, uid, conversation)
+            if not lazy_effects:
+                stage = 'memory_extraction'
+                await run_blocking(lifecycle_executor(uid), extract_memories, uid, conversation)
         stage = 'integrations'
         if not skip_derived_effects:
             await trigger_external_integrations(

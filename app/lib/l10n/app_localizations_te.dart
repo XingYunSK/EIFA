@@ -15093,4 +15093,109 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get es100Alarms => 'అలారాలు';
+
+  @override
+  String get summaryAndHighlights => 'సారాంశం & ముఖ్యాంశాలు';
+
+  @override
+  String get memoryConstellation => 'జ్ఞాపకాల నక్షత్రమండలం';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'పనులను లోడ్ చేయలేకపోయింది. మళ్లీ ప్రయత్నించండి';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'పనులు సారాంశం మరియు ప్రత్యేక టాస్క్ ఎక్స్‌ట్రాక్టర్ నుండి వస్తాయి. ఈ రికార్డింగ్‌లో ఏవీ కనుగొనబడలేదు; మీరు మాన్యువల్‌గా ఒకదాన్ని జోడించవచ్చు.';
+
+  @override
+  String get extractTasksAgain => 'పనులను మళ్లీ సంగ్రహించండి';
+
+  @override
+  String signInToBrand(String brand) {
+    return '$brandలో సైన్ ఇన్ చేయండి';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'ఫోన్ ధృవీకరించబడింది. రికార్డింగ్ సేవను కనెక్ట్ చేయడం కొనసాగించండి.';
+
+  @override
+  String get smsVerificationCode => 'ధృవీకరణ కోడ్';
+
+  @override
+  String get getVerificationCode => 'కోడ్ పొందండి';
+
+  @override
+  String get inviteCodeOptional => 'ఆహ్వాన కోడ్ (ఐచ్ఛికం)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'నేను సేవా నిబంధనలు మరియు గోప్యతా విధానాన్ని చదివి అంగీకరిస్తున్నాను';
+
+  @override
+  String get reloadSignInSettings => 'సైన్-ఇన్ సెట్టింగ్‌లను మళ్లీ లోడ్ చేయండి';
+
+  @override
+  String get connectRecordingService => 'రికార్డింగ్ సేవను కనెక్ట్ చేయండి';
+
+  @override
+  String get useAnotherPhoneNumber => 'మరొక ఫోన్ నంబర్‌ను ఉపయోగించండి';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'సైన్ ఇన్ అయ్యారు, కానీ రికార్డింగ్ సేవను చేరుకోలేకపోయాము. మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get networkErrorTryAgain => 'కనెక్షన్ విఫలమైంది. మీ నెట్‌వర్క్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'స్థానిక సమయం మధ్యాహ్నం 12 గంటలకు అప్‌డేట్ అవుతుంది, లేదా ఇప్పుడే రూపొందించండి.';
+
+  @override
+  String get playOriginalAudio => 'అసలు ఆడియో';
+
+  @override
+  String get yesterdaysHighlights => 'నిన్నటి ముఖ్యాంశాలు';
+
+  @override
+  String get generateNow => 'ఇప్పుడే రూపొందించు';
+
+  @override
+  String get highlightsLoadFailed => 'ముఖ్యాంశాలను లోడ్ చేయడం సాధ్యం కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get highlightsEmptyYesterday => 'నిన్నటి కోసం సంభాషణ గమనికలు అందుబాటులో లేవు.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'నిన్నటి $count ముఖ్యాంశాలు నవీకరించబడ్డాయి.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'ముఖ్యాంశం $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'ఈ ముఖ్యాంశం ఎందుకు';
+
+  @override
+  String get hideHighlightEvidence => 'కారణాన్ని దాచు';
+
+  @override
+  String get shareHighlight => 'ముఖ్యాంశాన్ని షేర్ చేయండి';
+
+  @override
+  String get hideHighlight => 'ముఖ్యాంశాన్ని దాచు';
+
+  @override
+  String get highlightHidden => 'ముఖ్యాంశం దాచబడింది.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'ఇటీవలి ముఖ్యాంశాలు · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return '$count ముఖ్యాంశాలు నవీకరించబడ్డాయి ($date).';
+  }
 }

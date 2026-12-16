@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +10,7 @@ import 'package:omi/pages/conversation_detail/conversation_detail_provider.dart'
 import 'package:omi/pages/conversation_detail/maps_util.dart';
 import 'package:omi/pages/conversation_detail/page.dart';
 import 'package:omi/providers/conversation_provider.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/analytics/registry/events.g.dart' show ConversationUntitledRenderedSurface;
 import 'package:omi/utils/conversations/conversation_title.dart';
@@ -88,10 +92,53 @@ List<ConversationMapGroup> buildConversationMapGroups(Iterable<ServerConversatio
 /// opens the native map app) above a grouped list of the conversations recorded
 /// at each place. Single-conversation places open the conversation directly;
 /// multi-conversation places keep the cluster bottom sheet.
-class ConversationMapPage extends StatelessWidget {
-  const ConversationMapPage({super.key, required this.conversations});
+class ConversationMapPage extends StatefulWidget {
+  const ConversationMapPage({super.key, required this.conversations, this.loadLocations});
 
   final List<ServerConversation> conversations;
+  final Future<List<ServerConversation>> Function()? loadLocations;
+
+  @override
+  State<ConversationMapPage> createState() => _ConversationMapPageState();
+}
+
+class _ConversationMapPageState extends State<ConversationMapPage> {
+  late List<ConversationMapGroup> _groups = buildConversationMapGroups(widget.conversations);
+  bool _loading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_groups.isEmpty && widget.loadLocations != null) {
+      unawaited(_loadRemoteLocations());
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant ConversationMapPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.conversations != widget.conversations || oldWidget.loadLocations != widget.loadLocations) {
+      _groups = buildConversationMapGroups(widget.conversations);
+      if (_groups.isEmpty && widget.loadLocations != null && !_loading) unawaited(_loadRemoteLocations());
+    }
+  }
+
+  Future<void> _loadRemoteLocations() async {
+    final loader = widget.loadLocations;
+    if (loader == null) return;
+    setState(() => _loading = true);
+    try {
+      final items = await loader();
+      if (!mounted) return;
+      if (items.isNotEmpty) {
+        final merged = <ServerConversation>[...widget.conversations, ...items];
+        setState(() => _groups = buildConversationMapGroups(merged));
+      }
+    } catch (_) {
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   Future<void> _openConversation(BuildContext context, ServerConversation conversation) async {
     final timestamp = conversation.startedAt ?? conversation.createdAt;
@@ -154,91 +201,112 @@ class ConversationMapPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final groups = buildConversationMapGroups(conversations);
-    return Scaffold(
-      backgroundColor: OmiColors.surface0,
-      appBar: AppBar(leading: const OmiBackButton(), title: Text(context.l10n.conversationMap)),
-      body: groups.isEmpty
-          ? OmiEmptyState(
-              icon: Icons.map_outlined,
-              title: conversations.isEmpty ? context.l10n.noConversationsYet : context.l10n.unknownLocation,
-            )
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-              children: [
-                Semantics(
-                  button: true,
-                  label: context.l10n.conversationMap,
-                  child: GestureDetector(
-                    onTap: () => MapsUtil.launchMap(groups.first.latitude, groups.first.longitude),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(24),
-                      child: SizedBox(
-                        key: const ValueKey('conversation_map_preview'),
-                        height: 220,
-                        child: OmiMapPreview(
-                          key: ValueKey('conversation_map_preview_${groups.length}'),
-                          pins: [
-                            for (final group in groups) OmiMapPin(latitude: group.latitude, longitude: group.longitude),
-                          ],
-                          backgroundColor: OmiColors.surface0,
+    final groups = _groups;
+    final ios = Platform.isIOS;
+    final scaffold = Scaffold(
+      backgroundColor: ios ? Colors.transparent : OmiColors.surface0,
+      appBar: AppBar(
+        backgroundColor: ios ? Colors.transparent : null,
+        surfaceTintColor: ios ? Colors.transparent : null,
+        elevation: ios ? 0 : null,
+        scrolledUnderElevation: ios ? 0 : null,
+        leading: ios
+            ? Center(
+                child: OmiBackButton.circled(
+                  color: HmColors.text,
+                  fillColor: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
+                  border: Border.all(
+                    color: HmColors.isDark ? HmColors.cardBorder : HmColors.glassBorder,
+                    width: 1,
+                  ),
+                  boxShadow: HmColors.cardShadowForTheme,
+                ),
+              )
+            : const OmiBackButton(),
+        leadingWidth: ios ? 56 : null,
+        title: Text(context.l10n.conversationMap),
+      ),
+      body: _loading && groups.isEmpty
+          ? const Center(child: OmiSpinner())
+          : groups.isEmpty
+              ? OmiEmptyState(
+                  icon: Icons.map_outlined,
+                  title: widget.conversations.isEmpty ? context.l10n.noConversationsYet : context.l10n.unknownLocation,
+                )
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                  children: [
+                    Semantics(
+                      button: true,
+                      label: context.l10n.conversationMap,
+                      child: GestureDetector(
+                        onTap: () => MapsUtil.launchMap(groups.first.latitude, groups.first.longitude),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(24),
+                          child: SizedBox(
+                            key: const ValueKey('conversation_map_preview'),
+                            height: 220,
+                            child: OmiMapPreview(
+                              key: ValueKey('conversation_map_preview_${groups.length}'),
+                              pins: [
+                                for (final group in groups)
+                                  OmiMapPin(latitude: group.latitude, longitude: group.longitude),
+                              ],
+                              backgroundColor: ios ? Colors.transparent : OmiColors.surface0,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                for (final group in groups)
-                  Semantics(
-                    // The established per-place tappable key (this was the
-                    // marker's); kept stable for automation that predates the
-                    // static preview.
-                    key: ValueKey('conversation_map_marker_${group.membershipKey}'),
-                    button: true,
-                    label: _groupLabel(context, group),
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => _openGroup(context, group),
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: BorderRadius.circular(16)),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(color: OmiColors.accent, shape: BoxShape.circle),
-                              child: Center(
-                                child: group.conversations.length == 1
-                                    ? Icon(Icons.location_on, color: OmiColors.onAccent, size: 20)
-                                    : Text(
-                                        '${group.conversations.length}',
-                                        style: TextStyle(color: OmiColors.onAccent, fontWeight: FontWeight.w700),
-                                      ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                _groupLabel(context, group),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: OmiColors.textPrimary,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w500,
+                    const SizedBox(height: 16),
+                    for (final group in groups)
+                      Semantics(
+                        // The established per-place tappable key (this was the
+                        // marker's); kept stable for automation that predates the
+                        // static preview.
+                        key: ValueKey('conversation_map_marker_${group.membershipKey}'),
+                        button: true,
+                        label: _groupLabel(context, group),
+                        child: HmCard(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          margin: const EdgeInsets.only(bottom: 8),
+                          onTap: () => _openGroup(context, group),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(color: HmColors.accent, shape: BoxShape.circle),
+                                child: Center(
+                                  child: group.conversations.length == 1
+                                      ? Icon(Icons.location_on, color: OmiColors.onAccent, size: 20)
+                                      : Text(
+                                          '${group.conversations.length}',
+                                          style: TextStyle(color: OmiColors.onAccent, fontWeight: FontWeight.w700),
+                                        ),
                                 ),
                               ),
-                            ),
-                            Icon(Icons.chevron_right, color: OmiColors.textSecondary),
-                          ],
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  _groupLabel(context, group),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: HmColors.text,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                              Icon(Icons.chevron_right, color: HmColors.textSecondary),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-              ],
-            ),
+                  ],
+                ),
     );
+    return ios ? HmBackground(washHeight: 280, child: scaffold) : scaffold;
   }
 }

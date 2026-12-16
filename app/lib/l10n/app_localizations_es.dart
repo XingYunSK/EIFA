@@ -15073,4 +15073,109 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Alarmas';
+
+  @override
+  String get summaryAndHighlights => 'Resumen y destacados';
+
+  @override
+  String get memoryConstellation => 'Constelación de recuerdos';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'No se pudieron cargar las tareas. Intentar de nuevo';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Las tareas provienen del resumen y del extractor de tareas independiente. No se encontró ninguna en esta grabación; puedes añadir una manualmente.';
+
+  @override
+  String get extractTasksAgain => 'Extraer tareas de nuevo';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Iniciar sesión en $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Teléfono verificado. Continúa conectando el servicio de grabación.';
+
+  @override
+  String get smsVerificationCode => 'Código de verificación';
+
+  @override
+  String get getVerificationCode => 'Obtener código';
+
+  @override
+  String get inviteCodeOptional => 'Código de invitación (opcional)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'He leído y acepto los Términos de servicio y la Política de privacidad';
+
+  @override
+  String get reloadSignInSettings => 'Recargar ajustes de inicio de sesión';
+
+  @override
+  String get connectRecordingService => 'Conectar servicio de grabación';
+
+  @override
+  String get useAnotherPhoneNumber => 'Usar otro número de teléfono';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Sesión iniciada, pero no se pudo conectar con el servicio de grabación. Inténtalo de nuevo.';
+
+  @override
+  String get networkErrorTryAgain => 'Error de conexión. Comprueba tu red e inténtalo de nuevo.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Se actualiza al mediodía (hora local), o genéralo ahora.';
+
+  @override
+  String get playOriginalAudio => 'Audio original';
+
+  @override
+  String get yesterdaysHighlights => 'Lo más destacado de ayer';
+
+  @override
+  String get generateNow => 'Generar ahora';
+
+  @override
+  String get highlightsLoadFailed => 'No se pudieron cargar los destacados. Inténtalo de nuevo.';
+
+  @override
+  String get highlightsEmptyYesterday => 'No hay notas de conversación disponibles para ayer.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Se actualizaron $count destacados de ayer.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Destacado $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Por qué este destacado';
+
+  @override
+  String get hideHighlightEvidence => 'Ocultar motivo';
+
+  @override
+  String get shareHighlight => 'Compartir destacado';
+
+  @override
+  String get hideHighlight => 'Ocultar destacado';
+
+  @override
+  String get highlightHidden => 'Destacado oculto.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Destacados recientes · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Se actualizaron $count destacados ($date).';
+  }
 }

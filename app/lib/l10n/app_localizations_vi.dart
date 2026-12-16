@@ -15028,4 +15028,108 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Báo thức';
+
+  @override
+  String get summaryAndHighlights => 'Tóm tắt & điểm nổi bật';
+
+  @override
+  String get memoryConstellation => 'Chòm sao ký ức';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Không thể tải công việc. Thử lại';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Công việc được lấy từ tóm tắt và trình trích xuất công việc riêng. Không tìm thấy công việc nào trong bản ghi này; bạn có thể tự thêm.';
+
+  @override
+  String get extractTasksAgain => 'Trích xuất lại công việc';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Đăng nhập vào $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Đã xác minh số điện thoại. Tiếp tục kết nối dịch vụ ghi âm.';
+
+  @override
+  String get smsVerificationCode => 'Mã xác minh';
+
+  @override
+  String get getVerificationCode => 'Lấy mã';
+
+  @override
+  String get inviteCodeOptional => 'Mã mời (không bắt buộc)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'Tôi đã đọc và đồng ý với Điều khoản dịch vụ và Chính sách quyền riêng tư';
+
+  @override
+  String get reloadSignInSettings => 'Tải lại cài đặt đăng nhập';
+
+  @override
+  String get connectRecordingService => 'Kết nối dịch vụ ghi âm';
+
+  @override
+  String get useAnotherPhoneNumber => 'Dùng số điện thoại khác';
+
+  @override
+  String get loginServiceUnavailableRetry => 'Đã đăng nhập, nhưng không thể kết nối tới dịch vụ ghi âm. Hãy thử lại.';
+
+  @override
+  String get networkErrorTryAgain => 'Kết nối thất bại. Kiểm tra mạng của bạn và thử lại.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Cập nhật vào buổi trưa giờ địa phương, hoặc tạo ngay bây giờ.';
+
+  @override
+  String get playOriginalAudio => 'Âm thanh gốc';
+
+  @override
+  String get yesterdaysHighlights => 'Điểm nổi bật hôm qua';
+
+  @override
+  String get generateNow => 'Tạo ngay';
+
+  @override
+  String get highlightsLoadFailed => 'Không thể tải điểm nổi bật. Vui lòng thử lại.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Chưa có ghi chú hội thoại nào cho hôm qua.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Đã cập nhật $count điểm nổi bật hôm qua.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Điểm nổi bật $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Vì sao chọn điểm này';
+
+  @override
+  String get hideHighlightEvidence => 'Ẩn lý do gợi ý';
+
+  @override
+  String get shareHighlight => 'Chia sẻ điểm nổi bật';
+
+  @override
+  String get hideHighlight => 'Ẩn điểm nổi bật';
+
+  @override
+  String get highlightHidden => 'Đã ẩn điểm nổi bật.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Điểm nổi bật gần đây · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Đã cập nhật $count điểm nổi bật ($date).';
+  }
 }

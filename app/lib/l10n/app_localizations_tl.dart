@@ -15143,4 +15143,111 @@ class AppLocalizationsTl extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Mga alarm';
+
+  @override
+  String get summaryAndHighlights => 'Buod at mga highlight';
+
+  @override
+  String get memoryConstellation => 'Konstelasyon ng alaala';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Hindi ma-load ang mga gawain. Subukan Muli';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Nagmumula ang mga gawain sa buod at sa hiwalay na tagakuha ng gawain. Walang nahanap sa recording na ito; maaari kang magdagdag nang mano-mano.';
+
+  @override
+  String get extractTasksAgain => 'Kunin muli ang mga gawain';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Mag-sign in sa $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService =>
+      'Na-verify ang telepono. Ipagpatuloy ang pagkonekta sa serbisyo ng pag-record.';
+
+  @override
+  String get smsVerificationCode => 'Verification code';
+
+  @override
+  String get getVerificationCode => 'Kunin ang code';
+
+  @override
+  String get inviteCodeOptional => 'Invite code (opsyonal)';
+
+  @override
+  String get acceptTermsAndPrivacy =>
+      'Nabasa ko at sumasang-ayon ako sa Mga Tuntunin ng Serbisyo at Patakaran sa Privacy';
+
+  @override
+  String get reloadSignInSettings => 'I-reload ang mga setting ng pag-sign in';
+
+  @override
+  String get connectRecordingService => 'Ikonekta ang serbisyo ng pag-record';
+
+  @override
+  String get useAnotherPhoneNumber => 'Gumamit ng ibang numero ng telepono';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Naka-sign in na, ngunit hindi maabot ang serbisyo ng pag-record. Subukang muli.';
+
+  @override
+  String get networkErrorTryAgain => 'Nabigo ang koneksyon. Suriin ang iyong network at subukang muli.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Nag-a-update sa tanghali (lokal na oras), o gumawa na ngayon.';
+
+  @override
+  String get playOriginalAudio => 'Orihinal na audio';
+
+  @override
+  String get yesterdaysHighlights => 'Mga highlight kahapon';
+
+  @override
+  String get generateNow => 'Gumawa ngayon';
+
+  @override
+  String get highlightsLoadFailed => 'Hindi ma-load ang mga highlight. Pakisubukan muli.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Walang available na tala ng pag-uusap para kahapon.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Na-update ang $count highlight mula kahapon.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Highlight $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Bakit ito na-highlight';
+
+  @override
+  String get hideHighlightEvidence => 'Itago ang dahilan';
+
+  @override
+  String get shareHighlight => 'Ibahagi ang highlight';
+
+  @override
+  String get hideHighlight => 'Itago ang highlight';
+
+  @override
+  String get highlightHidden => 'Naitago ang highlight.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Mga kamakailang highlight · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Na-update ang $count highlight ($date).';
+  }
 }

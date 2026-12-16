@@ -14934,4 +14934,108 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get es100Alarms => 'المنبهات';
+
+  @override
+  String get summaryAndHighlights => 'الملخص وأبرز اللقطات';
+
+  @override
+  String get memoryConstellation => 'كوكبة الذكريات';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'تعذّر تحميل المهام. حاول مرة أخرى';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'تُستخلص المهام من الملخص ومستخرج المهام المنفصل. لم يُعثر على أي مهام في هذا التسجيل؛ يمكنك إضافة مهمة يدويًا.';
+
+  @override
+  String get extractTasksAgain => 'استخراج المهام مجددًا';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'تسجيل الدخول إلى $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'تم التحقق من الهاتف. تابع ربط خدمة التسجيل.';
+
+  @override
+  String get smsVerificationCode => 'رمز التحقق';
+
+  @override
+  String get getVerificationCode => 'الحصول على الرمز';
+
+  @override
+  String get inviteCodeOptional => 'رمز الدعوة (اختياري)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'لقد قرأتُ شروط الخدمة وسياسة الخصوصية وأوافق عليهما';
+
+  @override
+  String get reloadSignInSettings => 'إعادة تحميل إعدادات تسجيل الدخول';
+
+  @override
+  String get connectRecordingService => 'ربط خدمة التسجيل';
+
+  @override
+  String get useAnotherPhoneNumber => 'استخدام رقم هاتف آخر';
+
+  @override
+  String get loginServiceUnavailableRetry => 'تم تسجيل الدخول، لكن تعذّر الوصول إلى خدمة التسجيل. حاول مرة أخرى.';
+
+  @override
+  String get networkErrorTryAgain => 'فشل الاتصال. تحقق من شبكتك وحاول مرة أخرى.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'يتم التحديث عند الظهيرة بالتوقيت المحلي، أو يمكنك الإنشاء الآن.';
+
+  @override
+  String get playOriginalAudio => 'الصوت الأصلي';
+
+  @override
+  String get yesterdaysHighlights => 'أبرز لحظات الأمس';
+
+  @override
+  String get generateNow => 'إنشاء الآن';
+
+  @override
+  String get highlightsLoadFailed => 'تعذّر تحميل أبرز اللحظات. يُرجى المحاولة مجدداً.';
+
+  @override
+  String get highlightsEmptyYesterday => 'لا تتوفر ملاحظات محادثات ليوم أمس.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'تم تحديث $count من أبرز لحظات الأمس.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'اللحظة البارزة $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'لماذا هذه اللحظة؟';
+
+  @override
+  String get hideHighlightEvidence => 'إخفاء سبب التوصية';
+
+  @override
+  String get shareHighlight => 'مشاركة اللحظة البارزة';
+
+  @override
+  String get hideHighlight => 'إخفاء هذه اللحظة';
+
+  @override
+  String get highlightHidden => 'تم إخفاء اللحظة البارزة.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'أبرز اللحظات الأخيرة · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'تم تحديث $count من أبرز اللحظات ($date).';
+  }
 }

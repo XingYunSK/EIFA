@@ -15099,4 +15099,109 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Alarmes';
+
+  @override
+  String get summaryAndHighlights => 'Resum i destacats';
+
+  @override
+  String get memoryConstellation => 'Constel·lació de records';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'No s\'han pogut carregar les tasques. Torna-ho a provar';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Les tasques provenen del resum i de l\'extractor de tasques independent. No se n\'ha trobat cap en aquest enregistrament; en pots afegir una manualment.';
+
+  @override
+  String get extractTasksAgain => 'Torna a extreure les tasques';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Inicia sessió a $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Telèfon verificat. Continua connectant el servei d\'enregistrament.';
+
+  @override
+  String get smsVerificationCode => 'Codi de verificació';
+
+  @override
+  String get getVerificationCode => 'Obtén el codi';
+
+  @override
+  String get inviteCodeOptional => 'Codi d\'invitació (opcional)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'He llegit i accepto les Condicions del servei i la Política de privadesa';
+
+  @override
+  String get reloadSignInSettings => 'Torna a carregar la configuració d\'inici de sessió';
+
+  @override
+  String get connectRecordingService => 'Connecta el servei d\'enregistrament';
+
+  @override
+  String get useAnotherPhoneNumber => 'Fes servir un altre número de telèfon';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Has iniciat sessió, però no s\'ha pogut contactar amb el servei d\'enregistrament. Torna-ho a provar.';
+
+  @override
+  String get networkErrorTryAgain => 'Ha fallat la connexió. Comprova la xarxa i torna-ho a provar.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'S\'actualitza al migdia (hora local) o genera-ho ara.';
+
+  @override
+  String get playOriginalAudio => 'Àudio original';
+
+  @override
+  String get yesterdaysHighlights => 'Destacats d’ahir';
+
+  @override
+  String get generateNow => 'Genera ara';
+
+  @override
+  String get highlightsLoadFailed => 'No s’han pogut carregar els destacats. Torna-ho a provar.';
+
+  @override
+  String get highlightsEmptyYesterday => 'No hi ha notes de conversa disponibles per a ahir.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'S’han actualitzat $count destacats d’ahir.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Destacat $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Per què aquest destacat';
+
+  @override
+  String get hideHighlightEvidence => 'Amaga el motiu';
+
+  @override
+  String get shareHighlight => 'Comparteix el destacat';
+
+  @override
+  String get hideHighlight => 'Amaga el destacat';
+
+  @override
+  String get highlightHidden => 'Destacat amagat.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Destacats recents · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'S’han actualitzat $count destacats ($date).';
+  }
 }

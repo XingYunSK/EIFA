@@ -15063,4 +15063,109 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Penggera';
+
+  @override
+  String get summaryAndHighlights => 'Ringkasan & sorotan';
+
+  @override
+  String get memoryConstellation => 'Buruj memori';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Tidak dapat memuatkan tugasan. Cuba Lagi';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Tugasan datang daripada ringkasan dan pengekstrak tugasan berasingan. Tiada ditemui dalam rakaman ini; anda boleh menambahnya secara manual.';
+
+  @override
+  String get extractTasksAgain => 'Ekstrak tugasan semula';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Log masuk ke $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Telefon disahkan. Teruskan menyambungkan perkhidmatan rakaman.';
+
+  @override
+  String get smsVerificationCode => 'Kod pengesahan';
+
+  @override
+  String get getVerificationCode => 'Dapatkan kod';
+
+  @override
+  String get inviteCodeOptional => 'Kod jemputan (pilihan)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'Saya telah membaca dan bersetuju dengan Syarat Perkhidmatan dan Dasar Privasi';
+
+  @override
+  String get reloadSignInSettings => 'Muat semula tetapan log masuk';
+
+  @override
+  String get connectRecordingService => 'Sambungkan perkhidmatan rakaman';
+
+  @override
+  String get useAnotherPhoneNumber => 'Gunakan nombor telefon lain';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Berjaya log masuk, tetapi tidak dapat menghubungi perkhidmatan rakaman. Cuba lagi.';
+
+  @override
+  String get networkErrorTryAgain => 'Sambungan gagal. Semak rangkaian anda dan cuba lagi.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Dikemas kini pada tengah hari waktu tempatan, atau jana sekarang.';
+
+  @override
+  String get playOriginalAudio => 'Audio asal';
+
+  @override
+  String get yesterdaysHighlights => 'Sorotan semalam';
+
+  @override
+  String get generateNow => 'Jana sekarang';
+
+  @override
+  String get highlightsLoadFailed => 'Tidak dapat memuatkan sorotan. Sila cuba lagi.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Tiada nota perbualan tersedia untuk semalam.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Mengemas kini $count sorotan dari semalam.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Sorotan $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Mengapa sorotan ini';
+
+  @override
+  String get hideHighlightEvidence => 'Sembunyikan sebab';
+
+  @override
+  String get shareHighlight => 'Kongsi sorotan';
+
+  @override
+  String get hideHighlight => 'Sembunyikan sorotan';
+
+  @override
+  String get highlightHidden => 'Sorotan disembunyikan.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Sorotan terkini · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Mengemas kini $count sorotan ($date).';
+  }
 }

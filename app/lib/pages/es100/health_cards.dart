@@ -23,10 +23,10 @@ const kHmActiveMinuteGoal = 30;
 typedef Es100ActivityGoals = ({int steps, int calories, int minutes});
 const defaultEs100ActivityGoals = (steps: kHmStepGoal, calories: kHmCalorieGoal, minutes: kHmActiveMinuteGoal);
 
-/// A minute counts as active at brisk-walk cadence or an elevated heart rate. This is an estimate
-/// from the band's per-minute samples, not a reading the band reports.
-const _activeStepsPerMinute = 60;
-const _activeHeartRate = 100;
+/// A minute counts as active at light-to-moderate cadence or an elevated heart rate. This is an
+/// estimate from the band's per-minute samples, not a reading the band reports.
+const _activeStepsPerMinute = 25;
+const _activeHeartRate = 95;
 
 enum HmHealthPage {
   activity,
@@ -159,8 +159,321 @@ String _latest(BuildContext context, Es100HealthSnapshot? snapshot, Es100HealthM
 
 int? _number(String? value) => value == null ? null : double.tryParse(value.split(' ').first)?.round();
 
-/// Minutes of the day with brisk-walk steps or an elevated heart rate.
-int? hmEstimatedActiveMinutes(Es100HealthSnapshot snapshot) => hmActiveMinuteTimes(snapshot)?.length;
+typedef HmReadinessBreakdown = ({
+  int score,
+  int? sleepScore,
+  int? sleepMinutes,
+  int? sleepEfficiency,
+  int? stressScore,
+  int? stressValue,
+  int? hrvScore,
+  int? hrvValue,
+  int? heartScore,
+  int? heartValue,
+  int? moodValue,
+});
+
+/// Computes a 0..100 daily readiness score and per-signal breakdown from available physiological data.
+/// Returns `null` when no sleep, stress, HRV, or heart rate readings/samples exist.
+HmReadinessBreakdown? hmDailyReadinessBreakdown(Es100HealthSnapshot? snapshot) {
+  if (snapshot == null) return null;
+
+  final sleepSegments = snapshot.sleep;
+  final sleepEfficiency = hmSleepEfficiency(sleepSegments);
+  final readingSleepMinutes = _number(snapshot.readings[Es100HealthMetric.sleep]?.value);
+  final segmentSleepMinutes = sleepSegments.isEmpty
+      ? null
+      : sleepSegments
+          .where((segment) => hmSleepStage(segment.stage) != HmSleepStage.awake)
+          .fold<int>(0, (sum, segment) => sum + segment.minutes);
+  final sleepMinutes = segmentSleepMinutes ?? readingSleepMinutes;
+
+  final stressValue = snapshot.samplesFor(Es100HealthMetric.stress).lastOrNull?.value ??
+      _number(snapshot.readings[Es100HealthMetric.stress]?.value);
+  final hrvValue = snapshot.samplesFor(Es100HealthMetric.hrv).lastOrNull?.value ??
+      _number(snapshot.readings[Es100HealthMetric.hrv]?.value);
+  final heartValue = snapshot.samplesFor(Es100HealthMetric.heart).lastOrNull?.value ??
+      _number(snapshot.readings[Es100HealthMetric.heart]?.value);
+  final moodValue = snapshot.samplesFor(Es100HealthMetric.mood).lastOrNull?.value ??
+      _number(snapshot.readings[Es100HealthMetric.mood]?.value);
+
+  final hasSleep = sleepEfficiency != null || (sleepMinutes != null && sleepMinutes > 0);
+  final hasStress = stressValue != null && stressValue >= 0;
+  final hasHrv = hrvValue != null && hrvValue > 0;
+  final hasHeart = heartValue != null && heartValue > 0;
+
+  if (!hasSleep && !hasStress && !hasHrv && !hasHeart) return null;
+
+  final components = <({double score, double weight})>[];
+
+  int? sleepScore;
+  if (hasSleep) {
+    final raw = sleepEfficiency != null
+        ? sleepEfficiency - (sleepMinutes != null && sleepMinutes < 360 ? ((360 - sleepMinutes) / 360) * 18 : 0.0)
+        : (sleepMinutes! / 450) * 92;
+    sleepScore = raw.clamp(25, 98).round();
+    components.add((score: sleepScore.toDouble(), weight: 0.35));
+  }
+
+  int? stressScore;
+  if (hasStress) {
+    stressScore = (100 - stressValue).clamp(0, 100);
+    components.add((score: stressScore.toDouble(), weight: 0.30));
+  }
+
+  int? hrvScore;
+  if (hasHrv) {
+    hrvScore = (((hrvValue - 15) / 65) * 100).clamp(35, 98).round();
+    components.add((score: hrvScore.toDouble(), weight: 0.20));
+  }
+
+  int? heartScore;
+  if (hasHeart) {
+    final double rawHeart;
+    if (heartValue >= 50 && heartValue <= 70) {
+      rawHeart = 88;
+    } else if (heartValue > 70) {
+      rawHeart = 88 - (heartValue - 70) * 0.7;
+    } else {
+      rawHeart = 88 - (50 - heartValue) * 1.1;
+    }
+    heartScore = rawHeart.clamp(35, 92).round();
+    components.add((score: heartScore.toDouble(), weight: 0.20));
+  }
+
+  final totalWeight = components.fold<double>(0, (sum, c) => sum + c.weight);
+  var weighted = components.fold<double>(0, (sum, c) => sum + c.score * c.weight) / totalWeight;
+
+  final validMood = moodValue != null && moodValue >= 1 && moodValue <= 3 ? moodValue : null;
+  if (validMood != null) {
+    weighted += switch (validMood) {
+      1 => -4.0,
+      3 => 4.0,
+      _ => 0.0,
+    };
+  }
+
+  return (
+    score: weighted.round().clamp(0, 100),
+    sleepScore: sleepScore,
+    sleepMinutes: sleepMinutes,
+    sleepEfficiency: sleepEfficiency,
+    stressScore: stressScore,
+    stressValue: hasStress ? stressValue : null,
+    hrvScore: hrvScore,
+    hrvValue: hasHrv ? hrvValue : null,
+    heartScore: heartScore,
+    heartValue: hasHeart ? heartValue : null,
+    moodValue: validMood,
+  );
+}
+
+/// Computes a 0..100 daily readiness score from available sleep, stress, HRV, heart rate, and mood.
+int? hmDailyReadinessScore(Es100HealthSnapshot? snapshot) => hmDailyReadinessBreakdown(snapshot)?.score;
+
+/// Presents the daily readiness and physiology breakdown sheet, optionally explaining the
+/// latest heart rate reading when opened from the Home health overview card.
+Future<void> showHmReadinessSheet(
+  BuildContext context, {
+  required Es100HealthSnapshot? snapshot,
+  required ValueChanged<HmHealthPage> onOpen,
+  int? latestHeart,
+  bool showHeartExplain = false,
+  VoidCallback? onOpenAllHealth,
+}) {
+  final l10n = context.l10n;
+  final chinese = Localizations.localeOf(context).languageCode == 'zh';
+  final breakdown = hmDailyReadinessBreakdown(snapshot);
+  final heartValue =
+      latestHeart ?? breakdown?.heartValue ?? snapshot?.samplesFor(Es100HealthMetric.heart).lastOrNull?.value;
+  final steps = _number(snapshot?.readings[Es100HealthMetric.steps]?.value);
+  final hasSubMetrics = breakdown != null || steps != null;
+
+  return showOmiSheet<void>(
+    context: context,
+    title: showHeartExplain ? (chinese ? '今日健康' : 'Today’s health') : (chinese ? '今日状态' : 'Daily readiness'),
+    builder: (sheetContext) {
+      final statusLabel = breakdown == null
+          ? null
+          : switch (breakdown.score) {
+              >= 80 => chinese ? '状态饱满 · 适合推进重要事项' : 'Well rested · Ready for demanding focus',
+              >= 60 => chinese ? '状态平稳 · 保持规律作息与活动' : 'Steady · Balanced pace recommended',
+              _ => chinese ? '负荷偏高 · 建议留出休息与恢复时间' : 'Under load · Prioritize rest and recovery',
+            };
+      return SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: OmiSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            HmCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (showHeartExplain && heartValue != null) ...[
+                    Row(
+                      children: [
+                        const Icon(Icons.favorite_rounded, size: 15, color: HmColors.heart),
+                        const SizedBox(width: 6),
+                        Text(
+                          chinese ? '最近心率' : 'Latest heart rate',
+                          style: HmType.secondary.copyWith(color: HmColors.textSecondary),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: OmiSpacing.xxs),
+                    HmValue(['$heartValue', 'BPM'], size: 32),
+                    const SizedBox(height: OmiSpacing.xxs),
+                    Text(
+                      chinese ? '来自手环最近一次心率采样读数' : 'From the band’s latest heart rate sample.',
+                      style: HmType.caption,
+                    ),
+                    const SizedBox(height: OmiSpacing.sm),
+                    Divider(height: 1, thickness: 0.5, color: HmColors.glassHairline),
+                    const SizedBox(height: OmiSpacing.sm),
+                  ],
+                  if (breakdown != null) ...[
+                    if (showHeartExplain && heartValue != null) ...[
+                      Text(
+                        chinese ? '今日状态评分' : 'Daily readiness score',
+                        style: HmType.secondary.copyWith(color: HmColors.textSecondary),
+                      ),
+                      const SizedBox(height: OmiSpacing.xxs),
+                    ],
+                    HmValue(['${breakdown.score}', '/ 100'], size: showHeartExplain && heartValue != null ? 30 : 34),
+                    const SizedBox(height: OmiSpacing.xxs),
+                    Text(statusLabel!, style: HmType.secondary.copyWith(color: HmColors.text)),
+                    const SizedBox(height: OmiSpacing.xxs),
+                    Text(
+                      chinese
+                          ? '综合今日可用的睡眠、压力、HRV、心率与情绪信号计算。'
+                          : 'Calculated from today’s available sleep, stress, HRV, heart rate, and mood signals.',
+                      style: HmType.caption,
+                    ),
+                  ] else ...[
+                    Text(
+                      chinese
+                          ? '同步睡眠、压力、HRV 或心率数据后，将自动计算今日状态评分。'
+                          : 'Sync sleep, stress, HRV, or heart rate data to calculate today’s readiness score.',
+                      style: HmType.secondary,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (hasSubMetrics)
+              HmGroup(children: [
+                if (breakdown?.sleepScore != null)
+                  HmRow(
+                    title: chinese ? '睡眠质量' : 'Sleep quality',
+                    icon: Icons.bedtime_rounded,
+                    color: HmColors.sleep,
+                    value: [
+                      if (breakdown!.sleepMinutes != null) OmiDuration.compact(breakdown.sleepMinutes! * 60, l10n),
+                      if (breakdown.sleepEfficiency != null) '${breakdown.sleepEfficiency}%',
+                    ].join(' · '),
+                    valueColor: HmColors.text,
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      onOpen(HmHealthPage.sleep);
+                    },
+                  ),
+                if (breakdown?.stressScore != null)
+                  HmRow(
+                    title: l10n.es100Stress,
+                    icon: Icons.self_improvement_rounded,
+                    color: HmColors.stress,
+                    value: '${breakdown!.stressValue}',
+                    valueColor: HmColors.text,
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      onOpen(HmHealthPage.stress);
+                    },
+                  ),
+                if (breakdown?.hrvScore != null)
+                  HmRow(
+                    title: 'HRV',
+                    icon: Icons.monitor_heart_rounded,
+                    color: HmColors.hrv,
+                    value: '${breakdown!.hrvValue} ms',
+                    valueColor: HmColors.text,
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      onOpen(HmHealthPage.hrv);
+                    },
+                  ),
+                if (breakdown?.heartScore != null)
+                  HmRow(
+                    title: chinese ? '心率' : 'Heart rate',
+                    icon: Icons.favorite_rounded,
+                    color: HmColors.heart,
+                    value: '${breakdown!.heartValue} BPM',
+                    valueColor: HmColors.text,
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      onOpen(HmHealthPage.heart);
+                    },
+                  ),
+                if (breakdown?.moodValue != null)
+                  HmRow(
+                    title: l10n.es100Mood,
+                    icon: Icons.sentiment_satisfied_alt_rounded,
+                    color: HmColors.mood,
+                    value: es100MoodLabel(sheetContext, breakdown!.moodValue),
+                    valueColor: HmColors.text,
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      onOpen(HmHealthPage.mood);
+                    },
+                  ),
+                if (steps != null)
+                  HmRow(
+                    title: chinese ? '步数' : 'Steps',
+                    icon: Icons.directions_run_rounded,
+                    color: HmColors.steps,
+                    value: MaterialLocalizations.of(sheetContext).formatDecimal(steps),
+                    valueColor: HmColors.text,
+                    onTap: () {
+                      Navigator.pop(sheetContext);
+                      onOpen(HmHealthPage.activity);
+                    },
+                  ),
+              ]),
+            if (onOpenAllHealth != null) ...[
+              const SizedBox(height: OmiSpacing.xs),
+              OmiButton.secondary(
+                key: const Key('readiness_view_all_health'),
+                label: chinese ? '查看完整健康数据 →' : 'View all health data →',
+                expand: true,
+                onPressed: () {
+                  Navigator.pop(sheetContext);
+                  onOpenAllHealth();
+                },
+              ),
+            ],
+          ],
+        ),
+      );
+    },
+  );
+}
+
+/// Minutes of the day with active steps, elevated heart rate, or active calorie expenditure.
+int? hmEstimatedActiveMinutes(Es100HealthSnapshot snapshot) {
+  final times = hmActiveMinuteTimes(snapshot);
+  if (times != null && times.isNotEmpty) return times.length;
+  if (snapshot.errors.containsKey(Es100HealthMetric.steps) || snapshot.errors.containsKey(Es100HealthMetric.heart)) {
+    return null;
+  }
+  final activeKcal = (snapshot.activeCaloriesMilliKcal ?? 0) / 1000;
+  if (activeKcal >= 5) return math.max(1, (activeKcal / 4).round());
+  final stepSamples = snapshot.samplesFor(Es100HealthMetric.steps);
+  final totalSteps = stepSamples.isNotEmpty
+      ? stepSamples.fold<int>(0, (sum, sample) => sum + sample.value)
+      : (_number(snapshot.readings[Es100HealthMetric.steps]?.value) ?? 0);
+  if (totalSteps >= 40) return math.max(1, (totalSteps / 60).round());
+  return times == null ? null : 0;
+}
 
 /// Earliest qualifying sample in each active minute, in chronological order.
 List<int>? hmActiveMinuteTimes(Es100HealthSnapshot snapshot) {
@@ -350,9 +663,8 @@ class _ActivityCardState extends State<_ActivityCard> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(l10n.activity, style: HmType.caption.copyWith(fontSize: 11)),
-                    if (es100ActiveMinutesEnabled)
-                      HmValue([active?.toString() ?? '—', chinese ? '分' : 'min'], size: 19),
+                    Text(l10n.activity, style: OmiType.caption.copyWith(color: HmColors.textTertiary)),
+                    HmValue([active?.toString() ?? '—', chinese ? '分' : 'min'], size: 19),
                   ],
                 ),
               ),
@@ -369,12 +681,12 @@ class _ActivityCardState extends State<_ActivityCard> {
             button: true,
             selected: index == _highlightedIndex,
             child: InkWell(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: OmiRadius.mdAll,
               onTap: () => setState(() => _highlightedIndex = index == _highlightedIndex ? null : index),
               child: Ink(
                 decoration: BoxDecoration(
                   color: index == _highlightedIndex ? HmColors.track : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: OmiRadius.mdAll,
                 ),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 44),
@@ -426,6 +738,13 @@ class _ActivityCardState extends State<_ActivityCard> {
               }
               return Row(children: [rings, const SizedBox(width: OmiSpacing.md), Expanded(child: legend)]);
             },
+          ),
+          const SizedBox(height: OmiSpacing.sm),
+          Text(
+            chinese
+                ? '活动时长按每分钟步数（≥25 步）、心率（≥95 BPM）及活动消耗估算'
+                : 'Active minutes are estimated from per-minute steps (≥25), heart rate (≥95 BPM), and active kcal.',
+            style: HmType.caption,
           ),
         ],
       ),
@@ -617,7 +936,12 @@ class _HealthCardLink extends StatelessWidget {
               spacing: OmiSpacing.xs,
               children: [
                 Icon(icon, size: 17, color: color),
-                Expanded(child: Text(title, style: HmType.cardTitle.copyWith(fontSize: 15))),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: OmiType.subhead.copyWith(fontWeight: FontWeight.w600, color: HmColors.text),
+                  ),
+                ),
                 if (detail case final value?)
                   Flexible(child: Text(value, textAlign: TextAlign.end, style: HmType.caption)),
                 const Icon(Icons.chevron_right_rounded, size: 16, color: HmColors.textTertiary),
@@ -773,12 +1097,10 @@ class Es100HealthDetailPage extends StatelessWidget {
                         ),
                       ),
                     if (controller.loading)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.lg, vertical: OmiSpacing.xxs),
-                        child: LinearProgressIndicator(
-                          minHeight: 3,
-                          color: HmColors.primary,
-                          backgroundColor: HmColors.primarySoft,
+                      const Center(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: OmiSpacing.xs),
+                          child: OmiSpinner(size: OmiSpinnerSize.small),
                         ),
                       ),
                     Padding(
@@ -962,18 +1284,23 @@ class _SleepDetailState extends State<_SleepDetail> {
                 runSpacing: OmiSpacing.xs,
                 children: [
                   for (final (metric, label, color) in overlays)
-                    ChoiceChip(
-                      label: Text(label),
-                      selected: _overlay == metric,
-                      showCheckmark: false,
-                      onSelected: summary == null ? null : (_) => setState(() => _overlay = metric),
-                      selectedColor: color,
-                      backgroundColor: HmColors.track,
-                      side: BorderSide.none,
-                      shape: const StadiumBorder(),
-                      labelStyle: HmType.secondary.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: _overlay == metric ? Colors.white : HmColors.textSecondary,
+                    IgnorePointer(
+                      ignoring: summary == null,
+                      child: Opacity(
+                        opacity: summary == null ? 0.5 : 1,
+                        child: OmiFilterChip(
+                          label: label,
+                          selected: _overlay == metric,
+                          selectedFill: color,
+                          selectedInk: ThemeData.estimateBrightnessForColor(color) == Brightness.light
+                              ? HmColors.primaryInk
+                              : Colors.white,
+                          idleFill: HmColors.track,
+                          idleInk: HmColors.textSecondary,
+                          onSelected: () {
+                            if (summary != null) setState(() => _overlay = metric);
+                          },
+                        ),
                       ),
                     ),
                 ],

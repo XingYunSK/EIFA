@@ -30,6 +30,13 @@ class DiarizationLabel:
     raw_for_transport: int | str | None
     scope: str | None = None
 
+    @classmethod
+    def from_asr_index(cls, index: int) -> 'DiarizationLabel':
+        """Encode a provider index for the legacy word transport, never for presentation."""
+        if type(index) is not int or index < 0:
+            raise ValueError('Missing Fun-ASR speaker label')
+        return cls(f'SPEAKER_{index:02d}')
+
     def __str__(self) -> str:
         raise TypeError('Resolve DiarizationLabel through display_participants')
 

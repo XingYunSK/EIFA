@@ -14810,4 +14810,107 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get es100Alarms => 'アラーム';
+
+  @override
+  String get summaryAndHighlights => '要約とハイライト';
+
+  @override
+  String get memoryConstellation => 'メモリ星座';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'タスクを読み込めませんでした。再試行';
+
+  @override
+  String get tasksFromSummaryHint => 'タスクは要約と専用のタスク抽出機能から生成されます。この録音では見つかりませんでしたが、手動で追加できます。';
+
+  @override
+  String get extractTasksAgain => 'タスクを再抽出';
+
+  @override
+  String signInToBrand(String brand) {
+    return '$brand にサインイン';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => '電話番号が確認されました。録音サービスの接続を続行してください。';
+
+  @override
+  String get smsVerificationCode => '認証コード';
+
+  @override
+  String get getVerificationCode => 'コードを取得';
+
+  @override
+  String get inviteCodeOptional => '招待コード（任意）';
+
+  @override
+  String get acceptTermsAndPrivacy => '利用規約およびプライバシーポリシーを読み、同意します';
+
+  @override
+  String get reloadSignInSettings => 'サインイン設定を再読み込み';
+
+  @override
+  String get connectRecordingService => '録音サービスを接続';
+
+  @override
+  String get useAnotherPhoneNumber => '別の電話番号を使用';
+
+  @override
+  String get loginServiceUnavailableRetry => 'サインインしましたが、録音サービスに接続できませんでした。もう一度お試しください。';
+
+  @override
+  String get networkErrorTryAgain => '接続に失敗しました。ネットワークを確認してもう一度お試しください。';
+
+  @override
+  String get highlightsUpdateAtNoon => '現地時間の正午に更新されます。今すぐ生成することもできます。';
+
+  @override
+  String get playOriginalAudio => '元の音声';
+
+  @override
+  String get yesterdaysHighlights => '昨日のハイライト';
+
+  @override
+  String get generateNow => '今すぐ生成';
+
+  @override
+  String get highlightsLoadFailed => 'ハイライトを読み込めませんでした。もう一度お試しください。';
+
+  @override
+  String get highlightsEmptyYesterday => '昨日の会話メモはまだありません。';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return '昨日のハイライトを$count件更新しました。';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'ハイライト $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'このハイライトの理由';
+
+  @override
+  String get hideHighlightEvidence => '理由を隠す';
+
+  @override
+  String get shareHighlight => 'ハイライトを共有';
+
+  @override
+  String get hideHighlight => 'このハイライトを非表示';
+
+  @override
+  String get highlightHidden => 'ハイライトを非表示にしました。';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return '最近のハイライト · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return '$count件のハイライトを更新しました（$date）。';
+  }
 }

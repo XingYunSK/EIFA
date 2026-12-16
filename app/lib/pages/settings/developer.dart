@@ -8,7 +8,6 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-import 'package:omi/branding/app_brand.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/pages/home/widgets/home_daily_recaps_setting.dart';
 import 'package:omi/pages/settings/developer_firmware_flash_page.dart';
@@ -229,12 +228,7 @@ class _DeveloperSettingsPageState extends State<_DeveloperSettingsPageView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        OmiSectionHeader(
-          l10n.webhooks,
-          trailing: AppBrand.developerDocsUrl.isEmpty
-              ? null
-              : const DeveloperDocsButton(url: AppBrand.developerDocsUrl, analyticsLabel: 'Webhooks'),
-        ),
+        OmiSectionHeader(l10n.webhooks),
         OmiSettingsGroup(
           children: [
             _buildWebhookItem(

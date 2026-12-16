@@ -1,3 +1,4 @@
+import 'package:omi/gen/assets.gen.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -385,7 +386,7 @@ class _OmiAvatar extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(color: OmiColors.accent, shape: BoxShape.circle),
       child: Image.asset(
-        'assets/images/hollamuse-logo.png',
+        Assets.images.hollamuseLogo.path,
         width: 18,
         height: 18,
         color: OmiColors.onAccent,

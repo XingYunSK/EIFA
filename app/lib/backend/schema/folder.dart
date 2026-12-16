@@ -89,6 +89,31 @@ class Folder {
   @override
   String toString() => 'Folder(id: $id, name: $name, count: $conversationCount)';
 
+  /// Localized display name for built-in system folders while preserving custom names.
+  String localizedName(BuildContext context) => localizedSystemFolderName(
+        context,
+        name,
+        categoryMapping: categoryMapping,
+        isSystem: isSystem,
+      );
+
+  /// Localized description for built-in system folders while preserving custom descriptions.
+  String? localizedDescription(BuildContext context) {
+    final raw = description;
+    if (raw == null || raw.isEmpty || !isSystem) return raw;
+    if (Localizations.localeOf(context).languageCode != 'zh') return raw;
+    final trimmed = raw.trim();
+    return switch (categoryMapping?.toLowerCase() ?? name.trim().toLowerCase()) {
+      'work' when trimmed == 'Work, business, professional, and career-related conversations' =>
+        '工作、商务、专业与职业相关对话',
+      'personal' when trimmed == 'Personal life, family, health, hobbies, and self-improvement' =>
+        '个人生活、家庭、健康、爱好与自我提升',
+      'social' when trimmed == 'Friends, social gatherings, entertainment, and casual conversations' =>
+        '朋友聚会、社交娱乐与日常闲聊',
+      _ => raw,
+    };
+  }
+
   Folder copyWith({
     String? id,
     String? name,
@@ -118,4 +143,23 @@ class Folder {
       conversationCount: conversationCount ?? this.conversationCount,
     );
   }
+}
+
+/// Returns the localized system folder name when locale is Chinese and the folder
+/// still carries its default English label.
+String localizedSystemFolderName(
+  BuildContext context,
+  String rawName, {
+  String? categoryMapping,
+  bool isSystem = false,
+}) {
+  if (Localizations.localeOf(context).languageCode != 'zh') return rawName;
+  final trimmed = rawName.trim();
+  if (!isSystem && categoryMapping == null) return rawName;
+  return switch (categoryMapping?.toLowerCase() ?? trimmed.toLowerCase()) {
+    'work' when trimmed == 'Work' || trimmed.isEmpty => '工作',
+    'personal' when trimmed == 'Personal' || trimmed.isEmpty => '个人',
+    'social' when trimmed == 'Social' || trimmed.isEmpty => '社交',
+    _ => rawName,
+  };
 }

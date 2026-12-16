@@ -15057,4 +15057,109 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Будильники';
+
+  @override
+  String get summaryAndHighlights => 'Підсумок і головне';
+
+  @override
+  String get memoryConstellation => 'Сузір\'я спогадів';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Не вдалося завантажити завдання. Спробувати ще раз';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Завдання беруться з підсумку та окремого аналізатора завдань. У цьому записі їх не знайдено; ви можете додати завдання вручну.';
+
+  @override
+  String get extractTasksAgain => 'Витягти завдання знову';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Увійти в $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Телефон підтверджено. Продовжуйте підключення сервісу запису.';
+
+  @override
+  String get smsVerificationCode => 'Код підтвердження';
+
+  @override
+  String get getVerificationCode => 'Отримати код';
+
+  @override
+  String get inviteCodeOptional => 'Код запрошення (необов\'язково)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'Я прочитав і погоджуюся з Умовами використання та Політикою конфіденційності';
+
+  @override
+  String get reloadSignInSettings => 'Перезавантажити налаштування входу';
+
+  @override
+  String get connectRecordingService => 'Підключити сервіс запису';
+
+  @override
+  String get useAnotherPhoneNumber => 'Використати інший номер телефону';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Вхід виконано, але не вдалося з\'єднатися із сервісом запису. Спробуйте ще раз.';
+
+  @override
+  String get networkErrorTryAgain => 'Помилка з\'єднання. Перевірте мережу та спробуйте ще раз.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Оновлюється опівдні за місцевим часом або створіть зараз.';
+
+  @override
+  String get playOriginalAudio => 'Оригінальний звук';
+
+  @override
+  String get yesterdaysHighlights => 'Головне за вчора';
+
+  @override
+  String get generateNow => 'Створити зараз';
+
+  @override
+  String get highlightsLoadFailed => 'Не вдалося завантажити головне. Спробуйте ще раз.';
+
+  @override
+  String get highlightsEmptyYesterday => 'За вчора ще немає доступних нотаток розмов.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Оновлено $count головних моментів за вчора.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Момент $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Чому цей момент';
+
+  @override
+  String get hideHighlightEvidence => 'Сховати обґрунтування';
+
+  @override
+  String get shareHighlight => 'Поділитися моментом';
+
+  @override
+  String get hideHighlight => 'Сховати момент';
+
+  @override
+  String get highlightHidden => 'Момент сховано.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Нещодавнє головне · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Оновлено $count головних моментів ($date).';
+  }
 }

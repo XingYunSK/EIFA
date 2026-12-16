@@ -15011,4 +15011,109 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get es100Alarms => 'अलार्म';
+
+  @override
+  String get summaryAndHighlights => 'सारांश और मुख्य अंश';
+
+  @override
+  String get memoryConstellation => 'स्मृति नक्षत्र';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'कार्य लोड नहीं हो सके। फिर से प्रयास करें';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'कार्य सारांश और अलग कार्य एक्सट्रैक्टर से आते हैं। इस रिकॉर्डिंग में कोई नहीं मिला; आप मैन्युअल रूप से जोड़ सकते हैं।';
+
+  @override
+  String get extractTasksAgain => 'कार्य फिर से निकालें';
+
+  @override
+  String signInToBrand(String brand) {
+    return '$brand में साइन इन करें';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'फ़ोन सत्यापित हो गया। रिकॉर्डिंग सेवा कनेक्ट करना जारी रखें।';
+
+  @override
+  String get smsVerificationCode => 'सत्यापन कोड';
+
+  @override
+  String get getVerificationCode => 'कोड प्राप्त करें';
+
+  @override
+  String get inviteCodeOptional => 'आमंत्रण कोड (वैकल्पिक)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'मैंने सेवा की शर्तें और गोपनीयता नीति पढ़ ली है और मैं उनसे सहमत हूँ';
+
+  @override
+  String get reloadSignInSettings => 'साइन-इन सेटिंग्स फिर से लोड करें';
+
+  @override
+  String get connectRecordingService => 'रिकॉर्डिंग सेवा कनेक्ट करें';
+
+  @override
+  String get useAnotherPhoneNumber => 'दूसरा फ़ोन नंबर उपयोग करें';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'साइन इन हो गया, लेकिन रिकॉर्डिंग सेवा तक नहीं पहुँच सके। पुनः प्रयास करें।';
+
+  @override
+  String get networkErrorTryAgain => 'कनेक्शन विफल रहा। अपना नेटवर्क जाँचें और फिर प्रयास करें।';
+
+  @override
+  String get highlightsUpdateAtNoon => 'स्थानीय समय अनुसार दोपहर में अपडेट होता है, या अभी जनरेट करें।';
+
+  @override
+  String get playOriginalAudio => 'मूल ऑडियो';
+
+  @override
+  String get yesterdaysHighlights => 'कल की मुख्य बातें';
+
+  @override
+  String get generateNow => 'अभी जनरेट करें';
+
+  @override
+  String get highlightsLoadFailed => 'मुख्य बातें लोड नहीं हो सकीं। कृपया पुनः प्रयास करें।';
+
+  @override
+  String get highlightsEmptyYesterday => 'कल के लिए कोई बातचीत नोट्स उपलब्ध नहीं हैं।';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'कल की $count मुख्य बातें अपडेट की गईं।';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'हाइलाइट $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'यह हाइलाइट क्यों';
+
+  @override
+  String get hideHighlightEvidence => 'कारण छिपाएं';
+
+  @override
+  String get shareHighlight => 'हाइलाइट साझा करें';
+
+  @override
+  String get hideHighlight => 'हाइलाइट छिपाएं';
+
+  @override
+  String get highlightHidden => 'हाइलाइट छिपाया गया।';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'हाल की मुख्य बातें · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return '$count मुख्य बातें अपडेट की गईं ($date)।';
+  }
 }

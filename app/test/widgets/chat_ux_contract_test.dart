@@ -15,6 +15,7 @@ import 'package:omi/backend/http/api_result.dart';
 import 'package:omi/backend/http/streaming_error.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/app.dart';
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/l10n/app_localizations.dart';
 import 'package:omi/pages/chat/widgets/ai_message.dart';
 import 'package:omi/pages/chat/widgets/chat_apps_drawer.dart';
@@ -55,7 +56,7 @@ void main() {
       var retries = 0;
       await tester.pumpWidget(_host(ChatReplyError(onRetry: () => retries++)));
 
-      expect(find.text("Hollamuse couldn't reply. Check your connection and try again."), findsOneWidget);
+      expect(find.text("${AppBrand.name} couldn't reply. Check your connection and try again."), findsOneWidget);
       await tester.tap(find.text('Try Again'));
       expect(retries, 1);
     });
@@ -71,9 +72,9 @@ void main() {
         ChatStreamFailureClass.server: 'Something went wrong on our side. Please try again.',
         ChatStreamFailureClass.timeout: 'The response took too long. Please try again.',
         ChatStreamFailureClass.quota:
-            "You've hit your monthly limit. Upgrade to keep chatting with Hollamuse without restrictions.",
+            "You've hit your monthly limit. Upgrade to keep chatting with ${AppBrand.name} without restrictions.",
         ChatStreamFailureClass.notSignedIn: "You're not signed in. Sign in and try again.",
-        ChatStreamFailureClass.unknown: "Hollamuse couldn't reply. Check your connection and try again.",
+        ChatStreamFailureClass.unknown: "${AppBrand.name} couldn't reply. Check your connection and try again.",
       };
       for (final entry in expected.entries) {
         var retries = 0;
@@ -86,7 +87,7 @@ void main() {
 
     testWidgets('a null failure falls back to the generic copy', (tester) async {
       await tester.pumpWidget(_host(const ChatReplyError(failure: null)));
-      expect(find.text("Hollamuse couldn't reply. Check your connection and try again."), findsOneWidget);
+      expect(find.text("${AppBrand.name} couldn't reply. Check your connection and try again."), findsOneWidget);
     });
 
     testWidgets('is translated', (tester) async {
@@ -229,7 +230,7 @@ void main() {
 
       key.currentState!.openEndDrawer();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Hollamuse'));
+      await tester.tap(find.text(AppBrand.name));
       await tester.pumpAndSettle();
       expect(selected, 'no_selected');
 
@@ -260,7 +261,8 @@ void main() {
       expect(find.text('Notes'), findsOneWidget);
     });
 
-    testWidgets('a genuine empty result keeps Omi and Enable Apps selectable with no error or spinner', (tester) async {
+    testWidgets('a genuine empty result keeps ${AppBrand.name} and Enable Apps selectable with no error or spinner',
+        (tester) async {
       messages.chatApps = [];
 
       await pumpDrawer(tester, onDisable: (_) {});
@@ -268,7 +270,7 @@ void main() {
       expect(find.byType(OmiSpinner), findsNothing);
       expect(find.byType(OmiErrorState), findsNothing);
       expect(find.textContaining('No chat apps enabled'), findsNothing);
-      expect(find.text('Hollamuse'), findsOneWidget);
+      expect(find.text(AppBrand.name), findsOneWidget);
       expect(find.text('Enable Apps'), findsOneWidget);
     });
   });

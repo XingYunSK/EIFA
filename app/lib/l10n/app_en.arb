@@ -18298,5 +18298,158 @@
     "es100CallAlerts": "Incoming call alerts",
     "es100SmsAlerts": "SMS alerts",
     "es100OtherAppAlerts": "Other app alerts",
-    "es100Alarms": "Alarms"
+    "es100Alarms": "Alarms",
+    "summaryAndHighlights": "Summary & highlights",
+    "@summaryAndHighlights": {
+        "description": "Segmented tab label for conversation summary and highlights"
+    },
+    "memoryConstellation": "Memory constellation",
+    "@memoryConstellation": {
+        "description": "Title and button label for the 3D memory constellation view"
+    },
+    "couldNotLoadTasksTryAgain": "Could not load tasks. Try Again",
+    "@couldNotLoadTasksTryAgain": {
+        "description": "Retry prompt when tasks fail to load on conversation summary"
+    },
+    "tasksFromSummaryHint": "Tasks come from the summary and the separate task extractor. None were found in this recording; you can add one manually.",
+    "@tasksFromSummaryHint": {
+        "description": "Empty state hint explaining where tasks come from in summary"
+    },
+    "extractTasksAgain": "Extract tasks again",
+    "@extractTasksAgain": {
+        "description": "Button label to re-run task extraction for a conversation"
+    },
+    "signInToBrand": "Sign in to {brand}",
+    "@signInToBrand": {
+        "description": "Sign-in screen title with brand name placeholder",
+        "placeholders": {
+            "brand": {
+                "type": "String",
+                "example": "Hollamuse"
+            }
+        }
+    },
+    "phoneVerifiedConnectService": "Phone verified. Continue connecting the recording service.",
+    "@phoneVerifiedConnectService": {
+        "description": "Status message shown after phone verification when connecting recording service"
+    },
+    "smsVerificationCode": "Verification code",
+    "@smsVerificationCode": {
+        "description": "Input field label for SMS verification code"
+    },
+    "getVerificationCode": "Get code",
+    "@getVerificationCode": {
+        "description": "Button label to request an SMS verification code"
+    },
+    "inviteCodeOptional": "Invite code (optional)",
+    "@inviteCodeOptional": {
+        "description": "Input field label for optional invite code"
+    },
+    "acceptTermsAndPrivacy": "I have read and agree to the Terms of Service and Privacy Policy",
+    "@acceptTermsAndPrivacy": {
+        "description": "Checkbox label accepting Terms of Service and Privacy Policy"
+    },
+    "reloadSignInSettings": "Reload sign-in settings",
+    "@reloadSignInSettings": {
+        "description": "Button label to reload sign-in configuration after a load failure"
+    },
+    "connectRecordingService": "Connect recording service",
+    "@connectRecordingService": {
+        "description": "Primary button label to connect the recording service after phone login"
+    },
+    "useAnotherPhoneNumber": "Use another phone number",
+    "@useAnotherPhoneNumber": {
+        "description": "Button label to switch to a different phone number during login"
+    },
+    "loginServiceUnavailableRetry": "Signed in, but could not reach the recording service. Try again.",
+    "@loginServiceUnavailableRetry": {
+        "description": "Error message when user is signed in but recording service is unreachable"
+    },
+    "networkErrorTryAgain": "Connection failed. Check your network and try again.",
+    "@networkErrorTryAgain": {
+        "description": "Generic network failure error message"
+    },
+    "highlightsUpdateAtNoon": "Updates at noon local time, or generate now.",
+    "@highlightsUpdateAtNoon": {
+        "description": "Subtitle explaining that daily highlights update at noon local time"
+    },
+    "playOriginalAudio": "Original audio",
+    "@playOriginalAudio": {
+        "description": "Button label to play the original audio clip for a highlight"
+    },
+    "yesterdaysHighlights": "Yesterday’s highlights",
+    "@yesterdaysHighlights": {
+        "description": "Section title for yesterday highlights on the home screen"
+    },
+    "generateNow": "Generate now",
+    "@generateNow": {
+        "description": "Button label to manually generate yesterday highlights now"
+    },
+    "highlightsLoadFailed": "Could not load highlights. Please try again.",
+    "@highlightsLoadFailed": {
+        "description": "Error message shown when yesterday highlights fail to load"
+    },
+    "highlightsEmptyYesterday": "No conversation notes are available for yesterday.",
+    "@highlightsEmptyYesterday": {
+        "description": "Empty state message when yesterday has no conversation notes for highlights"
+    },
+    "highlightsUpdatedCount": "Updated {count} highlights from yesterday.",
+    "@highlightsUpdatedCount": {
+        "description": "Feedback message after updating yesterday highlights",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "highlightIndexLabel": "Highlight {index}",
+    "@highlightIndexLabel": {
+        "description": "Accessibility label for a highlight page indicator",
+        "placeholders": {
+            "index": {
+                "type": "int"
+            }
+        }
+    },
+    "whyThisHighlight": "Why this highlight",
+    "@whyThisHighlight": {
+        "description": "Button label to expand highlight evidence"
+    },
+    "hideHighlightEvidence": "Hide highlight evidence",
+    "@hideHighlightEvidence": {
+        "description": "Button label to collapse highlight evidence"
+    },
+    "shareHighlight": "Share highlight",
+    "@shareHighlight": {
+        "description": "Button label to share a highlight card"
+    },
+    "hideHighlight": "Hide highlight",
+    "@hideHighlight": {
+        "description": "Button label to dismiss a highlight card"
+    },
+    "highlightHidden": "Highlight hidden.",
+    "@highlightHidden": {
+        "description": "Confirmation message when a highlight card is hidden"
+    },
+    "recentHighlightsWithDate": "Recent highlights · {date}",
+    "@recentHighlightsWithDate": {
+        "description": "Section title when yesterday has no highlights and a recent active day is shown instead",
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "recentHighlightsUpdatedCount": "Updated {count} highlights from {date}.",
+    "@recentHighlightsUpdatedCount": {
+        "description": "Feedback message after updating recent highlights from an earlier day",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "date": {
+                "type": "String"
+            }
+        }
+    }
 }

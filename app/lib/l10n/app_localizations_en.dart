@@ -15009,4 +15009,108 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Alarms';
+
+  @override
+  String get summaryAndHighlights => 'Summary & highlights';
+
+  @override
+  String get memoryConstellation => 'Memory constellation';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Could not load tasks. Try Again';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Tasks come from the summary and the separate task extractor. None were found in this recording; you can add one manually.';
+
+  @override
+  String get extractTasksAgain => 'Extract tasks again';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Sign in to $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Phone verified. Continue connecting the recording service.';
+
+  @override
+  String get smsVerificationCode => 'Verification code';
+
+  @override
+  String get getVerificationCode => 'Get code';
+
+  @override
+  String get inviteCodeOptional => 'Invite code (optional)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'I have read and agree to the Terms of Service and Privacy Policy';
+
+  @override
+  String get reloadSignInSettings => 'Reload sign-in settings';
+
+  @override
+  String get connectRecordingService => 'Connect recording service';
+
+  @override
+  String get useAnotherPhoneNumber => 'Use another phone number';
+
+  @override
+  String get loginServiceUnavailableRetry => 'Signed in, but could not reach the recording service. Try again.';
+
+  @override
+  String get networkErrorTryAgain => 'Connection failed. Check your network and try again.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Updates at noon local time, or generate now.';
+
+  @override
+  String get playOriginalAudio => 'Original audio';
+
+  @override
+  String get yesterdaysHighlights => 'Yesterday’s highlights';
+
+  @override
+  String get generateNow => 'Generate now';
+
+  @override
+  String get highlightsLoadFailed => 'Could not load highlights. Please try again.';
+
+  @override
+  String get highlightsEmptyYesterday => 'No conversation notes are available for yesterday.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Updated $count highlights from yesterday.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Highlight $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Why this highlight';
+
+  @override
+  String get hideHighlightEvidence => 'Hide highlight evidence';
+
+  @override
+  String get shareHighlight => 'Share highlight';
+
+  @override
+  String get hideHighlight => 'Hide highlight';
+
+  @override
+  String get highlightHidden => 'Highlight hidden.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Recent highlights · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Updated $count highlights from $date.';
+  }
 }

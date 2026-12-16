@@ -15074,4 +15074,109 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get es100Alarms => 'ಅಲಾರಂಗಳು';
+
+  @override
+  String get summaryAndHighlights => 'ಸಾರಾಂಶ ಮತ್ತು ಮುಖ್ಯಾಂಶಗಳು';
+
+  @override
+  String get memoryConstellation => 'ನೆನಪುಗಳ ನಕ್ಷತ್ರಪುಂಜ';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'ಕಾರ್ಯಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲില്ല. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'ಕಾರ್ಯಗಳು ಸಾರಾಂಶ ಮತ್ತು ಪ್ರತ್ಯೇಕ ಕಾರ್ಯ ಹೊರತೆಗೆಯುವಿಕೆಯಿಂದ ಬರುತ್ತವೆ. ಈ ರೆಕಾರ್ಡಿಂಗ್‌ನಲ್ಲಿ ಯಾವುದೂ ಕಂಡುಬಂದಿಲ್ಲ; ನೀವು ಕೈಯಾರೆ ಸೇರಿಸಬಹುದು.';
+
+  @override
+  String get extractTasksAgain => 'ಕಾರ್ಯಗಳನ್ನು ಮತ್ತೆ ಹೊರತೆಗೆಯಿರಿ';
+
+  @override
+  String signInToBrand(String brand) {
+    return '$brand ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'ಫೋನ್ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ರೆಕಾರ್ಡಿಂಗ್ ಸೇವೆಯನ್ನು ಸಂಪರ್ಕಿಸುವುದನ್ನು ಮುಂದುವರಿಸಿ.';
+
+  @override
+  String get smsVerificationCode => 'ಪರಿಶೀಲನಾ ಕೋಡ್';
+
+  @override
+  String get getVerificationCode => 'ಕೋಡ್ ಪಡೆಯಿರಿ';
+
+  @override
+  String get inviteCodeOptional => 'ಆಹ್ವಾನ ಕೋಡ್ (ಐಚ್ಛಿಕ)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'ನಾನು ಸೇವಾ ನಿಯಮಗಳು ಮತ್ತು ಗೌಪ್ಯತಾ ನೀತಿಯನ್ನು ಓದಿದ್ದೇನೆ ಮತ್ತು ಒಪ್ಪುತ್ತೇನೆ';
+
+  @override
+  String get reloadSignInSettings => 'ಸೈನ್-ಇನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಮರುಲೋಡ್ ಮಾಡಿ';
+
+  @override
+  String get connectRecordingService => 'ರೆಕಾರ್ಡಿಂಗ್ ಸೇವೆಯನ್ನು ಸಂಪರ್ಕಿಸಿ';
+
+  @override
+  String get useAnotherPhoneNumber => 'ಬೇರೆ ಫೋನ್ ಸಂಖ್ಯೆಯನ್ನು ಬಳಸಿ';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'ಸೈನ್ ಇನ್ ಆಗಿದೆ, ಆದರೆ ರೆಕಾರ್ಡಿಂಗ್ ಸೇವೆಯನ್ನು ತಲುಪಲು ಸಾಧ್ಯವಾಗಲില്ല. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get networkErrorTryAgain => 'ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ. ನಿಮ್ಮ ನೆಟ್‌ವರ್ಕ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'ಸ್ಥಳೀಯ ಸಮಯ ಮಧ್ಯಾಹ್ನ 12ಕ್ಕೆ ನವೀಕರಿಸಲಾಗುತ್ತದೆ, ಅಥವಾ ಈಗಲೇ ರಚಿಸಿ.';
+
+  @override
+  String get playOriginalAudio => 'ಮೂಲ ಆಡಿಯೋ';
+
+  @override
+  String get yesterdaysHighlights => 'ನಿನ್ನೆಯ ಮುಖ್ಯಾಂಶಗಳು';
+
+  @override
+  String get generateNow => 'ಈಗಲೇ ರಚಿಸಿ';
+
+  @override
+  String get highlightsLoadFailed => 'ಮುಖ್ಯಾಂಶಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get highlightsEmptyYesterday => 'ನಿನ್ನೆಗಾಗಿ ಯಾವುದೇ ಸಂಭಾಷಣೆ ಟಿಪ್ಪಣಿಗಳು ಲಭ್ಯವಿಲ್ಲ.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'ನಿನ್ನೆಯ $count ಮುಖ್ಯಾಂಶಗಳನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'ಮುಖ್ಯಾಂಶ $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'ಈ ಮುಖ್ಯಾಂಶ ಏಕೆ';
+
+  @override
+  String get hideHighlightEvidence => 'ಕಾರಣವನ್ನು ಮರೆಮಾಡಿ';
+
+  @override
+  String get shareHighlight => 'ಮುಖ್ಯಾಂಶ ಹಂಚಿಕೊಳ್ಳಿ';
+
+  @override
+  String get hideHighlight => 'ಮುಖ್ಯಾಂಶ ಮರೆಮಾಡಿ';
+
+  @override
+  String get highlightHidden => 'ಮುಖ್ಯಾಂಶವನ್ನು ಮರೆಮಾಡಲಾಗಿದೆ.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'ಇತ್ತೀಚಿನ ಮುಖ್ಯಾಂಶಗಳು · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return '$count ಮುಖ್ಯಾಂಶಗಳನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ ($date).';
+  }
 }

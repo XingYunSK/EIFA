@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons, CupertinoSlidingSegmentedControl;
+import 'package:flutter/cupertino.dart' show CupertinoSlidingSegmentedControl;
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -39,8 +39,16 @@ void _openWorkshopChat(
   );
 }
 
-String workshopError(BuildContext context, Object error) =>
-    error is WorkshopFailure && error.message != null ? error.message! : context.l10n.failedTryAgain;
+String workshopError(BuildContext context, Object error) {
+  if (error is WorkshopFailure) {
+    if (error.status == 401) {
+      return workshopLabel(
+          context, '请先连接 ${WorkshopApi.origin.host} 账号后再试', 'Please connect ${WorkshopApi.origin.host} first');
+    }
+    if (error.message != null) return error.message!;
+  }
+  return context.l10n.failedTryAgain;
+}
 
 String workshopPlatform(String id) =>
     const {
@@ -63,18 +71,14 @@ DateTime? workshopScheduleDate(WorkshopJson item) {
   return date != null && date.year >= 2000 && date.year <= 2100 ? date : null;
 }
 
-Future<DateTime?> pickWorkshopDateTime(BuildContext context, {DateTime? initial}) async {
+Future<DateTime?> pickWorkshopDateTime(BuildContext context, {DateTime? initial}) {
   final current = initial ?? DateTime.now();
-  final day = await showDatePicker(
-    context: context,
-    initialDate: current,
-    firstDate: DateTime(2000),
-    lastDate: DateTime(2100, 12, 31),
+  return showHmDateTimePickerSheet(
+    context,
+    initialDateTime: current,
+    minimumDate: DateTime(2000),
+    maximumDate: DateTime(2100, 12, 31),
   );
-  if (day == null || !context.mounted) return null;
-  final time = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(current));
-  if (time == null) return null;
-  return DateTime(day.year, day.month, day.day, time.hour, time.minute);
 }
 
 class WorkshopError extends StatelessWidget {
@@ -102,6 +106,7 @@ class WorkshopScaffold extends StatelessWidget {
     this.actions,
     this.onRefresh,
     this.backToWorkshop = false,
+    this.embedded = false,
     this.rowCount = 0,
     this.rowBuilder,
   });
@@ -111,37 +116,65 @@ class WorkshopScaffold extends StatelessWidget {
   final List<Widget>? actions;
   final Future<void> Function()? onRefresh;
   final bool backToWorkshop;
+  final bool embedded;
   final int rowCount;
   final IndexedWidgetBuilder? rowBuilder;
 
   @override
   Widget build(BuildContext context) {
+    final inlineActions = embedded && (actions?.isNotEmpty ?? false);
+    final headerCount = children.length + (inlineActions ? 1 : 0);
+    final viewPadding = MediaQuery.paddingOf(context);
+    final listPadding = embedded
+        ? const EdgeInsets.all(OmiSpacing.md)
+        : EdgeInsets.fromLTRB(
+            OmiSpacing.md,
+            viewPadding.top + kToolbarHeight + OmiSpacing.sm,
+            OmiSpacing.md,
+            viewPadding.bottom + OmiSpacing.xl,
+          );
     final list = ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(OmiSpacing.md),
-      itemCount: children.length + rowCount,
-      itemBuilder: (context, index) =>
-          index < children.length ? children[index] : rowBuilder!(context, index - children.length),
+      padding: listPadding,
+      itemCount: headerCount + rowCount,
+      itemBuilder: (context, index) {
+        if (inlineActions && index == 0) return Row(mainAxisAlignment: MainAxisAlignment.end, children: actions!);
+        if (index < headerCount) return children[index - (inlineActions ? 1 : 0)];
+        return rowBuilder!(context, index - headerCount);
+      },
     );
+    final content = onRefresh == null ? list : RefreshIndicator(onRefresh: onRefresh!, child: list);
+    if (embedded) return content;
     return Scaffold(
       backgroundColor: HmColors.page,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: HmColors.page,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        flexibleSpace: const HmNavGlass(bottomBorder: false),
         centerTitle: true,
-        leadingWidth: backToWorkshop ? 104 : null,
-        leading: OmiBackButton(
-          color: HmColors.recordingLink,
-          label: backToWorkshop ? workshopLabel(context, '工坊', 'Workshop') : null,
+        leadingWidth: 60,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: OmiBackButton.circled(
+              color: HmColors.text,
+              fillColor: HmColors.isDark ? HmColors.tabBarGlass : HmColors.glassStrong,
+              border: Border.all(
+                color: HmColors.isDark ? HmColors.tabBarBorder : HmColors.glassBorder,
+                width: 1.0,
+              ),
+              boxShadow: HmColors.cardShadowForTheme,
+            ),
+          ),
         ),
         title: Text(title, style: HmType.section),
         actions: actions,
       ),
       body: HmBackground(
-        child: SafeArea(
-          top: false,
-          child: onRefresh == null ? list : RefreshIndicator(onRefresh: onRefresh!, child: list),
-        ),
+        child: content,
       ),
     );
   }
@@ -160,15 +193,32 @@ class _WorkshopSettingsPageState extends State<WorkshopSettingsPage> {
   WorkshopJson? _settings;
   Object? _error;
   bool _saving = false;
+  bool _initialEnabled = false;
+  bool _initialAutoCover = false;
+  String _initialGenerateTime = '';
+  String _initialInstructions = '';
+
+  bool get _isDirty {
+    final settings = _settings;
+    if (settings == null) return false;
+    return (settings['enabled'] as bool) != _initialEnabled ||
+        (settings['auto_cover'] as bool) != _initialAutoCover ||
+        (settings['generate_time'] as String) != _initialGenerateTime ||
+        _instructions.text.trim() != _initialInstructions.trim();
+  }
+
+  void _onInstructionsChanged() => setState(() {});
 
   @override
   void initState() {
     super.initState();
+    _instructions.addListener(_onInstructionsChanged);
     _load();
   }
 
   @override
   void dispose() {
+    _instructions.removeListener(_onInstructionsChanged);
     _instructions.dispose();
     super.dispose();
   }
@@ -177,9 +227,14 @@ class _WorkshopSettingsPageState extends State<WorkshopSettingsPage> {
     try {
       final settings = (await widget.api.settings())['settings'] as WorkshopJson;
       if (!mounted) return;
-      _instructions.text = settings['instructions'] as String;
+      final instructions = settings['instructions'] as String;
+      _instructions.text = instructions;
       setState(() {
         _settings = settings;
+        _initialEnabled = settings['enabled'] as bool;
+        _initialAutoCover = settings['auto_cover'] as bool;
+        _initialGenerateTime = settings['generate_time'] as String;
+        _initialInstructions = instructions;
         _error = null;
       });
     } catch (error) {
@@ -196,7 +251,15 @@ class _WorkshopSettingsPageState extends State<WorkshopSettingsPage> {
     try {
       final settings = await widget.api.saveSettings({..._settings!, 'instructions': _instructions.text.trim()});
       if (!mounted) return;
-      setState(() => _settings = settings);
+      final savedInstructions = settings['instructions'] as String;
+      _instructions.text = savedInstructions;
+      setState(() {
+        _settings = settings;
+        _initialEnabled = settings['enabled'] as bool;
+        _initialAutoCover = settings['auto_cover'] as bool;
+        _initialGenerateTime = settings['generate_time'] as String;
+        _initialInstructions = savedInstructions;
+      });
       OmiFeedback.confirm(context, context.l10n.saved);
     } catch (error) {
       if (mounted) setState(() => _error = error);
@@ -209,53 +272,166 @@ class _WorkshopSettingsPageState extends State<WorkshopSettingsPage> {
   Widget build(BuildContext context) {
     final settings = _settings;
     String label(String zh, String en) => workshopLabel(context, zh, en);
-    return WorkshopScaffold(
-      title: label('自动成稿设置', 'Automatic draft settings'),
-      children: [
-        if (_error case final error?) WorkshopError(error: error, onRetry: settings == null ? _load : _save),
-        if (settings == null && _error == null) const LinearProgressIndicator(),
-        if (settings != null) ...[
-          SwitchListTile(
-            value: settings['enabled'] as bool,
-            onChanged: _saving ? null : (value) => setState(() => settings['enabled'] = value),
-            title: Text(label('自动生成草稿', 'Generate drafts automatically')),
-          ),
-          SwitchListTile(
-            value: settings['auto_cover'] as bool,
-            onChanged: _saving ? null : (value) => setState(() => settings['auto_cover'] = value),
-            title: Text(label('自动生成封面', 'Generate covers automatically')),
-          ),
-          HmRow(
-            icon: Icons.schedule_rounded,
-            title: label('生成时间（北京时间）', 'Generation time (Beijing)'),
-            value: settings['generate_time'] as String,
-            onTap: _saving
-                ? null
-                : () async {
-                    final parts = (settings['generate_time'] as String).split(':');
-                    final time = await showTimePicker(
-                      context: context,
-                      initialTime: TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1])),
-                    );
-                    if (time == null || !mounted) return;
-                    setState(() => settings['generate_time'] =
-                        '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}');
-                  },
-          ),
-          TextField(
-            controller: _instructions,
-            enabled: !_saving,
-            maxLength: 2000,
-            maxLines: 4,
-            decoration: InputDecoration(labelText: label('成稿要求', 'Writing instructions')),
-          ),
-          HmPrimaryButton(label: context.l10n.save, onPressed: _saving ? null : _save),
+    return PopScope<Object?>(
+      canPop: !_isDirty || _saving,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final navigator = Navigator.of(context);
+        if (await confirmDiscardChanges(context) && mounted) {
+          navigator.pop();
+        }
+      },
+      child: WorkshopScaffold(
+        title: label('自动成稿设置', 'Automatic draft settings'),
+        children: [
+          if (_error case final error?) WorkshopError(error: error, onRetry: settings == null ? _load : _save),
+          if (settings == null && _error == null)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: OmiSpacing.md),
+                child: OmiSpinner(size: OmiSpinnerSize.small),
+              ),
+            ),
+          if (settings != null) ...[
+            HmSectionTitle(label('自动创作', 'Automation')),
+            HmCard(
+              padding: EdgeInsets.zero,
+              corners: HmCard.radiusLg,
+              margin: EdgeInsets.zero,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  OmiSettingsRow.toggle(
+                    leading: HmIconBadge(
+                      icon: Icons.auto_awesome_outlined,
+                      color: HmColors.primary,
+                      size: 34,
+                      roundedSquare: true,
+                    ),
+                    title: label('自动生成草稿', 'Generate drafts automatically'),
+                    subtitle: label('每日结合录音与图谱自动撰写灵感草稿', 'Draft daily notes from your recordings'),
+                    value: settings['enabled'] as bool,
+                    onChanged: _saving ? null : (value) => setState(() => settings['enabled'] = value),
+                  ),
+                  Divider(height: 1, thickness: 1, indent: 64, color: HmColors.divider),
+                  OmiSettingsRow.toggle(
+                    leading: const HmIconBadge(
+                      icon: Icons.image_outlined,
+                      color: HmColors.calories,
+                      size: 34,
+                      roundedSquare: true,
+                    ),
+                    title: label('自动生成封面', 'Generate covers automatically'),
+                    subtitle: label('为生成的每日草稿自动匹配封面图', 'Create matching cover images for drafts'),
+                    value: settings['auto_cover'] as bool,
+                    onChanged: _saving ? null : (value) => setState(() => settings['auto_cover'] = value),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: OmiSpacing.md),
+            HmGroup(
+              children: [
+                HmRow(
+                  icon: Icons.schedule_rounded,
+                  color: HmColors.mood,
+                  roundedIcon: true,
+                  title: label('每日生成时间', 'Daily generation time'),
+                  subtitle: label('北京时间 · 24 小时制', 'Beijing time · 24-hour'),
+                  trailing: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: HmColors.chipBg,
+                      borderRadius: OmiRadius.pillAll,
+                    ),
+                    child: Text(
+                      settings['generate_time'] as String,
+                      style: HmType.unit.copyWith(
+                        color: HmColors.text,
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: HmType.recordingDigits,
+                      ),
+                    ),
+                  ),
+                  onTap: _saving
+                      ? null
+                      : () async {
+                          final parts = (settings['generate_time'] as String).split(':');
+                          final time = await showHmTimePickerSheet(
+                            context,
+                            initialTime: TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1])),
+                            use24HourFormat: true,
+                          );
+                          if (time == null || !mounted) return;
+                          setState(() => settings['generate_time'] =
+                              '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}');
+                        },
+                ),
+              ],
+            ),
+            const SizedBox(height: OmiSpacing.md),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(child: HmSectionTitle(label('成稿要求', 'Writing instructions'))),
+                Text(
+                  '${_instructions.text.length} / 2000',
+                  style: HmType.caption.copyWith(fontFeatures: HmType.recordingDigits),
+                ),
+              ],
+            ),
+            HmCard(
+              corners: HmCard.radiusLg,
+              padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xs, OmiSpacing.md, OmiSpacing.sm),
+              margin: EdgeInsets.zero,
+              child: TextField(
+                controller: _instructions,
+                enabled: !_saving,
+                maxLength: 2000,
+                minLines: 4,
+                maxLines: 6,
+                style: HmType.body.copyWith(height: 1.5),
+                decoration: InputDecoration(
+                  hintText: label(
+                    '例如：保持第一人称口播感与真实细节，少用空洞总结，控制篇幅在 500 字左右…',
+                    'e.g. Keep a conversational tone with concrete examples and concise structure...',
+                  ),
+                  hintStyle: HmType.secondary.copyWith(color: HmColors.textTertiary, height: 1.45),
+                  border: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  disabledBorder: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: OmiSpacing.xs),
+                ),
+                buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+              ),
+            ),
+            const SizedBox(height: OmiSpacing.lg),
+            HmPrimaryButton(
+              color: HmColors.text,
+              foregroundColor: HmColors.card,
+              label: _saving ? label('保存中…', 'Saving...') : context.l10n.save,
+              onPressed: _saving ? null : _save,
+            ),
+          ],
+          ...[
+            const SizedBox(height: OmiSpacing.md),
+            HmGroup(
+              children: [
+                HmRow(
+                  icon: Icons.link_off_rounded,
+                  roundedIcon: true,
+                  destructive: true,
+                  title: label('解除账号连接', 'Disconnect account'),
+                  subtitle: WorkshopApi.origin.host,
+                  showChevron: false,
+                  onTap: _saving ? null : () => Navigator.pop(context, true),
+                ),
+              ],
+            ),
+          ],
         ],
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.pop(context, true),
-          child: Text(label('解除连接', 'Disconnect')),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -265,8 +441,10 @@ enum _ScheduleView { month, week, list }
 typedef _ScheduleEntry = ({WorkshopJson item, DateTime date});
 
 class WorkshopSchedulePage extends StatefulWidget {
-  const WorkshopSchedulePage({super.key, required this.api});
+  const WorkshopSchedulePage({super.key, required this.api, this.embedded = false, this.onScheduleChanged});
   final WorkshopApi api;
+  final bool embedded;
+  final Future<void> Function()? onScheduleChanged;
 
   @override
   State<WorkshopSchedulePage> createState() => _WorkshopSchedulePageState();
@@ -277,8 +455,8 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
   Object? _error;
   DateTime _day = DateUtils.dateOnly(DateTime.now());
   bool _daySelected = false;
-  _ScheduleView _view = _ScheduleView.month;
-  _ScheduleView _calendarView = _ScheduleView.month;
+  late _ScheduleView _view = widget.embedded ? _ScheduleView.week : _ScheduleView.month;
+  late _ScheduleView _calendarView = _view;
   bool _saving = false;
   int _loadRevision = 0;
 
@@ -304,65 +482,198 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
 
   Future<void> _edit([WorkshopJson? item]) async {
     if (_saving) return;
-    final title = TextEditingController(text: item?['title'] as String?);
-    final account = TextEditingController(text: item?['account_name'] as String?);
-    var platform = item?['platform'] as String? ?? 'xiaohongshu';
+    final originalTitle = item?['title'] as String? ?? '';
+    final originalAccount = item?['account_name'] as String? ?? '';
+    final originalPlatform = item?['platform'] as String? ?? 'xiaohongshu';
+    final originalDate = workshopScheduleDate(item ?? const {}) ?? DateTime(_day.year, _day.month, _day.day, 9);
+    var title = originalTitle;
+    var account = originalAccount;
+    var platform = originalPlatform;
+    var date = originalDate;
+    var dateAnchor = originalDate;
+    var editingDetails = item == null || originalTitle.trim().isEmpty;
+    final category = (item?['category'] as String?)?.trim();
+    const slots = [(9, 0), (12, 30), (18, 0), (20, 0), (21, 30)];
+    final form = GlobalKey<FormState>();
     final platforms = {'xiaohongshu', 'wechat', 'weibo', 'douyin', 'bilibili', 'general', platform};
-    final edit = await showOmiSheet<({String title, String account, String platform})>(
+    final edit = await showOmiEditSheet<({String title, String account, String platform, DateTime date})>(
       context: context,
-      title: context.l10n.edit,
       builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) => SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: OmiSpacing.md),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                    controller: title, decoration: InputDecoration(labelText: workshopLabel(context, '标题', 'Title'))),
-                TextField(
-                  controller: account,
-                  decoration: InputDecoration(labelText: workshopLabel(context, '发布账号', 'Publishing account')),
+        builder: (context, setSheetState) {
+          InputDecoration field(String label) => InputDecoration(
+                labelText: label,
+                filled: true,
+                fillColor: HmColors.track,
+                border: const OutlineInputBorder(borderRadius: OmiRadius.mdAll, borderSide: BorderSide.none),
+              );
+          String? requiredField(String? value) =>
+              value == null || value.trim().isEmpty ? workshopLabel(context, '请填写此项', 'Required') : null;
+          final formats = OmiDateFormat.of(context);
+          final days = [
+            for (var offset = -2; offset <= 2; offset++)
+              DateTime(dateAnchor.year, dateAnchor.month, dateAnchor.day + offset),
+          ].where((day) => day.year >= 2000 && day.year <= 2100);
+          final subtitle =
+              [workshopPlatform(platform), if (category != null && category.isNotEmpty) category].join(' · ');
+          return OmiEditSheet(
+            title: item == null ? workshopLabel(context, '新增排期', 'New schedule') : subtitle,
+            actions: [
+              if (item != null && !editingDetails)
+                OmiIconButton(
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  label: context.l10n.edit,
+                  color: HmColors.recordingLink,
+                  onPressed: () => setSheetState(() => editingDetails = true),
                 ),
-                DropdownButton<String>(
-                  value: platform,
-                  items: [for (final id in platforms) DropdownMenuItem(value: id, child: Text(workshopPlatform(id)))],
-                  onChanged: (next) {
-                    if (next != null) setSheetState(() => platform = next);
-                  },
+            ],
+            isDirty: title != originalTitle ||
+                account != originalAccount ||
+                platform != originalPlatform ||
+                date != originalDate,
+            child: SingleChildScrollView(
+              child: Form(
+                key: form,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (item != null && !editingDetails) ...[
+                      Text(title, style: HmType.section.copyWith(height: 1.4)),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: HmStatusPill(
+                          label: _scheduleStatusLabel(item['status']),
+                          color: _scheduleStatusColor(item['status']),
+                        ),
+                      ),
+                    ] else ...[
+                      TextFormField(
+                        initialValue: originalTitle,
+                        maxLines: null,
+                        decoration: field(workshopLabel(context, '标题', 'Title')),
+                        onChanged: (value) => setSheetState(() => title = value),
+                        validator: requiredField,
+                      ),
+                      const SizedBox(height: OmiSpacing.sm),
+                      TextFormField(
+                        initialValue: originalAccount,
+                        decoration: field(workshopLabel(context, '发布账号', 'Publishing account')),
+                        onChanged: (value) => setSheetState(() => account = value),
+                        validator: item == null ? requiredField : null,
+                      ),
+                      const SizedBox(height: OmiSpacing.sm),
+                      Text(workshopLabel(context, '发布平台', 'Platform'), style: HmType.unit),
+                      Wrap(
+                        spacing: OmiSpacing.xs,
+                        children: [
+                          for (final id in platforms)
+                            OmiFilterChip(
+                              label: workshopPlatform(id),
+                              selected: platform == id,
+                              selectedFill: HmColors.primaryFill,
+                              selectedInk: HmColors.primaryInk,
+                              idleFill: HmColors.track,
+                              idleInk: HmColors.textSecondary,
+                              borderRadius: OmiRadius.mdAll,
+                              onSelected: () => setSheetState(() => platform = id),
+                            ),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: OmiSpacing.xs),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      title: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: OmiSpacing.xs,
+                        children: [
+                          Text(context.l10n.date, style: HmType.unit),
+                          Text('${formats.date(date)} · ${formats.time(date)}',
+                              style: HmType.unit.copyWith(color: HmColors.recordingLink)),
+                        ],
+                      ),
+                      trailing: Icon(Icons.chevron_right_rounded, color: HmColors.recordingLink, size: 18),
+                      onTap: () async {
+                        FocusScope.of(context).unfocus();
+                        final next = await pickWorkshopDateTime(context, initial: date);
+                        if (context.mounted && next != null) setSheetState(() => dateAnchor = date = next);
+                      },
+                    ),
+                    _quickChoices([
+                      for (final day in days)
+                        OmiFilterChip(
+                          label: MaterialLocalizations.of(context).formatShortMonthDay(day),
+                          semanticsLabel: formats.date(day),
+                          selected: DateUtils.isSameDay(date, day),
+                          selectedFill: HmColors.primaryFill,
+                          selectedInk: HmColors.primaryInk,
+                          idleFill: HmColors.page,
+                          idleInk: HmColors.textSecondary,
+                          borderRadius: OmiRadius.mdAll,
+                          onSelected: () => setSheetState(() {
+                            date = DateTime(day.year, day.month, day.day, date.hour, date.minute);
+                          }),
+                        ),
+                    ]),
+                    const SizedBox(height: OmiSpacing.sm),
+                    Row(children: [
+                      Icon(Icons.access_time_rounded, size: 14, color: HmColors.textSecondary),
+                      const SizedBox(width: OmiSpacing.xxs),
+                      Text(context.l10n.time, style: HmType.unit),
+                    ]),
+                    _quickChoices([
+                      for (final (hour, minute) in slots)
+                        OmiFilterChip(
+                          label: formats.time(DateTime(date.year, date.month, date.day, hour, minute)),
+                          selected: date.hour == hour && date.minute == minute,
+                          selectedFill: HmColors.mint,
+                          selectedInk: HmColors.mintInk,
+                          idleFill: HmColors.page,
+                          idleInk: HmColors.textSecondary,
+                          borderRadius: OmiRadius.mdAll,
+                          onSelected: () => setSheetState(() {
+                            date = DateTime(date.year, date.month, date.day, hour, minute);
+                          }),
+                        ),
+                    ]),
+                    const SizedBox(height: OmiSpacing.sm),
+                    SizedBox(
+                      width: double.infinity,
+                      child: HmPrimaryButton(
+                        label: item == null ? workshopLabel(context, '加入日历', 'Add to calendar') : context.l10n.done,
+                        onPressed: () {
+                          if (form.currentState?.validate() != true) return;
+                          Navigator.pop(sheetContext,
+                              (title: title.trim(), account: account.trim(), platform: platform, date: date));
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: OmiSpacing.md),
-                OmiButton(
-                  label: context.l10n.save,
-                  expand: true,
-                  onPressed: () {
-                    if (title.text.trim().isEmpty || (item == null && account.text.trim().isEmpty)) return;
-                    Navigator.pop(
-                      sheetContext,
-                      (title: title.text.trim(), account: account.text.trim(), platform: platform),
-                    );
-                  },
-                ),
-              ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
-    title.dispose();
-    account.dispose();
     if (edit == null || !mounted) return;
-    final date = await pickWorkshopDateTime(context, initial: item == null ? _day : workshopScheduleDate(item));
-    if (date == null || !mounted) return;
+    if (!editingDetails && item != null && workshopScheduleDate(item) != null) {
+      if (edit.date != originalDate) {
+        await _write(() => widget.api.rescheduleContent(item['id'] as String, edit.date), showDate: edit.date);
+      }
+      return;
+    }
     await _write(
       () => widget.api.saveContent(
         id: item?['id'] as String?,
         title: edit.title,
         account: edit.account,
         platform: edit.platform,
-        date: date,
+        date: edit.date,
+        assignSchedule: item != null && workshopScheduleDate(item) == null && item['status'] != 'published',
       ),
-      showDate: date,
+      showDate: edit.date,
     );
   }
 
@@ -390,7 +701,7 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
             _daySelected = true;
           });
         }
-        await _load();
+        await Future.wait([_load(), if (widget.onScheduleChanged case final changed?) changed()]);
       }
     } catch (error) {
       if (mounted) OmiFeedback.error(context, workshopError(context, error));
@@ -425,19 +736,26 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
         _ => _scheduleStatusColor(status),
       };
 
+  Widget _quickChoices(List<Widget> choices) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(spacing: OmiSpacing.xxs, children: choices),
+      );
+
+  String _scheduleStatusLabel(Object? value) => switch (value) {
+        'draft' => workshopLabel(context, '草稿', 'Draft'),
+        'reviewing' => workshopLabel(context, '审核中', 'In review'),
+        'scheduled' => workshopLabel(context, '已排期', 'Scheduled'),
+        'published' => workshopLabel(context, '已发布', 'Published'),
+        'rejected' => workshopLabel(context, '已拒绝', 'Rejected'),
+        final String status => status,
+        _ => workshopLabel(context, '状态未知', 'Unknown status'),
+      };
+
   Widget _scheduleEntry(_ScheduleEntry entry) {
     final item = entry.item;
     final date = entry.date;
     final color = _scheduleStatusColor(item['status']);
-    final label = switch (item['status']) {
-      'draft' => workshopLabel(context, '草稿', 'Draft'),
-      'reviewing' => workshopLabel(context, '审核中', 'In review'),
-      'scheduled' => workshopLabel(context, '已排期', 'Scheduled'),
-      'published' => workshopLabel(context, '已发布', 'Published'),
-      'rejected' => workshopLabel(context, '已拒绝', 'Rejected'),
-      final String status => status,
-      _ => workshopLabel(context, '状态未知', 'Unknown status'),
-    };
+    final label = _scheduleStatusLabel(item['status']);
     final canEdit = !_saving && item['status'] != 'published';
     final category = (item['category'] as String?)?.trim();
     final platform = workshopPlatform(item['platform'] as String);
@@ -490,7 +808,7 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
                       children: [
                         statusText,
                         const SizedBox(width: OmiSpacing.sm),
-                        const Icon(CupertinoIcons.chevron_right, size: 14, color: HmColors.textTertiary),
+                        const Icon(Icons.chevron_right_rounded, size: 16, color: HmColors.textTertiary),
                       ],
                     ),
                   ),
@@ -533,10 +851,15 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
     final periodTitle = _view == _ScheduleView.week
         ? '${dates.formatShortMonthDay(week)} – ${dates.formatShortMonthDay(weekEnd)}'
         : dates.formatMonthYear(_day);
+    final items = _items ?? const <WorkshopJson>[];
+    final unscheduled = <WorkshopJson>[];
     final entries = <_ScheduleEntry>[
-      for (final item in _items ?? const <WorkshopJson>[])
+      for (final item in items)
         if (workshopScheduleDate(item) case final date?) (item: item, date: date),
     ]..sort((a, b) => a.date.compareTo(b.date));
+    for (final item in items) {
+      if (workshopScheduleDate(item) == null) unscheduled.add(item);
+    }
     final byDay = <DateTime, List<_ScheduleEntry>>{};
     final monthCounts = <Object?, int>{};
     for (final entry in entries) {
@@ -552,32 +875,44 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
             : [MapEntry(_day, byDay[_day] ?? const <_ScheduleEntry>[])];
     final today = DateUtils.dateOnly(DateTime.now());
     final weekdays = label('一二三四五六日', '');
-    final periodControls = Row(children: [
+    final periodNavigation = Row(children: [
       IconButton(
         onPressed: () => _move(-1),
-        icon: const Icon(CupertinoIcons.chevron_left, size: 16),
-        color: HmColors.recordingLink,
+        icon: const Icon(Icons.chevron_left_rounded, size: 20),
+        color: HmColors.textSecondary,
         tooltip: dates.previousPageTooltip,
       ),
-      Flexible(child: Text(periodTitle, style: HmType.cardTitle.copyWith(fontFeatures: HmType.recordingDigits))),
+      Flexible(
+        fit: _view == _ScheduleView.list ? FlexFit.tight : FlexFit.loose,
+        child: Text(periodTitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: HmType.secondary.copyWith(
+              color: HmColors.text,
+              fontWeight: FontWeight.w600,
+              fontFeatures: HmType.recordingDigits,
+            )),
+      ),
       IconButton(
         onPressed: () => _move(1),
-        icon: const Icon(CupertinoIcons.chevron_right, size: 16),
-        color: HmColors.recordingLink,
+        icon: const Icon(Icons.chevron_right_rounded, size: 20),
+        color: HmColors.textSecondary,
         tooltip: dates.nextPageTooltip,
       ),
-      if (_view != _ScheduleView.list) ...[
-        const Spacer(),
+    ]);
+    final periodControls = Row(children: [
+      Expanded(child: periodNavigation),
+      if (_view != _ScheduleView.list)
         _scheduleSwitch<_ScheduleView>(
           value: _view,
           labels: {_ScheduleView.week: label('周', 'Week'), _ScheduleView.month: label('月', 'Month')},
           onChanged: (view) => setState(() => _view = _calendarView = view),
         ),
-      ],
     ]);
     return WorkshopScaffold(
       title: label('内容排期', 'Content schedule'),
       backToWorkshop: true,
+      embedded: widget.embedded,
       onRefresh: _load,
       children: [
         Wrap(
@@ -590,16 +925,16 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
               Wrap(spacing: OmiSpacing.sm, children: [
                 _scheduleStat(label('已发', 'Published'), monthCounts['published'] ?? 0, HmColors.methodologyInk),
                 _scheduleStat(label('排期', 'Scheduled'), monthCounts['scheduled'] ?? 0, HmColors.recordingLink),
-                _scheduleStat(label('待定', 'Pending'), (monthCounts['draft'] ?? 0) + (monthCounts['reviewing'] ?? 0),
-                    HmColors.recordingPeak),
+                _scheduleStat(label('待定', 'Pending'), unscheduled.length, HmColors.recordingPeak),
               ]),
             FilledButton.icon(
               onPressed: _saving ? null : _edit,
               style: FilledButton.styleFrom(
-                backgroundColor: HmColors.primaryFill,
-                foregroundColor: HmColors.primaryInk,
+                backgroundColor: HmColors.text,
+                foregroundColor: HmColors.card,
                 minimumSize: const Size(0, 34),
                 padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.sm),
+                shape: const StadiumBorder(),
                 textStyle: HmType.unit.copyWith(fontWeight: FontWeight.w600),
               ),
               icon: const Icon(Icons.add_rounded, size: 16),
@@ -608,7 +943,7 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
             _scheduleSwitch<bool>(
               value: _view == _ScheduleView.list,
               labels: {false: label('日历', 'Calendar'), true: label('清单', 'List')},
-              icons: const {false: CupertinoIcons.calendar, true: CupertinoIcons.list_bullet},
+              icons: const {false: Icons.calendar_today_outlined, true: Icons.format_list_bulleted_rounded},
               onChanged: (list) => setState(() => _view = list ? _ScheduleView.list : _calendarView),
             ),
           ],
@@ -618,7 +953,8 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
           periodControls
         else
           HmCard(
-            padding: const EdgeInsets.fromLTRB(OmiSpacing.sm, OmiSpacing.sm, OmiSpacing.sm, OmiSpacing.lg),
+            corners: HmCard.radiusMd,
+            padding: const EdgeInsets.fromLTRB(OmiSpacing.sm, OmiSpacing.sm, OmiSpacing.sm, OmiSpacing.md),
             child: Column(children: [
               periodControls,
               const SizedBox(height: OmiSpacing.sm),
@@ -642,11 +978,39 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
             ]),
           ),
         if (_error case final error?) WorkshopError(error: error, onRetry: _load),
-        if (_items == null && _error == null) const LinearProgressIndicator(),
+        if (_items == null && _error == null)
+          const Center(
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: OmiSpacing.md),
+              child: OmiSpinner(size: OmiSpinnerSize.small),
+            ),
+          ),
         if (_items != null && groups.isEmpty)
-          Text(label('暂无排期', 'No scheduled content'), style: HmType.secondary)
+          _scheduleEmpty(
+            label('当前日期范围内暂无排期', 'No schedules in this date range'),
+            otherDate: entries.isEmpty
+                ? null
+                : entries.firstWhere((entry) => !entry.date.isBefore(today), orElse: () => entries.last).date,
+          )
         else if (_items != null)
           for (final group in groups) _scheduleGroup(group, today),
+        if (unscheduled.isNotEmpty) ...[
+          HmSectionTitle(label('未排期', 'Unscheduled')),
+          HmCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (final item in unscheduled)
+                  ListTile(
+                    title: Text(item['title'] as String, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    subtitle: Text(workshopPlatform(item['platform'] as String)),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: _saving ? null : () => _edit(item),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -657,22 +1021,63 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(OmiSpacing.xxs, OmiSpacing.xs, OmiSpacing.xxs, OmiSpacing.xs),
-        child: Semantics(header: true, child: Text(title, style: HmType.unit.copyWith(fontWeight: FontWeight.w600))),
+        child: Row(
+          children: [
+            Expanded(
+              child:
+                  Semantics(header: true, child: Text(title, style: HmType.unit.copyWith(fontWeight: FontWeight.w600))),
+            ),
+            if (_daySelected && group.key != today)
+              TextButton(
+                onPressed: () => setState(() => _day = today),
+                child: Text(context.l10n.today, style: HmType.unit.copyWith(color: HmColors.recordingPeak)),
+              ),
+          ],
+        ),
       ),
       if (group.value.isEmpty)
-        Text(workshopLabel(context, '暂无排期', 'No scheduled content'), style: HmType.secondary)
+        _scheduleEmpty(workshopLabel(context, '当日暂无排期', 'No schedules for this day'))
       else
         HmCard(
+          corners: HmCard.radiusSm,
           padding: EdgeInsets.zero,
           child: Column(children: [
             for (final (index, entry) in group.value.indexed) ...[
-              if (index > 0) Divider(height: 1, thickness: 1, color: HmColors.divider),
+              if (index > 0) Divider(height: 1, thickness: .5, color: HmColors.divider),
               _scheduleEntry(entry),
             ],
           ]),
         ),
     ]);
   }
+
+  Widget _scheduleEmpty(String message, {DateTime? otherDate}) => HmCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(message, style: HmType.secondary, textAlign: TextAlign.center),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: OmiSpacing.xs,
+              children: [
+                TextButton.icon(
+                  onPressed: _saving ? null : _edit,
+                  icon: const Icon(Icons.add_rounded, size: 16),
+                  label: Text(workshopLabel(context, '新建排期', 'New schedule')),
+                ),
+                if (otherDate != null)
+                  TextButton(
+                    onPressed: () => setState(() {
+                      _day = DateUtils.dateOnly(otherDate);
+                      _daySelected = false;
+                    }),
+                    child: Text(workshopLabel(context, '查看有排期的日期', 'View scheduled dates')),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      );
 
   Widget _scheduleSwitch<T extends Object>({
     required T value,
@@ -682,8 +1087,8 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
   }) =>
       CupertinoSlidingSegmentedControl<T>(
         groupValue: value,
-        backgroundColor: HmColors.track,
-        thumbColor: HmColors.card,
+        backgroundColor: HmColors.segmentedTrack,
+        thumbColor: HmColors.segmentedThumb,
         onValueChanged: (selection) {
           if (selection != null) onChanged(selection);
         },
@@ -722,11 +1127,10 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
   Widget _dayButton(DateTime date, List<_ScheduleEntry> entries, {required bool today}) {
     final selected = DateUtils.isSameDay(date, _day);
     final inPeriod = _view == _ScheduleView.week || date.month == _day.month;
-    final selectionColor = today ? HmColors.scheduleSelected : HmColors.primaryFill;
     final foreground = selected
-        ? HmColors.primaryInk
+        ? HmColors.card
         : today
-            ? HmColors.recordingPeak
+            ? HmColors.accent
             : inPeriod
                 ? HmColors.text
                 : HmColors.textTertiary;
@@ -738,7 +1142,7 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
           padding: EdgeInsets.zero,
           minimumSize: Size(0, _view == _ScheduleView.week ? 52 : 46),
           foregroundColor: foreground,
-          shape: const CircleBorder(),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
         onPressed: () => setState(() {
           _daySelected = !_daySelected || _day != date;
@@ -749,8 +1153,8 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
           width: 44,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: selected ? selectionColor : (today ? selectionColor.withValues(alpha: .28) : null),
+            borderRadius: BorderRadius.circular(16),
+            color: selected ? HmColors.text : (today ? HmColors.chipBg : null),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -767,12 +1171,10 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    for (final entry in entries.take(3))
+                    for (final _ in entries.take(3))
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 1),
-                        child: Icon(Icons.circle,
-                            size: 6,
-                            color: selected ? HmColors.primaryInk : _scheduleMarkerColor(entry.item['status'])),
+                        child: Icon(Icons.circle, size: 5, color: selected ? HmColors.card : HmColors.accent),
                       ),
                   ],
                 ),
@@ -788,9 +1190,10 @@ class _WorkshopSchedulePageState extends State<WorkshopSchedulePage> {
 typedef WorkshopSkillSelection = ({String reference, String title});
 
 class WorkshopSkillsPage extends StatefulWidget {
-  const WorkshopSkillsPage({super.key, required this.api, this.selecting = false});
+  const WorkshopSkillsPage({super.key, required this.api, this.selecting = false, this.embedded = false});
   final bool selecting;
   final WorkshopApi api;
+  final bool embedded;
 
   @override
   State<WorkshopSkillsPage> createState() => _WorkshopSkillsPageState();
@@ -866,6 +1269,7 @@ class _WorkshopSkillsPageState extends State<WorkshopSkillsPage> {
         return WorkshopScaffold(
           title: label('运营方法论', 'Methodology'),
           backToWorkshop: true,
+          embedded: widget.embedded,
           onRefresh: _reload,
           rowCount: visible.length,
           rowBuilder: (context, index) {
@@ -873,6 +1277,7 @@ class _WorkshopSkillsPageState extends State<WorkshopSkillsPage> {
             final reference = skill['ref_id'] as String;
             return HmCard(
               key: ValueKey(reference),
+              corners: HmCard.radiusMd,
               padding: EdgeInsets.zero,
               margin: const EdgeInsets.only(bottom: OmiSpacing.sm),
               child: _skillCard(skill, categoryLabels[skill['category']], sourceLabels[_sourceKey(skill)],
@@ -884,15 +1289,15 @@ class _WorkshopSkillsPageState extends State<WorkshopSkillsPage> {
               OmiIconButton(
                 icon: Icon(_showFilters ? Icons.close_rounded : Icons.tune_rounded, size: 20),
                 label: _showFilters ? label('收起搜索和来源', 'Hide search and source') : label('搜索和来源', 'Search and source'),
-                color: HmColors.recordingLink,
+                color: HmColors.textSecondary,
                 onPressed: () => setState(() => _showFilters = !_showFilters),
               ),
           ],
           children: [
             CupertinoSlidingSegmentedControl<bool>(
               groupValue: _mine,
-              backgroundColor: HmColors.track,
-              thumbColor: HmColors.card,
+              backgroundColor: HmColors.segmentedTrack,
+              thumbColor: HmColors.segmentedThumb,
               children: {
                 false: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.sm, vertical: OmiSpacing.xs),
@@ -914,7 +1319,13 @@ class _WorkshopSkillsPageState extends State<WorkshopSkillsPage> {
               },
             ),
             if (snapshot.hasError) WorkshopError(error: snapshot.error!, onRetry: _reload),
-            if (snapshot.connectionState == ConnectionState.waiting) const LinearProgressIndicator(),
+            if (snapshot.connectionState == ConnectionState.waiting)
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: OmiSpacing.md),
+                  child: OmiSpinner(size: OmiSpinnerSize.small),
+                ),
+              ),
             if (categories.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: OmiSpacing.xs),
@@ -978,11 +1389,11 @@ class _WorkshopSkillsPageState extends State<WorkshopSkillsPage> {
           _expandedReference = null;
           _expandFirst = true;
         }),
-        selectedFill: HmColors.mint,
-        selectedInk: const Color(0xFF052B1C),
-        idleFill: HmColors.card,
+        selectedFill: HmColors.text,
+        selectedInk: HmColors.card,
+        idleFill: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
         idleInk: HmColors.textSecondary,
-        borderRadius: OmiRadius.smAll,
+        borderRadius: OmiRadius.pillAll,
       );
 
   Widget _skillCard(WorkshopJson skill, String? category, String? sourceLabel, {required bool expanded}) {
@@ -1034,7 +1445,7 @@ class _WorkshopSkillsPageState extends State<WorkshopSkillsPage> {
                   ExcludeSemantics(
                     child: Padding(
                       padding: const EdgeInsets.only(top: OmiSpacing.xxs),
-                      child: Icon(expanded ? CupertinoIcons.chevron_up : CupertinoIcons.chevron_down,
+                      child: Icon(expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
                           color: HmColors.textTertiary, size: 12),
                     ),
                   ),
@@ -1175,7 +1586,7 @@ class _WorkshopSkillDetailState extends State<_WorkshopSkillDetail> {
               ),
               OmiButton(
                 expand: true,
-                colors: const OmiButtonColors(background: HmColors.mint, foreground: Color(0xFF052B1C)),
+                colors: OmiButtonColors(background: HmColors.text, foreground: HmColors.card),
                 label: widget.selecting
                     ? workshopLabel(context, '用于本次成稿', 'Use for this draft')
                     : workshopLabel(context, '按此方法生成草稿', 'Create a draft with this skill'),
@@ -1208,7 +1619,12 @@ class _WorkshopSkillDetailState extends State<_WorkshopSkillDetail> {
                   ],
                 ),
             ] else
-              const LinearProgressIndicator(),
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: OmiSpacing.sm),
+                  child: OmiSpinner(size: OmiSpinnerSize.small),
+                ),
+              ),
           ],
         ),
       );
@@ -1226,8 +1642,9 @@ String? _trendSnapshotLabel(BuildContext context, WorkshopJson item) {
 }
 
 class WorkshopTrendsPage extends StatefulWidget {
-  const WorkshopTrendsPage({super.key, required this.api});
+  const WorkshopTrendsPage({super.key, required this.api, this.embedded = false});
   final WorkshopApi api;
+  final bool embedded;
 
   @override
   State<WorkshopTrendsPage> createState() => _WorkshopTrendsPageState();
@@ -1387,12 +1804,13 @@ class _WorkshopTrendsPageState extends State<WorkshopTrendsPage> {
           return WorkshopScaffold(
             title: workshopLabel(context, '全域热榜', 'Trending topics'),
             backToWorkshop: true,
+            embedded: widget.embedded,
             onRefresh: _load,
             actions: [
               if (_platforms?.isNotEmpty == true)
                 OmiIconButton(
                   icon: Icon(_previous ? Icons.bolt_rounded : Icons.history_rounded, size: 20),
-                  color: HmColors.recordingLink,
+                  color: HmColors.textSecondary,
                   label: _previous
                       ? workshopLabel(context, '返回实时热榜', 'Return to live trends')
                       : workshopLabel(context, '查看近 7 天快照', 'View snapshots from the last 7 days'),
@@ -1420,11 +1838,11 @@ class _WorkshopTrendsPageState extends State<WorkshopTrendsPage> {
                           label: platform == null ? context.l10n.all : workshopPlatform(platform),
                           selected: _platform == platform,
                           onSelected: () => _select(platform),
-                          selectedFill: HmColors.scheduleSelected,
-                          selectedInk: const Color(0xFF332200),
-                          idleFill: HmColors.card,
+                          selectedFill: HmColors.text,
+                          selectedInk: HmColors.card,
+                          idleFill: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
                           idleInk: HmColors.textSecondary,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: OmiRadius.pillAll,
                         ),
                     ],
                   ),
@@ -1439,7 +1857,12 @@ class _WorkshopTrendsPageState extends State<WorkshopTrendsPage> {
               if (_platforms?.isEmpty == true)
                 Text(workshopLabel(context, '网页账号未启用热榜来源', 'No trend sources enabled on your account')),
               if ((_platforms == null && _error == null) || snapshot.connectionState == ConnectionState.waiting)
-                const LinearProgressIndicator(),
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: OmiSpacing.md),
+                    child: OmiSpinner(size: OmiSpinnerSize.small),
+                  ),
+                ),
               if (snapshot.connectionState == ConnectionState.done && snapshot.hasError)
                 WorkshopError(
                   error: snapshot.error!,
@@ -1477,7 +1900,7 @@ class _WorkshopTrendsPageState extends State<WorkshopTrendsPage> {
     final displayedRank = _platform == null ? index + 1 : sourceRank;
     final key = (platform, title, sourceUrl, sourceRank);
     final expanded = _expandedTrendKey == key || (_expandFirst && index == 0);
-    final rankedFirst = displayedRank is int && displayedRank >= 1 && displayedRank <= 3;
+    final rankedTop = displayedRank is int && displayedRank >= 1 && displayedRank <= 2;
     final heat = item[_previous ? 'peakHotDisplay' : 'hotDisplay'];
     final metadata = [
       if (platform != null) workshopPlatform(platform),
@@ -1485,20 +1908,14 @@ class _WorkshopTrendsPageState extends State<WorkshopTrendsPage> {
       if (_previous)
         if (_trendSnapshotLabel(context, item) case final timestamp?) timestamp,
     ].join(' · ');
-    const corner = Radius.circular(16);
-    const padding = 14.0;
-    const badgeWidth = 24.0;
+    const padding = 13.0;
+    const badgeWidth = 22.0;
     const gap = 10.0;
-    return Material(
-      color: HmColors.card,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: HmColors.divider, width: .5),
-        borderRadius: BorderRadius.vertical(
-          top: index == 0 ? corner : Radius.zero,
-          bottom: index == count - 1 ? corner : Radius.zero,
-        ),
-      ),
+    final rankLabel = '${displayedRank ?? '—'}';
+    return HmCard(
+      corners: HmCard.radiusSm,
+      padding: EdgeInsets.zero,
+      margin: const EdgeInsets.only(bottom: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1516,24 +1933,18 @@ class _WorkshopTrendsPageState extends State<WorkshopTrendsPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: gap,
                   children: [
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(minWidth: badgeWidth, minHeight: badgeWidth, maxWidth: 52),
-                      child: Ink(
-                        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: rankedFirst ? HmColors.scheduleSelected : HmColors.track,
-                          borderRadius: BorderRadius.circular(7),
-                        ),
-                        child: Center(
-                          widthFactor: 1,
-                          child: Text(
-                            '${displayedRank ?? '—'}',
-                            textAlign: TextAlign.center,
-                            style: HmType.caption.copyWith(
-                              fontWeight: FontWeight.w700,
-                              fontFeatures: HmType.recordingDigits,
-                              color: rankedFirst ? const Color(0xFF332200) : HmColors.textSecondary,
-                            ),
+                    SizedBox(
+                      width: badgeWidth,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 1),
+                        child: Text(
+                          rankLabel,
+                          textAlign: TextAlign.center,
+                          style: HmType.caption.copyWith(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: HmType.recordingDigits,
+                            color: rankedTop ? HmColors.accent : HmColors.textTertiary,
                           ),
                         ),
                       ),
@@ -1543,7 +1954,15 @@ class _WorkshopTrendsPageState extends State<WorkshopTrendsPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: 4,
                         children: [
-                          Text(title, style: HmType.cardTitle.copyWith(fontSize: 14.5, height: 1.3)),
+                          Text(
+                            title,
+                            style: OmiType.subhead.copyWith(
+                              fontSize: 13.5,
+                              color: HmColors.text,
+                              fontWeight: FontWeight.w600,
+                              height: 1.32,
+                            ),
+                          ),
                           if (metadata.isNotEmpty)
                             Text(metadata, style: HmType.caption.copyWith(fontFeatures: HmType.recordingDigits)),
                         ],
@@ -1552,8 +1971,8 @@ class _WorkshopTrendsPageState extends State<WorkshopTrendsPage> {
                     ExcludeSemantics(
                       child: Padding(
                         padding: const EdgeInsets.only(top: OmiSpacing.xxs),
-                        child: Icon(expanded ? CupertinoIcons.chevron_up : CupertinoIcons.chevron_down,
-                            color: HmColors.textTertiary, size: 12),
+                        child: Icon(expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                            color: HmColors.textTertiary, size: 16),
                       ),
                     ),
                   ],
@@ -1569,7 +1988,10 @@ class _WorkshopTrendsPageState extends State<WorkshopTrendsPage> {
                 spacing: OmiSpacing.xs,
                 children: [
                   if ((item['desc'] as String?) case final description? when description.trim().isNotEmpty)
-                    Text(description, style: HmType.secondary.copyWith(fontSize: 12.5, height: 1.5)),
+                    Text(
+                      description,
+                      style: OmiType.footnote.copyWith(color: HmColors.textSecondary, height: 1.5),
+                    ),
                   Wrap(
                     alignment: platform == null ? WrapAlignment.end : WrapAlignment.spaceBetween,
                     crossAxisAlignment: WrapCrossAlignment.center,
@@ -1583,8 +2005,8 @@ class _WorkshopTrendsPageState extends State<WorkshopTrendsPage> {
                             _WorkshopTrendDetail(item: item, api: widget.api, platform: platform),
                           ),
                           style: TextButton.styleFrom(
-                            foregroundColor: HmColors.recordingLink,
-                            minimumSize: const Size(44, 44),
+                            foregroundColor: HmColors.accent,
+                            minimumSize: const Size(44, 40),
                             padding: EdgeInsets.zero,
                           ),
                           iconAlignment: IconAlignment.end,
@@ -1593,15 +2015,15 @@ class _WorkshopTrendsPageState extends State<WorkshopTrendsPage> {
                         ),
                       FilledButton.icon(
                         style: FilledButton.styleFrom(
-                          backgroundColor: HmColors.primaryFill,
-                          foregroundColor: HmColors.primaryInk,
-                          minimumSize: const Size(44, 44),
+                          backgroundColor: HmColors.text,
+                          foregroundColor: HmColors.card,
+                          minimumSize: const Size(44, 38),
                           padding: const EdgeInsets.symmetric(horizontal: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          shape: const StadiumBorder(),
                         ),
                         onPressed:
                             platform == null ? null : () => _openTrendComposer(context, widget.api, item, platform),
-                        icon: const Icon(Icons.event_available_outlined, size: 16),
+                        icon: const Icon(Icons.event_available_outlined, size: 15),
                         label: Text(workshopLabel(context, '借势成稿', 'Write from trend')),
                       ),
                     ],

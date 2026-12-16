@@ -15035,4 +15035,109 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get es100Alarms => 'الارم';
+
+  @override
+  String get summaryAndHighlights => 'خلاصہ اور اہم نکات';
+
+  @override
+  String get memoryConstellation => 'یادوں کا جھرمٹ';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'کام لوڈ نہیں ہو سکے۔ دوبارہ کوشش کریں';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'کام خلاصے اور علیحدہ ٹاسک ایکسٹریکٹر سے آتے ہیں۔ اس ریکارڈنگ میں کوئی نہیں ملا؛ آپ دستی طور پر شامل کر سکتے ہیں۔';
+
+  @override
+  String get extractTasksAgain => 'کام دوبارہ نکالیں';
+
+  @override
+  String signInToBrand(String brand) {
+    return '$brand میں سائن ان کریں';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'فون کی تصدیق ہو گئی۔ ریکارڈنگ سروس جوڑنا جاری رکھیں۔';
+
+  @override
+  String get smsVerificationCode => 'تصدیقی کوڈ';
+
+  @override
+  String get getVerificationCode => 'کوڈ حاصل کریں';
+
+  @override
+  String get inviteCodeOptional => 'دعوتی کوڈ (اختیاری)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'میں نے سروس کی شرائط اور رازداری کی پالیسی پڑھ لی ہے اور ان سے متفق ہوں';
+
+  @override
+  String get reloadSignInSettings => 'سائن ان کی ترتیبات دوبارہ لوڈ کریں';
+
+  @override
+  String get connectRecordingService => 'ریکارڈنگ سروس جوڑیں';
+
+  @override
+  String get useAnotherPhoneNumber => 'دوسرا فون نمبر استعمال کریں';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'سائن ان ہو گئے، لیکن ریکارڈنگ سروس تک رسائی نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get networkErrorTryAgain => 'کنکشن ناکام ہو گیا۔ اپنا نیٹ ورک چیک کریں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get highlightsUpdateAtNoon => 'مقامی وقت کے مطابق دوپہر کو اپ ڈیٹ ہوتا ہے، یا ابھی بنائیں۔';
+
+  @override
+  String get playOriginalAudio => 'اصل آڈیو';
+
+  @override
+  String get yesterdaysHighlights => 'کل کے اہم لمحات';
+
+  @override
+  String get generateNow => 'ابھی بنائیں';
+
+  @override
+  String get highlightsLoadFailed => 'اہم لمحات لوڈ نہیں ہو سکے۔ براہ کرم دوبارہ کوشش کریں۔';
+
+  @override
+  String get highlightsEmptyYesterday => 'کل کے لیے کوئی گفتگو کے نوٹس دستیاب نہیں ہیں۔';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'کل کے $count اہم لمحات اپ ڈیٹ ہو گئے۔';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'اہم لمحہ $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'یہ اہم لمحہ کیوں';
+
+  @override
+  String get hideHighlightEvidence => 'وجہ چھپائیں';
+
+  @override
+  String get shareHighlight => 'اہم لمحہ شیئر کریں';
+
+  @override
+  String get hideHighlight => 'اہم لمحہ چھپائیں';
+
+  @override
+  String get highlightHidden => 'اہم لمحہ چھپا دیا گیا۔';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'حالیہ اہم لمحات · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return '$count اہم لمحات اپ ڈیٹ ہو گئے ($date)۔';
+  }
 }

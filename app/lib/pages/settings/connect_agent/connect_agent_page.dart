@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 
-import 'package:url_launcher/url_launcher.dart';
-
 import 'package:omi/pages/settings/connect_agent/agent_key_sheet.dart';
 import 'package:omi/pages/settings/connect_agent/chatgpt_connect_sheet.dart';
 import 'package:omi/pages/settings/connect_agent/chatgpt_page.dart';
 import 'package:omi/pages/settings/connect_agent/connect_agent_widgets.dart';
-import 'package:omi/pages/settings/settings_destinations.dart';
 import 'package:omi/services/agent_connect/agent_connections.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
@@ -161,15 +158,6 @@ class _ConnectAgentPageState extends State<ConnectAgentPage> with WidgetsBinding
                     children: [
                       for (final agent in ComputerAgent.values) _agentRow(context, agent, connections),
                     ],
-                  ),
-                  const SizedBox(height: OmiSpacing.xl),
-                  Center(
-                    child: OmiButton.tertiary(
-                      label: l10n.connectAgentDevelopers,
-                      size: OmiButtonSize.compact,
-                      icon: Icons.open_in_new,
-                      onPressed: () => launchUrl(developerHomeUrl, mode: LaunchMode.externalApplication),
-                    ),
                   ),
                 ],
               ),

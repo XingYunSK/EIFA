@@ -15081,4 +15081,109 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Аларми';
+
+  @override
+  String get summaryAndHighlights => 'Резюме и акценти';
+
+  @override
+  String get memoryConstellation => 'Съзвездие от спомени';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Задачите не можаха да се заредят. Опитайте отново';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Задачите идват от резюмето и отделния извличател на задачи. В този запис не бяха открити такива; можете да добавите задача ръчно.';
+
+  @override
+  String get extractTasksAgain => 'Извличане на задачи отново';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Вход в $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Телефонът е потвърден. Продължете със свързването на услугата за запис.';
+
+  @override
+  String get smsVerificationCode => 'Код за потвърждение';
+
+  @override
+  String get getVerificationCode => 'Получи код';
+
+  @override
+  String get inviteCodeOptional => 'Код за покана (по избор)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'Прочетох и приемам Условията за ползване и Политиката за поверителност';
+
+  @override
+  String get reloadSignInSettings => 'Презареди настройките за вход';
+
+  @override
+  String get connectRecordingService => 'Свържи услугата за запис';
+
+  @override
+  String get useAnotherPhoneNumber => 'Използвай друг телефонен номер';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Влязохте, но не успяхме да се свържем с услугата за запис. Опитайте отново.';
+
+  @override
+  String get networkErrorTryAgain => 'Връзката не успея. Проверете мрежата си и опитайте отново.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Обновява се на обяд местно време или генерирайте сега.';
+
+  @override
+  String get playOriginalAudio => 'Оригинално аудио';
+
+  @override
+  String get yesterdaysHighlights => 'Акценти от вчера';
+
+  @override
+  String get generateNow => 'Генерирай сега';
+
+  @override
+  String get highlightsLoadFailed => 'Неуспешно зареждане на акцентите. Моля, опитайте отново.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Няма налични бележки от разговори за вчера.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Актуализирани са $count акцента от вчера.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Акцент $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Защо този акцент';
+
+  @override
+  String get hideHighlightEvidence => 'Скрий обосновката';
+
+  @override
+  String get shareHighlight => 'Сподели акцента';
+
+  @override
+  String get hideHighlight => 'Скрий акцента';
+
+  @override
+  String get highlightHidden => 'Акцентът е скрит.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Скорошни акценти · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Актуализирани са $count акцента ($date).';
+  }
 }

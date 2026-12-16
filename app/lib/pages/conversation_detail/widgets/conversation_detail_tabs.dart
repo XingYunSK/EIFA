@@ -24,6 +24,8 @@ class ConversationDetailTabs extends StatelessWidget {
     required this.onTap,
     this.showVisibility = true,
     this.segmented = false,
+    this.showTranscript = true,
+    this.showTasks = false,
   });
 
   /// Index 0 is Summary, 1 is Transcript.
@@ -35,43 +37,123 @@ class ConversationDetailTabs extends StatelessWidget {
   /// The saved conversation's "Shared" label; a live episode has no saved conversation to share yet.
   final bool showVisibility;
   final bool segmented;
+  final bool showTranscript;
+  final bool showTasks;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final style = OmiType.subhead.copyWith(fontWeight: FontWeight.w600, height: 1.4);
+    final zh = showTasks && Localizations.localeOf(context).languageCode == 'zh';
+    final style =
+        (segmented && showTasks ? HmType.unit : OmiType.subhead).copyWith(fontWeight: FontWeight.w600, height: 1.4);
     if (segmented) {
-      final zh = Localizations.localeOf(context).languageCode == 'zh';
+      if (!showTranscript) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
+          child: Row(
+            children: [
+              Expanded(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(color: HmColors.track, borderRadius: OmiRadius.mdAll),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.sm, vertical: OmiSpacing.sm),
+                      child: Center(
+                        child: Text(
+                          l10n.summaryAndHighlights,
+                          style: style,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (showVisibility) const _VisibilityLabel(),
+            ],
+          ),
+        );
+      }
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
         child: Row(
           children: [
             Expanded(
               child: DecoratedBox(
-                decoration: BoxDecoration(color: HmColors.track, borderRadius: OmiRadius.mdAll),
-                child: TabBar(
-                  controller: controller,
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  indicator: BoxDecoration(color: HmColors.card, borderRadius: OmiRadius.mdAll),
-                  indicatorPadding: const EdgeInsets.all(2),
-                  dividerHeight: 0,
-                  labelColor: HmColors.text,
-                  unselectedLabelColor: HmColors.textSecondary,
-                  labelStyle: style,
-                  onTap: (index) {
-                    OmiHaptics.selection();
-                    onTap(index);
-                  },
-                  tabs: [
-                    Tab(
-                      key: const Key('conversation_tab_summary'),
-                      child: Text(zh ? '摘要与高光' : 'Summary & highlights', textAlign: TextAlign.center),
+                decoration: BoxDecoration(
+                  color: HmColors.segmentedTrack,
+                  borderRadius: OmiRadius.pillAll,
+                  border: Border.all(color: HmColors.glassBorder, width: 1),
+                  boxShadow: HmColors.cardShadowForTheme,
+                ),
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.6,
+                  child: TabBar(
+                    controller: controller,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    indicator: BoxDecoration(
+                      color: HmColors.text,
+                      borderRadius: OmiRadius.pillAll,
                     ),
-                    Tab(
-                      key: const Key('conversation_tab_transcript'),
-                      child: Text(l10n.transcript, textAlign: TextAlign.center),
-                    ),
-                  ],
+                    indicatorPadding: const EdgeInsets.all(4),
+                    labelPadding: showTasks ? const EdgeInsets.symmetric(horizontal: OmiSpacing.xxs) : null,
+                    dividerHeight: 0,
+                    labelColor: HmColors.card,
+                    unselectedLabelColor: HmColors.textSecondary,
+                    labelStyle: style.copyWith(fontSize: showTasks ? 12 : style.fontSize),
+                    unselectedLabelStyle: style.copyWith(fontSize: showTasks ? 12 : style.fontSize),
+                    onTap: (index) {
+                      OmiHaptics.selection();
+                      onTap(index);
+                    },
+                    tabs: [
+                      Tab(
+                        key: const Key('conversation_tab_summary'),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 44),
+                          child: Center(
+                            child: Text(
+                              zh ? 'AI 分析' : (showTasks ? l10n.summary : l10n.summaryAndHighlights),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Tab(
+                        key: const Key('conversation_tab_transcript'),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 44),
+                          child: Center(
+                            child: Text(
+                              zh ? '原声转写' : l10n.transcript,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (showTasks)
+                        Tab(
+                          key: const Key('conversation_tab_tasks'),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 44),
+                            child: Center(
+                              child: Text(
+                                zh ? '行动项' : l10n.tasks,
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -157,18 +239,21 @@ class _VisibilityLabel extends StatelessWidget {
           trackConversationAction(ConversationActionAction.visibility, ConversationActionSurface.detailBody);
           ConversationVisibilitySheet.show(context, conversation);
         },
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: kOmiMinTapTarget),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FaIcon(FontAwesomeIcons.globe, size: 12, color: ink),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: OmiType.footnote.copyWith(color: ink, fontWeight: FontWeight.w500),
-              ),
-            ],
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: OmiSpacing.xs),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: kOmiMinTapTarget),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FaIcon(FontAwesomeIcons.globe, size: 12, color: ink),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: OmiType.footnote.copyWith(color: ink, fontWeight: FontWeight.w500),
+                ),
+              ],
+            ),
           ),
         ),
       ),

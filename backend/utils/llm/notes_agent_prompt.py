@@ -23,7 +23,12 @@ from typing import Any, Mapping, Optional, get_args
 from models.conversation_enums import CategoryEnum
 from models.structured import MeetingType
 from utils.llm.notes_agent_policy import lookup_efficiency_enabled
-from models.structured_extraction import SALIENCE_DESCRIPTION
+from models.structured_extraction import (
+    HIGHLIGHT_QUOTE_DESCRIPTION,
+    HIGHLIGHT_REASON_DESCRIPTION,
+    HIGHLIGHT_SEGMENT_IDS_DESCRIPTION,
+    SALIENCE_DESCRIPTION,
+)
 from utils.llm.conversation_notes_prompts import ACTION_ITEM_EXTRACTION_RULES
 from utils.llm.prompt_cache import EXPLICIT_CACHE_BREAKPOINT
 from utils.llm.shaped_agent import model_json
@@ -109,6 +114,12 @@ FORMAT
   whatever the topic (including chores, errands and casual time at home), and for meetings, calls, plans, ideas
   or tasks. "background" is only for audio the owner is not engaged in: media/TV, ambient chatter, other people
   talking or an isolated passing remark. If owner engagement is uncertain, use "highlight".
+- When salience is "highlight" and the conversation has a standout decision, insight, emotional moment, or key takeaway, set
+  `highlight_quote` (a clean, self-contained AI-distilled highlight insight or refined quote in the note's language,
+  written clearly without oral stutters, greetings, or filler words), `highlight_segment_ids` (exact `[segment-id]` ids
+  for the underlying speech evidence), and `highlight_reason` (one brief sentence in the note's language explaining why
+  this moment matters — e.g., decision, takeaway, or turning point). Omit these fields for "background" audio or when no
+  standout moment exists.
 - When the transcript has `[segment-id k]` headers, cite the smallest sufficient exact ids in source_segment_ids
   (for `[s01234 0]` cite "s01234"). Never put ids in prose; never invent them.
 - For each bullet backed by speech, put its exact text without the list marker and its own source_segment_ids
@@ -168,6 +179,9 @@ SUBMIT_SCHEMA = _fn(
             'enum': list(get_args(MeetingType)),
         },
         'salience': {'type': 'string', 'enum': ['highlight', 'background'], 'description': SALIENCE_DESCRIPTION},
+        'highlight_quote': {'type': 'string', 'description': HIGHLIGHT_QUOTE_DESCRIPTION},
+        'highlight_segment_ids': {'type': 'array', 'items': _STR, 'description': HIGHLIGHT_SEGMENT_IDS_DESCRIPTION},
+        'highlight_reason': {'type': 'string', 'description': HIGHLIGHT_REASON_DESCRIPTION},
         'participants': {
             'type': 'array',
             'items': {

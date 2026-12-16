@@ -317,6 +317,60 @@ def _salience(value: Any) -> Optional[str]:
     return normalized if normalized in Salience.__args__ else None
 
 
+HIGHLIGHT_QUOTE_DESCRIPTION = (
+    'Clean, self-contained AI-distilled highlight insight or refined quote capturing the single most memorable, '
+    'emotional, or decisive takeaway in the note language (without oral stutters, greetings, or filler words); '
+    'omit for background audio or when no standout moment exists.'
+)
+HIGHLIGHT_SEGMENT_IDS_DESCRIPTION = (
+    'Smallest sufficient exact transcript segment IDs pointing to the underlying speech evidence backing highlight_quote'
+)
+HIGHLIGHT_REASON_DESCRIPTION = (
+    'One brief sentence in the note language explaining why this moment matters (decision, takeaway, or turning point).'
+)
+
+
+def sanitize_highlight_fields(data: Any) -> Any:
+    """Drop or clip malformed highlight fields without failing the surrounding note."""
+    if not isinstance(data, dict):
+        return data
+    coerced = dict(data)
+    for field_name, max_len in (('highlight_quote', 280), ('highlight_reason', 200)):
+        if field_name not in coerced:
+            continue
+        raw = coerced[field_name]
+        if isinstance(raw, str):
+            cleaned = ' '.join(raw.split())[:max_len].strip()
+            coerced[field_name] = cleaned or None
+        else:
+            coerced[field_name] = None
+    if 'highlight_segment_ids' in coerced:
+        raw_ids = coerced['highlight_segment_ids']
+        if isinstance(raw_ids, str):
+            cleaned_id = raw_ids.strip()
+            coerced['highlight_segment_ids'] = [cleaned_id] if cleaned_id else []
+        elif isinstance(raw_ids, list):
+            coerced['highlight_segment_ids'] = list(
+                dict.fromkeys(item.strip() for item in raw_ids if isinstance(item, str) and item.strip())
+            )
+        else:
+            coerced['highlight_segment_ids'] = []
+    return coerced
+
+
+def apply_highlight_fields_to_structured(source: Any, structured: Structured) -> None:
+    """Copy non-empty highlight fields onto Structured while keeping unset fields absent."""
+    quote = getattr(source, 'highlight_quote', None)
+    segment_ids = getattr(source, 'highlight_segment_ids', None) or []
+    reason = getattr(source, 'highlight_reason', None)
+    if quote:
+        structured.highlight_quote = quote
+    if segment_ids:
+        structured.highlight_segment_ids = list(segment_ids)
+    if reason:
+        structured.highlight_reason = reason
+
+
 class StructuredExtraction(BaseModel):
     title: str = Field(description="A title/name for this conversation", default='')
     overview: str = Field(
@@ -399,6 +453,9 @@ class RichStructuredExtraction(StructuredExtraction):
         description='People and AI agents evidenced by the meeting roster or the transcript; never the account owner',
     )
     salience: Optional[Salience] = Field(default=None, description=SALIENCE_DESCRIPTION)
+    highlight_quote: Optional[str] = Field(default=None, description=HIGHLIGHT_QUOTE_DESCRIPTION)
+    highlight_segment_ids: List[str] = Field(default_factory=list, description=HIGHLIGHT_SEGMENT_IDS_DESCRIPTION)
+    highlight_reason: Optional[str] = Field(default=None, description=HIGHLIGHT_REASON_DESCRIPTION)
     insights: List[ExtractedInsight] = Field(
         default_factory=list,
         description='Insights connecting supplied background context to this conversation; empty without background',
@@ -419,7 +476,7 @@ class RichStructuredExtraction(StructuredExtraction):
         )
         if not isinstance(data, dict):
             return data
-        coerced = dict(data)
+        coerced = sanitize_highlight_fields(data)
         if coerced.get('salience') is not None:
             coerced['salience'] = _salience(coerced['salience'])
         return coerced
@@ -435,6 +492,7 @@ class RichStructuredExtraction(StructuredExtraction):
             structured.participants = [participant.to_participant() for participant in self.participants]
         if self.insights:
             structured.insights = [insight.to_insight() for insight in self.insights]
+        apply_highlight_fields_to_structured(self, structured)
         return structured
 
 
@@ -596,13 +654,18 @@ class AgentNotesSubmission(StructuredExtraction):
 
     participants: List[AgentNotesParticipant] = Field(default_factory=list)
     salience: Optional[Salience] = Field(default=None, description=SALIENCE_DESCRIPTION)
+    highlight_quote: Optional[str] = Field(default=None, description=HIGHLIGHT_QUOTE_DESCRIPTION)
+    highlight_segment_ids: List[str] = Field(default_factory=list, description=HIGHLIGHT_SEGMENT_IDS_DESCRIPTION)
+    highlight_reason: Optional[str] = Field(default=None, description=HIGHLIGHT_REASON_DESCRIPTION)
 
     @model_validator(mode='before')
     @classmethod
     def keep_usable_participants(cls, data: Any) -> Any:
         data = _keep_usable_content(data, {'participants': AgentNotesParticipant})
-        if isinstance(data, dict) and data.get('salience') is not None:
-            data = {**data, 'salience': _salience(data['salience'])}
+        if isinstance(data, dict):
+            data = sanitize_highlight_fields(data)
+            if data.get('salience') is not None:
+                data = {**data, 'salience': _salience(data['salience'])}
         return data
 
     def to_structured(self) -> Structured:
@@ -611,6 +674,7 @@ class AgentNotesSubmission(StructuredExtraction):
             structured.participants = [participant.to_participant() for participant in self.participants]
         if self.salience is not None:
             structured.salience = self.salience
+        apply_highlight_fields_to_structured(self, structured)
         return structured
 
 

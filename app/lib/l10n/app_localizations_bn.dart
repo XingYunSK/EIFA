@@ -15025,4 +15025,109 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get es100Alarms => 'অ্যালার্ম';
+
+  @override
+  String get summaryAndHighlights => 'সারাংশ ও মূল অংশ';
+
+  @override
+  String get memoryConstellation => 'স্মৃতির নক্ষত্রপুঞ্জ';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'কাজগুলো লোড করা যায়নি। আবার চেষ্টা করুন';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'কাজগুলো সারাংশ এবং আলাদা টাস্ক এক্সট্র্যাক্টর থেকে আসে। এই রেকর্ডিংয়ে কোনোটি পাওয়া যায়নি; আপনি নিজে একটি যোগ করতে পারেন।';
+
+  @override
+  String get extractTasksAgain => 'আবার কাজগুলো বের করুন';
+
+  @override
+  String signInToBrand(String brand) {
+    return '$brand-এ সাইন ইন করুন';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'ফোন যাচাই হয়েছে। রেকর্ডিং পরিষেবা সংযুক্ত করা চালিয়ে যান।';
+
+  @override
+  String get smsVerificationCode => 'যাচাইকরণ কোড';
+
+  @override
+  String get getVerificationCode => 'কোড পান';
+
+  @override
+  String get inviteCodeOptional => 'আমন্ত্রণ কোড (ঐচ্ছিক)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'আমি পরিষেবার শর্তাবলী এবং গোপনীয়তা নীতি পড়েছি ও সম্মত আছি';
+
+  @override
+  String get reloadSignInSettings => 'সাইন-ইন সেটিংস পুনরায় লোড করুন';
+
+  @override
+  String get connectRecordingService => 'রেকর্ডিং পরিষেবা সংযুক্ত করুন';
+
+  @override
+  String get useAnotherPhoneNumber => 'অন্য ফোন নম্বর ব্যবহার করুন';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'সাইন ইন হয়েছে, কিন্তু রেকর্ডিং পরিষেবায় পৌঁছানো যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get networkErrorTryAgain => 'সংযোগ ব্যর্থ হয়েছে। আপনার নেটওয়ার্ক পরীক্ষা করে আবার চেষ্টা করুন।';
+
+  @override
+  String get highlightsUpdateAtNoon => 'স্থানীয় সময় দুপুর ১২টায় আপডেট হয়, অথবা এখনই তৈরি করুন।';
+
+  @override
+  String get playOriginalAudio => 'মূল অডিও';
+
+  @override
+  String get yesterdaysHighlights => 'গতকালের সেরা মুহূর্তগুলো';
+
+  @override
+  String get generateNow => 'এখনই তৈরি করুন';
+
+  @override
+  String get highlightsLoadFailed => 'হাইলাইট লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।';
+
+  @override
+  String get highlightsEmptyYesterday => 'গতকালের জন্য কোনো কথোপকথনের নোট উপলব্ধ নেই।';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'গতকালের $countটি হাইলাইট আপডেট করা হয়েছে।';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'হাইলাইট $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'কেন এই হাইলাইট';
+
+  @override
+  String get hideHighlightEvidence => 'কারণ লুকান';
+
+  @override
+  String get shareHighlight => 'হাইলাইট শেয়ার করুন';
+
+  @override
+  String get hideHighlight => 'হাইলাইট লুকান';
+
+  @override
+  String get highlightHidden => 'হাইলাইট লুকানো হয়েছে।';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'সাম্প্রতিক হাইলাইট · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return '$countটি হাইলাইট আপডেট করা হয়েছে ($date)।';
+  }
 }

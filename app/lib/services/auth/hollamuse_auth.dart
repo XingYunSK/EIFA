@@ -77,11 +77,16 @@ final class HollamuseAuth implements AuthTokenGateway {
     await _post('sms/send', body: {'phone': phone});
   }
 
-  Future<void> login({String? phone, String? code}) async {
+  Future<void> login({String? phone, String? code, String? password, String invite = ''}) async {
     final generation = ++_generation;
     final Map<String, dynamic> data;
     if (phone != null) {
-      data = await _post('sms/verify', body: {'phone': phone, 'code': code!});
+      data = await _post(code == null ? 'password' : 'sms/verify', body: {
+        'phone': phone,
+        if (code != null) 'code': code,
+        if (password != null) 'password': password,
+        if (invite.isNotEmpty) 'invite': invite,
+      });
     } else {
       final nonce = (await _post('apple/nonce'))['nonce'] as String;
       final credential = await SignInWithApple.getAppleIDCredential(scopes: [], nonce: nonce);

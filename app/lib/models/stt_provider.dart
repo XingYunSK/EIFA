@@ -1,6 +1,5 @@
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-import 'package:omi/branding/app_brand.dart';
 import 'package:omi/models/stt_response_schema.dart';
 
 enum SttProvider {
@@ -205,16 +204,16 @@ class SttProviderConfig {
   static final _configs = <SttProvider, SttProviderConfig>{
     SttProvider.omi: const SttProviderConfig(
       provider: SttProvider.omi,
-      displayName: AppBrand.name,
-      description: 'Hollamuse cloud transcription',
+      displayName: 'Hollamuse',
+      description: 'Hollamuse\'s optimized transcription service',
       icon: FontAwesomeIcons.robot,
       requestType: SttRequestType.streaming,
       responseSchema: SttResponseSchema(),
     ),
     SttProvider.omiParakeet: const SttProviderConfig(
       provider: SttProvider.omiParakeet,
-      displayName: 'NVIDIA Parakeet',
-      description: 'NVIDIA Parakeet cloud transcription, no API key',
+      displayName: 'Hollamuse Parakeet',
+      description: 'Hollamuse-hosted NVIDIA Parakeet — high-accuracy cloud transcription, no API key',
       icon: FontAwesomeIcons.feather,
       requiresApiKey: false,
       requestType: SttRequestType.multipartForm,

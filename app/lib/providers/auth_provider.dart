@@ -276,11 +276,12 @@ class AuthenticationProvider extends BaseProvider {
     }
   }
 
-  Future<void> onHollamuseSignIn(Function() onSignIn, {String? phone, String? code}) async {
+  Future<void> onHollamuseSignIn(Function() onSignIn,
+      {String? phone, String? code, String? password, String invite = ''}) async {
     if (loading) return;
     setLoading(true);
     try {
-      await HollamuseAuth.instance.login(phone: phone, code: code);
+      await HollamuseAuth.instance.login(phone: phone, code: code, password: password, invite: invite);
       final service = AuthService.instance;
       final uid = service.currentUser!.uid;
       service.markAuthenticatedUser(uid);

@@ -164,6 +164,9 @@ def classify(observed: Observed, decode: Callable) -> str:
         'note_claims',
         'title_provenance',
         'salience',
+        'highlight_quote',
+        'highlight_segment_ids',
+        'highlight_reason',
     }
     if structured.get('title_provenance') not in {None, 'server_minimum'}:
         return 'protected_title'

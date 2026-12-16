@@ -14915,4 +14915,108 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get es100Alarms => 'שעונים מעוררים';
+
+  @override
+  String get summaryAndHighlights => 'סיכום ורגעים מובילים';
+
+  @override
+  String get memoryConstellation => 'מפת כוכבי הזיכרון';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'לא ניתן לטעון משימות. נסה שוב';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'משימות מגיעות מהסיכום ומחולץ המשימות הנפרד. לא נמצאו משימות בהקלטה זו; ניתן להוסיף ידנית.';
+
+  @override
+  String get extractTasksAgain => 'חלץ משימות שוב';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'התחברות אל $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'הטלפון אומת. המשך בחיבור שירות ההקלטה.';
+
+  @override
+  String get smsVerificationCode => 'קוד אימות';
+
+  @override
+  String get getVerificationCode => 'קבל קוד';
+
+  @override
+  String get inviteCodeOptional => 'קוד הזמנה (אופציונלי)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'קראתי ואני מסכים/ה לתנאי השירות ולמדיניות הפרטיות';
+
+  @override
+  String get reloadSignInSettings => 'טען מחדש הגדרות התחברות';
+
+  @override
+  String get connectRecordingService => 'חבר שירות הקלטה';
+
+  @override
+  String get useAnotherPhoneNumber => 'השתמש במספר טלפון אחר';
+
+  @override
+  String get loginServiceUnavailableRetry => 'מחובר, אך לא ניתן להגיע לשירות ההקלטה. נסה שוב.';
+
+  @override
+  String get networkErrorTryAgain => 'החיבור נכשל. בדוק את הרשת ונסה שוב.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'מתעדכן בצהריים לפי השעון המקומי, או צור כעת.';
+
+  @override
+  String get playOriginalAudio => 'שמע מקורי';
+
+  @override
+  String get yesterdaysHighlights => 'הרגעים הבולטים מאתמול';
+
+  @override
+  String get generateNow => 'צור כעת';
+
+  @override
+  String get highlightsLoadFailed => 'לא ניתן לטעון את הרגעים הבולטים. נסה שוב.';
+
+  @override
+  String get highlightsEmptyYesterday => 'אין הערות שיחה זמינות מאתמול.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'עודכנו $count רגעים בולטים מאתמול.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'רגע בולט $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'למה הרגע הזה';
+
+  @override
+  String get hideHighlightEvidence => 'הסתר נימוק';
+
+  @override
+  String get shareHighlight => 'שתף רגע בולט';
+
+  @override
+  String get hideHighlight => 'הסתר רגע בולט';
+
+  @override
+  String get highlightHidden => 'הרגע הבולט הוסתר.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'רגעים בולטים אחרונים · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'עודכנו $count רגעים בולטים ($date).';
+  }
 }

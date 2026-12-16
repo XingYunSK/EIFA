@@ -15149,4 +15149,110 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Alarmes';
+
+  @override
+  String get summaryAndHighlights => 'Résumé et moments forts';
+
+  @override
+  String get memoryConstellation => 'Constellation de souvenirs';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Impossible de charger les tâches. Réessayer';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Les tâches proviennent du résumé et de l\'extracteur de tâches distinct. Aucune n\'a été trouvée dans cet enregistrement ; vous pouvez en ajouter une manuellement.';
+
+  @override
+  String get extractTasksAgain => 'Extraire les tâches à nouveau';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Se connecter à $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Téléphone vérifié. Continuez la connexion au service d\'enregistrement.';
+
+  @override
+  String get smsVerificationCode => 'Code de vérification';
+
+  @override
+  String get getVerificationCode => 'Obtenir le code';
+
+  @override
+  String get inviteCodeOptional => 'Code d\'invitation (facultatif)';
+
+  @override
+  String get acceptTermsAndPrivacy =>
+      'J\'ai lu et j\'accepte les Conditions d\'utilisation et la Politique de confidentialité';
+
+  @override
+  String get reloadSignInSettings => 'Recharger les paramètres de connexion';
+
+  @override
+  String get connectRecordingService => 'Connecter le service d\'enregistrement';
+
+  @override
+  String get useAnotherPhoneNumber => 'Utiliser un autre numéro de téléphone';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Connecté, mais impossible de joindre le service d\'enregistrement. Réessayez.';
+
+  @override
+  String get networkErrorTryAgain => 'Échec de la connexion. Vérifiez votre réseau et réessayez.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Mise à jour à midi (heure locale), ou générer maintenant.';
+
+  @override
+  String get playOriginalAudio => 'Audio d\'origine';
+
+  @override
+  String get yesterdaysHighlights => 'Temps forts d’hier';
+
+  @override
+  String get generateNow => 'Générer maintenant';
+
+  @override
+  String get highlightsLoadFailed => 'Impossible de charger les temps forts. Veuillez réessayer.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Aucune note de conversation disponible pour hier.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return '$count temps forts d’hier mis à jour.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Temps fort $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Pourquoi ce temps fort';
+
+  @override
+  String get hideHighlightEvidence => 'Masquer la justification';
+
+  @override
+  String get shareHighlight => 'Partager le temps fort';
+
+  @override
+  String get hideHighlight => 'Masquer le temps fort';
+
+  @override
+  String get highlightHidden => 'Temps fort masqué.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Temps forts récents · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return '$count temps forts mis à jour ($date).';
+  }
 }

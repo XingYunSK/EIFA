@@ -9,7 +9,7 @@ from typing import Literal
 import jwt
 import requests
 from fastapi import APIRouter, Header, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SecretStr
 
 from database.redis_db import r
 from utils import hollamuse_auth as accounts
@@ -23,7 +23,13 @@ class Phone(BaseModel):
     phone: str = Field(pattern=r'^1[3-9][0-9]{9}$')
 
 
+class PasswordLogin(Phone):
+    password: SecretStr = Field(min_length=10, max_length=128)
+
+
 class Verification(Phone):
+    password: SecretStr | None = Field(default=None, min_length=10, max_length=128)
+    invite: str = Field(default='', max_length=64)
     code: str = Field(pattern=r'^[0-9]{6}$')
 
 
@@ -82,7 +88,22 @@ return 0
 def verify(data: Verification):
     if not r.eval(_CONSUME, 1, 'hollamuse:sms:' + keyed(data.phone), keyed(data.phone + data.code)):
         raise HTTPException(401, 'Invalid or expired code')
-    return accounts.issue('sms', data.phone)
+    return accounts.issue(
+        'sms',
+        data.phone,
+        password=data.password.get_secret_value() if data.password else None,
+        invite=data.invite.strip(),
+    )
+
+
+@router.post('/password')
+def password_login(data: PasswordLogin, request: Request):
+    limit('hollamuse:password:ip:' + request.client.host, 30, 300)
+    limit('hollamuse:password:phone:' + keyed(data.phone), 10, 300)
+    result = accounts.password_login(data.phone, data.password.get_secret_value())
+    if not result:
+        raise HTTPException(401, 'Invalid phone number or password')
+    return result
 
 
 @router.post('/apple/nonce')

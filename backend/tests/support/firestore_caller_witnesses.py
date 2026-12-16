@@ -35,6 +35,7 @@ import routers.search as search_router
 import routers.support as support_router
 import routers.users as users_router
 import utils.apps as apps_utils
+import utils.conversations.highlights as daily_highlights
 import utils.conversations.meeting_context_pack as meeting_context_pack
 import utils.imports.limitless as limitless
 import utils.llm.fair_use_classifier as fair_use_classifier
@@ -541,6 +542,16 @@ def _run_wrapped(monkeypatch: pytest.MonkeyPatch, capture: HelperCapture) -> Non
     trial(capture, wrapped_2025.generate_wrapped_2025, 'u1')
 
 
+def _run_daily_highlights(monkeypatch: pytest.MonkeyPatch, capture: HelperCapture) -> None:
+    trial(
+        capture,
+        daily_highlights.get_daily_highlights,
+        'u1',
+        start_date=FROZEN_NOW,
+        end_date=FROZEN_LATER,
+    )
+
+
 WITNESSES: dict[str, CallerWitness] = {
     witness.key: witness
     for witness in (
@@ -768,6 +779,14 @@ WITNESSES: dict[str, CallerWitness] = {
             ('wrapped-2025',),
             1,
             _run_wrapped,
+        ),
+        CallerWitness(
+            'utils/conversations/highlights.py:get_daily_highlights:database.conversations.get_conversations_without_photos',
+            'database.conversations.get_conversations_without_photos',
+            'database.conversations.get_conversations_without_photos',
+            ('daily-highlights',),
+            1,
+            _run_daily_highlights,
         ),
     )
 }

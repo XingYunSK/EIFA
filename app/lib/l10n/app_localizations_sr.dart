@@ -15031,4 +15031,109 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Аларми';
+
+  @override
+  String get summaryAndHighlights => 'Резиме и истакнуто';
+
+  @override
+  String get memoryConstellation => 'Сазвежђе сећања';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Није могуће учитати задатке. Покушајте поново';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Задаци долазе из резимеа и засебног издвајача задатака. У овом снимку нису пронађени; можете додати један ручно.';
+
+  @override
+  String get extractTasksAgain => 'Поново издвоји задатке';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Пријава на $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Телефон је потврђен. Наставите повезивање сервиса за снимање.';
+
+  @override
+  String get smsVerificationCode => 'Верификациони код';
+
+  @override
+  String get getVerificationCode => 'Преузми код';
+
+  @override
+  String get inviteCodeOptional => 'Позивни код (опционо)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'Прочитао сам и слажем се са Условима коришћења и Политиком приватности';
+
+  @override
+  String get reloadSignInSettings => 'Поново учитај подешавања пријаве';
+
+  @override
+  String get connectRecordingService => 'Повежи сервис за снимање';
+
+  @override
+  String get useAnotherPhoneNumber => 'Користи други број телефона';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Пријављени сте, али није било могуће повезати се са сервисом за снимање. Покушајте поново.';
+
+  @override
+  String get networkErrorTryAgain => 'Повезивање није успело. Проверите мрежу и покушајте поново.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Ажурира се у подне по локалном времену или генеришите одмах.';
+
+  @override
+  String get playOriginalAudio => 'Оригинални звук';
+
+  @override
+  String get yesterdaysHighlights => 'Јучерашњи истакнути тренуци';
+
+  @override
+  String get generateNow => 'Генериши одмах';
+
+  @override
+  String get highlightsLoadFailed => 'Није могуће учитати истакнуте тренутке. Покушајте поново.';
+
+  @override
+  String get highlightsEmptyYesterday => 'За јуче нема доступних белешки разговора.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Ажурирано је $count истакнутих тренутака од јуче.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Истакнуто $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Зашто овај тренутак';
+
+  @override
+  String get hideHighlightEvidence => 'Сакриј разлог';
+
+  @override
+  String get shareHighlight => 'Подели тренутак';
+
+  @override
+  String get hideHighlight => 'Сакриј тренутак';
+
+  @override
+  String get highlightHidden => 'Истакнути тренутак је сакривен.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Недавни истакнути тренуци · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Ажурирано је $count истакнутих тренутака ($date).';
+  }
 }

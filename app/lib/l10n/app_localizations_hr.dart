@@ -15062,4 +15062,109 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Alarmi';
+
+  @override
+  String get summaryAndHighlights => 'Sažetak i istaknuto';
+
+  @override
+  String get memoryConstellation => 'Zviježđe sjećanja';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Nije moguće učitati zadatke. Pokušajte ponovno';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Zadaci dolaze iz sažetka i zasebnog izdvajača zadataka. U ovoj snimci nisu pronađeni; možete ih dodati ručno.';
+
+  @override
+  String get extractTasksAgain => 'Ponovno izdvoji zadatke';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Prijavite se u $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Telefon je potvrđen. Nastavite povezivanje usluge snimanja.';
+
+  @override
+  String get smsVerificationCode => 'Potvrdni kôd';
+
+  @override
+  String get getVerificationCode => 'Preuzmi kôd';
+
+  @override
+  String get inviteCodeOptional => 'Pozivni kôd (neobavezno)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'Pročitao sam i prihvaćam Uvjete korištenja i Pravila privatnosti';
+
+  @override
+  String get reloadSignInSettings => 'Ponovno učitaj postavke prijave';
+
+  @override
+  String get connectRecordingService => 'Poveži uslugu snimanja';
+
+  @override
+  String get useAnotherPhoneNumber => 'Koristi drugi broj telefona';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Prijavljeni ste, ali nije bilo moguće povezati se s uslugom snimanja. Pokušajte ponovno.';
+
+  @override
+  String get networkErrorTryAgain => 'Povezivanje nije uspjelo. Provjerite mrežu i pokušajte ponovno.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Ažurira se u podne po lokalnom vremenu ili generirajte odmah.';
+
+  @override
+  String get playOriginalAudio => 'Izvorni zvuk';
+
+  @override
+  String get yesterdaysHighlights => 'Jučerašnji istaknuti trenuci';
+
+  @override
+  String get generateNow => 'Generiraj odmah';
+
+  @override
+  String get highlightsLoadFailed => 'Nije moguće učitati istaknute trenutke. Pokušajte ponovno.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Za jučer nema dostupnih bilješki razgovora.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Ažurirano je $count istaknutih trenutaka od jučer.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Istaknuto $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Zašto ovaj trenutak';
+
+  @override
+  String get hideHighlightEvidence => 'Sakrij razlog';
+
+  @override
+  String get shareHighlight => 'Podijeli trenutak';
+
+  @override
+  String get hideHighlight => 'Sakrij trenutak';
+
+  @override
+  String get highlightHidden => 'Istaknuti trenutak je skriven.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Nedavni istaknuti trenuci · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Ažurirano je $count istaknutih trenutaka ($date).';
+  }
 }

@@ -216,6 +216,7 @@ RATE_POLICIES: dict[str, tuple[int, int]] = {
     "conversations:search": (60, 3600),
     # Expensive background ops
     "knowledge_graph:rebuild": (2, 3600),
+    "knowledge_graph:recording": (12, 3600),
     # Return-only SSOT extract for desktop onboarding / local graph writers
     "knowledge_graph:extract": (30, 3600),
     # Return-only SSOT memory-log extract (onboarding ChatGPT/Claude paste import)
@@ -228,6 +229,8 @@ RATE_POLICIES: dict[str, tuple[int, int]] = {
     "users:ai_profile_synthesize": (8, 86400),
     # Canonical graph reads — paginated Firestore + assertion hydration
     "knowledge_graph:canonical": (120, 3600),
+    "wiki:compile": (20, 3600),
+    "wiki:distill": (6, 3600),
     "wrapped:generate": (2, 86400),
     # Integration (key = app_id:uid)
     "integration:conversations": (10, 3600),

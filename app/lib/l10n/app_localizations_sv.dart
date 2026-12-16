@@ -15034,4 +15034,108 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Alarm';
+
+  @override
+  String get summaryAndHighlights => 'Sammanfattning och höjdpunkter';
+
+  @override
+  String get memoryConstellation => 'Minneskonstellation';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Kunde inte läsa in uppgifter. Försök igen';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Uppgifter kommer från sammanfattningen och den separata uppgiftsextraheraren. Inga hittades i den här inspelningen; du kan lägga till en manuellt.';
+
+  @override
+  String get extractTasksAgain => 'Extrahera uppgifter igen';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Logga in på $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Telefon verifierad. Fortsätt ansluta inspelningstjänsten.';
+
+  @override
+  String get smsVerificationCode => 'Verifieringskod';
+
+  @override
+  String get getVerificationCode => 'Hämta kod';
+
+  @override
+  String get inviteCodeOptional => 'Inbjudningskod (valfritt)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'Jag har läst och godkänner användarvillkoren och integritetspolicyn';
+
+  @override
+  String get reloadSignInSettings => 'Läs in inloggningsinställningar igen';
+
+  @override
+  String get connectRecordingService => 'Anslut inspelningstjänst';
+
+  @override
+  String get useAnotherPhoneNumber => 'Använd ett annat telefonnummer';
+
+  @override
+  String get loginServiceUnavailableRetry => 'Inloggad, men det gick inte att nå inspelningstjänsten. Försök igen.';
+
+  @override
+  String get networkErrorTryAgain => 'Anslutningen misslyckades. Kontrollera nätverket och försök igen.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Uppdateras kl. 12 lokal tid, eller generera nu.';
+
+  @override
+  String get playOriginalAudio => 'Originalljud';
+
+  @override
+  String get yesterdaysHighlights => 'Gårdagens höjdpunkter';
+
+  @override
+  String get generateNow => 'Generera nu';
+
+  @override
+  String get highlightsLoadFailed => 'Kunde inte läsa in höjdpunkter. Försök igen.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Det finns inga samtalsanteckningar för igår.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Uppdaterade $count höjdpunkter från igår.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Höjdpunkt $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Varför denna höjdpunkt';
+
+  @override
+  String get hideHighlightEvidence => 'Dölj motivering';
+
+  @override
+  String get shareHighlight => 'Dela höjdpunkt';
+
+  @override
+  String get hideHighlight => 'Dölj höjdpunkt';
+
+  @override
+  String get highlightHidden => 'Höjdpunkt dold.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Senaste höjdpunkter · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Uppdaterade $count höjdpunkter ($date).';
+  }
 }

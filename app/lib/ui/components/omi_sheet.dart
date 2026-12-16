@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:omi/ui/components/omi_nav_buttons.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/omi_tokens.dart';
 
 /// Shows a modal bottom sheet in the app's one sheet shell and returns its result.
@@ -126,9 +128,37 @@ class OmiSheetRoute<T> extends ModalBottomSheetRoute<T> {
   });
 
   final Color Function() surface;
+  bool _depthCounted = false;
 
   @override
   Color get backgroundColor => surface();
+
+  @override
+  TickerFuture didPush() {
+    if (defaultTargetPlatform == TargetPlatform.iOS && !_depthCounted) {
+      _depthCounted = true;
+      HmSheetDepth.openCount.value++;
+    }
+    return super.didPush();
+  }
+
+  @override
+  bool didPop(T? result) {
+    if (_depthCounted) {
+      _depthCounted = false;
+      HmSheetDepth.openCount.value = (HmSheetDepth.openCount.value - 1).clamp(0, 999);
+    }
+    return super.didPop(result);
+  }
+
+  @override
+  void dispose() {
+    if (_depthCounted) {
+      _depthCounted = false;
+      HmSheetDepth.openCount.value = (HmSheetDepth.openCount.value - 1).clamp(0, 999);
+    }
+    super.dispose();
+  }
 }
 
 /// The inside of an Omi sheet: optional title row with a trailing close X, the content, and the

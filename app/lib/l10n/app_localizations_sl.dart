@@ -15056,4 +15056,109 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Budilke';
+
+  @override
+  String get summaryAndHighlights => 'Povzetek in poudarki';
+
+  @override
+  String get memoryConstellation => 'Ozvezdje spominov';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Opravil ni bilo mogoče naložiti. Poskusi znova';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Opravila prihajajo iz povzetka in ločenega izluščevalnika opravil. V tem posnetku niso bila najdena; lahko jih dodate ročno.';
+
+  @override
+  String get extractTasksAgain => 'Znova izlušči opravila';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Prijava v $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Telefon potrjen. Nadaljujte s povezovanjem storitve snemanja.';
+
+  @override
+  String get smsVerificationCode => 'Potrditvena koda';
+
+  @override
+  String get getVerificationCode => 'Pridobi kodo';
+
+  @override
+  String get inviteCodeOptional => 'Koda povabila (neobvezno)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'Prebral sem in se strinjam s Pogoji storitve in Politiko zasebnosti';
+
+  @override
+  String get reloadSignInSettings => 'Znova naloži nastavitve prijave';
+
+  @override
+  String get connectRecordingService => 'Poveži storitev snemanja';
+
+  @override
+  String get useAnotherPhoneNumber => 'Uporabi drugo telefonsko številko';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Prijavljeni ste, vendar storitve snemanja ni bilo mogoče doseči. Poskusite znova.';
+
+  @override
+  String get networkErrorTryAgain => 'Povezava ni uspela. Preverite omrežje in poskusite znova.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Posodobi se opoldne po lokalnem času ali ustvarite zdaj.';
+
+  @override
+  String get playOriginalAudio => 'Izvirni zvok';
+
+  @override
+  String get yesterdaysHighlights => 'Včerajšnji vrhunci';
+
+  @override
+  String get generateNow => 'Ustvari zdaj';
+
+  @override
+  String get highlightsLoadFailed => 'Vrhuncev ni bilo mogoče naložiti. Poskusite znova.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Za včeraj ni na voljo nobenih zapiskov pogovorov.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Posodobljenih $count včerajšnjih vrhuncev.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Vrhunec $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Zakaj ta vrhunec';
+
+  @override
+  String get hideHighlightEvidence => 'Skrij utemeljitev';
+
+  @override
+  String get shareHighlight => 'Deli vrhunec';
+
+  @override
+  String get hideHighlight => 'Skrij vrhunec';
+
+  @override
+  String get highlightHidden => 'Vrhunec je skrit.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Nedavni vrhunci · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Posodobljenih $count vrhuncev ($date).';
+  }
 }

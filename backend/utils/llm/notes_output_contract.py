@@ -292,6 +292,15 @@ def repair_contract(
         for item in repaired[field_name]:
             refs = item.get('source_segment_ids') or []
             item['source_segment_ids'] = list(dict.fromkeys(ref for ref in refs if ref in allowed))
+    if 'highlight_segment_ids' in repaired and isinstance(repaired['highlight_segment_ids'], list):
+        original_hl = list(repaired['highlight_segment_ids'])
+        filtered_hl = list(dict.fromkeys(ref for ref in original_hl if isinstance(ref, str) and ref in allowed))
+        if filtered_hl != original_hl:
+            repairs.append('citations_filtered')
+        repaired['highlight_segment_ids'] = filtered_hl
+    for field_name, max_len in (('highlight_quote', 280), ('highlight_reason', 200)):
+        if isinstance(repaired.get(field_name), str):
+            repaired[field_name] = ' '.join(repaired[field_name].split())[:max_len].strip() or None
     return repaired, sorted(set(repairs))
 
 
@@ -327,6 +336,9 @@ def enforce_output_contract(
         'events',
         'insights',
         'note_claims',
+        'highlight_quote',
+        'highlight_segment_ids',
+        'highlight_reason',
     ):
         if getattr(structured, field_name) != getattr(repaired, field_name):
             setattr(structured, field_name, getattr(repaired, field_name))
@@ -350,7 +362,7 @@ OUTPUT_RULES = '''OUTPUT CONTRACT
 - Participants contain evidenced non-owner names only; omit unresolved people instead of inventing a name.
 - A People spelling or search_people hit cannot bind a voice: require a resolved speaker binding, a calendar
   attendee or tile/roster name in this conversation, or the user's correction. Transcript-only names stay hedged.
-- Copy only authoritative transcript IDs into source_segment_ids, never into visible text or links.
+- Copy only authoritative transcript IDs into source_segment_ids and highlight_segment_ids, never into visible text or links.
 - Speaker bands and the no-guess rule override any naming leads in calendar, contact, screen or background data.'''
 
 

@@ -15097,4 +15097,110 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Alarme';
+
+  @override
+  String get summaryAndHighlights => 'Rezumat și momente cheie';
+
+  @override
+  String get memoryConstellation => 'Constelația amintirilor';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Nu s-au putut încărca sarcinile. Încercați din nou';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Sarcinile provin din rezumat și din extractorul separat de sarcini. Nu s-a găsit niciuna în această înregistrare; puteți adăuga una manual.';
+
+  @override
+  String get extractTasksAgain => 'Extrageți sarcinile din nou';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Conectați-vă la $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Telefon verificat. Continuați conectarea serviciului de înregistrare.';
+
+  @override
+  String get smsVerificationCode => 'Cod de verificare';
+
+  @override
+  String get getVerificationCode => 'Obține codul';
+
+  @override
+  String get inviteCodeOptional => 'Cod de invitație (opțional)';
+
+  @override
+  String get acceptTermsAndPrivacy =>
+      'Am citit și sunt de acord cu Termenii de utilizare și Politica de confidențialitate';
+
+  @override
+  String get reloadSignInSettings => 'Reîncarcă setările de conectare';
+
+  @override
+  String get connectRecordingService => 'Conectați serviciul de înregistrare';
+
+  @override
+  String get useAnotherPhoneNumber => 'Folosiți alt număr de telefon';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Conectat, dar nu s-a putut contacta serviciul de înregistrare. Încercați din nou.';
+
+  @override
+  String get networkErrorTryAgain => 'Conexiunea a eșuat. Verificați rețeaua și încercați din nou.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Se actualizează la prânz, ora locală, sau generați acum.';
+
+  @override
+  String get playOriginalAudio => 'Audio original';
+
+  @override
+  String get yesterdaysHighlights => 'Momentele importante de ieri';
+
+  @override
+  String get generateNow => 'Generează acum';
+
+  @override
+  String get highlightsLoadFailed => 'Nu s-au putut încărca momentele importante. Încearcă din nou.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Nu există note de conversație disponibile pentru ieri.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'S-au actualizat $count momente importante de ieri.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Moment $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'De ce acest moment';
+
+  @override
+  String get hideHighlightEvidence => 'Ascunde motivul';
+
+  @override
+  String get shareHighlight => 'Distribuie momentul';
+
+  @override
+  String get hideHighlight => 'Ascunde momentul';
+
+  @override
+  String get highlightHidden => 'Momentul a fost ascuns.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Momente recente · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'S-au actualizat $count momente ($date).';
+  }
 }

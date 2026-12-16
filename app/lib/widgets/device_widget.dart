@@ -82,47 +82,15 @@ class _DeviceAnimationWidgetState extends State<DeviceAnimationWidget> with Tick
     final double imageHeight = (MediaQuery.sizeOf(context).height <= 700 ? 130 : 160) * widget.sizeMultiplier;
     final double imageWidth = (MediaQuery.sizeOf(context).height <= 700 ? 130 : 160) * widget.sizeMultiplier;
 
-    if (widget.deviceType == null && (widget.deviceName?.isEmpty ?? true)) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(imageWidth / 2),
-        child: Image.asset(
-          'assets/images/hollamuse-es100-hero.jpg',
-          height: imageHeight,
-          width: imageWidth,
-          fit: BoxFit.cover,
-          cacheWidth: (imageWidth * pixelRatio).round(),
-        ),
-      );
-    }
-
-    // Special handling for the legacy pendant with connection indicator.
-    if ((widget.deviceType == DeviceType.omi || widget.deviceName == 'Omi') && !widget.isConnected) {
-      return Stack(
-        alignment: Alignment.center,
-        children: [
-          // Base image
-          Image.asset(
-            'assets/images/hollamuse-es100-hero.jpg',
-            height: imageHeight,
-            width: imageWidth,
-            cacheHeight: (imageHeight * pixelRatio).round(),
-            cacheWidth: (imageWidth * pixelRatio).round(),
-          ),
-          // Blue light overlay when connected TODO: improve this or just use the image itself
-          AnimatedOpacity(
-            opacity: widget.isConnected ? 1.0 : 0.0,
-            duration: const Duration(milliseconds: 300),
-            child: Container(
-              width: imageWidth * 0.06,
-              height: imageHeight * 0.06,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.blue.withValues(alpha: 0.8),
-                boxShadow: [BoxShadow(color: Colors.blue.withValues(alpha: 0.5), blurRadius: 8, spreadRadius: 2)],
-              ),
-            ),
-          ),
-        ],
+    // Default / Hollamuse device image (shown during scanning before a device is connected).
+    if (widget.deviceType == null || widget.deviceType == DeviceType.omi || widget.deviceName == 'Omi') {
+      return Image.asset(
+        Assets.images.omiWithoutRope.path,
+        height: imageHeight,
+        width: imageWidth,
+        fit: BoxFit.contain,
+        cacheHeight: (imageHeight * pixelRatio).round(),
+        cacheWidth: (imageWidth * pixelRatio).round(),
       );
     }
 

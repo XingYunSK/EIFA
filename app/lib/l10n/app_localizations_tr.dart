@@ -15042,4 +15042,108 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Alarmlar';
+
+  @override
+  String get summaryAndHighlights => 'Özet ve öne çıkanlar';
+
+  @override
+  String get memoryConstellation => 'Anı takımyıldızı';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Görevler yüklenemedi. Tekrar Dene';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Görevler özetten ve ayrı görev çıkarıcıdan gelir. Bu kayıtta hiç bulunamadı; manuel olarak ekleyebilirsiniz.';
+
+  @override
+  String get extractTasksAgain => 'Görevleri yeniden çıkar';
+
+  @override
+  String signInToBrand(String brand) {
+    return '$brand hesabına giriş yap';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Telefon doğrulandı. Kayıt hizmetini bağlamaya devam edin.';
+
+  @override
+  String get smsVerificationCode => 'Doğrulama kodu';
+
+  @override
+  String get getVerificationCode => 'Kod al';
+
+  @override
+  String get inviteCodeOptional => 'Davet kodu (isteğe bağlı)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'Hizmet Şartları\'nı ve Gizlilik Politikası\'nı okudum ve kabul ediyorum';
+
+  @override
+  String get reloadSignInSettings => 'Giriş ayarlarını yeniden yükle';
+
+  @override
+  String get connectRecordingService => 'Kayıt hizmetini bağla';
+
+  @override
+  String get useAnotherPhoneNumber => 'Başka bir telefon numarası kullan';
+
+  @override
+  String get loginServiceUnavailableRetry => 'Giriş yapıldı ancak kayıt hizmetine ulaşılamadı. Tekrar deneyin.';
+
+  @override
+  String get networkErrorTryAgain => 'Bağlantı başarısız oldu. Ağınızı kontrol edip tekrar deneyin.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Yerel saatle öğlen güncellenir veya şimdi oluşturun.';
+
+  @override
+  String get playOriginalAudio => 'Orijinal ses';
+
+  @override
+  String get yesterdaysHighlights => 'Dünün öne çıkanları';
+
+  @override
+  String get generateNow => 'Şimdi oluştur';
+
+  @override
+  String get highlightsLoadFailed => 'Öne çıkanlar yüklenemedi. Lütfen tekrar deneyin.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Dün için kullanılabilir konuşma notu yok.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Dünden $count öne çıkan güncellendi.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Öne çıkan $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Neden bu öne çıkan';
+
+  @override
+  String get hideHighlightEvidence => 'Gerekçeyi gizle';
+
+  @override
+  String get shareHighlight => 'Öne çıkanı paylaş';
+
+  @override
+  String get hideHighlight => 'Öne çıkanı gizle';
+
+  @override
+  String get highlightHidden => 'Öne çıkan gizlendi.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Son öne çıkanlar · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return '$count öne çıkan güncellendi ($date).';
+  }
 }

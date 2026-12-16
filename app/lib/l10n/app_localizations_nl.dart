@@ -15069,4 +15069,108 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Wekkers';
+
+  @override
+  String get summaryAndHighlights => 'Samenvatting & hoogtepunten';
+
+  @override
+  String get memoryConstellation => 'Geheugenconstellatie';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Kan taken niet laden. Opnieuw proberen';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Taken komen uit de samenvatting en de afzonderlijke takenextractor. Er zijn er geen gevonden in deze opname; je kunt er handmatig een toevoegen.';
+
+  @override
+  String get extractTasksAgain => 'Taken opnieuw extraheren';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Inloggen bij $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Telefoon geverifieerd. Ga verder met het verbinden van de opnameservice.';
+
+  @override
+  String get smsVerificationCode => 'Verificatiecode';
+
+  @override
+  String get getVerificationCode => 'Code aanvragen';
+
+  @override
+  String get inviteCodeOptional => 'Uitnodigingscode (optioneel)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'Ik heb de Servicevoorwaarden en het Privacybeleid gelezen en ga ermee akkoord';
+
+  @override
+  String get reloadSignInSettings => 'Inloginstellingen opnieuw laden';
+
+  @override
+  String get connectRecordingService => 'Opnameservice verbinden';
+
+  @override
+  String get useAnotherPhoneNumber => 'Een ander telefoonnummer gebruiken';
+
+  @override
+  String get loginServiceUnavailableRetry => 'Ingelogd, maar kan de opnameservice niet bereiken. Probeer het opnieuw.';
+
+  @override
+  String get networkErrorTryAgain => 'Verbinding mislukt. Controleer je netwerk en probeer het opnieuw.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Wordt om 12:00 lokale tijd bijgewerkt, of genereer nu.';
+
+  @override
+  String get playOriginalAudio => 'Originele audio';
+
+  @override
+  String get yesterdaysHighlights => 'Hoogtepunten van gisteren';
+
+  @override
+  String get generateNow => 'Nu genereren';
+
+  @override
+  String get highlightsLoadFailed => 'Kan hoogtepunten niet laden. Probeer het opnieuw.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Er zijn geen gespreksnotities beschikbaar voor gisteren.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return '$count hoogtepunten van gisteren bijgewerkt.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Hoogtepunt $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Waarom dit hoogtepunt';
+
+  @override
+  String get hideHighlightEvidence => 'Reden verbergen';
+
+  @override
+  String get shareHighlight => 'Hoogtepunt delen';
+
+  @override
+  String get hideHighlight => 'Hoogtepunt verbergen';
+
+  @override
+  String get highlightHidden => 'Hoogtepunt verborgen.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Recente hoogtepunten · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return '$count hoogtepunten bijgewerkt ($date).';
+  }
 }

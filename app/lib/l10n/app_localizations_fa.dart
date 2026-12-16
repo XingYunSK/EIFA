@@ -15023,4 +15023,108 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get es100Alarms => 'زنگ‌های هشدار';
+
+  @override
+  String get summaryAndHighlights => 'خلاصه و نکات برجسته';
+
+  @override
+  String get memoryConstellation => 'صورت فلکی خاطرات';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'بارگذاری کارها انجام نشد. دوباره تلاش کنید';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'کارها از خلاصه و استخراج‌کننده جداگانه کارها به دست می‌آیند. در این ضبط موردی پیدا نشد؛ می‌توانید به صورت دستی اضافه کنید.';
+
+  @override
+  String get extractTasksAgain => 'استخراج دوباره کارها';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'ورود به $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'تلفن تأیید شد. اتصال سرویس ضبط را ادامه دهید.';
+
+  @override
+  String get smsVerificationCode => 'کد تأیید';
+
+  @override
+  String get getVerificationCode => 'دریافت کد';
+
+  @override
+  String get inviteCodeOptional => 'کد دعوت (اختیاری)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'شرایط خدمات و سیاست حفظ حریم خصوصی را خوانده‌ام و با آن‌ها موافقم';
+
+  @override
+  String get reloadSignInSettings => 'بارگذاری مجدد تنظیمات ورود';
+
+  @override
+  String get connectRecordingService => 'اتصال سرویس ضبط';
+
+  @override
+  String get useAnotherPhoneNumber => 'استفاده از شماره تلفن دیگر';
+
+  @override
+  String get loginServiceUnavailableRetry => 'وارد شدید، اما ارتباط با سرویس ضبط برقرار نشد. دوباره تلاش کنید.';
+
+  @override
+  String get networkErrorTryAgain => 'اتصال ناموفق بود. شبکه خود را بررسی کرده و دوباره تلاش کنید.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'ظهر به وقت محلی به‌روزرسانی می‌شود، یا همین حالا بسازید.';
+
+  @override
+  String get playOriginalAudio => 'صدای اصلی';
+
+  @override
+  String get yesterdaysHighlights => 'نکات برجسته دیروز';
+
+  @override
+  String get generateNow => 'همین حالا بسازید';
+
+  @override
+  String get highlightsLoadFailed => 'بارگذاری نکات برجسته ناموفق بود. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get highlightsEmptyYesterday => 'یادداشتی از گفتگوهای دیروز موجود نیست.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return '$count نکته برجسته دیروز به‌روزرسانی شد.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'نکته برجسته $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'چرا این نکته برجسته';
+
+  @override
+  String get hideHighlightEvidence => 'پنهان کردن دلیل';
+
+  @override
+  String get shareHighlight => 'اشتراک‌گذاری نکته برجسته';
+
+  @override
+  String get hideHighlight => 'پنهان کردن نکته برجسته';
+
+  @override
+  String get highlightHidden => 'نکته برجسته پنهان شد.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'نکات برجسته اخیر · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return '$count نکته برجسته به‌روزرسانی شد ($date).';
+  }
 }

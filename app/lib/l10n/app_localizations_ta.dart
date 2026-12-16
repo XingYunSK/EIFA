@@ -15135,4 +15135,109 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get es100Alarms => 'அலாரங்கள்';
+
+  @override
+  String get summaryAndHighlights => 'சுருக்கமும் முக்கியத் தருணங்களும்';
+
+  @override
+  String get memoryConstellation => 'நினைவு விண்மீன்';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'பணிகளை ஏற்ற முடியவில்லை. மீண்டும் முயலவும்';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'பணிகள் சுருக்கத்திலிருந்தும் தனி பணிப் பிரித்தெடுப்பிலிருந்தும் வருகின்றன. இந்தப் பதிவில் எதுவும் கிடைக்கவில்லை; நீங்களே சேர்க்கலாம்.';
+
+  @override
+  String get extractTasksAgain => 'பணிகளை மீண்டும் பிரித்தெடுக்கவும்';
+
+  @override
+  String signInToBrand(String brand) {
+    return '$brand-இல் உள்நுழைக';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'தொலைபேசி சரிபார்க்கப்பட்டது. பதிவுச் சேவையை இணைப்பதைத் தொடரவும்.';
+
+  @override
+  String get smsVerificationCode => 'சரிபார்ப்புக் குறியீடு';
+
+  @override
+  String get getVerificationCode => 'குறியீட்டைப் பெறு';
+
+  @override
+  String get inviteCodeOptional => 'அழைப்புக் குறியீடு (விருப்பத்தேர்வு)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'சேவை விதிமுறைகள் மற்றும் தனியுரிமைக் கொள்கையைப் படித்து ஒப்புக்கொள்கிறேன்';
+
+  @override
+  String get reloadSignInSettings => 'உள்நுழைவு அமைப்புகளை மீண்டும் ஏற்று';
+
+  @override
+  String get connectRecordingService => 'பதிவுச் சேவையை இணைக்கவும்';
+
+  @override
+  String get useAnotherPhoneNumber => 'வேறொரு தொலைபேசி எண்ணைப் பயன்படுத்து';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'உள்நுழைந்துவிட்டீர்கள், ஆனால் பதிவுச் சேவையைத் தொடர்புகொள்ள முடியவில்லை. மீண்டும் முயலவும்.';
+
+  @override
+  String get networkErrorTryAgain => 'இணைப்பு தோல்வியடைந்தது. உங்கள் பிணையத்தைச் சரிபார்த்து மீண்டும் முயலவும்.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'உள்ளூர் நேரப்படி நண்பகலில் புதுப்பிக்கப்படும், அல்லது இப்போதே உருவாக்கவும்.';
+
+  @override
+  String get playOriginalAudio => 'அசல் ஒலி';
+
+  @override
+  String get yesterdaysHighlights => 'நேற்றைய சிறப்பம்சங்கள்';
+
+  @override
+  String get generateNow => 'இப்போதே உருவாக்கு';
+
+  @override
+  String get highlightsLoadFailed => 'சிறப்பம்சங்களை ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get highlightsEmptyYesterday => 'நேற்றைய உரையாடல் குறிப்புகள் எதுவும் இல்லை.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'நேற்றைய $count சிறப்பம்சங்கள் புதுப்பிக்கப்பட்டன.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'சிறப்பம்சம் $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'ஏன் இந்த சிறப்பம்சம்';
+
+  @override
+  String get hideHighlightEvidence => 'காரணத்தை மறை';
+
+  @override
+  String get shareHighlight => 'சிறப்பம்சத்தை பகிர்';
+
+  @override
+  String get hideHighlight => 'சிறப்பம்சத்தை மறை';
+
+  @override
+  String get highlightHidden => 'சிறப்பம்சம் மறைக்கப்பட்டது.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'சமீபத்திய சிறப்பம்சங்கள் · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return '$count சிறப்பம்சங்கள் புதுப்பிக்கப்பட்டன ($date).';
+  }
 }

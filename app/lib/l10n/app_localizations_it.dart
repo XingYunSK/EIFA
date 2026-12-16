@@ -15103,4 +15103,109 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Sveglie';
+
+  @override
+  String get summaryAndHighlights => 'Riepilogo e momenti salienti';
+
+  @override
+  String get memoryConstellation => 'Costellazione dei ricordi';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Impossibile caricare le attività. Riprova';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Le attività provengono dal riepilogo e dall\'estrattore di attività separato. Non ne è stata trovata nessuna in questa registrazione; puoi aggiungerne una manualmente.';
+
+  @override
+  String get extractTasksAgain => 'Estrai di nuovo le attività';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Accedi a $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Telefono verificato. Continua a collegare il servizio di registrazione.';
+
+  @override
+  String get smsVerificationCode => 'Codice di verifica';
+
+  @override
+  String get getVerificationCode => 'Ottieni codice';
+
+  @override
+  String get inviteCodeOptional => 'Codice invito (opzionale)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'Ho letto e accetto i Termini di servizio e l\'Informativa sulla privacy';
+
+  @override
+  String get reloadSignInSettings => 'Ricarica impostazioni di accesso';
+
+  @override
+  String get connectRecordingService => 'Collega servizio di registrazione';
+
+  @override
+  String get useAnotherPhoneNumber => 'Usa un altro numero di telefono';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Accesso effettuato, ma impossibile raggiungere il servizio di registrazione. Riprova.';
+
+  @override
+  String get networkErrorTryAgain => 'Connessione non riuscita. Controlla la rete e riprova.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Si aggiorna a mezzogiorno (ora locale), oppure genera ora.';
+
+  @override
+  String get playOriginalAudio => 'Audio originale';
+
+  @override
+  String get yesterdaysHighlights => 'Momenti salienti di ieri';
+
+  @override
+  String get generateNow => 'Genera ora';
+
+  @override
+  String get highlightsLoadFailed => 'Impossibile caricare i momenti salienti. Riprova.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Nessuna nota di conversazione disponibile per ieri.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Aggiornati $count momenti salienti di ieri.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Momento $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Perché questo momento';
+
+  @override
+  String get hideHighlightEvidence => 'Nascondi motivazione';
+
+  @override
+  String get shareHighlight => 'Condividi momento';
+
+  @override
+  String get hideHighlight => 'Nascondi momento';
+
+  @override
+  String get highlightHidden => 'Momento nascosto.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Momenti salienti recenti · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Aggiornati $count momenti salienti ($date).';
+  }
 }

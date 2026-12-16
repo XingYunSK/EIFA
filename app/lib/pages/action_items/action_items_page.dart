@@ -1,18 +1,23 @@
 import 'package:omi/utils/platform/platform_manager.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_down_button/pull_down_button.dart';
 
 import 'package:omi/backend/http/action_items_api_contract.dart';
+import 'package:omi/backend/http/api/goals.dart' show Goal;
 import 'package:omi/backend/http/api_presentation.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/schema.dart';
+import 'package:omi/pages/goals/goals_page.dart';
 import 'package:omi/pages/settings/task_integrations_page.dart';
 import 'package:omi/providers/action_items_provider.dart';
 import 'package:omi/providers/goals_provider.dart';
 import 'package:omi/providers/review_provider.dart';
 import 'package:omi/providers/task_integration_provider.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/other/debouncer.dart';
@@ -68,6 +73,9 @@ class _ActionItemsPageState extends State<ActionItemsPage> with AutomaticKeepAli
 
   // Search header lifecycle objects.
   final TextEditingController _searchController = TextEditingController();
+  final _quickTask = TextEditingController();
+  bool _adding = false;
+  bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
   final FocusNode _searchFocusNode = FocusNode();
   final Debouncer _searchDebouncer = Debouncer(delay: const Duration(milliseconds: 400));
 
@@ -150,6 +158,7 @@ class _ActionItemsPageState extends State<ActionItemsPage> with AutomaticKeepAli
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _searchController.dispose();
+    _quickTask.dispose();
     _searchFocusNode.dispose();
     _searchDebouncer.cancel();
     super.dispose();
@@ -171,6 +180,72 @@ class _ActionItemsPageState extends State<ActionItemsPage> with AutomaticKeepAli
   void _showCreateActionItemSheet({DateTime? defaultDueDate}) {
     showActionItemFormSheet(context, defaultDueDate: defaultDueDate);
   }
+
+  Future<void> _addTask(ActionItemsProvider provider) async {
+    if (_adding) return;
+    final title = _quickTask.text.trim();
+    if (title.isEmpty) {
+      _showCreateActionItemSheet(defaultDueDate: _getDefaultDueDateForCategory(TaskCategory.today));
+      return;
+    }
+    setState(() => _adding = true);
+    final item = await provider.createActionItem(description: title);
+    if (!mounted) return;
+    setState(() => _adding = false);
+    if (item == null) {
+      OmiFeedback.error(context, context.l10n.failedToCreateActionItem);
+      return;
+    }
+    _quickTask.clear();
+    OmiFeedback.confirm(context, context.l10n.actionItemCreated);
+    PlatformManager.instance.analytics.actionItemManuallyAdded(actionItemId: item.id, timestamp: DateTime.now());
+  }
+
+  Widget _quickAddRow(ActionItemsProvider provider) => Padding(
+        padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xs, OmiSpacing.md, OmiSpacing.xxs),
+        child: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                key: const Key('ios_task_input'),
+                controller: _quickTask,
+                readOnly: _adding,
+                onSubmitted: (_) => _addTask(provider),
+                style: HmType.body,
+                decoration: InputDecoration(
+                  hintText: context.l10n.newTask,
+                  filled: true,
+                  fillColor: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  border: OutlineInputBorder(
+                    borderRadius: OmiRadius.pillAll,
+                    borderSide: BorderSide(color: HmColors.glassBorder, width: 1),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: OmiRadius.pillAll,
+                    borderSide: BorderSide(color: HmColors.glassBorder, width: 1),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: OmiRadius.pillAll,
+                    borderSide: BorderSide(color: HmColors.text, width: 1.2),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: OmiSpacing.xs),
+            OmiButton(
+              key: const Key('ios_task_add'),
+              label: context.l10n.add,
+              icon: Icons.add,
+              height: kOmiMinTapTarget,
+              colors: OmiButtonColors(background: HmColors.text, foreground: HmColors.card),
+              isLoading: _adding,
+              onPressed: () => _addTask(provider),
+            ),
+          ],
+        ),
+      );
 
   Widget _buildFab() {
     return Consumer<ActionItemsProvider>(
@@ -235,17 +310,17 @@ class _ActionItemsPageState extends State<ActionItemsPage> with AutomaticKeepAli
   }
 
   Widget _buildOverflowMenu(ActionItemsProvider provider) {
-    final showingCompleted = provider.showCompletedView;
     final hasItems = provider.actionItems.isNotEmpty;
     final allSelected = hasItems && provider.selectedCount == provider.actionItems.length;
 
     return PullDownButton(
       itemBuilder: (context) => [
-        PullDownMenuItem(
-          title: context.l10n.taskIntegrations,
-          iconWidget: const Icon(Icons.ios_share_rounded, size: 18),
-          onTap: () => routeToPage(context, const TaskIntegrationsPage()),
-        ),
+        if (_ios)
+          PullDownMenuItem(
+            title: context.l10n.taskIntegrations,
+            iconWidget: const Icon(Icons.sync_rounded, size: 18),
+            onTap: () => routeToPage(context, const TaskIntegrationsPage()),
+          ),
         PullDownMenuItem(
           title: context.l10n.selectActionItems,
           iconWidget: const Icon(Icons.check_box_outlined, size: 18),
@@ -280,14 +355,6 @@ class _ActionItemsPageState extends State<ActionItemsPage> with AutomaticKeepAli
               setState(() => _groupByProject = !_groupByProject);
             },
           ),
-        PullDownMenuItem(
-          title: showingCompleted ? context.l10n.hideCompletedTasks : context.l10n.showCompletedTasks,
-          iconWidget: Icon(showingCompleted ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 18),
-          onTap: () {
-            OmiHaptics.light();
-            provider.toggleShowCompletedView();
-          },
-        ),
       ],
       buttonBuilder: (context, showMenu) => OmiIconButton.filled(
         icon: const Icon(Icons.more_horiz_rounded),
@@ -478,6 +545,7 @@ class _ActionItemsPageState extends State<ActionItemsPage> with AutomaticKeepAli
             apiPhase == ApiViewPhase.authenticationRequired;
 
         return Scaffold(
+          backgroundColor: _ios ? Colors.transparent : null,
           body: Stack(
             children: [
               GestureDetector(
@@ -508,7 +576,7 @@ class _ActionItemsPageState extends State<ActionItemsPage> with AutomaticKeepAli
                 ),
               ),
               // The empty state points to conversation capture on Home.
-              if (!categorizedItems.values.every((l) => l.isEmpty)) _buildFab(),
+              if (!_ios && !categorizedItems.values.every((l) => l.isEmpty)) _buildFab(),
               // Selection-mode action bar is mounted at the home page's outer
               // Stack so it paints above the BottomNavBar (mirrors the
               // conversations merge bar). Don't mount it here.
@@ -536,6 +604,8 @@ class _ActionItemsPageState extends State<ActionItemsPage> with AutomaticKeepAli
       controller: _scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
+        if (_ios && !provider.isSelectionMode) SliverToBoxAdapter(child: _goalProgressCard()),
+        if (_ios && !provider.isSelectionMode) SliverToBoxAdapter(child: _quickAddRow(provider)),
         SliverToBoxAdapter(child: TaskSuggestionsSection(controller: provider.suggestions)),
         if (provider.suggestions?.items.isEmpty ?? true)
           SliverFillRemaining(hasScrollBody: false, child: Center(child: _buildEmptyTasksContent())),
@@ -543,6 +613,73 @@ class _ActionItemsPageState extends State<ActionItemsPage> with AutomaticKeepAli
       ],
     );
   }
+
+  Widget _goalProgressCard() => Builder(builder: (context) {
+        final goal = context.select<GoalsProvider?, Goal?>(
+          (provider) => provider?.goals.where((goal) => goal.isActive).firstOrNull,
+        );
+        if (goal == null) return const SizedBox.shrink();
+        final progress = goal.progressPercentage.clamp(0.0, 1.0);
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
+          child: HmCard(
+            corners: HmCard.radiusLg,
+            padding: const EdgeInsets.all(16),
+            onTap: () => routeToPage(context, const GoalsPage()),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        context.l10n.goals,
+                        style: HmType.caption.copyWith(fontSize: 11, color: HmColors.textTertiary),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        goal.title,
+                        style: HmType.cardTitle.copyWith(fontSize: 14.5, fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 10),
+                      ClipRRect(
+                        borderRadius: OmiRadius.pillAll,
+                        child: Container(
+                          height: 6,
+                          color: HmColors.chipBg,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: FractionallySizedBox(
+                            widthFactor: progress,
+                            child: Container(
+                              decoration: const BoxDecoration(
+                                borderRadius: OmiRadius.pillAll,
+                                gradient: LinearGradient(
+                                  colors: [Color(0xFF6EAFF8), Color(0xFF7E88FF), Color(0xFFF6A68E)],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Text(
+                  NumberFormat.percentPattern(context.l10n.localeName).format(progress),
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w300,
+                    height: 1.0,
+                    color: HmColors.text,
+                    fontFeatures: HmType.recordingDigits,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      });
 
   Widget _buildEmptyTasksContent() {
     return Padding(
@@ -570,10 +707,13 @@ class _ActionItemsPageState extends State<ActionItemsPage> with AutomaticKeepAli
       controller: _scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
-        const SliverPadding(padding: EdgeInsets.only(top: 8)),
+        if (_ios && !provider.isSelectionMode && !isSearching) SliverToBoxAdapter(child: _goalProgressCard()),
+        if (_ios && !provider.isSelectionMode)
+          SliverToBoxAdapter(child: _quickAddRow(provider))
+        else
+          const SliverPadding(padding: EdgeInsets.only(top: 8)),
         SliverToBoxAdapter(child: _buildPageHeader(provider)),
         if (!isSearching) SliverToBoxAdapter(child: TaskSuggestionsSection(controller: provider.suggestions)),
-
         if (isSearching) ...[
           if (filteredItems.isEmpty)
             SliverFillRemaining(hasScrollBody: false, child: Center(child: _buildNoSearchResultsContent()))
@@ -605,9 +745,10 @@ class _ActionItemsPageState extends State<ActionItemsPage> with AutomaticKeepAli
           const SliverPadding(padding: EdgeInsets.only(top: 6)),
           _buildDateSections(categorizedItems, provider),
         ],
-
-        // Bottom padding so the last row scrolls clear of the nav bar
-        SliverPadding(padding: EdgeInsets.only(bottom: homeBottomClearance(context))),
+        // Leave room for the selection actions, or the Android add button.
+        SliverPadding(
+            padding:
+                EdgeInsets.only(bottom: homeBottomClearance(context) + (_ios && !provider.isSelectionMode ? 0 : 64))),
       ],
     );
   }
@@ -821,6 +962,7 @@ class _ActionItemsPageState extends State<ActionItemsPage> with AutomaticKeepAli
           final entry = entries[index];
           final section = sectionFor(entry.category);
           final row = entry.row;
+          final grouped = _ios && row >= 0;
           final key = row < 0 ? ValueKey((entry.category, row)) : ValueKey(section.items[row].id);
           final hovered =
               entry.category != TaskCategory.overdue && _hoveredCategory == entry.category && _hoveredItemId == null;
@@ -835,11 +977,21 @@ class _ActionItemsPageState extends State<ActionItemsPage> with AutomaticKeepAli
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               decoration: BoxDecoration(
-                color: hovered ? OmiColors.surface1 : Colors.transparent,
-                borderRadius: BorderRadius.vertical(
-                  top: row == -1 ? const Radius.circular(OmiRadius.md) : Radius.zero,
-                  bottom: row == -2 ? const Radius.circular(OmiRadius.md) : Radius.zero,
-                ),
+                color: grouped
+                    ? (HmColors.isDark ? HmColors.card : HmColors.glassStrong)
+                    : hovered
+                        ? OmiColors.surface1
+                        : Colors.transparent,
+                border: grouped && row > 0 ? Border(top: BorderSide(color: HmColors.glassHairline, width: .5)) : null,
+                borderRadius: grouped
+                    ? BorderRadius.vertical(
+                        top: row == 0 ? const Radius.circular(20) : Radius.zero,
+                        bottom: row == section.items.length - 1 ? const Radius.circular(20) : Radius.zero,
+                      )
+                    : BorderRadius.vertical(
+                        top: row == -1 ? const Radius.circular(OmiRadius.md) : Radius.zero,
+                        bottom: row == -2 ? const Radius.circular(OmiRadius.md) : Radius.zero,
+                      ),
               ),
               child: row == -1
                   ? section.header
@@ -1284,9 +1436,9 @@ class _ActionItemsPageState extends State<ActionItemsPage> with AutomaticKeepAli
           borderRadius: OmiRadius.smAll,
         ),
         child: Padding(
-          padding: EdgeInsets.only(left: 4 + indentWidth, right: 4, top: 0, bottom: 0),
+          padding: EdgeInsets.only(left: 4 + indentWidth, right: _ios ? OmiSpacing.md : OmiSpacing.xxs),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: _ios ? CrossAxisAlignment.start : CrossAxisAlignment.center,
             children: [
               // Indent line
               if (indentLevel > 0)
@@ -1310,28 +1462,38 @@ class _ActionItemsPageState extends State<ActionItemsPage> with AutomaticKeepAli
                   child: SizedBox(
                     width: 44,
                     height: 44,
-                    child: Center(child: TaskCompletionMark(completed: item.completed)),
+                    child: Center(child: TaskCompletionMark(completed: item.completed, grouped: _ios)),
                   ),
                 ),
               ),
+              if (_ios) const SizedBox(width: OmiSpacing.xs),
               // Task text
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  padding: EdgeInsets.symmetric(vertical: _ios ? OmiSpacing.sm : 10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         item.description,
-                        style: OmiType.callout.copyWith(
+                        style: (_ios ? OmiType.subhead : OmiType.callout).copyWith(
                           color: item.completed ? OmiColors.textTertiary : OmiColors.textPrimary,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: _ios ? FontWeight.w400 : FontWeight.w500,
                           letterSpacing: -0.2,
                           decoration: item.completed ? TextDecoration.lineThrough : null,
                           decorationColor: OmiColors.textTertiary,
                         ),
                       ),
+                      if (_ios && (item.completed || item.dueAt != null)) ...[
+                        const SizedBox(height: OmiSpacing.xxs),
+                        Text(
+                          item.completed
+                              ? context.l10n.completed
+                              : OmiDateFormat.of(context).dateTime(item.dueAt!.toLocal()),
+                          style: HmType.caption.copyWith(fontFeatures: HmType.recordingDigits),
+                        ),
+                      ],
                       if (goalTitle != null) ...[
                         const SizedBox(height: 4),
                         Text(goalTitle, style: OmiType.footnote.copyWith(color: OmiColors.textTertiary)),

@@ -15127,4 +15127,109 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Ξυπνητήρια';
+
+  @override
+  String get summaryAndHighlights => 'Σύνοψη και σημαντικά';
+
+  @override
+  String get memoryConstellation => 'Αστερισμός αναμνήσεων';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Δεν ήταν δυνατή η φόρτωση των εργασιών. Δοκιμάστε ξανά';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Οι εργασίες προέρχονται από τη σύνοψη και τον ξεχωριστό εξαγωγέα εργασιών. Δεν βρέθηκαν σε αυτή την ηχογράφηση· μπορείτε να προσθέσετε μία χειροκίνητα.';
+
+  @override
+  String get extractTasksAgain => 'Εξαγωγή εργασιών ξανά';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Σύνδεση στο $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Το τηλέφωνο επαληθεύτηκε. Συνεχίστε τη σύνδεση της υπηρεσίας εγγραφής.';
+
+  @override
+  String get smsVerificationCode => 'Κωδικός επαλήθευσης';
+
+  @override
+  String get getVerificationCode => 'Λήψη κωδικού';
+
+  @override
+  String get inviteCodeOptional => 'Κωδικός πρόσκλησης (προαιρετικό)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'Έχω διαβάσει και αποδέχομαι τους Όρους Χρήσης και την Πολιτική Απορρήτου';
+
+  @override
+  String get reloadSignInSettings => 'Επαναφόρτωση ρυθμίσεων σύνδεσης';
+
+  @override
+  String get connectRecordingService => 'Σύνδεση υπηρεσίας εγγραφής';
+
+  @override
+  String get useAnotherPhoneNumber => 'Χρήση άλλου αριθμού τηλεφώνου';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Συνδεθήκατε, αλλά δεν ήταν δυνατή η επικοινωνία με την υπηρεσία εγγραφής. Δοκιμάστε ξανά.';
+
+  @override
+  String get networkErrorTryAgain => 'Η σύνδεση απέτυχε. Ελέγξτε το δίκτυό σας και δοκιμάστε ξανά.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Ενημερώνεται το μεσημέρι (τοπική ώρα) ή δημιουργήστε τώρα.';
+
+  @override
+  String get playOriginalAudio => 'Αρχικός ήχος';
+
+  @override
+  String get yesterdaysHighlights => 'Κύρια σημεία από χθες';
+
+  @override
+  String get generateNow => 'Δημιουργία τώρα';
+
+  @override
+  String get highlightsLoadFailed => 'Αδυναμία φόρτωσης κύριων σημείων. Παρακαλούμε δοκιμάστε ξανά.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Δεν υπάρχουν διαθέσιμες σημειώσεις συνομιλιών για χθες.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Ενημερώθηκαν $count κύρια σημεία από χθες.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Κύριο σημείο $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Γιατί αυτό το σημείο';
+
+  @override
+  String get hideHighlightEvidence => 'Απόκρυψη αιτιολόγησης';
+
+  @override
+  String get shareHighlight => 'Κοινοποίηση σημείου';
+
+  @override
+  String get hideHighlight => 'Απόκρυψη σημείου';
+
+  @override
+  String get highlightHidden => 'Το κύριο σημείο αποκρύφθηκε.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Πρόσφατα σημεία · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Ενημερώθηκαν $count κύρια σημεία ($date).';
+  }
 }

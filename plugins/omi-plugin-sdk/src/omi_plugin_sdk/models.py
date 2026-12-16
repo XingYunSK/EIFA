@@ -22,7 +22,17 @@ MeetingType = Literal[
 # Optional structured fields added for rich meeting notes are serialized only
 # when the producer actually set them: the flag-off note shape must stay
 # byte-identical in prompts, responses, and persisted documents.
-_OMIT_WHEN_UNSET = ('meeting_type', 'participants', 'insights', 'note_claims', 'title_provenance', 'salience')
+_OMIT_WHEN_UNSET = (
+    'meeting_type',
+    'participants',
+    'insights',
+    'note_claims',
+    'title_provenance',
+    'salience',
+    'highlight_quote',
+    'highlight_segment_ids',
+    'highlight_reason',
+)
 
 
 def _drop_unset_fields(model: BaseModel, data: dict, fields: tuple[str, ...]) -> dict:
@@ -248,6 +258,18 @@ class Structured(BaseModel):
         description=(
             "'highlight' when the person would want this as its own entry (time with people, a meeting or call, plans, decisions, ideas, tasks); 'background' when it is worth keeping but not a highlight (media or TV playing, ambient chatter, a passing remark, a trivial errand). Absent on legacy notes"
         ),
+    )
+    highlight_quote: Optional[str] = Field(
+        default=None,
+        description='Single most memorable or decisive verbatim quote from the conversation; absent when not a highlight',
+    )
+    highlight_segment_ids: List[str] = Field(
+        default_factory=list,
+        description='Exact transcript segment IDs backing highlight_quote',
+    )
+    highlight_reason: Optional[str] = Field(
+        default=None,
+        description='One brief sentence explaining why highlight_quote is worth revisiting',
     )
 
     @model_serializer(mode='wrap')

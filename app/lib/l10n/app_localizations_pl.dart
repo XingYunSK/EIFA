@@ -15066,4 +15066,109 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Alarmy';
+
+  @override
+  String get summaryAndHighlights => 'Podsumowanie i najważniejsze fragmenty';
+
+  @override
+  String get memoryConstellation => 'Konstelacja wspomnień';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Nie udało się wczytać zadań. Spróbuj ponownie';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Zadania pochodzą z podsumowania i osobnego ekstraktora zadań. W tym nagraniu nie znaleziono żadnych; możesz dodać je ręcznie.';
+
+  @override
+  String get extractTasksAgain => 'Wyodrębnij zadania ponownie';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Zaloguj się do $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Telefon zweryfikowany. Kontynuuj łączenie z usługą nagrywania.';
+
+  @override
+  String get smsVerificationCode => 'Kod weryfikacyjny';
+
+  @override
+  String get getVerificationCode => 'Pobierz kod';
+
+  @override
+  String get inviteCodeOptional => 'Kod zaproszenia (opcjonalnie)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'Przeczytałem i akceptuję Warunki korzystania z usługi oraz Politykę prywatności';
+
+  @override
+  String get reloadSignInSettings => 'Wczytaj ponownie ustawienia logowania';
+
+  @override
+  String get connectRecordingService => 'Połącz z usługą nagrywania';
+
+  @override
+  String get useAnotherPhoneNumber => 'Użyj innego numeru telefonu';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Zalogowano, ale nie udało się połączyć z usługą nagrywania. Spróbuj ponownie.';
+
+  @override
+  String get networkErrorTryAgain => 'Połączenie nie powiodło się. Sprawdź sieć i spróbuj ponownie.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Aktualizuje się w południe czasu lokalnego lub wygeneruj teraz.';
+
+  @override
+  String get playOriginalAudio => 'Oryginalne audio';
+
+  @override
+  String get yesterdaysHighlights => 'Wczorajsze najważniejsze momenty';
+
+  @override
+  String get generateNow => 'Wygeneruj teraz';
+
+  @override
+  String get highlightsLoadFailed => 'Nie udało się wczytać najważniejszych momentów. Spróbuj ponownie.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Brak notatek z rozmów z wczoraj.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Zaktualizowano $count wczorajszych momentów.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Moment $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Dlaczego ten moment';
+
+  @override
+  String get hideHighlightEvidence => 'Ukryj uzasadnienie';
+
+  @override
+  String get shareHighlight => 'Udostępnij moment';
+
+  @override
+  String get hideHighlight => 'Ukryj moment';
+
+  @override
+  String get highlightHidden => 'Moment został ukryty.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Ostatnie ważne momenty · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Zaktualizowano $count momentów ($date).';
+  }
 }

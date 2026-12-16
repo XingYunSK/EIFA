@@ -28,6 +28,7 @@ import database._client as db_client_module
 from database import redis_db
 from database.firestore_read_metrics import FirestoreReadSite
 from database.auth import get_user_name
+from database import conversation_graph as recording_graph_db
 from database.voice_profiles import use_voiceprint_to_identify_me
 from utils.conversations.transcript_for_llm import (
     conversation_transcript_and_speaker_map,
@@ -2947,6 +2948,18 @@ def process_conversation(
         payload[RELEVANCE_DECISION_FIELD] = relevance.as_record()
     if recovery_minimum_fallback or silent_backfill:
         payload[TERMINAL_NO_DERIVED_EFFECTS_FIELD] = True
+    if (
+        not discarded
+        and not recovery_minimum_fallback
+        and not silent_backfill
+        and not content_excluded
+        and not defer_derived_effects
+        and not is_server_minimum(conversation)
+        and conversation.transcript_segments
+    ):
+        payload[recording_graph_db.PROCESSING_INPUT] = derived_effects_transcript_digest(
+            conversation.transcript_segments
+        )
     if conversation.processing_state is not None:
         # The payload merge-clears the stale state (an upgraded-then-reprocessed
         # minimum's local_pending); the object the caller returns must agree,
@@ -3022,6 +3035,15 @@ def process_conversation(
     result_contract = user_reprocess and reprocess_result_contract_enabled()
 
     def _emit_derived_effects() -> None:
+        if (
+            defer_derived_effects
+            and not discarded
+            and not is_server_minimum(conversation)
+            and conversation.transcript_segments
+        ):
+            recording_graph_db.enqueue(
+                uid, conversation.id, input_digest=derived_effects_transcript_digest(conversation.transcript_segments)
+            )
         assigned_folder_id = None
         if not discarded and not is_reprocess and not conversation.folder_id and not is_server_minimum(conversation):
             try:

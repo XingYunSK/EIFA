@@ -1,6 +1,7 @@
 """Mainland identity store. Only digests of bearer tokens are persisted."""
 
 import hashlib
+import hmac
 import os
 import secrets
 from functools import lru_cache
@@ -26,6 +27,9 @@ def initialize():
         db.execute('''CREATE TABLE IF NOT EXISTS hollamuse_accounts (
             uid text PRIMARY KEY, provider text NOT NULL, subject text NOT NULL,
             UNIQUE (provider, subject))''')
+        db.execute('''CREATE TABLE IF NOT EXISTS hollamuse_login_preferences (
+            uid text PRIMARY KEY REFERENCES hollamuse_accounts ON DELETE CASCADE,
+            password_hash bytea, invite_code text)''')
         db.execute('''CREATE TABLE IF NOT EXISTS hollamuse_sessions (
             digest bytea PRIMARY KEY, uid text NOT NULL REFERENCES hollamuse_accounts ON DELETE CASCADE,
             expires_at timestamptz NOT NULL DEFAULT now() + interval '30 days')''')
@@ -44,12 +48,35 @@ def digest(token: str) -> bytes:
     return hashlib.sha256(token.encode()).digest()
 
 
-def issue(provider: str, subject: str):
+def _password_hash(password: str, salt: bytes) -> bytes:
+    return salt + hashlib.scrypt(password.encode(), salt=salt, n=2**15, r=8, p=3, maxmem=64 * 1024**2)
+
+
+def password_login(phone: str, password: str):
     initialize()
-    token = 'hm1_' + secrets.token_urlsafe(32)
+    with connect() as db:
+        row = db.execute(
+            """SELECT uid, password_hash FROM hollamuse_accounts JOIN hollamuse_login_preferences USING(uid)
+               WHERE provider='sms' AND subject=%s AND password_hash IS NOT NULL""",
+            (phone,),
+        ).fetchone()
+    expected = bytes(row[1]) if row else bytes(80)
+    if not hmac.compare_digest(_password_hash(password, expected[:16]), expected) or not row:
+        return None
+    with connect() as db:
+        if not db.execute(
+            'SELECT 1 FROM hollamuse_login_preferences WHERE uid=%s AND password_hash=%s FOR UPDATE', (row[0], expected)
+        ).fetchone():
+            return None
+        return _new_session(db, row[0], 'sms')
+
+
+def issue(provider: str, subject: str, *, password: str | None = None, invite: str = ''):
+    initialize()
+    password_hash = _password_hash(password, secrets.token_bytes(16)) if password else None
     with connect() as db:
         (uid,) = db.execute(
-            '''INSERT INTO hollamuse_accounts VALUES (%s, %s, %s)
+            '''INSERT INTO hollamuse_accounts (uid, provider, subject) VALUES (%s, %s, %s)
             ON CONFLICT (provider, subject) DO UPDATE SET subject=excluded.subject RETURNING uid''',
             ('hm_' + secrets.token_hex(16), provider, subject),
         ).fetchone()
@@ -57,10 +84,24 @@ def issue(provider: str, subject: str):
             from database.hollamuse_postgres import create_profile
 
             create_profile(db, uid)
-        db.execute('DELETE FROM hollamuse_sessions WHERE uid=%s AND expires_at <= now()', (uid,))
-        (expires,) = db.execute(
-            'INSERT INTO hollamuse_sessions (digest, uid) VALUES (%s,%s) RETURNING expires_at', (digest(token), uid)
-        ).fetchone()
+        if provider == 'sms':
+            db.execute(
+                """INSERT INTO hollamuse_login_preferences (uid, password_hash, invite_code) VALUES (%s,%s,%s)
+                   ON CONFLICT (uid) DO UPDATE SET password_hash=COALESCE(excluded.password_hash,
+                       hollamuse_login_preferences.password_hash)""",
+                (uid, password_hash, invite or None),
+            )
+            if password_hash:
+                db.execute('DELETE FROM hollamuse_sessions WHERE uid=%s', (uid,))
+        return _new_session(db, uid, provider)
+
+
+def _new_session(db, uid, provider):
+    token = 'hm1_' + secrets.token_urlsafe(32)
+    db.execute('DELETE FROM hollamuse_sessions WHERE uid=%s AND expires_at <= now()', (uid,))
+    (expires,) = db.execute(
+        'INSERT INTO hollamuse_sessions (digest, uid) VALUES (%s,%s) RETURNING expires_at', (digest(token), uid)
+    ).fetchone()
     return dict(uid=uid, token=token, provider=provider, expires_at=int(expires.timestamp()))
 
 

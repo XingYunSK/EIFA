@@ -15020,4 +15020,109 @@ class AppLocalizationsEt extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Äratused';
+
+  @override
+  String get summaryAndHighlights => 'Kokkuvõte ja esiletõstmised';
+
+  @override
+  String get memoryConstellation => 'Mälestuste tähtkuju';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Ülesandeid ei saanud laadida. Proovi uuesti';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Ülesanded pärinevad kokkuvõttest ja eraldi ülesannete tuvastajast. Sellest salvestisest ei leitud ühtegi; saad lisada käsitsi.';
+
+  @override
+  String get extractTasksAgain => 'Tuvasta ülesanded uuesti';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Logi sisse rakendusse $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Telefon kinnitatud. Jätka salvestusteenuse ühendamist.';
+
+  @override
+  String get smsVerificationCode => 'Kinnituskood';
+
+  @override
+  String get getVerificationCode => 'Hangi kood';
+
+  @override
+  String get inviteCodeOptional => 'Kutsekood (valikuline)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'Olen lugenud ja nõustun teenusetingimuste ja privaatsuspoliitikaga';
+
+  @override
+  String get reloadSignInSettings => 'Laadi sisselogimise seaded uuesti';
+
+  @override
+  String get connectRecordingService => 'Ühenda salvestusteenus';
+
+  @override
+  String get useAnotherPhoneNumber => 'Kasuta teist telefoninumbrit';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Sisse logitud, kuid salvestusteenusega ei saadud ühendust. Proovi uuesti.';
+
+  @override
+  String get networkErrorTryAgain => 'Ühendus ebaõnnestus. Kontrolli võrku ja proovi uuesti.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Uueneb kohaliku aja järgi keskpäeval või loo kohe.';
+
+  @override
+  String get playOriginalAudio => 'Originaalheli';
+
+  @override
+  String get yesterdaysHighlights => 'Eilsed tipphetked';
+
+  @override
+  String get generateNow => 'Loo kohe';
+
+  @override
+  String get highlightsLoadFailed => 'Tipphetki ei saanud laadida. Palun proovi uuesti.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Eilse kohta pole vestlusmärkmeid saadaval.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Uuendati $count eilset tipphetke.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Tipphetk $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Miks see tipphetk';
+
+  @override
+  String get hideHighlightEvidence => 'Peida põhjendus';
+
+  @override
+  String get shareHighlight => 'Jaga tipphetke';
+
+  @override
+  String get hideHighlight => 'Peida tipphetk';
+
+  @override
+  String get highlightHidden => 'Tipphetk peidetud.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Hiljutised tipphetked · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Uuendati $count tipphetke ($date).';
+  }
 }

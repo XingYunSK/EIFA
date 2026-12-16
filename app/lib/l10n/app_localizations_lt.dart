@@ -15052,4 +15052,109 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Žadintuvai';
+
+  @override
+  String get summaryAndHighlights => 'Santrauka ir svarbiausi momentai';
+
+  @override
+  String get memoryConstellation => 'Prisiminimų žvaigždynas';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Nepavyko įkelti užduočių. Bandyti dar kartą';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Užduotys gaunamos iš santraukos ir atskiro užduočių išgaviklio. Šiame įraše jų nerasta; galite pridėti rankiniu būdu.';
+
+  @override
+  String get extractTasksAgain => 'Išgauti užduotis dar kartą';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Prisijungti prie $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Telefonas patvirtintas. Tęskite įrašymo paslaugos prijungimą.';
+
+  @override
+  String get smsVerificationCode => 'Patvirtinimo kodas';
+
+  @override
+  String get getVerificationCode => 'Gauti kodą';
+
+  @override
+  String get inviteCodeOptional => 'Kvietimo kodas (nebūtina)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'Perskaičiau ir sutinku su Paslaugų teikimo sąlygomis ir Privatumo politika';
+
+  @override
+  String get reloadSignInSettings => 'Iš naujo įkelti prisijungimo nustatymus';
+
+  @override
+  String get connectRecordingService => 'Prijungti įrašymo paslaugą';
+
+  @override
+  String get useAnotherPhoneNumber => 'Naudoti kitą telefono numerį';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Prisijungta, bet nepavyko pasiekti įrašymo paslaugos. Bandykite dar kartą.';
+
+  @override
+  String get networkErrorTryAgain => 'Prisijungti nepavyko. Patikrinkite tinklą ir bandykite dar kartą.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Atnaujinama vidurdienį vietos laiku arba sugeneruokite dabar.';
+
+  @override
+  String get playOriginalAudio => 'Originalus garsas';
+
+  @override
+  String get yesterdaysHighlights => 'Vakarykščiai akcentai';
+
+  @override
+  String get generateNow => 'Generuoti dabar';
+
+  @override
+  String get highlightsLoadFailed => 'Nepavyko įkelti akcentų. Bandykite dar kartą.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Vakarykščių pokalbių užrašų dar nėra.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Atnaujinti $count vakarykščiai akcentai.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Akcentas $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Kodėl šis akcentas';
+
+  @override
+  String get hideHighlightEvidence => 'Slėpti priežastį';
+
+  @override
+  String get shareHighlight => 'Bendrinti akcentą';
+
+  @override
+  String get hideHighlight => 'Slėpti akcentą';
+
+  @override
+  String get highlightHidden => 'Akcentas paslėptas.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Naujausi akcentai · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Atnaujinti $count akcentai ($date).';
+  }
 }

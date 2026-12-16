@@ -14953,4 +14953,108 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get es100Alarms => 'นาฬิกาปลุก';
+
+  @override
+  String get summaryAndHighlights => 'สรุปและไฮไลต์';
+
+  @override
+  String get memoryConstellation => 'กลุ่มดาวความทรงจำ';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'ไม่สามารถโหลดงานได้ ลองอีกครั้ง';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'งานมาจากสรุปและตัวแยกงานแยกต่างหาก ไม่พบงานในการบันทึกนี้ คุณสามารถเพิ่มด้วยตนเองได้';
+
+  @override
+  String get extractTasksAgain => 'แยกงานอีกครั้ง';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'ลงชื่อเข้าใช้ $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'ยืนยันหมายเลขโทรศัพท์แล้ว ดำเนินการเชื่อมต่อบริการบันทึกเสียงต่อ';
+
+  @override
+  String get smsVerificationCode => 'รหัสยืนยัน';
+
+  @override
+  String get getVerificationCode => 'รับรหัส';
+
+  @override
+  String get inviteCodeOptional => 'รหัสเชิญ (ไม่บังคับ)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'ฉันได้อ่านและยอมรับข้อกำหนดในการให้บริการและนโยบายความเป็นส่วนตัวแล้ว';
+
+  @override
+  String get reloadSignInSettings => 'โหลดการตั้งค่าการลงชื่อเข้าใช้อีกครั้ง';
+
+  @override
+  String get connectRecordingService => 'เชื่อมต่อบริการบันทึกเสียง';
+
+  @override
+  String get useAnotherPhoneNumber => 'ใช้หมายเลขโทรศัพท์อื่น';
+
+  @override
+  String get loginServiceUnavailableRetry => 'ลงชื่อเข้าใช้แล้ว แต่ไม่สามารถติดต่อบริการบันทึกเสียงได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get networkErrorTryAgain => 'การเชื่อมต่อล้มเหลว โปรดตรวจสอบเครือข่ายแล้วลองอีกครั้ง';
+
+  @override
+  String get highlightsUpdateAtNoon => 'อัปเดตเวลาเที่ยงตามเวลาท้องถิ่น หรือสร้างเลยตอนนี้';
+
+  @override
+  String get playOriginalAudio => 'เสียงต้นฉบับ';
+
+  @override
+  String get yesterdaysHighlights => 'ไฮไลต์เมื่อวาน';
+
+  @override
+  String get generateNow => 'สร้างเลย';
+
+  @override
+  String get highlightsLoadFailed => 'ไม่สามารถโหลดไฮไลต์ได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get highlightsEmptyYesterday => 'ยังไม่มีบันทึกการสนทนาสำหรับเมื่อวาน';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'อัปเดตไฮไลต์เมื่อวาน $count รายการแล้ว';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'ไฮไลต์ $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'ทำไมถึงแนะนำประโยคนี้';
+
+  @override
+  String get hideHighlightEvidence => 'ซ่อนเหตุผล';
+
+  @override
+  String get shareHighlight => 'แชร์ไฮไลต์';
+
+  @override
+  String get hideHighlight => 'ซ่อนไฮไลต์นี้';
+
+  @override
+  String get highlightHidden => 'ซ่อนไฮไลต์แล้ว';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'ไฮไลต์ล่าสุด · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'อัปเดตไฮไลต์ $count รายการแล้ว ($date)';
+  }
 }

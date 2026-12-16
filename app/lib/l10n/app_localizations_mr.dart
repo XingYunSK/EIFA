@@ -15040,4 +15040,109 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get es100Alarms => 'अलार्म';
+
+  @override
+  String get summaryAndHighlights => 'सारांश आणि मुख्य मुद्दे';
+
+  @override
+  String get memoryConstellation => 'स्मृती नक्षत्र';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'कार्ये लोड करता आली नाहीत. पुन्हा प्रयत्न करा';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'कार्ये सारांश आणि स्वतंत्र कार्य एक्सट्रॅक्टरमधून येतात. या रेकॉर्डिंगमध्ये काहीही आढळले नाही; आपण व्यक्तिचलितपणे जोडू शकता.';
+
+  @override
+  String get extractTasksAgain => 'कार्ये पुन्हा काढा';
+
+  @override
+  String signInToBrand(String brand) {
+    return '$brand मध्ये साइन इन करा';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'फोन सत्यापित झाला. रेकॉर्डिंग सेवा जोडणे सुरू ठेवा.';
+
+  @override
+  String get smsVerificationCode => 'पडताळणी कोड';
+
+  @override
+  String get getVerificationCode => 'कोड मिळवा';
+
+  @override
+  String get inviteCodeOptional => 'आमंत्रण कोड (ऐच्छिक)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'मी सेवा अटी आणि गोपनीयता धोरण वाचले आहे आणि मला ते मान्य आहे';
+
+  @override
+  String get reloadSignInSettings => 'साइन-इन सेटिंग्ज पुन्हा लोड करा';
+
+  @override
+  String get connectRecordingService => 'रेकॉर्डिंग सेवा जोडा';
+
+  @override
+  String get useAnotherPhoneNumber => 'दुसरा फोन नंबर वापरा';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'साइन इन झाले, परंतु रेकॉर्डिंग सेवेशी संपर्क साधता आला नाही. पुन्हा प्रयत्न करा.';
+
+  @override
+  String get networkErrorTryAgain => 'कनेक्शन अयशस्वी झाले. तुमचे नेटवर्क तपासा आणि पुन्हा प्रयत्न करा.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'स्थानिक वेळेनुसार दुपारी १२ वाजता अपडेट होते, किंवा आत्ताच तयार करा.';
+
+  @override
+  String get playOriginalAudio => 'मूळ ऑडिओ';
+
+  @override
+  String get yesterdaysHighlights => 'कालचे ठळक क्षण';
+
+  @override
+  String get generateNow => 'आत्ता तयार करा';
+
+  @override
+  String get highlightsLoadFailed => 'ठळक क्षण लोड करता आले नाहीत. कृपया पुन्हा प्रयत्न करा.';
+
+  @override
+  String get highlightsEmptyYesterday => 'कालसाठी कोणत्याही संभाषणाच्या नोंदी उपलब्ध नाहीत.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'कालचे $count ठळक क्षण अपडेट केले.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'ठळक क्षण $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'हा ठळक क्षण का';
+
+  @override
+  String get hideHighlightEvidence => 'कारण लपवा';
+
+  @override
+  String get shareHighlight => 'ठळक क्षण शेअर करा';
+
+  @override
+  String get hideHighlight => 'ठळक क्षण लपवा';
+
+  @override
+  String get highlightHidden => 'ठळक क्षण लपवला.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'अलीकडील ठळक क्षण · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return '$count ठळक क्षण अपडेट केले ($date).';
+  }
 }

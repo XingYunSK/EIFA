@@ -122,3 +122,27 @@ def test_apple_revocation_requires_same_owner(login, monkeypatch):
     assert len(calls) == 1
     assert client.post('apple/revoke', headers=headers, json={'code': 'original'}).is_success
     assert calls[-1] == 'https://appleid.apple.com/auth/revoke'
+
+
+def test_password_enrollment_and_reset_preserve_sms_owner(login):
+    client, api, sent = login
+    phone = '13600000001'
+    data = {'phone': phone, 'password': 'one-long-test-password'}
+    assert client.post('password', json=data).status_code == 401
+    assert client.post('sms/send', json={'phone': phone}).status_code == 200
+    first = client.post('sms/verify', json={**data, 'code': sent[phone], 'invite': 'TEST'}).json()
+    assert client.post('password', json=data).json()['uid'] == first['uid']
+    api.r.delete('hollamuse:sms:' + api.keyed(phone) + ':minute')
+    assert client.post('sms/send', json={'phone': phone}).status_code == 200
+    reset = dict(data, password='different-test-password')
+    assert client.post('sms/verify', json={**reset, 'code': sent[phone]}).json()['uid'] == first['uid']
+    assert client.post('password', json=data).status_code == 401
+    assert client.post('password', json=reset).json()['uid'] == first['uid']
+    assert client.post('session', headers={'Authorization': 'Bearer ' + first['token']}).status_code == 401
+    with api.accounts.connect() as db:
+        assert (
+            db.execute('SELECT invite_code FROM hollamuse_login_preferences WHERE uid=%s', (first['uid'],)).fetchone()[
+                0
+            ]
+            == 'TEST'
+        )

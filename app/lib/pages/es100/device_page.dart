@@ -276,21 +276,12 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
     if (!mounted || !isSameConnection(revision)) return;
     if (options == null || options.isEmpty) throw const FormatException('ES100 returned no screen duration options');
     final l10n = context.l10n;
-    final selected = await showDialog<int>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(l10n.es100ScreenOnDuration),
-        children: [
-          for (final seconds in options.cast<int>())
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, seconds),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [Text(l10n.secondsCount(seconds)), if (seconds == current) const Icon(Icons.check)],
-              ),
-            ),
-        ],
-      ),
+    final selected = await showHmOptionPickerSheet<int>(
+      context,
+      title: l10n.es100ScreenOnDuration,
+      options: options.cast<int>(),
+      initialValue: current,
+      labelBuilder: l10n.secondsCount,
     );
     if (!isSameConnection(revision) || selected == null || selected == current) return;
     if (activeSession != null) throw StateError(l10n.failedTryAgain);
@@ -708,7 +699,7 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
     return HmRow(
       title: started == null ? '录制时间待确认' : _fileTime(started),
       subtitle: '$size 字节 · #$session',
-      trailing: canRead && started != null ? const Icon(Icons.download_rounded, color: HmColors.primary) : null,
+      trailing: canRead && started != null ? Icon(Icons.download_rounded, color: HmColors.primary) : null,
       showChevron: false,
       onTap: canRead && started != null ? () => run(() => download(file, owner: owner)) : null,
     );

@@ -15032,4 +15032,109 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Herätykset';
+
+  @override
+  String get summaryAndHighlights => 'Yhteenveto ja kohokohdat';
+
+  @override
+  String get memoryConstellation => 'Muistojen tähtikuvio';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Tehtävien lataaminen epäonnistui. Yritä uudelleen';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'Tehtävät tulevat yhteenvedosta ja erillisestä tehtävien poiminnasta. Tästä tallenteesta ei löytynyt yhtään; voit lisätä tehtävän käsin.';
+
+  @override
+  String get extractTasksAgain => 'Poimi tehtävät uudelleen';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Kirjaudu palveluun $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Puhelin vahvistettu. Jatka tallennuspalvelun yhdistämistä.';
+
+  @override
+  String get smsVerificationCode => 'Vahvistuskoodi';
+
+  @override
+  String get getVerificationCode => 'Hae koodi';
+
+  @override
+  String get inviteCodeOptional => 'Kutsukoodi (valinnainen)';
+
+  @override
+  String get acceptTermsAndPrivacy => 'Olen lukenut ja hyväksyn käyttöehdot ja tietosuojakäytännön';
+
+  @override
+  String get reloadSignInSettings => 'Lataa kirjautumisasetukset uudelleen';
+
+  @override
+  String get connectRecordingService => 'Yhdistä tallennuspalvelu';
+
+  @override
+  String get useAnotherPhoneNumber => 'Käytä toista puhelinnumeroa';
+
+  @override
+  String get loginServiceUnavailableRetry =>
+      'Kirjauduttu sisään, mutta tallennuspalveluun ei saatu yhteyttä. Yritä uudelleen.';
+
+  @override
+  String get networkErrorTryAgain => 'Yhteys epäonnistui. Tarkista verkko ja yritä uudelleen.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Päivittyy keskipäivällä paikallista aikaa, tai luo nyt.';
+
+  @override
+  String get playOriginalAudio => 'Alkuperäinen ääni';
+
+  @override
+  String get yesterdaysHighlights => 'Eilisen kohokohdat';
+
+  @override
+  String get generateNow => 'Luo nyt';
+
+  @override
+  String get highlightsLoadFailed => 'Kohokohtien lataaminen epäonnistui. Yritä uudelleen.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Eiliseltä ei ole saatavilla keskustelumuistiinpanoja.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return 'Päivitettiin $count eilisen kohokohtaa.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return 'Kohokohta $index';
+  }
+
+  @override
+  String get whyThisHighlight => 'Miksi tämä kohokohta';
+
+  @override
+  String get hideHighlightEvidence => 'Piilota perustelu';
+
+  @override
+  String get shareHighlight => 'Jaa kohokohta';
+
+  @override
+  String get hideHighlight => 'Piilota kohokohta';
+
+  @override
+  String get highlightHidden => 'Kohokohta piilotettu.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Viimeisimmät kohokohdat · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return 'Päivitettiin $count kohokohtaa ($date).';
+  }
 }

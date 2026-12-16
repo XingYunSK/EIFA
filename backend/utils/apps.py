@@ -74,6 +74,7 @@ from database.redis_db import (
 )
 from database.users import get_stripe_connect_account_id
 from models.app import App, UsageHistoryItem, UsageHistoryType
+from config.summary_templates import builtin_summary_template, builtin_summary_template_records
 from utils.conversations.factory import deserialize_conversations
 from utils.conversations.render import conversations_to_string
 from utils import stripe
@@ -427,12 +428,15 @@ def get_available_apps(uid: str, include_reviews: bool = False) -> List[App]:
     tester_apps: List[Dict[str, Any]] = cast(List[Dict[str, Any]], user_slice.get('tester_apps', []))
 
     user_enabled: Set[str] = set(get_enabled_apps(uid))
+    builtin_ids = {app['id'] for app in builtin_summary_template_records()}
+    user_enabled.update(builtin_ids)
     public_approved_ids = {app.get('id') for app in public_approved_data if app.get('id')}
     combined_records = (
         [app for app in private_data if app.get('id') not in public_approved_ids]
         + public_approved_data
         + public_unapproved_data
         + tester_apps
+        + builtin_summary_template_records()
     )
     seen_ids: Set[str] = set()
     all_apps: List[Dict[str, Any]] = []
@@ -488,6 +492,9 @@ def get_available_app_model_by_id(app_id: str, uid: str | None) -> Optional[App]
 
 
 def get_available_app_by_id(app_id: str, uid: str | None) -> Dict[str, Any] | None:
+    builtin = builtin_summary_template(app_id)
+    if builtin is not None:
+        return builtin
     cached_app = get_app_cache_by_id(app_id)
     if cached_app:
         logger.info('get_app_cache_by_id from cache')
@@ -510,6 +517,9 @@ def get_available_app_by_id(app_id: str, uid: str | None) -> Dict[str, Any] | No
 
 
 def get_available_app_by_id_with_reviews(app_id: str, uid: str | None) -> Dict[str, Any] | None:
+    builtin = builtin_summary_template(app_id)
+    if builtin is not None:
+        return builtin
     app = get_app_by_id_db(app_id)
     if not app:
         return None
@@ -580,6 +590,11 @@ def get_approved_available_apps(include_reviews: bool = False) -> list[App]:
             reduced_apps = [App.reduce_dict(app) for app in all_apps]
             set_generic_cache(redis_cache_key, reduced_apps, 60 * 10)  # 10 minutes cached
             all_apps = reduced_apps
+
+        # First-party summary templates are backend resources, not marketplace
+        # documents. They are included in the same catalog contract so the mobile
+        # template picker and the summary executor see identical records.
+        all_apps = all_apps + builtin_summary_template_records()
 
         usable_apps = _records_with_ids(all_apps)
 

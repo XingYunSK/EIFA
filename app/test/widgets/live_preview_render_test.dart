@@ -38,6 +38,7 @@ import 'package:omi/services/live_preview/live_preview_engine.dart';
 import 'package:omi/services/live_preview/live_preview_notes.dart';
 import 'package:omi/services/live_preview/live_preview_telemetry.dart';
 import 'package:omi/services/wals/wal_interfaces.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/widgets/transcript.dart';
 import 'package:omi/utils/enums.dart';
@@ -618,7 +619,7 @@ void main() {
         expect(meta.maxLines, 1);
         // The pinned header is opaque in the page's colour.
         final header = tester.widget<ColoredBox>(find.byKey(const Key('live_episode_pinned_header')));
-        expect(header.color, OmiColors.surface0);
+        expect(header.color, onAndroid ? OmiColors.surface0 : HmColors.recordingPage);
         if (largest) return;
         // The Live card: preview text, no "You" label, and the Open transcript link; the old
         // "Live Transcript" card with speaker labels is gone.

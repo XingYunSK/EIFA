@@ -26414,6 +26414,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Alarms'**
   String get es100Alarms;
+
+  /// Segmented tab label for conversation summary and highlights
+  ///
+  /// In en, this message translates to:
+  /// **'Summary & highlights'**
+  String get summaryAndHighlights;
+
+  /// Title and button label for the 3D memory constellation view
+  ///
+  /// In en, this message translates to:
+  /// **'Memory constellation'**
+  String get memoryConstellation;
+
+  /// Retry prompt when tasks fail to load on conversation summary
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load tasks. Try Again'**
+  String get couldNotLoadTasksTryAgain;
+
+  /// Empty state hint explaining where tasks come from in summary
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks come from the summary and the separate task extractor. None were found in this recording; you can add one manually.'**
+  String get tasksFromSummaryHint;
+
+  /// Button label to re-run task extraction for a conversation
+  ///
+  /// In en, this message translates to:
+  /// **'Extract tasks again'**
+  String get extractTasksAgain;
+
+  /// Sign-in screen title with brand name placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to {brand}'**
+  String signInToBrand(String brand);
+
+  /// Status message shown after phone verification when connecting recording service
+  ///
+  /// In en, this message translates to:
+  /// **'Phone verified. Continue connecting the recording service.'**
+  String get phoneVerifiedConnectService;
+
+  /// Input field label for SMS verification code
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code'**
+  String get smsVerificationCode;
+
+  /// Button label to request an SMS verification code
+  ///
+  /// In en, this message translates to:
+  /// **'Get code'**
+  String get getVerificationCode;
+
+  /// Input field label for optional invite code
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code (optional)'**
+  String get inviteCodeOptional;
+
+  /// Checkbox label accepting Terms of Service and Privacy Policy
+  ///
+  /// In en, this message translates to:
+  /// **'I have read and agree to the Terms of Service and Privacy Policy'**
+  String get acceptTermsAndPrivacy;
+
+  /// Button label to reload sign-in configuration after a load failure
+  ///
+  /// In en, this message translates to:
+  /// **'Reload sign-in settings'**
+  String get reloadSignInSettings;
+
+  /// Primary button label to connect the recording service after phone login
+  ///
+  /// In en, this message translates to:
+  /// **'Connect recording service'**
+  String get connectRecordingService;
+
+  /// Button label to switch to a different phone number during login
+  ///
+  /// In en, this message translates to:
+  /// **'Use another phone number'**
+  String get useAnotherPhoneNumber;
+
+  /// Error message when user is signed in but recording service is unreachable
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in, but could not reach the recording service. Try again.'**
+  String get loginServiceUnavailableRetry;
+
+  /// Generic network failure error message
+  ///
+  /// In en, this message translates to:
+  /// **'Connection failed. Check your network and try again.'**
+  String get networkErrorTryAgain;
+
+  /// Subtitle explaining that daily highlights update at noon local time
+  ///
+  /// In en, this message translates to:
+  /// **'Updates at noon local time, or generate now.'**
+  String get highlightsUpdateAtNoon;
+
+  /// Button label to play the original audio clip for a highlight
+  ///
+  /// In en, this message translates to:
+  /// **'Original audio'**
+  String get playOriginalAudio;
+
+  /// Section title for yesterday highlights on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday’s highlights'**
+  String get yesterdaysHighlights;
+
+  /// Button label to manually generate yesterday highlights now
+  ///
+  /// In en, this message translates to:
+  /// **'Generate now'**
+  String get generateNow;
+
+  /// Error message shown when yesterday highlights fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load highlights. Please try again.'**
+  String get highlightsLoadFailed;
+
+  /// Empty state message when yesterday has no conversation notes for highlights
+  ///
+  /// In en, this message translates to:
+  /// **'No conversation notes are available for yesterday.'**
+  String get highlightsEmptyYesterday;
+
+  /// Feedback message after updating yesterday highlights
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {count} highlights from yesterday.'**
+  String highlightsUpdatedCount(int count);
+
+  /// Accessibility label for a highlight page indicator
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight {index}'**
+  String highlightIndexLabel(int index);
+
+  /// Button label to expand highlight evidence
+  ///
+  /// In en, this message translates to:
+  /// **'Why this highlight'**
+  String get whyThisHighlight;
+
+  /// Button label to collapse highlight evidence
+  ///
+  /// In en, this message translates to:
+  /// **'Hide highlight evidence'**
+  String get hideHighlightEvidence;
+
+  /// Button label to share a highlight card
+  ///
+  /// In en, this message translates to:
+  /// **'Share highlight'**
+  String get shareHighlight;
+
+  /// Button label to dismiss a highlight card
+  ///
+  /// In en, this message translates to:
+  /// **'Hide highlight'**
+  String get hideHighlight;
+
+  /// Confirmation message when a highlight card is hidden
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight hidden.'**
+  String get highlightHidden;
+
+  /// Section title when yesterday has no highlights and a recent active day is shown instead
+  ///
+  /// In en, this message translates to:
+  /// **'Recent highlights · {date}'**
+  String recentHighlightsWithDate(String date);
+
+  /// Feedback message after updating recent highlights from an earlier day
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {count} highlights from {date}.'**
+  String recentHighlightsUpdatedCount(int count, String date);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

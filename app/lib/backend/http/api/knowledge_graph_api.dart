@@ -10,6 +10,47 @@ import 'package:omi/utils/logger.dart';
 import 'package:omi/utils/memory_graph_identity.dart';
 
 class KnowledgeGraphApi {
+  static bool get usesRecordingGraph => defaultTargetPlatform == TargetPlatform.iOS;
+
+  static Future<Map<String, dynamic>> _recordingGraphCall(
+    String path, {
+    bool enqueue = false,
+    Future<http.Response?> Function(String url)? apiCaller,
+  }) async {
+    final origin = Env.apiBaseUrl;
+    final session = apiCaller == null ? AuthService.instance.captureSessionSnapshot() : null;
+    bool current() =>
+        Env.apiBaseUrl == origin &&
+        (apiCaller != null || (session != null && AuthService.instance.isSessionSnapshotCurrent(session)));
+    if (!current()) throw const KnowledgeGraphSessionChanged();
+    final url = '${origin}v1/knowledge-graph/mobile$path';
+    final response = apiCaller != null
+        ? await apiCaller(url)
+        : await makeApiCall(
+            url: url,
+            headers: {},
+            body: enqueue ? '{}' : '',
+            method: enqueue ? 'POST' : 'GET',
+            timeout: const Duration(seconds: 30),
+            retries: 0,
+            canSend: current,
+          );
+    if (!current() || response?.statusCode == 401) throw const KnowledgeGraphSessionChanged();
+    if (response == null || response.statusCode != (enqueue ? 202 : 200)) {
+      _throwHttpFailure(action: enqueue ? 'queue recording' : 'load', statusCode: response?.statusCode);
+    }
+    return {
+      ...(jsonDecode(response.body) as Map<String, dynamic>),
+      '_backend_origin': '${origin}v1/knowledge-graph/mobile',
+      '_owner_generation': session == null ? null : '${session.ownerUid}:${session.generation}',
+    };
+  }
+
+  static Future<String> recordingGraphStatus(String conversationId, {bool enqueue = false}) async {
+    final data = await _recordingGraphCall('/conversations/${Uri.encodeComponent(conversationId)}', enqueue: enqueue);
+    return data['status'] as String;
+  }
+
   static Future<Map<String, dynamic>> getMemorySource(String id) async {
     final session = AuthService.instance.captureSessionSnapshot();
     if (session == null) throw const KnowledgeGraphSessionChanged();
@@ -54,6 +95,12 @@ class KnowledgeGraphApi {
     @visibleForTesting Future<http.Response?> Function(String url)? apiCaller,
     @visibleForTesting bool Function()? isCurrent,
   }) async {
+    if (usesRecordingGraph) {
+      if (isCurrent?.call() == false) throw const KnowledgeGraphSessionChanged();
+      final result = await _recordingGraphCall('', apiCaller: apiCaller);
+      if (isCurrent?.call() == false) throw const KnowledgeGraphSessionChanged();
+      return result;
+    }
     // Capture explicit endpoint URLs before awaiting: the request stays pinned
     // and the app-client schema inventory can see each public contract.
     final origin = Env.apiBaseUrl;
@@ -150,6 +197,7 @@ class KnowledgeGraphApi {
   /// Read failures (including a replaced session) propagate to onboarding's
   /// best-effort boundary. They are not evidence that legacy recovery is safe.
   static Future<void> prebuildForOnboarding() async {
+    if (usesRecordingGraph) return;
     final current = await getKnowledgeGraph();
     final nodes = current['nodes'] as List<dynamic>? ?? const [];
     final hasGraph = nodes.any((node) => (node['id'] ?? '') != 'user-node');
@@ -252,7 +300,7 @@ class KnowledgeGraphApi {
         }
       } catch (e) {
         // Silently ignore temporary fetch errors during polling
-        print('Polling error: $e');
+        Logger.debug('Knowledge graph polling error: $e');
       }
     }
 

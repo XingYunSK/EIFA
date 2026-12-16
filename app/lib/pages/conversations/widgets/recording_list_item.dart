@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -43,11 +44,13 @@ class RecordingListItem extends StatelessWidget {
         final (statusColor, statusLabel) = _status(context);
         final isPlaying = provider.isPlaying(recording);
         final timeStr = OmiDateFormat.of(context).time(recording.startedAt);
+        final duration = OmiDuration.compact(recording.seconds, context.l10n);
+        final compact = todayTimeline && defaultTargetPlatform == TargetPlatform.iOS;
         final needsAttention = todayTimeline &&
             (recording.state == LocalRecordingState.pending || recording.state == LocalRecordingState.failed);
 
         return Padding(
-          padding: const EdgeInsets.only(top: 12, left: 16, right: 16),
+          padding: todayTimeline ? const EdgeInsets.only(top: 12) : const EdgeInsets.only(top: 12, left: 16, right: 16),
           child: Container(
             width: double.maxFinite,
             decoration: BoxDecoration(
@@ -93,22 +96,24 @@ class RecordingListItem extends StatelessWidget {
                     padding: const EdgeInsetsDirectional.symmetric(horizontal: 16, vertical: 18),
                     child: Row(
                       children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(color: OmiColors.surface2, borderRadius: OmiRadius.mdAll),
-                          child: Icon(Icons.graphic_eq, color: OmiColors.textTertiary, size: 20),
-                        ),
-                        const SizedBox(width: 14),
+                        if (!compact) ...[
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(color: OmiColors.surface2, borderRadius: OmiRadius.mdAll),
+                            child: Icon(Icons.graphic_eq, color: OmiColors.textTertiary, size: 20),
+                          ),
+                          const SizedBox(width: 14),
+                        ],
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '$timeStr · ${OmiDuration.compact(recording.seconds, context.l10n)}',
-                                maxLines: 1,
+                                todayTimeline && !compact ? duration : '$timeStr · $duration',
+                                maxLines: compact ? 2 : 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: OmiType.callout.copyWith(fontWeight: FontWeight.w600),
+                                style: compact ? HmType.caption : OmiType.callout.copyWith(fontWeight: FontWeight.w600),
                               ),
                               const SizedBox(height: 3),
                               _OnDeviceStatus(

@@ -126,9 +126,9 @@ class _HmChatWelcome extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: .75),
-              border: Border.all(color: Colors.white, width: 3),
-              boxShadow: HmColors.cardShadow,
+              color: HmColors.isDark ? HmColors.card : Colors.white.withValues(alpha: .75),
+              border: Border.all(color: HmColors.isDark ? HmColors.cardBorder : Colors.white, width: 3),
+              boxShadow: HmColors.cardShadowForTheme,
             ),
             child: Image.asset('assets/images/hollamuse-logo.png', fit: BoxFit.contain),
           ),
@@ -164,14 +164,30 @@ class _HmChatWelcome extends StatelessWidget {
                     runSpacing: gap,
                     children: [
                       for (final (icon, color, title, prompt) in [
-                        (Icons.today_rounded, HmColors.primary, context.l10n.today,
-                            context.l10n.chatStarterPrompt('activity')),
-                        (Icons.checklist_rounded, HmColors.success, context.l10n.actionItems,
-                            context.l10n.chatStarterPrompt('goal')),
-                        (Icons.manage_search_rounded, HmColors.warning, context.l10n.searchConversations,
-                            context.l10n.chatStarterPrompt('capabilities')),
-                        (Icons.groups_rounded, HmColors.oxygen, context.l10n.recordings,
-                            context.l10n.chatStarterPrompt('improve')),
+                        (
+                          Icons.today_rounded,
+                          HmColors.primary,
+                          context.l10n.today,
+                          context.l10n.chatStarterPrompt('activity')
+                        ),
+                        (
+                          Icons.checklist_rounded,
+                          HmColors.success,
+                          context.l10n.actionItems,
+                          context.l10n.chatStarterPrompt('goal')
+                        ),
+                        (
+                          Icons.manage_search_rounded,
+                          HmColors.warning,
+                          context.l10n.searchConversations,
+                          context.l10n.chatStarterPrompt('capabilities')
+                        ),
+                        (
+                          Icons.groups_rounded,
+                          HmColors.oxygen,
+                          context.l10n.recordings,
+                          context.l10n.chatStarterPrompt('improve')
+                        ),
                       ])
                         SizedBox(
                           width: width,
@@ -209,22 +225,21 @@ class _DateBadge extends StatelessWidget {
           decoration: BoxDecoration(
             color: HmColors.card,
             borderRadius: OmiRadius.mdAll,
-            boxShadow: HmColors.cardShadow,
+            boxShadow: HmColors.cardShadowForTheme,
           ),
           child: Column(
             children: [
               Container(
                 width: double.infinity,
-                color: HmColors.primary,
+                color: HmColors.primaryFill,
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Text('${date.month}',
                     textAlign: TextAlign.center,
-                    style: HmType.caption.copyWith(fontWeight: FontWeight.w600, color: Colors.white)),
+                    style: HmType.caption.copyWith(fontWeight: FontWeight.w600, color: HmColors.primaryInk)),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Text(date.day.toString().padLeft(2, '0'),
-                    style: HmType.section.copyWith(color: HmColors.text)),
+                child: Text(date.day.toString().padLeft(2, '0'), style: HmType.section.copyWith(color: HmColors.text)),
               ),
             ],
           ),
@@ -241,40 +256,44 @@ class _StarterButton extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        child: Material(
-          color: HmColors.page,
+  Widget build(BuildContext context) {
+    final badgeInk =
+        ThemeData.estimateBrightnessForColor(color) == Brightness.light ? HmColors.primaryInk : Colors.white;
+    return Semantics(
+      button: true,
+      child: Material(
+        color: HmColors.page,
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
+        child: InkWell(
+          onTap: onTap == null
+              ? null
+              : () {
+                  OmiHaptics.selection();
+                  onTap!();
+                },
           borderRadius: const BorderRadius.all(Radius.circular(16)),
-          child: InkWell(
-            onTap: onTap == null
-                ? null
-                : () {
-                    OmiHaptics.selection();
-                    onTap!();
-                  },
-            borderRadius: const BorderRadius.all(Radius.circular(16)),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 56),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(color: color, borderRadius: const BorderRadius.all(Radius.circular(8))),
-                      child: Icon(icon, size: 17, color: Colors.white),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(child: Text(title, style: HmType.body.copyWith(fontWeight: FontWeight.w500))),
-                  ],
-                ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(color: color, borderRadius: const BorderRadius.all(Radius.circular(8))),
+                    child: Icon(icon, size: 17, color: badgeInk),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(title, style: HmType.body.copyWith(fontWeight: FontWeight.w500))),
+                ],
               ),
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 /// "N recordings to sync →" across the top of the Chat tab; hidden when nothing is pending.
@@ -292,7 +311,7 @@ class _PendingBanner extends StatelessWidget {
           semanticLabel: context.l10n.recordingsToSync,
           child: Row(
             children: [
-              const HmIconBadge(icon: Icons.cloud_sync_rounded, color: HmColors.primary, size: 44),
+              HmIconBadge(icon: Icons.cloud_sync_rounded, color: HmColors.primary, size: 44),
               const SizedBox(width: OmiSpacing.sm),
               Expanded(
                 child: Column(
@@ -307,8 +326,8 @@ class _PendingBanner extends StatelessWidget {
               Container(
                 width: 30,
                 height: 30,
-                decoration: const BoxDecoration(color: HmColors.primary, shape: BoxShape.circle),
-                child: const Icon(Icons.arrow_forward_rounded, size: 18, color: Colors.white),
+                decoration: const BoxDecoration(color: HmColors.primaryFill, shape: BoxShape.circle),
+                child: const Icon(Icons.arrow_forward_rounded, size: 18, color: HmColors.primaryInk),
               ),
             ],
           ),

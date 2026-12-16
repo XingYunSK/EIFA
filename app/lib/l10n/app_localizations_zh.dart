@@ -14773,4 +14773,107 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get es100Alarms => '闹钟';
+
+  @override
+  String get summaryAndHighlights => '摘要与高光';
+
+  @override
+  String get memoryConstellation => '记忆星云';
+
+  @override
+  String get couldNotLoadTasksTryAgain => '待办读取失败，点此重试';
+
+  @override
+  String get tasksFromSummaryHint => '任务来自录音摘要和独立任务提取。当前没有识别到可执行事项，也可以手动添加。';
+
+  @override
+  String get extractTasksAgain => '重新提取任务';
+
+  @override
+  String signInToBrand(String brand) {
+    return '登录 $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => '手机号已验证，继续连接录音服务。';
+
+  @override
+  String get smsVerificationCode => '短信验证码';
+
+  @override
+  String get getVerificationCode => '获取验证码';
+
+  @override
+  String get inviteCodeOptional => '邀请码（选填）';
+
+  @override
+  String get acceptTermsAndPrivacy => '我已阅读并同意用户协议和隐私政策';
+
+  @override
+  String get reloadSignInSettings => '重新加载登录设置';
+
+  @override
+  String get connectRecordingService => '连接录音服务';
+
+  @override
+  String get useAnotherPhoneNumber => '使用其他手机号';
+
+  @override
+  String get loginServiceUnavailableRetry => '账号已登录，暂时连不上录音服务。请重试。';
+
+  @override
+  String get networkErrorTryAgain => '连接失败，请检查网络后重试';
+
+  @override
+  String get highlightsUpdateAtNoon => '中午 12 点更新，也可以现在生成。';
+
+  @override
+  String get playOriginalAudio => '原声';
+
+  @override
+  String get yesterdaysHighlights => '昨日高光';
+
+  @override
+  String get generateNow => '手动生成';
+
+  @override
+  String get highlightsLoadFailed => '高光读取失败，请重试。';
+
+  @override
+  String get highlightsEmptyYesterday => '昨天还没有可用的会话纪要。';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return '已整理 $count 条昨日高光。';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return '第 $index 条高光';
+  }
+
+  @override
+  String get whyThisHighlight => '为什么推荐这句';
+
+  @override
+  String get hideHighlightEvidence => '收起推荐依据';
+
+  @override
+  String get shareHighlight => '分享高光';
+
+  @override
+  String get hideHighlight => '隐藏此条高光';
+
+  @override
+  String get highlightHidden => '已隐藏这条高光。';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return '近期高光 · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return '已整理 $count 条近期高光（$date）。';
+  }
 }

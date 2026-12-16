@@ -2,14 +2,16 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/omi_tokens.dart';
 
 /// The completion mark of a task row (Tasks page, Home's Today card): a quiet dashed ring while
 /// open, a filled amber disc with a check once done. Decorative — the tappable wrapper around it
 /// carries the semantics.
 class TaskCompletionMark extends StatelessWidget {
-  const TaskCompletionMark({super.key, required this.completed, this.size = 22});
+  const TaskCompletionMark({super.key, required this.completed, this.size = 22, this.grouped = false});
 
+  final bool grouped;
   final bool completed;
   final double size;
 
@@ -18,6 +20,13 @@ class TaskCompletionMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (grouped) {
+      return Icon(
+        completed ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+        size: size,
+        color: completed ? HmColors.methodologyInk : HmColors.textTertiary.withValues(alpha: .55),
+      );
+    }
     if (completed) {
       return Container(
         width: size,

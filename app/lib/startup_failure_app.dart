@@ -22,6 +22,8 @@ class StartupConfigurationError implements Exception {
   String toString() => '$cause';
 }
 
+const String kStartupSupportEmail = 'alwka@foxmail.com';
+
 /// Minimum touch target (the design system's 44pt, without importing its widgets).
 const double _kTapTarget = 44;
 

@@ -15092,4 +15092,109 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get es100Alarms => 'Ébresztések';
+
+  @override
+  String get summaryAndHighlights => 'Összefoglaló és kiemelések';
+
+  @override
+  String get memoryConstellation => 'Emlékkonstelláció';
+
+  @override
+  String get couldNotLoadTasksTryAgain => 'Nem sikerült betölteni a feladatokat. Próbálja újra';
+
+  @override
+  String get tasksFromSummaryHint =>
+      'A feladatok az összefoglalóból és a külön feladat-kinyerőből származnak. Ebben a felvételben nem található feladat; manuálisan is hozzáadhat egyet.';
+
+  @override
+  String get extractTasksAgain => 'Feladatok újbóli kinyerése';
+
+  @override
+  String signInToBrand(String brand) {
+    return 'Bejelentkezés: $brand';
+  }
+
+  @override
+  String get phoneVerifiedConnectService => 'Telefon megerősítve. Folytassa a rögzítési szolgáltatás csatlakoztatását.';
+
+  @override
+  String get smsVerificationCode => 'Ellenőrző kód';
+
+  @override
+  String get getVerificationCode => 'Kód kérése';
+
+  @override
+  String get inviteCodeOptional => 'Meghívókód (opcionális)';
+
+  @override
+  String get acceptTermsAndPrivacy =>
+      'Elolvastam és elfogadom a Szolgáltatási feltételeket és az Adatvédelmi szabályzatot';
+
+  @override
+  String get reloadSignInSettings => 'Bejelentkezési beállítások újratöltése';
+
+  @override
+  String get connectRecordingService => 'Rögzítési szolgáltatás csatlakoztatása';
+
+  @override
+  String get useAnotherPhoneNumber => 'Másik telefonszám használata';
+
+  @override
+  String get loginServiceUnavailableRetry => 'Bejelentkezve, de a rögzítési szolgáltatás nem érhető el. Próbálja újra.';
+
+  @override
+  String get networkErrorTryAgain => 'A csatlakozás sikertelen. Ellenőrizze a hálózatot, és próbálja újra.';
+
+  @override
+  String get highlightsUpdateAtNoon => 'Helyi idő szerint délben frissül, vagy generálja most.';
+
+  @override
+  String get playOriginalAudio => 'Eredeti hang';
+
+  @override
+  String get yesterdaysHighlights => 'Tegnapi kiemelések';
+
+  @override
+  String get generateNow => 'Generálás most';
+
+  @override
+  String get highlightsLoadFailed => 'Nem sikerült betölteni a kiemeléseket. Próbálja újra.';
+
+  @override
+  String get highlightsEmptyYesterday => 'Tegnapra még nem érhetők el beszélgetési jegyzetek.';
+
+  @override
+  String highlightsUpdatedCount(int count) {
+    return '$count tegnapi kiemelés frissítve.';
+  }
+
+  @override
+  String highlightIndexLabel(int index) {
+    return '$index. kiemelés';
+  }
+
+  @override
+  String get whyThisHighlight => 'Miért ez a kiemelés';
+
+  @override
+  String get hideHighlightEvidence => 'Indoklás elrejtése';
+
+  @override
+  String get shareHighlight => 'Kiemelés megosztása';
+
+  @override
+  String get hideHighlight => 'Kiemelés elrejtése';
+
+  @override
+  String get highlightHidden => 'Kiemelés elrejtve.';
+
+  @override
+  String recentHighlightsWithDate(String date) {
+    return 'Legutóbbi kiemelések · $date';
+  }
+
+  @override
+  String recentHighlightsUpdatedCount(int count, String date) {
+    return '$count kiemelés frissítve ($date).';
+  }
 }

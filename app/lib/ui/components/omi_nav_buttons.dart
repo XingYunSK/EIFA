@@ -22,10 +22,18 @@ import 'package:omi/ui/components/omi_icon_button.dart';
 class OmiBackButton extends StatelessWidget {
   const OmiBackButton({super.key, this.onPressed, this.color, this.label})
       : circled = false,
-        fillColor = null;
+        fillColor = null,
+        border = null,
+        boxShadow = null;
 
-  const OmiBackButton.circled({super.key, this.onPressed, this.color, this.fillColor})
-      : circled = true,
+  const OmiBackButton.circled({
+    super.key,
+    this.onPressed,
+    this.color,
+    this.fillColor,
+    this.border,
+    this.boxShadow,
+  })  : circled = true,
         label = null;
 
   /// Overrides the default `Navigator.maybePop`. Use it to step back inside a multi-step flow.
@@ -36,6 +44,12 @@ class OmiBackButton extends StatelessWidget {
 
   /// Circle colour for [OmiBackButton.circled].
   final Color? fillColor;
+
+  /// Optional border painted around the [OmiBackButton.circled] circle.
+  final BoxBorder? border;
+
+  /// Optional drop shadow painted behind the [OmiBackButton.circled] circle.
+  final List<BoxShadow>? boxShadow;
   final String? label;
 
   final bool circled;
@@ -51,6 +65,8 @@ class OmiBackButton extends StatelessWidget {
         onPressed: pressed,
         color: color,
         fillColor: fillColor,
+        border: border,
+        boxShadow: boxShadow,
       );
     }
     if (label case final text?) {

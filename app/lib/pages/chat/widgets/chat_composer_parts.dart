@@ -51,7 +51,7 @@ class ChatComposerSideButton extends StatelessWidget {
               child: Container(
                 height: 36,
                 width: 36,
-                decoration: BoxDecoration(color: OmiColors.surface2, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: HmColors.chipBg, shape: BoxShape.circle),
                 child: Center(
                   child: ExcludeSemantics(
                     child: IconTheme.merge(
@@ -93,11 +93,10 @@ class ChatAppChip extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: kOmiMinTapTarget),
           child: Center(
             child: Container(
-              padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
+              padding: const EdgeInsets.fromLTRB(5, 4, 10, 4),
               decoration: BoxDecoration(
-                color: OmiColors.surface2,
+                color: HmColors.chipBg,
                 borderRadius: OmiRadius.pillAll,
-                border: Border.all(color: OmiColors.border),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -151,8 +150,8 @@ class ChatComposerRoundButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
-    final fill = standalone ? HmColors.primaryFill : OmiColors.accent;
-    final ink = standalone ? HmColors.primaryInk : OmiColors.onAccent;
+    final fill = standalone ? HmColors.text : OmiColors.accent;
+    final ink = standalone ? HmColors.card : OmiColors.onAccent;
     return Tooltip(
       message: label,
       excludeFromSemantics: true,

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:omi/branding/app_brand.dart';
 import 'package:omi/pages/settings/widgets/plans/contextual_plans.dart';
 
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -51,20 +50,11 @@ class DeveloperMcpSection extends StatelessWidget {
       children: [
         OmiSectionHeader(
           l10n.mcp,
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (AppBrand.developerDocsUrl.isNotEmpty) ...[
-                const DeveloperDocsButton(url: AppBrand.developerDocsUrl, analyticsLabel: 'MCP'),
-                const SizedBox(width: OmiSpacing.xs),
-              ],
-              OmiButton.secondary(
-                label: l10n.createKey,
-                leading: const FaIcon(FontAwesomeIcons.plus),
-                size: OmiButtonSize.compact,
-                onPressed: () => showDialog(context: context, builder: (_) => const CreateMcpApiKeyDialog()),
-              ),
-            ],
+          trailing: OmiButton.secondary(
+            label: l10n.createKey,
+            leading: const FaIcon(FontAwesomeIcons.plus),
+            size: OmiButtonSize.compact,
+            onPressed: () => showDialog(context: context, builder: (_) => const CreateMcpApiKeyDialog()),
           ),
         ),
         const McpCapUpsellEntry(),
