@@ -14,6 +14,9 @@ services:
     env_file: ${HOLLAMUSE_BACKEND_ENV:?Set the absolute backend environment file path}
     environment:
       HOLLAMUSE_CN_RELEASE: 'true'
+      # Match the dev harness: legacy notes are retired and this stack has no enrichment worker.
+      OMI_SHAPED_AGENT_MODE: 'on'
+      SYNC_PROCESSING_HOLD_ENABLED: 'false'
       HOLLAMUSE_LOCAL_DEV: ${HOLLAMUSE_LOCAL_DEV:-false}
       HOLLAMUSE_DATABASE_DSN: &hollamuse_database 'host=accounts dbname=hollamuse user=hollamuse'
       HOLLAMUSE_AUTH_PROVIDER: postgres
