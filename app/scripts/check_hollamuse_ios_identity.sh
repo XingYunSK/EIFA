@@ -15,3 +15,20 @@ elif [ "$china_build" = true ]; then
   echo 'Hollamuse China release requires the generated iOS signing configuration.' >&2
   exit 1
 fi
+
+# Local device archives can skip prepare_hollamuse_cn_ios.py. Check the
+# actual Flutter inputs so an empty disclosure cannot block onboarding.
+if [ "$china_build" = true ]; then
+  python3 - <<'PY'
+import base64
+import os
+
+settings = {}
+for entry in os.environ['DART_DEFINES'].split(','):
+    key, _, value = base64.b64decode(entry).decode().partition('=')
+    settings[key] = value.strip()
+for key in ('HOLLAMUSE_AI_DISCLOSURE_ZH', 'HOLLAMUSE_AI_DISCLOSURE_EN', 'HOLLAMUSE_AI_CONSENT_VERSION'):
+    if not settings.get(key):
+        raise SystemExit(f'error: Missing {key} for Hollamuse data and privacy consent.')
+PY
+fi
