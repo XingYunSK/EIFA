@@ -19,6 +19,8 @@ from config.episodes import (
 from database import conversations, episodes
 from database._client import get_firestore_client
 from utils.episodes.timeline import ownership_end
+from utils.sync.es100_recording import from_row as es100_recording_id
+from utils.sync.stage import local_hollamuse_sync
 from utils.episodes.policy import utc
 from models.episode import EpisodeCloseReason
 from utils.episodes import metrics as episode_metrics
@@ -119,9 +121,10 @@ def _read_members(uid: str, rows: list[dict[str, Any]], *, firestore_client: Any
         all_ids.extend(row_ids)
     ids = list(dict.fromkeys(all_ids))
     members: dict[str, dict[str, Any]] = {}
+    fields = MEMBER_FIELDS + ['source', 'external_data'] if local_hollamuse_sync() else MEMBER_FIELDS
     for offset in range(0, len(ids), episodes.MEMBERSHIP_BATCH_LIMIT):
         refs = [root.document(cid) for cid in ids[offset : offset + episodes.MEMBERSHIP_BATCH_LIMIT]]
-        for snapshot in client.get_all(refs, field_paths=MEMBER_FIELDS):
+        for snapshot in client.get_all(refs, field_paths=fields):
             if snapshot.exists:
                 row = conversations.prepare_conversation_for_read(snapshot.to_dict(), uid)
                 if row is not None:
@@ -131,11 +134,22 @@ def _read_members(uid: str, rows: list[dict[str, Any]], *, firestore_client: Any
 
 def project_episodes(uid: str, rows: list[dict[str, Any]], *, firestore_client: Any = None) -> list[dict[str, Any]]:
     members = _read_members(uid, rows, firestore_client=firestore_client) if rows else {}
+    if local_hollamuse_sync():
+        # Home already has the underlying conversations. Omit only the grouping
+        # overlay for distinct button recordings, keeping long-recording chunks together.
+        rows = [row for row in rows if not _separate_es100_recordings(row, members)]
     wires = [wire for row in rows if (wire := project_episode(uid, row, members=members, list_row=True)) is not None]
     contained = _contained_ids(rows, wires)
     wires = [wire for wire in wires if wire['id'] not in contained]
     schedule_missed_composes(uid, [row for row in rows if row.get('id') not in contained], wires)
     return wires
+
+
+def _separate_es100_recordings(row: dict, members: dict) -> bool:
+    if row.get('status') != 'closed' or set(row.get('sources') or []) != {'es100'}:
+        return False
+    ids = {es100_recording_id(members.get(cid, {})) for cid in row.get('conversation_ids') or []}
+    return len(ids - {None, ''}) > 1
 
 
 def _contained_ids(rows: list[dict[str, Any]], wires: list[dict[str, Any]]) -> set[str]:

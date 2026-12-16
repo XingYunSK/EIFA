@@ -339,3 +339,25 @@ def test_home_list_counts_shown_and_hidden_members_without_identity(monkeypatch)
     home_read.project_episode('u', _episode('c'), members={'c': _short_row()}, list_row=True)
     home_read.project_episode('u', _episode('c'), members={'c': _short_row()})
     assert counted == [{'shown': 1, 'hidden': 1}, {'shown': 0, 'hidden': 1}]
+
+
+@pytest.mark.parametrize(
+    'local,second,status,grouped',
+    [
+        (True, 'b', 'closed', False),
+        (True, 'a', 'closed', True),
+        (True, 'b', 'live', True),
+        (False, 'b', 'closed', True),
+    ],
+)
+def test_home_separates_independent_local_es100_recordings(monkeypatch, local, second, status, grouped):
+    row = {'id': 'e', 'sources': ['es100'], 'status': status, 'conversation_ids': ['1', '2']}
+    members = {
+        cid: {'source': 'es100', 'external_data': {'es100_recording_id': recording}}
+        for cid, recording in [('1', 'a'), ('2', second)]
+    }
+    monkeypatch.setattr(home_read, 'local_hollamuse_sync', lambda: local)
+    monkeypatch.setattr(home_read, '_read_members', lambda *args, **kwargs: members)
+    monkeypatch.setattr(home_read, 'project_episode', lambda *args, **kwargs: {'id': 'e'})
+    monkeypatch.setattr(home_read, 'schedule_missed_composes', lambda *args: 0)
+    assert bool(home_read.project_episodes('u', [row])) is grouped
