@@ -30,6 +30,14 @@ def initialize():
             digest bytea PRIMARY KEY, uid text NOT NULL REFERENCES hollamuse_accounts ON DELETE CASCADE,
             expires_at timestamptz NOT NULL DEFAULT now() + interval '30 days')''')
         db.execute('CREATE INDEX IF NOT EXISTS hollamuse_session_owner ON hollamuse_sessions(uid)')
+        db.execute('''CREATE TABLE IF NOT EXISTS hollamuse_bands (
+            device bytea PRIMARY KEY, uid text NOT NULL REFERENCES hollamuse_accounts ON DELETE CASCADE,
+            since timestamptz NOT NULL DEFAULT clock_timestamp())''')
+        db.execute('''CREATE TABLE IF NOT EXISTS hollamuse_band_appeals (
+            ticket bigint GENERATED ALWAYS AS IDENTITY UNIQUE,
+            device bytea NOT NULL REFERENCES hollamuse_bands ON DELETE CASCADE,
+            applicant text NOT NULL REFERENCES hollamuse_accounts ON DELETE CASCADE,
+            requested_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(device, applicant))''')
 
 
 def digest(token: str) -> bytes:

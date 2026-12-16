@@ -10,6 +10,7 @@ class Es100DevicePreferences {
 
 Future<Es100DevicePreferences> readEs100DevicePreferences(String id, {required bool Function() isCurrent}) =>
     runEs100Operation(() async {
+      await verifyEs100Access(id);
       final state = Es100DevicePreferences();
       Future<void> read<T>(String method, void Function(T) accept) async {
         if (!isCurrent()) return;

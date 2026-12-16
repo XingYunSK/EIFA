@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
+import 'package:crypto/crypto.dart';
+import 'package:omi/services/auth/hollamuse_auth.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -93,6 +96,56 @@ String _ownerKey(String id) => 'es100.owner.$id';
 Future<bool> ownsEs100(String id, String owner) async =>
     owner.isNotEmpty && (await SharedPreferences.getInstance()).getString(_ownerKey(id)) == owner;
 
+class BandConflict implements Exception {
+  final String device;
+  final String owner;
+  BandConflict(this.device, this.owner);
+  @override
+  String toString() => '手环已关联其他账号，请用原账号在设备设置中解绑。';
+
+  Future<int> appeal() async {
+    final result = await HollamuseAuth.instance.band('appeal', device, owner);
+    return result['ticket'] as int;
+  }
+}
+
+String es100Digest(String address) {
+  final value = address.replaceAll(RegExp('[:-]'), '').toLowerCase();
+  if (!RegExp(r'^[0-9a-f]{12}$').hasMatch(value) || value == '000000000000' || value == 'ffffffffffff') {
+    throw StateError('未能读取手环硬件地址，请唤醒手环后重试');
+  }
+  return sha256.convert(utf8.encode('es100:$value')).toString();
+}
+
+Future<String> _hardwareKey(String id) async {
+  final current = await es100Channel.invokeMapMethod<String, dynamic>('current');
+  if (current?['connected'] != true || current?['id'] != id) throw StateError('手环已断开，请重新连接');
+  return es100Digest(current?['address'] as String? ?? '');
+}
+
+Future<int> _serverBand(String action, String key, String owner, {String? previous}) async {
+  try {
+    final response = await HollamuseAuth.instance.band(action, key, owner, previous: previous);
+    return action == 'release' ? 0 : response['since'] as int;
+  } on HollamuseAuthException catch (error) {
+    if (error.status == 409) throw BandConflict(key, owner);
+    if (error.status == 403) throw StateError('请使用原账号解绑这台手环');
+    if (error.status == 404) throw StateError('请在添加设备中重新绑定手环');
+    if (error.status == 401) throw StateError('请重新登录');
+    throw StateError('手环核验失败，请稍后重试');
+  }
+}
+
+Future<int> verifyEs100Access(String id, {String? expectedOwner}) async {
+  if (!HollamuseAuth.enabled) return 0;
+  final owner = expectedOwner ?? SharedPreferencesUtil().uid;
+  if (!await ownsEs100(id, owner)) throw StateError('请先绑定手环');
+  final key = await _hardwareKey(id);
+  final since = await _serverBand('check', key, owner);
+  if (key != await _hardwareKey(id) || owner != SharedPreferencesUtil().uid) throw StateError('手环或账号已切换');
+  return since;
+}
+
 Future<void> checkEs100Owner(String id, String owner) async {
   final boundOwner = (await SharedPreferences.getInstance()).getString(_ownerKey(id));
   if (owner.isEmpty || owner != SharedPreferencesUtil().uid) throw StateError('请先登录');
@@ -101,7 +154,9 @@ Future<void> checkEs100Owner(String id, String owner) async {
 
 Future<void> loadPairedEs100() async {
   final prefs = await SharedPreferences.getInstance();
-  await _setPairedEs100(prefs.getString(es100PairedDeviceKey));
+  final id = prefs.getString(es100PairedDeviceKey);
+  final foreign = HollamuseAuth.enabled && id != null && prefs.getString(_ownerKey(id)) != SharedPreferencesUtil().uid;
+  await _setPairedEs100(foreign ? null : id);
 }
 
 Future<void> _setPairedEs100(String? id) async {
@@ -161,26 +216,57 @@ Future<bool> isEs100Connected(String id) async {
 
 Future<List<Map>> readEs100Directory(String id, {required String owner}) async {
   await checkEs100Owner(id, owner);
+  final since = await verifyEs100Access(id, expectedOwner: owner);
   final rows = await es100Channel.invokeListMethod<dynamic>('files', {'id': id}).timeout(const Duration(seconds: 12));
   if (rows == null) throw StateError('手环没有返回录音列表');
   if (owner != SharedPreferencesUtil().uid) throw StateError('账号已切换，已停止同步');
-  final files = List<Map>.unmodifiable(rows.map((row) => Map.unmodifiable(row as Map)));
+  final files = List<Map>.unmodifiable(rows
+      .where((row) => since == 0 || (row['session'] is int && row['session'] >= since))
+      .map((row) => Map.unmodifiable(row as Map)));
   _recordingDirectory.value = (owner: owner, device: id, readAt: DateTime.now(), files: files);
   return files;
 }
 
-Future<void> pairEs100(String id, {bool reconnectOnly = false}) async {
+Future<void> pairEs100(String id, {bool reconnectOnly = false, bool claim = false}) async {
   final owner = SharedPreferencesUtil().uid;
-  await checkEs100Owner(id, owner);
+  if (owner.isEmpty) throw StateError('请先登录');
+  if (!claim || !HollamuseAuth.enabled) await checkEs100Owner(id, owner);
   final connected = await _connectEs100(id, owner, reconnectOnly: reconnectOnly);
-  if (reconnectOnly) return;
+  if (reconnectOnly) {
+    if (connected && HollamuseAuth.enabled) {
+      await runEs100Operation(() async {
+        try {
+          await verifyEs100Access(id, expectedOwner: owner);
+        } on BandConflict {
+          await es100Channel.invokeMethod<void>('disconnect', {'id': id});
+          if (owner == SharedPreferencesUtil().uid) await _setPairedEs100(null);
+          rethrow;
+        }
+      });
+    }
+    return;
+  }
   // An automatic attempt can yield to discovery before it starts scanning.
   if (!connected) await _connectEs100(id, owner, reconnectOnly: false);
   return runEs100Operation(() async {
-    await checkEs100Owner(id, owner);
+    if (!claim || !HollamuseAuth.enabled) await checkEs100Owner(id, owner);
     if (!await isEs100Connected(id)) throw StateError('手环连接已断开，请重试');
     if (owner != SharedPreferencesUtil().uid) throw StateError('账号已切换，已停止连接');
     final prefs = await SharedPreferences.getInstance();
+    if (owner != SharedPreferencesUtil().uid) return;
+    if (HollamuseAuth.enabled) {
+      try {
+        final key = await _hardwareKey(id);
+        final previous = prefs.getString(_ownerKey(id));
+        await _serverBand(claim ? 'bind' : 'check', key, owner,
+            previous: claim && previous != owner && !prefs.containsKey('es100.hardware.$id') ? previous : null);
+        if (owner != SharedPreferencesUtil().uid || key != await _hardwareKey(id)) throw StateError('手环或账号已切换');
+        if (!await prefs.setString('es100.hardware.$id', key)) throw StateError('未能保存手环信息');
+      } catch (_) {
+        await es100Channel.invokeMethod<void>('disconnect', {'id': id});
+        rethrow;
+      }
+    }
     if (owner != SharedPreferencesUtil().uid) return;
     if (!await prefs.setString(_ownerKey(id), owner)) throw StateError('未能保存手环的账号关联');
     if (owner != SharedPreferencesUtil().uid) return;
@@ -191,8 +277,18 @@ Future<void> pairEs100(String id, {bool reconnectOnly = false}) async {
 
 /// Forgets the band for this phone: drops the pairing and account link, then disconnects. The
 /// recordings already copied to the phone stay in the sync queue.
-Future<void> unpairEs100(String id) async {
+Future<void> unpairEs100(String id) => runEs100Operation(() => _releaseEs100(id));
+
+Future<void> _releaseEs100(String id) async {
   final prefs = await SharedPreferences.getInstance();
+  final owner = SharedPreferencesUtil().uid;
+  await checkEs100Owner(id, owner);
+  if (HollamuseAuth.enabled) {
+    final key = prefs.getString('es100.hardware.$id');
+    if (key != null) await _serverBand('release', key, owner);
+    if (owner != SharedPreferencesUtil().uid) throw StateError('账号已切换');
+    await prefs.remove('es100.hardware.$id');
+  }
   if (prefs.getString(es100PairedDeviceKey) == id) await prefs.remove(es100PairedDeviceKey);
   await prefs.remove(_ownerKey(id));
   ++_linkRevision;
@@ -212,7 +308,7 @@ Future<bool> _connectEs100(String id, String owner, {required bool reconnectOnly
   return _connectionAttempts.putIfAbsent(
     key,
     () => runEs100Operation(() async {
-      await checkEs100Owner(id, owner);
+      if (reconnectOnly || !HollamuseAuth.enabled) await checkEs100Owner(id, owner);
       if (await isEs100Connected(id)) return true;
       if (reconnectOnly && (!await ownsEs100(id, owner) || es100DiscoveryOpen || pairedEs100.value != id)) {
         return false;

@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import os
 import secrets
+from typing import Literal
 
 import jwt
 import requests
@@ -186,3 +187,54 @@ def revoke_apple(data: AppleAuthorization, authorization: str = Header('')):
     except (requests.RequestException, ValueError, KeyError, jwt.PyJWTError):
         pass
     raise HTTPException(503, 'Apple authorization could not be revoked')
+
+
+class BandRequest(BaseModel):
+    device: str = Field(pattern=r'^[0-9a-f]{64}$')
+    action: Literal['bind', 'check', 'release', 'appeal']
+    previous_owner: str | None = Field(default=None, pattern=r'^hm_[0-9a-f]{32}$')
+
+
+@router.post('/es100')
+def es100(data: BandRequest, authorization: str = Header('')):
+    user = restore(authorization)
+    uid = user['uid']
+    if data.action in ('bind', 'appeal'):
+        limit('hollamuse:band:' + uid, 60, 3600)
+    with accounts.connect() as db:
+        return manage_band(db, uid, data)
+
+
+def manage_band(db, uid, data):
+    # Serialize even the first claim, when no row exists to lock yet.
+    key = bytes.fromhex(data.device)
+    db.execute('SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))', (data.device,))
+    row = db.execute('SELECT uid, since FROM hollamuse_bands WHERE device=%s FOR UPDATE', (key,)).fetchone()
+    if data.action == 'appeal':
+        if not row or row[0] == uid:
+            raise HTTPException(409, 'Binding changed')
+        ticket = db.execute(
+            '''INSERT INTO hollamuse_band_appeals (device, applicant) VALUES (%s,%s)
+            ON CONFLICT (device, applicant) DO UPDATE SET applicant=excluded.applicant RETURNING ticket''',
+            (key, uid),
+        ).fetchone()[0]
+        return {'ticket': ticket}
+    if row and row[0] != uid:
+        raise HTTPException(409, 'Bound to another account')
+    if data.action == 'release':
+        if row:
+            db.execute('DELETE FROM hollamuse_bands WHERE device=%s AND uid=%s', (key, uid))
+        return {'released': True}
+    if not row:
+        if data.action != 'bind':
+            raise HTTPException(404, 'Pair the band first')
+        if data.previous_owner and data.previous_owner != uid:
+            legacy = db.execute(
+                'SELECT provider FROM hollamuse_accounts WHERE uid=%s', (data.previous_owner,)
+            ).fetchone()
+            if legacy != ('development',):
+                raise HTTPException(403, 'Use the original account to unpair')
+        row = db.execute(
+            'INSERT INTO hollamuse_bands(device, uid) VALUES (%s,%s) RETURNING uid, since', (key, uid)
+        ).fetchone()
+    return {'since': int(row[1].timestamp()) + 1}

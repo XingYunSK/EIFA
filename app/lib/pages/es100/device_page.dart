@@ -130,8 +130,11 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
     }
   }
 
-  Future<T?> deviceMetric<T>(String method, [Map<String, Object> arguments = const {}]) =>
-      es100Channel.invokeMethod<T>(method, {'id': widget.deviceId, ...arguments}).timeout(const Duration(seconds: 12));
+  Future<T?> deviceMetric<T>(String method, [Map<String, Object> arguments = const {}]) async {
+    await verifyEs100Access(widget.deviceId);
+    return es100Channel
+        .invokeMethod<T>(method, {'id': widget.deviceId, ...arguments}).timeout(const Duration(seconds: 12));
+  }
 
   bool isSameConnection(int revision) => mounted && connectedId == widget.deviceId && connectionRevision == revision;
 
@@ -397,7 +400,7 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
     final confirmed = await showOmiConfirm(
       context,
       title: '解绑 ES100？',
-      message: '解绑后手机不再自动连接这台手环。已存到手机的录音会继续同步。',
+      message: '解绑后其他账号可以绑定此手环。再次绑定时，仅同步新绑定之后的录音。已存到手机的录音会继续同步。',
       confirmLabel: '解绑',
       destructive: true,
     );
@@ -579,8 +582,8 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
                 ),
               if (connected) ...[
                 _grid([
-                  _tile(l10n.es100SmsAlerts, Icons.sms_rounded, HmColors.danger,
-                      preferenceSwitch(devicePreferences?.sms),
+                  _tile(
+                      l10n.es100SmsAlerts, Icons.sms_rounded, HmColors.danger, preferenceSwitch(devicePreferences?.sms),
                       method: 'notificationTypes'),
                   _tile(l10n.es100Alarms, Icons.alarm_rounded, HmColors.warning, alarmTimes, method: 'alarms'),
                   _tile(l10n.es100CallAlerts, Icons.call_rounded, HmColors.steps,
@@ -627,9 +630,11 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
                           ? null
                           : () => run(() async {
                                 final command = activeSession == null ? 'start' : 'stop';
-                                final response = await runEs100Operation(() => es100Channel
-                                    .invokeMapMethod<String, dynamic>(
-                                        command, {'id': widget.deviceId}).timeout(const Duration(seconds: 12)));
+                                final response = await runEs100Operation(() async {
+                                  await verifyEs100Access(widget.deviceId);
+                                  return es100Channel.invokeMapMethod<String, dynamic>(
+                                      command, {'id': widget.deviceId}).timeout(const Duration(seconds: 12));
+                                });
                                 if (command == 'start' && response?['result'] != 0) {
                                   throw StateError('手环返回 ${response?['result']}');
                                 }

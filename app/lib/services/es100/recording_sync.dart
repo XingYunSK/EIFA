@@ -151,6 +151,7 @@ Future<Wal?> importEs100Recording({
   bool Function()? canContinue,
 }) async {
   if (owner.isEmpty || owner != SharedPreferencesUtil().uid) throw StateError('请先登录');
+  if (session < await verifyEs100Access(device, expectedOwner: owner)) throw StateError('无法导入绑定前的录音');
   final syncs = ServiceManager.instance().wal.getSyncs() as WalSyncs;
   final ledger = syncs.phone;
   final generation = ledger.sessionGeneration;

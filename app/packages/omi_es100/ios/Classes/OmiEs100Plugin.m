@@ -325,7 +325,7 @@ static void completeDeviceCommand(FlutterResult result, NSString *command, NSInt
         BOOL connected = device && ble.connectStatus == UTEDevicesStatusConnected;
         result(connected ? @{@"connected":@YES, @"id":device.identifier,
                              @"name":device.name ?: @"", @"recording":@(device.hasAIRecording),
-                             @"firmware":device.version ?: @""} : @{@"connected":@NO});
+                             @"address":device.addressStr ?: @"", @"firmware":device.version ?: @""} : @{@"connected":@NO});
         return;
     }
     if (!device || ble.connectStatus != UTEDevicesStatusConnected) {

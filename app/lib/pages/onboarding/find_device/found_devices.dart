@@ -67,7 +67,32 @@ class _FoundDevicesState extends State<FoundDevices> {
     try {
       await widget.onEs100Selected?.call();
       if (!mounted) return;
-      await pairEs100(id);
+      await pairEs100(id, claim: true);
+    } on BandConflict catch (conflict) {
+      if (!mounted) return;
+      setState(() {
+        _es100ConnectingId = null;
+        _es100Error = conflict.toString();
+      });
+      final submit = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+                title: const Text('手环已关联其他账号'),
+                content: const Text('请用原账号进入设置 → 设备 → ES100 解绑。无法登录原账号时，可提交当前账号和手环标识摘要，申请人工核验。申请不会自动解绑。'),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('取消')),
+                  TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('提交申诉'))
+                ],
+              ));
+      if (submit == true && mounted) {
+        try {
+          final ticket = await conflict.appeal();
+          if (mounted) setState(() => _es100Error = '申诉已登记，编号 $ticket，请等待人工核验。');
+        } catch (_) {
+          if (mounted) setState(() => _es100Error = '未能登记申诉，请重新连接后重试。');
+        }
+      }
+      return;
     } catch (error) {
       if (!mounted) return;
       final message =

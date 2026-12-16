@@ -48,6 +48,7 @@ Future<Es100HealthSnapshot> readEs100Health(
     runEs100Operation(() async {
       final result = Es100HealthSnapshot();
       if (!Es100HealthMetric.anyEnabled) return result;
+      await verifyEs100Access(id);
       if (beforeRead != null) await beforeRead();
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);

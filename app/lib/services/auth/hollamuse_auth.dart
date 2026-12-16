@@ -55,6 +55,24 @@ final class HollamuseAuth implements AuthTokenGateway {
     return jsonDecode(response.body) as Map<String, dynamic>;
   }
 
+  Future<Map<String, dynamic>> band(String action, String device, String owner, {String? previous}) async {
+    final token = _token;
+    if (owner != _uid || token == null) throw StateError('请重新登录');
+    try {
+      final result = await _post('es100', token: token, body: {
+        'action': action,
+        'device': device,
+        if (previous != null) 'previous_owner': previous,
+      });
+      if (owner != _uid || token != _token) throw StateError('账号已切换，请重试');
+      return result;
+    } on TimeoutException {
+      throw StateError('核验手环超时，请检查网络后重试');
+    } on http.ClientException {
+      throw StateError('无法连接手环服务，请检查网络后重试');
+    }
+  }
+
   Future<void> sendCode(String phone) async {
     await _post('sms/send', body: {'phone': phone});
   }
