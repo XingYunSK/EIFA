@@ -276,12 +276,11 @@ class AuthenticationProvider extends BaseProvider {
     }
   }
 
-  Future<void> onHollamuseSignIn(Function() onSignIn,
-      {String? phone, String? code, String? password, String invite = ''}) async {
+  Future<void> onHollamuseSignIn(Function() onSignIn) async {
     if (loading) return;
     setLoading(true);
     try {
-      await HollamuseAuth.instance.login(phone: phone, code: code, password: password, invite: invite);
+      await HollamuseAuth.instance.connectCenter();
       final service = AuthService.instance;
       final uid = service.currentUser!.uid;
       service.markAuthenticatedUser(uid);
@@ -299,16 +298,13 @@ class AuthenticationProvider extends BaseProvider {
       _requiresReauthentication = false;
       notifyListeners();
       onSignIn();
-    } catch (_) {
-      AppSnackbar.showSnackbarError(
-          globalNavigatorKey.currentContext?.l10n.authenticationFailed ?? 'Authentication failed');
     } finally {
       setLoading(false);
     }
   }
 
   Future<void> onAppleSignIn(Function() onSignIn) async {
-    if (HollamuseAuth.enabled) return onHollamuseSignIn(onSignIn);
+    if (HollamuseAuth.enabled) return;
     final useWebAuth = Env.useWebAuth;
     if (!loading) {
       setLoadingState(true);

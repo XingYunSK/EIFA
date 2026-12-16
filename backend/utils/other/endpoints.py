@@ -452,6 +452,8 @@ async def get_current_user_uid_ws_listen(
 
         bind_websocket_telemetry_context(websocket.headers)
     uid = await run_critical_ws(_verify_ws_auth, authorization)
+    if hollamuse_auth.enabled() and websocket is not None:
+        websocket.state.hollamuse_session = hollamuse_auth.digest(authorization.split(" ")[1])
     await run_blocking(db_executor, enforce_account_deletion_ws_access, uid)
     if cutover_enforcement_enabled() and websocket is not None:  # pyright: ignore[reportUnnecessaryComparison]
         await run_blocking(
@@ -483,6 +485,8 @@ def get_current_user_uid_ws(
     Use for WebSocket endpoints that need retry-storm protection.
     """
     uid = _verify_ws_auth(authorization)
+    if hollamuse_auth.enabled() and websocket is not None:
+        websocket.state.hollamuse_session = hollamuse_auth.digest(authorization.split(" ")[1])
     enforce_account_deletion_ws_access(uid)
     if cutover_enforcement_enabled() and websocket is not None:  # pyright: ignore[reportUnnecessaryComparison]
         enforce_account_cutover_ws_access(
@@ -553,6 +557,8 @@ async def get_current_user_uid_from_ws_message(
     such as ``/v4/web/listen`` the same way header-auth listen does.
     """
     uid = await run_critical_ws(_verify_user_uid_from_ws_message, message)
+    if hollamuse_auth.enabled() and websocket is not None:
+        websocket.state.hollamuse_session = hollamuse_auth.digest(json.loads(message["text"])["token"])
     await run_blocking(db_executor, enforce_account_deletion_ws_access, uid)
     if cutover_enforcement_enabled() and websocket is not None:
         await run_blocking(

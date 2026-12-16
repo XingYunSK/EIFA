@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:omi/services/hollamuse_session.dart';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -172,10 +175,16 @@ void main() {
   });
 
   testWidgets('China login starts with SMS, switches to password and requires consent', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final center = HollaMuseSession(client: MockClient((request) async {
+      expect(request.url.path, '/api/auth/policy');
+      return http.Response('{"terms_version":"v1"}', 200, headers: {'content-type': 'application/json'});
+    }));
     await tester.pumpWidget(MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: HollaMuseLogin(onSignIn: () {}))));
+        home: Scaffold(body: HollaMuseLogin(onSignIn: () {}, session: center))));
+    await tester.pumpAndSettle();
     expect(find.text('SMS'), findsOneWidget);
     expect(find.byType(OmiCheckboxRow), findsOneWidget);
     await tester.tap(find.text('Password'));

@@ -1,13 +1,12 @@
-"""Run with disposable HOLLAMUSE_TEST_DSN and HOLLAMUSE_TEST_REDIS databases."""
+"""Account center HTTP contract with disposable PostgreSQL and Redis."""
 
+import asyncio
 import os
-import time
 from types import SimpleNamespace
+from uuid import uuid4
 
-import jwt
 import pytest
 import redis
-from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -20,129 +19,119 @@ def login(monkeypatch):
 
     monkeypatch.setenv('HOLLAMUSE_AUTH_DSN', os.environ['HOLLAMUSE_TEST_DSN'])
     monkeypatch.setenv('HOLLAMUSE_AUTH_PROVIDER', 'postgres')
-    monkeypatch.setenv('HOLLAMUSE_APPLE_CLIENT_ID', 'test.hollamuse')
-    monkeypatch.setenv('HOLLAMUSE_OTP_KEY', os.urandom(32).hex())
+    monkeypatch.setenv('HOLLAMUSE_OMI_SERVICE_SECRET', 'fixture')
     monkeypatch.setattr(api, 'r', redis.Redis.from_url(os.environ['HOLLAMUSE_TEST_REDIS']))
-    sent = {}
-    monkeypatch.setattr(api, 'send_sms', sent.__setitem__)
+    state = SimpleNamespace(identity={'account_id': 10086, 'session_id': 'device-a'}, status=200, identity_status=200)
+
+    def get(url, headers, timeout, allow_redirects):
+        assert not allow_redirects and timeout > 0
+        if url == 'https://www.hollamuse.com/api/auth/mobile/identity':
+            assert headers == {'Authorization': 'Bearer website-test'}
+            return SimpleNamespace(status_code=state.identity_status, json=lambda: state.identity)
+        assert url.startswith('https://www.hollamuse.com/api/auth/internal/omi/accounts/')
+        assert headers == {'Authorization': 'Bearer fixture'}
+        return SimpleNamespace(status_code=state.status)
+
+    monkeypatch.setattr(api.accounts.requests, 'get', get)
     app = FastAPI()
     app.include_router(api.router)
     with TestClient(app, base_url='http://testserver/v1/hollamuse/auth/') as client:
-        yield client, api, sent
-
-
-def test_sms_session(login):
-    from utils.other.endpoints import _verify_ws_auth, get_current_user_uid_for_deletion_status, verify_token
-
-    client, api, sent = login
-    phone = '13800000000'
-    assert client.post('sms/send', json={'phone': '123'}).status_code == 422
-    assert client.post('sms/send', json={'phone': phone}).status_code == 200
-    assert client.post('sms/send', json={'phone': phone}).status_code == 429
-    payload = {'phone': phone, 'code': sent[phone]}
-    first = client.post('sms/verify', json=payload).json()
-    assert client.post('sms/verify', json=payload).status_code == 401
-    assert verify_token(first['token']) == first['uid']
-    headers = {'Authorization': 'Bearer ' + first['token']}
-    assert _verify_ws_auth(headers['Authorization']) == first['uid']
-    assert get_current_user_uid_for_deletion_status(authorization=headers['Authorization']) == first['uid']
-    assert client.post('session', headers=headers).json()['uid'] == first['uid']
-    other = api.accounts.issue('sms', '13900000000')
-    assert verify_token(other['token']) != first['uid']
-    second = api.accounts.issue('sms', phone)
-    assert second['uid'] == first['uid']
-    assert client.post('logout', headers=headers).is_success
-    assert client.post('session', headers=headers).status_code == 401
-    assert verify_token(second['token']) == first['uid']
-    api.accounts.revoke(first['uid'], delete=True)
-    with pytest.raises(api.accounts.InvalidIdTokenError):
-        verify_token(second['token'])
-    assert verify_token(other['token']) == other['uid']
-
-
-def test_attempt_limit_and_expiry(login):
-    client, api, sent = login
-    for phone in ['13600000000', '13700000000']:
-        assert client.post('sms/send', json={'phone': phone}).is_success
-        if phone.startswith('136'):
-            wrong = f'{(int(sent[phone]) + 1) % 1000000:06}'
-            for _ in range(5):
-                assert client.post('sms/verify', json={'phone': phone, 'code': wrong}).status_code == 401
-        else:
-            api.r.expire('hollamuse:sms:' + api.keyed(phone), 0)
-        assert client.post('sms/verify', json={'phone': phone, 'code': sent[phone]}).status_code == 401
-
-
-def test_apple(login, monkeypatch):
-    client, api, _ = login
-    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    monkeypatch.setattr(api.apple_keys, 'get_signing_key_from_jwt', lambda _: SimpleNamespace(key=key.public_key()))
-    for audience, expected in [('other', 401), ('test.hollamuse', 200)]:
-        nonce = client.post('apple/nonce').json()['nonce']
-        claims = dict(
-            sub='apple-id',
-            aud=audience,
-            nonce=nonce,
-            iss='https://appleid.apple.com',
-            exp=int(time.time()) + 60,
-            iat=int(time.time()),
+        state.exchange = lambda: client.post(
+            'center/exchange', headers={'Authorization': 'Bearer website-test'}, json={'account_id': 'ignored'}
         )
-        payload = dict(identity_token=jwt.encode(claims, key, algorithm='RS256'), nonce=nonce)
-        assert client.post('apple', json=payload).status_code == expected
-        assert client.post('apple', json=payload).status_code == 401
+        yield client, api.accounts, state
 
 
-def test_apple_revocation_requires_same_owner(login, monkeypatch):
-    from routers import auth
-
-    client, api, _ = login
-    for name in ['TEAM_ID', 'KEY_ID', 'PRIVATE_KEY']:
-        monkeypatch.setenv('HOLLAMUSE_APPLE_' + name, 'test')
-    monkeypatch.setattr(auth, '_generate_apple_client_secret', lambda *_: 'test-secret')
-    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    monkeypatch.setattr(api.apple_keys, 'get_signing_key_from_jwt', lambda _: SimpleNamespace(key=key.public_key()))
-    session = api.accounts.issue('apple', 'original')
-    calls = []
-
-    def exchange(url, **kwargs):
-        calls.append(url)
-        claims = dict(
-            sub=kwargs['data'].get('code'),
-            aud='test.hollamuse',
-            iss='https://appleid.apple.com',
-            exp=int(time.time()) + 60,
-            iat=int(time.time()),
-        )
-        tokens = {'id_token': jwt.encode(claims, key, algorithm='RS256'), 'refresh_token': 'test'}
-        return SimpleNamespace(status_code=200, json=lambda: tokens, raise_for_status=lambda: None)
-
-    monkeypatch.setattr(api.requests, 'post', exchange)
-    headers = {'Authorization': 'Bearer ' + session['token']}
-    assert client.post('apple/revoke', headers=headers, json={'code': 'different'}).status_code == 403
-    assert len(calls) == 1
-    assert client.post('apple/revoke', headers=headers, json={'code': 'original'}).is_success
-    assert calls[-1] == 'https://appleid.apple.com/auth/revoke'
+def auth(data):
+    return {'Authorization': 'Bearer ' + data['token']}
 
 
-def test_password_enrollment_and_reset_preserve_sms_owner(login):
-    client, api, sent = login
-    phone = '13600000001'
-    data = {'phone': phone, 'password': 'one-long-test-password'}
-    assert client.post('password', json=data).status_code == 401
-    assert client.post('sms/send', json={'phone': phone}).status_code == 200
-    first = client.post('sms/verify', json={**data, 'code': sent[phone], 'invite': 'TEST'}).json()
-    assert client.post('password', json=data).json()['uid'] == first['uid']
-    api.r.delete('hollamuse:sms:' + api.keyed(phone) + ':minute')
-    assert client.post('sms/send', json={'phone': phone}).status_code == 200
-    reset = dict(data, password='different-test-password')
-    assert client.post('sms/verify', json={**reset, 'code': sent[phone]}).json()['uid'] == first['uid']
-    assert client.post('password', json=data).status_code == 401
-    assert client.post('password', json=reset).json()['uid'] == first['uid']
-    assert client.post('session', headers={'Authorization': 'Bearer ' + first['token']}).status_code == 401
-    with api.accounts.connect() as db:
-        assert (
-            db.execute('SELECT invite_code FROM hollamuse_login_preferences WHERE uid=%s', (first['uid'],)).fetchone()[
-                0
-            ]
-            == 'TEST'
-        )
+def test_two_devices_same_owner(login):
+    from utils.other.endpoints import _verify_ws_auth, verify_token, get_current_user_uid_for_deletion_status
+
+    client, accounts, state = login
+    first = state.exchange().json()
+    state.identity = {'account_id': '10086', 'session_id': 'device-b'}
+    second = state.exchange().json()
+    assert first['uid'] == second['uid'] == 'hm_10086'
+    assert first['token'] != second['token'] and first['token'].startswith('hm1_')
+    assert verify_token(first['token']) == _verify_ws_auth(auth(second)['Authorization']) == 'hm_10086'
+    assert get_current_user_uid_for_deletion_status(authorization=auth(first)['Authorization']) == 'hm_10086'
+    assert client.post('logout', headers=auth(first)).is_success
+    assert client.post('session', headers=auth(first)).status_code == 401
+    assert client.post('session', headers=auth(second)).json()['account_id'] == '10086'
+    accounts.revoke(second['uid'])
+    assert client.post('session', headers=auth(second)).status_code == 401
+
+
+def test_revocation_and_outage(login):
+    client, _, state = login
+    data = state.exchange().json()
+    state.status = 503
+    assert client.post('session', headers=auth(data)).status_code == 503
+    state.status = 401
+    assert client.post('session', headers=auth(data)).status_code == 401
+    state.status = 200
+    assert client.post('session', headers=auth(data)).status_code == 401
+
+
+def test_only_center_identity(login, monkeypatch):
+    client, _, state = login
+    for path in ('password', 'sms/send', 'sms/verify', 'apple'):
+        assert client.post(path).status_code == 404
+    assert client.post('center/exchange').status_code == 401
+    state.identity_status = 401
+    assert state.exchange().status_code == 401
+    state.identity_status = 200
+    monkeypatch.delenv('HOLLAMUSE_OMI_SERVICE_SECRET')
+    assert state.exchange().status_code == 503
+
+
+@pytest.mark.parametrize(
+    'identity', [{}, None, {'account_id': 'invalid/id', 'session_id': 's'}, {'account_id': '10086', 'session_id': ''}]
+)
+def test_malformed_identity(login, identity):
+    _, _, state = login
+    state.identity = identity
+    assert state.exchange().status_code == 502
+
+
+def test_es100_ownership(login):
+    client, _, state = login
+    owner = state.exchange().json()
+    device = uuid4().hex + uuid4().hex
+    assert client.post(
+        'es100', headers=auth(owner), json={'device': device, 'action': 'bind', 'previous_owner': owner['uid']}
+    ).is_success
+    state.identity = {'account_id': 'other-id', 'session_id': 'second'}
+    other = state.exchange().json()
+    assert client.post('es100', headers=auth(other), json={'device': device, 'action': 'check'}).status_code == 409
+    assert client.post('es100', headers=auth(owner), json={'device': device, 'action': 'check'}).is_success
+
+
+@pytest.mark.parametrize('status,code', [(401, 4004), (503, 1013)])
+def test_active_socket_recheck(login, status, code):
+    _, accounts, state = login
+    data = state.exchange().json()
+
+    async def run():
+        closed = asyncio.Event()
+        sent = []
+
+        async def app(scope, receive, send):
+            await send({'type': 'websocket.accept'})
+            state.status = status
+            await closed.wait()
+
+        async def send(message):
+            sent.append(message)
+            if message['type'] == 'websocket.close':
+                closed.set()
+
+        middleware = accounts.HollaMuseWebSocketMiddleware(app)
+        middleware.interval = 0.01
+        scope = {'type': 'websocket', 'state': {'hollamuse_session': accounts.digest(data['token'])}}
+        await asyncio.wait_for(middleware(scope, None, send), 2)
+        assert sent[-1]['code'] == code
+
+    asyncio.run(run())

@@ -1295,7 +1295,7 @@ class WorkshopAnalysisRequest(BaseModel):
 def issue_workshop_analysis(
     conversation_id: str, body: WorkshopAnalysisRequest, uid: str = Depends(auth.get_current_user_uid)
 ):
-    if os.getenv('HOLLAMUSE_AUTH_PROVIDER') != 'postgres' and uid.startswith('hm_') and body.account_id != uid[3:]:
+    if uid.startswith('hm_') and body.account_id != uid[3:]:
         raise HTTPException(status_code=403, detail='Workshop account does not match recording owner')
     secret = os.environ.get('HOLLAMUSE_OMI_CLIP_SIGNING_KEY')
     if not secret:
@@ -1329,7 +1329,7 @@ def issue_workshop_analysis(
 
 @router.post("/v1/conversations/{conversation_id}/workshop-clip", tags=['conversations'])
 def issue_workshop_clip(conversation_id: str, body: WorkshopClipRequest, uid: str = Depends(auth.get_current_user_uid)):
-    if os.getenv('HOLLAMUSE_AUTH_PROVIDER') != 'postgres' and uid.startswith('hm_') and body.account_id != uid[3:]:
+    if uid.startswith('hm_') and body.account_id != uid[3:]:
         raise HTTPException(status_code=403, detail='Workshop account does not match recording owner')
     secret = os.environ.get('HOLLAMUSE_OMI_CLIP_SIGNING_KEY')
     if not secret:

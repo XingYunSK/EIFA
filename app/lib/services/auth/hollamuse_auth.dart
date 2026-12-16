@@ -3,13 +3,13 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/branding/app_brand.dart';
 import 'package:omi/env/env.dart';
 import 'package:omi/env/environment_profile.dart';
 import 'package:omi/services/auth/auth_token_result.dart';
+import 'package:omi/services/hollamuse_session.dart';
 
 class HollamuseAuthException implements Exception {
   const HollamuseAuthException(this.status);
@@ -22,7 +22,10 @@ final class HollamuseAuth implements AuthTokenGateway {
   static bool get localPairing =>
       kDebugMode && !AppBrand.chinaRelease && Env.profile == AppEnvironmentProfile.localDev && _pairingCode.isNotEmpty;
   static bool get enabled => localPairing || (AppBrand.chinaRelease && Env.profile != AppEnvironmentProfile.localDev);
-  HollamuseAuth({http.Client? client}) : _client = client ?? http.Client();
+  HollamuseAuth({http.Client? client, HollaMuseSession? center})
+      : _client = client ?? http.Client(),
+        _center = center ?? HollaMuseSession.instance;
+  final HollaMuseSession _center;
   final http.Client _client;
   final _changes = StreamController<String?>.broadcast();
   Stream<String?> get changes => _changes.stream;
@@ -43,14 +46,12 @@ final class HollamuseAuth implements AuthTokenGateway {
     } else if (uri.scheme != 'https' || (AppBrand.chinaRelease && !Env.isHollamuseApiAuthority(uri))) {
       throw StateError('Untrusted Hollamuse login endpoint');
     }
-    final response = await _client
-        .post(uri,
-            headers: {
-              'Content-Type': 'application/json',
-              if (token != null) 'Authorization': 'Bearer $token',
-            },
-            body: jsonEncode(body ?? {}))
-        .timeout(const Duration(seconds: 10));
+    final request = http.Request('POST', uri)
+      ..followRedirects = false
+      ..headers['Content-Type'] = 'application/json'
+      ..body = jsonEncode(body ?? {});
+    if (token != null) request.headers['Authorization'] = 'Bearer $token';
+    final response = await _client.send(request).then(http.Response.fromStream).timeout(const Duration(seconds: 10));
     if (response.statusCode != 200) throw HollamuseAuthException(response.statusCode);
     return jsonDecode(response.body) as Map<String, dynamic>;
   }
@@ -73,26 +74,38 @@ final class HollamuseAuth implements AuthTokenGateway {
     }
   }
 
-  Future<void> sendCode(String phone) async {
-    await _post('sms/send', body: {'phone': phone});
-  }
+  String? _accountId;
+  String? centerAccount(String owner) => owner == _uid ? _accountId : null;
 
-  Future<void> login({String? phone, String? code, String? password, String invite = ''}) async {
+  Future<void> connectCenter() async {
     final generation = ++_generation;
-    final Map<String, dynamic> data;
-    if (phone != null) {
-      data = await _post(code == null ? 'password' : 'sms/verify', body: {
-        'phone': phone,
-        if (code != null) 'code': code,
-        if (password != null) 'password': password,
-        if (invite.isNotEmpty) 'invite': invite,
-      });
-    } else {
-      final nonce = (await _post('apple/nonce'))['nonce'] as String;
-      final credential = await SignInWithApple.getAppleIDCredential(scopes: [], nonce: nonce);
-      data = await _post('apple', body: {'nonce': nonce, 'identity_token': credential.identityToken!});
+    final saved = await _center.saved();
+    final account = saved?['account_id'];
+    if (account is! String || account.isEmpty) throw const HollaMuseError(401, '请重新登录');
+    final access = await _center.token(account);
+    Map<String, dynamic> data;
+    try {
+      data = await _post('center/exchange', token: access);
+    } on HollamuseAuthException catch (error) {
+      if (error.status == 409) throw const HollaMuseError(409, '账号编号冲突，请联系支持');
+      if (error.status != 401) rethrow;
+      final refreshed = await _center.token(account, rejected: access);
+      try {
+        data = await _post('center/exchange', token: refreshed);
+      } on HollamuseAuthException catch (retry) {
+        if (retry.status != 401) rethrow;
+        await _center.forget();
+        throw const HollaMuseError(401, '登录已失效，请重新登录');
+      }
     }
-    if (generation != _generation) throw StateError('Login cancelled');
+    if (generation != _generation ||
+        data['provider'] != 'center' ||
+        data['account_id'] != account ||
+        data['uid'] != 'hm_$account' ||
+        data['token'] is! String ||
+        !(data['token'] as String).startsWith('hm1_')) {
+      throw StateError('Account center owner mismatch');
+    }
     _apply(data, data['token'] as String);
   }
 
@@ -105,6 +118,7 @@ final class HollamuseAuth implements AuthTokenGateway {
       prefs.onboardingCompleted = false;
     }
     _provider = data['provider'] as String;
+    _accountId = data['account_id'] as String?;
     _uid = uid;
     _token = token;
     _expires = expires;
@@ -135,7 +149,8 @@ final class HollamuseAuth implements AuthTokenGateway {
     try {
       final data = await _post('session', token: token).timeout(const Duration(seconds: 5));
       if (generation != _generation || prefs.authToken != token) return null;
-      if (!localPairing && data['provider'] == 'development') {
+      if (!localPairing &&
+          (data['provider'] != 'center' || data['account_id'] == null || data['uid'] != 'hm_${data['account_id']}')) {
         prefs.clearUserDisplayCache();
         return null;
       }
@@ -162,6 +177,12 @@ final class HollamuseAuth implements AuthTokenGateway {
         prefs.tokenExpirationTime <= DateTime.now().millisecondsSinceEpoch) {
       return null;
     }
+    if (!localPairing) {
+      final saved = await _center.saved();
+      if (saved == null || generation != _generation || 'hm_${saved['account_id']}' != prefs.uid) return null;
+      _accountId = saved['account_id'] as String;
+      _provider = 'center';
+    }
     _uid = prefs.uid;
     _token = token;
     _expires = DateTime.fromMillisecondsSinceEpoch(prefs.tokenExpirationTime);
@@ -183,23 +204,19 @@ final class HollamuseAuth implements AuthTokenGateway {
     }
   }
 
-  Future<void> revokeApple() async {
-    if (_provider == null) await forceRefresh();
-    if (_provider == 'sms') return;
-    final token = _token!;
-    final credential = await SignInWithApple.getAppleIDCredential(scopes: []);
-    if (_token != token) throw StateError('Account changed');
-    await _post('apple/revoke', token: token, body: {'code': credential.authorizationCode});
-    if (_token != token) throw StateError('Account changed');
-  }
-
   @override
   Future<void> signOut() async {
     ++_generation;
     final token = _token;
-    _token = _uid = _provider = null;
+    final center = _accountId != null || (AppBrand.chinaRelease && _provider == null);
+    _token = _uid = _provider = _accountId = null;
     _expires = null;
     _changes.add(null);
+    if (center) {
+      try {
+        await _center.logout();
+      } on Exception {/* Revocation is retried before the next sign-in. */}
+    }
     if (token == null) return;
     try {
       await _post('logout', token: token).timeout(const Duration(seconds: 3));

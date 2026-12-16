@@ -116,7 +116,10 @@ from utils.other.hollamuse_disk_storage import HollamuseDiskStorage, hollamuse_m
 if os.getenv('HOLLAMUSE_AUTH_PROVIDER') == 'postgres':
     from routers.hollamuse_auth import router as hollamuse_auth_router
 
+    from utils.hollamuse_auth import HollaMuseWebSocketMiddleware
+
     app.include_router(hollamuse_auth_router)
+    app.add_middleware(HollaMuseWebSocketMiddleware)
 
 _hollamuse_storage = HollamuseDiskStorage.from_env()
 if _hollamuse_storage is not None:

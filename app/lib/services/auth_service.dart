@@ -275,7 +275,7 @@ class AuthService {
 
   /// Obtain a fresh code for the signed-in Apple account before deleting it.
   Future<void> revokeAppleAuthorizationForDeletion() async {
-    if (HollamuseAuth.enabled) return HollamuseAuth.instance.revokeApple();
+    if (HollamuseAuth.enabled) return;
     final auth = FirebaseAuth.instance;
     final user = auth.currentUser;
     if (user == null) throw StateError('Account deletion requires an authenticated user');

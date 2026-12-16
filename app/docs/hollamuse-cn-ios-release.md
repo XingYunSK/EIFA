@@ -9,7 +9,7 @@
 | `HOLLAMUSE_IOS_BUNDLE_ID` | 在 Hollamuse 所属的 Apple Developer 团队打开 Certificates, Identifiers & Profiles → Identifiers，注册明确的 App ID。同一团队下还需注册主 ID 加 `.widget`。主 App 开启 Sign in with Apple、Push Notifications、Associated Domains、App Groups、HealthKit、Hotspot Configuration 和 Access Wi-Fi Information。主 App 和 Widget 加入 `group.<Bundle ID>`。|
 | `HOLLAMUSE_APPLE_TEAM_ID` | Apple Developer → Account → Membership details 中的 10 位 Team ID。|
 | `HOLLAMUSE_APP_STORE_ID` | 使用正式 Bundle ID 在 App Store Connect → Apps 创建 Hollamuse 后，从 App Information 复制数字 Apple ID。|
-| `HOLLAMUSE_API_BASE_URL` | 从国内生产部署、网关和 DNS 配置取面向 iOS 的 HTTPS API 根地址。它同时用于 REST 和语音 WebSocket。后端要信任此 App 所用的 Firebase 项目。|
+| `HOLLAMUSE_API_BASE_URL` | 从国内生产部署、网关和 DNS 配置取面向 iOS 的 HTTPS API 根地址。它同时用于 REST 和语音 WebSocket。登录由 Hollamuse 官网验证，业务会话由 PostgreSQL 后端签发。|
 | `HOLLAMUSE_SHARE_BASE_URL` | 从分享页生产部署取 HTTPS 根地址。后端分享链接应使用同一地址。该域名部署 `/.well-known/apple-app-site-association`，填入正式 Team ID 和 Bundle ID，并覆盖实际分享路由。|
 | `HOLLAMUSE_PRIVACY_URL`、`HOLLAMUSE_TERMS_URL`、`HOLLAMUSE_SUPPORT_URL` | 在 Hollamuse 官网上发布 App 隐私政策、服务条款和支持页，填写各自的公开 HTTPS 地址。隐私政策应覆盖录音、转写、摘要、聊天、实际服务商、数据保存及删除方式。|
 | `HOLLAMUSE_HELP_URL`、`HOLLAMUSE_SHOP_URL`、`HOLLAMUSE_DEVELOPER_DOCS_URL`（可选） | 填 Hollamuse 帮助中心、设备购买页和开发文档的 HTTPS 地址。帮助和开发文档留空时隐藏入口，购买页留空时打开 Hollamuse 官网。|
@@ -21,7 +21,7 @@
 
 ## 首包验收
 
-- 在中国大陆网络用 iPhone 验证 Apple 登录、Firebase 会话刷新、推送和账号注销。确认 Apple 授权撤销及后端删除流程均成功。
+- 在中国大陆网络用 iPhone 验证官网短信和密码登录、工坊共享身份、单设备退出、官网会话撤销和推送。
 - 用 iPhone 和 ES100 验证配对、电量、录音导入、断网后补传、摘要和聊天。开启健康指标前，按验收表核对该指标在目标固件上的值、单位和时间。
 - 检查 Xcode 隐私报告和 IPA 内第三方 SDK 的隐私清单与适用的签名。项目清单声明了本项目的 Required Reason API 用途。提交时按生产实际的数据流填写 App Store Connect 的 App 隐私表单，包含独立的 Apple Health 集成。
 - 中国大陆发行所需的 App 备案信息在 App Store Connect 单独填写。审核备注中提供可用的访问方式、录音设备连接步骤和可复现的审核路径。
@@ -34,11 +34,8 @@
 
 ## 国区登录服务
 
-使用 `backend/deploy/hollamuse.compose.yaml` 部署时，设置 `HOLLAMUSE_API_ORIGIN` 与打包的 `HOLLAMUSE_API_BASE_URL` 相同，使用 HTTPS 根地址且末尾不加斜杠。将 `HOLLAMUSE_APPLE_CLIENT_ID` 设为正式 `HOLLAMUSE_IOS_BUNDLE_ID`。分别生成随机的 `HOLLAMUSE_POSTGRES_PASSWORD` 和 `HOLLAMUSE_OTP_KEY`，各使用至少 32 字节。数据库卷 `accounts` 保存用户及会话，需与录音卷一起备份。
+使用 `backend/deploy/hollamuse.compose.yaml` 部署时，设置 `HOLLAMUSE_API_ORIGIN` 与打包的 `HOLLAMUSE_API_BASE_URL` 相同，使用 HTTPS 根地址且末尾不加斜杠。在镜像外的 `HOLLAMUSE_BACKEND_ENV` 配置官网签发的 `HOLLAMUSE_OMI_SERVICE_SECRET`，只供后端查询会话状态。缺少该配置时返回 503。数据库卷 `accounts` 与录音卷一起备份。
 
-在镜像外的 `HOLLAMUSE_BACKEND_ENV` 文件配置以下服务端参数。
+官网负责短信、密码、邀请、绑手机与工坊。App 将官网访问凭证提交到 `POST /v1/hollamuse/auth/center/exchange`。后端向官网核验身份和会话后，以 `hm_` 加官网账号 ID 初始化业务用户，独立签发 30 天会话。业务请求和 WebSocket 建连时复核官网会话。连接建立后每 30 秒复核一次。官网拒绝会话后本地会话失效。设备退出只撤销本设备会话。
 
-- 火山引擎短信 SendSms 使用 `VOLCENGINE_ACCESS_KEY_ID`、`VOLCENGINE_SECRET_ACCESS_KEY`、`SMS_ACCOUNT`（消息组 ID）、`SMS_SIGN_NAME`（已审核签名）、`SMS_TEMPLATE_ID`（验证码模板 ID）。模板参数为 `${code}`，六位数字，五分钟有效。`HOLLAMUSE_SMS_DAILY_LIMIT` 默认 500 次。反向代理需正确传递客户端 IP，并限制可信代理来源。
-- Apple 账号注销使用 `HOLLAMUSE_APPLE_TEAM_ID`、`HOLLAMUSE_APPLE_KEY_ID` 和 `HOLLAMUSE_APPLE_PRIVATE_KEY`（PEM，支持字面量 `\n`）。
-
-同一手机号或同一 Apple 身份再次登录会使用原用户 ID。两种方式分别建号，国区首次部署使用空数据库和新存储卷，跳过已有 Firebase 账号、开发环境录音和历史业务数据的导入。会话有效期 30 天。离线退出后本机清除凭据，服务端对应会话会在到期时失效。
+旧随机编号的测试数据保留在原编号下，不自动关联。旧设备绑定需要另外处理。先配置并验证新版服务，再切换客户端。国区登录不使用 Firebase Custom Token。

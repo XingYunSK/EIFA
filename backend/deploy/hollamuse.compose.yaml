@@ -22,9 +22,7 @@ services:
       HOLLAMUSE_AUTH_PROVIDER: postgres
       HOLLAMUSE_AUTH_DSN: *hollamuse_database
       PGPASSWORD: ${HOLLAMUSE_POSTGRES_PASSWORD:?Set the database password}
-      HOLLAMUSE_OTP_KEY: ${HOLLAMUSE_OTP_KEY:?Set an independent random OTP key}
-      HOLLAMUSE_APPLE_CLIENT_ID: ${HOLLAMUSE_APPLE_CLIENT_ID:?Set the iOS bundle ID}
-      # Configure Volcengine SMS in HOLLAMUSE_BACKEND_ENV (see backend/.env.template).
+      # Set HOLLAMUSE_OMI_SERVICE_SECRET in HOLLAMUSE_BACKEND_ENV for account center checks.
       HOLLAMUSE_STORAGE_PROVIDER: disk
       HOLLAMUSE_STORAGE_ROOT: /var/lib/hollamuse
       HOLLAMUSE_STORAGE_BASE_URL: ${HOLLAMUSE_API_ORIGIN:?Set the public HTTPS origin}/hollamuse/media

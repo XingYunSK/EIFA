@@ -414,7 +414,7 @@ class _WorkshopSettingsPageState extends State<WorkshopSettingsPage> {
               onPressed: _saving ? null : _save,
             ),
           ],
-          ...[
+          if (!widget.api.usesMainSession) ...[
             const SizedBox(height: OmiSpacing.md),
             HmGroup(
               children: [

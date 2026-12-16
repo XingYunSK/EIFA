@@ -1,3 +1,5 @@
+import 'package:omi/services/auth/hollamuse_auth.dart';
+import 'package:omi/services/hollamuse_session.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -71,7 +73,9 @@ class WorkshopApi {
 
   String get _storageKey => 'hollamuse.workshop.${origin.authority}.$owner';
   bool get _current => !_closed && owner.isNotEmpty && SharedPreferencesUtil().uid == owner;
-  Future<bool> hasCredentials() async => _current && await _storage.containsKey(key: _storageKey);
+  String? get _centerId => HollamuseAuth.instance.centerAccount(owner);
+  bool get usesMainSession => _centerId != null;
+  Future<bool> hasCredentials() async => _current && (usesMainSession || await _storage.containsKey(key: _storageKey));
 
   static Uri? get localWebOrigin =>
       Env.profile == AppEnvironmentProfile.localDev && _localWebOrigin.isNotEmpty ? Uri.parse(_localWebOrigin) : null;
@@ -119,6 +123,7 @@ class WorkshopApi {
   }
 
   Future<void> disconnect() async {
+    if (usesMainSession) throw const WorkshopFailure(409, '请在个人设置中退出当前账号');
     final token = await _storage.read(key: _storageKey);
     if (token != null) await _send('POST', '$_link/revoke', body: {'refresh_token': token});
     await _storage.delete(key: _storageKey);
@@ -176,6 +181,28 @@ class WorkshopApi {
     WorkshopJson? body,
     Map<String, String>? form,
   }) async {
+    final account = _centerId;
+    if (account != null) {
+      final center = HollaMuseSession.instance;
+      Future<WorkshopJson> sendCenter(String access) async {
+        if (!_current || _centerId != account || origin.origin != HollaMuseSession.origin.origin)
+          throw const WorkshopFailure(401);
+        accountId = account;
+        return await _send(method, path, query: query, body: body, form: form, access: access) as WorkshopJson;
+      }
+
+      try {
+        final access = await center.token(account);
+        try {
+          return await sendCenter(access);
+        } on WorkshopFailure catch (failure) {
+          if (failure.status != 401) rethrow;
+          return await sendCenter(await center.token(account, rejected: access));
+        }
+      } on HollaMuseError catch (error) {
+        throw WorkshopFailure(error.status, error.message);
+      }
+    }
     if (_accessToken == null) await _refresh();
     final usedToken = _accessToken;
     Future<Object?> send() => _send(method, path, query: query, body: body, form: form, access: _accessToken);
@@ -254,7 +281,7 @@ class WorkshopApi {
     String? analysisKey,
     String? analysisContent,
   }) async {
-    final targetAccount = await _legacyAccountId();
+    final targetAccount = _centerId ?? await _legacyAccountId();
     final proof = analysisKey == null
         ? await issueWorkshopClip(conversationId, segmentIds, targetAccount)
         : await issueWorkshopAnalysis(conversationId, targetAccount, analysisKey, analysisContent!);
