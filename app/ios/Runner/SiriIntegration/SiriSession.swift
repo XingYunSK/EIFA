@@ -123,6 +123,7 @@ final class SiriSession {
         if ProcessInfo.processInfo.arguments.contains("-omi-siri-probe") ||
            SiriDebugProbe.spotlightModeActive { return nil }
         #endif
+        guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { throw Failure.auth }
         if FirebaseApp.app() == nil { FirebaseApp.configure() }
         let user = Auth.auth().currentUser
         guard let user, user.uid == uid else {

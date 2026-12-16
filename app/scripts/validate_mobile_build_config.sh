@@ -39,6 +39,7 @@ case "$flavor" in
     ;;
   prod)
     expected_profile='mobile_beta'
+    if [[ ${HOLLAMUSE_CN_RELEASE:-} == true ]]; then expected_profile='production'; fi
     default_env_file='.env'
     ;;
   *)

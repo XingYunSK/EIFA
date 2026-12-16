@@ -112,6 +112,10 @@ final class HollamuseAuth implements AuthTokenGateway {
     try {
       final data = await _post('session', token: token).timeout(const Duration(seconds: 5));
       if (generation != _generation || prefs.authToken != token) return null;
+      if (!localPairing && data['provider'] == 'development') {
+        prefs.clearUserDisplayCache();
+        return null;
+      }
       if (prefs.uid.isNotEmpty && data['uid'] != prefs.uid) {
         prefs.clearUserDisplayCache();
         return null;

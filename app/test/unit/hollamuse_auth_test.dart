@@ -55,6 +55,16 @@ void main() {
     expect(SharedPreferencesUtil().uid, uid);
   });
 
+  test('a development pairing cannot restore a release login', () async {
+    final prefs = SharedPreferencesUtil();
+    prefs.uid = 'hm_local';
+    prefs.authToken = 'hm1_paired';
+    final gateway = HollamuseAuth(client: MockClient((_) async => http.Response('{"provider":"development"}', 200)));
+    expect(await gateway.restore(), isNull);
+    expect(prefs.uid, isEmpty);
+    expect(prefs.authToken, isEmpty);
+  });
+
   test('revoked session clears local identity', () async {
     final prefs = SharedPreferencesUtil();
     prefs.uid = 'hm_alice';

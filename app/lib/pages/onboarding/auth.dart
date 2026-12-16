@@ -59,6 +59,7 @@ class _AuthComponentState extends State<AuthComponent> {
                 const SizedBox(height: 16),
               ],
               if (!provider.isLocalDevProfile &&
+                  !(AppBrand.chinaRelease && const bool.fromEnvironment('HOLLAMUSE_SMS_ONLY')) &&
                   (Platform.isIOS || (Platform.isAndroid && !AppBrand.chinaRelease))) ...[
                 SizedBox(
                   width: double.infinity,

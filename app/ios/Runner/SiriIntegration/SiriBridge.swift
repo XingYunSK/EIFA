@@ -264,6 +264,7 @@ private final class SiriNativeAuthFence {
 
     func install() {
         guard listener == nil else { return }
+        guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return }
         if FirebaseApp.app() == nil { FirebaseApp.configure() }
         let auth = Auth.auth()
         listener = auth.addStateDidChangeListener { [weak self] auth, _ in
