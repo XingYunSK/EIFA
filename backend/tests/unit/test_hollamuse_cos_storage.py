@@ -91,10 +91,15 @@ class FakeClientError(Exception):
         }
 
 
-@pytest.fixture
-def cos():
+@pytest.fixture(params=['', '/eifa/prod/'])
+def cos(request):
     return HollamuseCosStorage(
-        MemoryS3(), 'private-1234567890', 'ap-shanghai', 'https://audio.hollamuse.test/hollamuse/media', 's' * 32
+        MemoryS3(),
+        'private-1234567890',
+        'ap-shanghai',
+        'https://audio.hollamuse.test/hollamuse/media',
+        's' * 32,
+        prefix=request.param,
     )
 
 
@@ -167,3 +172,43 @@ def test_disk_to_cos_migration_preserves_object_identity(cos, tmp_path, monkeypa
 
     copied, size = migration.migrate(disk.database, dry_run=False)
     assert (copied, size) == (0, 0)
+
+
+def test_cos_prefix_from_env_isolates_objects(monkeypatch):
+    import boto3
+
+    transport = MemoryS3()
+    monkeypatch.setattr(boto3, 'client', lambda *args, **kwargs: transport)
+    monkeypatch.delenv('OMI_LOCAL_STORAGE_ROOT', raising=False)
+    for key, value in {
+        'STORAGE_PROVIDER': 'cos',
+        'STORAGE_BASE_URL': 'https://audio.test/hollamuse/media',
+        'STORAGE_SIGNING_KEY': 's' * 32,
+        'COS_BUCKET': 'private-1234567890',
+        'COS_REGION': 'ap-shanghai',
+        'COS_ENDPOINT': '',
+        'COS_SECRET_ID': 'test',
+        'COS_SECRET_KEY': 'test',
+        'COS_PREFIX': '',
+    }.items():
+        monkeypatch.setenv('HOLLAMUSE_' + key, value)
+    root = HollamuseCosStorage.from_env()
+    original = root.bucket('audio').blob('owner/clip.wav')
+    original.upload_from_string(b'original')
+    monkeypatch.setenv('HOLLAMUSE_COS_PREFIX', ' /eifa/prod/ ')
+    client = HollamuseCosStorage.from_env()
+    bucket = client.bucket('audio')
+    assert bucket.list_blobs() == []
+    clip = bucket.blob(original.name)
+    clip.upload_from_string(b'copy')
+    assert set(transport.objects) == {'audio/owner/clip.wav', 'eifa/prod/audio/owner/clip.wav'}
+    assert [item.name for item in bucket.list_blobs()] == [original.name]
+    assert [item.name for item in bucket.list_blobs(prefix='owner/')] == [original.name]
+    assert bucket.list_blobs(prefix='other/') == []
+    assert client.signature('audio', original.name, 1, 2) != root.signature('audio', original.name, 1, 2)
+    clip.delete()
+    assert bucket.list_blobs() == []
+    assert original.download_as_bytes() == b'original'
+    monkeypatch.setenv('HOLLAMUSE_COS_PREFIX', 'eifa/../prod')
+    with pytest.raises(ValueError):
+        HollamuseCosStorage.from_env()

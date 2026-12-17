@@ -21,6 +21,12 @@ The COS credentials need permission to list, read, write, and delete objects in
 the configured bucket. They do not need permission to create buckets or change
 bucket policy.
 
+Set the optional `HOLLAMUSE_COS_PREFIX` to your existing `STORAGE_PREFIX` value
+before migration. For example, `eifa/prod/` puts recordings under
+`eifa/prod/hollamuse-recordings/`. Leading and trailing slashes are ignored.
+Leave it blank for the original layout. Use the same prefix for migration and
+the API. Changing it later invalidates signed URLs and does not move COS objects.
+
 ## Copy existing objects
 
 The migration reads `/var/lib/hollamuse/hollamuse-objects.sqlite3` and never

@@ -81,7 +81,7 @@ def _is_precondition(error: Exception) -> bool:
 class HollamuseCosStorage:
     """S3-compatible client configured for Tencent COS."""
 
-    def __init__(self, client, bucket_name: str, region: str, base_url: str, signing_key: str):
+    def __init__(self, client, bucket_name: str, region: str, base_url: str, signing_key: str, *, prefix: str = ''):
         parsed = urlsplit(base_url)
         if parsed.scheme not in {'http', 'https'} or not parsed.netloc or parsed.query or parsed.fragment:
             raise ValueError('HOLLAMUSE_STORAGE_BASE_URL must be an HTTP(S) URL without query or fragment')
@@ -91,6 +91,8 @@ class HollamuseCosStorage:
             raise ValueError('HOLLAMUSE_STORAGE_SIGNING_KEY must contain at least 32 bytes')
         self.s3 = client
         self.bucket_name = _object_name(bucket_name, bucket=True)
+        prefix = prefix.strip().strip('/')
+        self._prefix = _object_name(prefix) + '/' if prefix else ''
         self.region = region
         self.base_url = base_url.rstrip('/')
         self._signing_key = signing_key.encode()
@@ -154,6 +156,7 @@ class HollamuseCosStorage:
             region,
             os.getenv('HOLLAMUSE_STORAGE_BASE_URL', ''),
             os.getenv('HOLLAMUSE_STORAGE_SIGNING_KEY', ''),
+            prefix=os.getenv('HOLLAMUSE_COS_PREFIX', ''),
         )
 
     def bucket(self, name: str) -> 'HollamuseCosBucket':
@@ -162,14 +165,14 @@ class HollamuseCosStorage:
     get_bucket = bucket
 
     def _key(self, bucket: str, name: str) -> str:
-        return f'{bucket}/{name}'
+        return f'{self._prefix}{bucket}/{name}'
 
     def _lock(self, bucket: str, name: str):
         index = int.from_bytes(hashlib.sha256(f'{bucket}/{name}'.encode()).digest()[:4], 'big') % len(_OBJECT_LOCKS)
         return _OBJECT_LOCKS[index]
 
     def signature(self, bucket: str, name: str, generation: int, expires: int) -> str:
-        payload = json.dumps([bucket, name, generation, expires], separators=(',', ':')).encode()
+        payload = json.dumps([self._prefix + bucket, name, generation, expires], separators=(',', ':')).encode()
         return hmac.new(self._signing_key, payload, hashlib.sha256).hexdigest()
 
     def head(self, bucket: str, name: str) -> dict:
@@ -218,7 +221,8 @@ class HollamuseCosBucket:
     def list_blobs(self, prefix: str = '', **kwargs):
         token = None
         output = []
-        full_prefix = self.client._key(self.name, prefix) if prefix else f'{self.name}/'
+        bucket_root = self.client._key(self.name, '')
+        full_prefix = bucket_root + (prefix or '')
         while True:
             request = {'Bucket': self.client.bucket_name, 'Prefix': full_prefix, 'MaxKeys': 1000}
             if token:
@@ -231,7 +235,7 @@ class HollamuseCosBucket:
                 raise
             for item in page.get('Contents', []):
                 full_key = item['Key']
-                name = full_key[len(self.name) + 1 :]
+                name = full_key.removeprefix(bucket_root)
                 blob = self.blob(name)
                 try:
                     blob.reload()
