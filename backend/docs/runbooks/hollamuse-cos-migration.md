@@ -8,7 +8,10 @@ stay on the backend.
 
 ## Configure COS
 
-Fill the blank `HOLLAMUSE_COS_*` values in `backend/deploy/hollamuse.compose.yaml`.
+Copy the blank `HOLLAMUSE_COS_*` entries from `backend/.env.template` into the
+existing private backend env file selected by `HOLLAMUSE_BACKEND_ENV`. Keep
+all other deployment settings intact. For local Compose runs with a complete
+`backend/.env`, use `export HOLLAMUSE_BACKEND_ENV="$PWD/backend/.env"` from the repository root.
 Set the secret ID, secret key, region, and bucket name. The endpoint is optional
 and defaults to `https://cos.<region>.myqcloud.com`. Keep the COS bucket private
 and disable object versioning. The adapter uses its own generation metadata and
