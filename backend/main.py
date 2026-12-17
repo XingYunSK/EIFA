@@ -111,6 +111,7 @@ if _local_storage_root is not None:
     _local_storage_root.mkdir(parents=True, exist_ok=True)
     app.mount('/_local/storage', StaticFiles(directory=_local_storage_root), name='local-storage')
 
+from utils.other.hollamuse_cos_storage import HollamuseCosStorage, hollamuse_cos_media_app
 from utils.other.hollamuse_disk_storage import HollamuseDiskStorage, hollamuse_media_app
 
 if os.getenv('HOLLAMUSE_AUTH_PROVIDER') == 'postgres':
@@ -121,9 +122,13 @@ if os.getenv('HOLLAMUSE_AUTH_PROVIDER') == 'postgres':
     app.include_router(hollamuse_auth_router)
     app.add_middleware(HollaMuseWebSocketMiddleware)
 
-_hollamuse_storage = HollamuseDiskStorage.from_env()
-if _hollamuse_storage is not None:
-    app.mount('/hollamuse/media', hollamuse_media_app(_hollamuse_storage), name='hollamuse-media')
+_hollamuse_cos_storage = HollamuseCosStorage.from_env()
+if _hollamuse_cos_storage is not None:
+    app.mount('/hollamuse/media', hollamuse_cos_media_app(_hollamuse_cos_storage), name='hollamuse-media')
+else:
+    _hollamuse_disk_storage = HollamuseDiskStorage.from_env()
+    if _hollamuse_disk_storage is not None:
+        app.mount('/hollamuse/media', hollamuse_media_app(_hollamuse_disk_storage), name='hollamuse-media')
 
 
 # Explicit, default-deny CORS: this API is Bearer-token authenticated (mobile/

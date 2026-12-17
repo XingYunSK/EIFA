@@ -59,6 +59,7 @@ from database.audio_timeline import (
 from utils.observability.fallback import record_fallback
 from utils.other.audio_chunk_replay import RECONCILE_MAX_ATTEMPTS, reconcile_committed_prefix
 from utils.other.deferred_delete import DeferredDeleter
+from utils.other.hollamuse_cos_storage import HollamuseCosBlob, HollamuseCosBucket
 from utils.other.hollamuse_disk_storage import HollamuseDiskBucket, HollamuseDiskBlob
 from utils.other.local_storage import LocalBlob, create_storage_client, iam_signing_kwargs, local_public_url
 from database import users as users_db, conversation_tombstones
@@ -181,7 +182,7 @@ def owner_storage_write_gate(uid: str, bucket: Any = None):
     if (
         stage in {'local', 'offline'}
         or provider_mode == 'offline'
-        or not (_uses_real_gcs_bucket(bucket) or isinstance(bucket, HollamuseDiskBucket))
+        or not (_uses_real_gcs_bucket(bucket) or isinstance(bucket, (HollamuseDiskBucket, HollamuseCosBucket)))
     ):
         yield None
         return
@@ -2305,7 +2306,7 @@ def delete_speech_profile_blob(path: str) -> bool:
 
 
 def _get_signed_url(blob: Any, minutes: int) -> str:
-    if isinstance(blob, HollamuseDiskBlob):
+    if isinstance(blob, (HollamuseDiskBlob, HollamuseCosBlob)):
         return blob.generate_signed_url(expiration=datetime.timedelta(minutes=minutes))
     if isinstance(blob, LocalBlob):
         # Local URLs have no signature and their host follows the harness configuration.
