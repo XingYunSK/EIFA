@@ -138,7 +138,7 @@ Future<int> _serverBand(String action, String key, String owner, {String? previo
     if (error.status == 403) throw StateError('请使用原账号解绑这台手环');
     if (error.status == 404) throw StateError('请在添加设备中重新绑定手环');
     if (error.status == 401) throw StateError('请重新登录');
-    throw StateError('手环核验失败，请稍后重试');
+    throw StateError('手环核验失败，请稍后重试 (${error.status})');
   }
 }
 
@@ -291,7 +291,9 @@ Future<void> _releaseEs100(String id) async {
   await checkEs100Owner(id, owner);
   if (HollamuseAuth.enabled) {
     final key = prefs.getString('es100.hardware.$id');
-    if (key != null) await _serverBand('release', key, owner);
+    if (key != null && RegExp(r'^[0-9a-f]{64}$').hasMatch(key)) {
+      await _serverBand('release', key, owner);
+    }
     if (owner != SharedPreferencesUtil().uid) throw StateError('账号已切换');
     await prefs.remove('es100.hardware.$id');
   }
