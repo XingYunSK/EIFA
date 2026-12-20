@@ -117,14 +117,15 @@ class _ConnectDevicePageState extends State<ConnectDevicePage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                OmiButton(
-                  variant: OmiButtonVariant.tertiary,
-                  labelStyle: OmiType.callout.copyWith(
-                      fontWeight: FontWeight.w600, fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily),
-                  key: const Key('get_omi_device_button'),
-                  label: context.l10n.getOmiDevice,
-                  onPressed: openHollamuseStore,
-                ),
+                if (AppBrand.shopUrl.isNotEmpty)
+                  OmiButton(
+                    variant: OmiButtonVariant.tertiary,
+                    labelStyle: OmiType.callout.copyWith(
+                        fontWeight: FontWeight.w600, fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily),
+                    key: const Key('get_omi_device_button'),
+                    label: context.l10n.getOmiDevice,
+                    onPressed: openHollamuseStore,
+                  ),
                 OmiButton(
                   variant: OmiButtonVariant.tertiary,
                   labelStyle: OmiType.callout.copyWith(

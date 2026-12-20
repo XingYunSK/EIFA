@@ -325,6 +325,46 @@ class _TodayHealthOverviewState extends State<TodayHealthOverview> {
         ? (chinese ? '${stamp(readAt.toLocal())} 更新' : 'Updated ${stamp(readAt.toLocal())}')
         : '';
 
+    if (!health.connected && data == null && !health.loadingFor(day) && recordingSeconds == 0) {
+      final unpaired = health.device == null;
+      return HmCard(
+        key: const ValueKey('today_health_disconnected_banner'),
+        color: HmColors.isDark ? null : HmColors.glass,
+        corners: HmCard.radiusHero,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        margin: const EdgeInsets.only(bottom: 10),
+        onTap: widget.onOpenSettings ?? openAllHealth,
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    unpaired
+                        ? (chinese ? '连接 Hollamuse 手环' : 'Connect Hollamuse Band')
+                        : (chinese ? '手环未连接' : 'Band disconnected'),
+                    style: OmiType.callout.copyWith(fontWeight: FontWeight.w600, color: OmiColors.textPrimary),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    unpaired
+                        ? (chinese ? '配对后同步心率、睡眠与全天候录音' : 'Pair to sync heart rate, sleep, and recordings')
+                        : (chinese ? '打开手环蓝牙或点击查看设备连接状态' : 'Turn on Bluetooth or tap to reconnect'),
+                    style: HmType.caption.copyWith(color: HmColors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            const ExcludeSemantics(child: HmAuraOrb(size: 46)),
+            const SizedBox(width: 6),
+            Icon(Icons.chevron_right_rounded, size: 18, color: HmColors.textSecondary),
+          ],
+        ),
+      );
+    }
+
     return HmCard(
       color: HmColors.isDark ? null : HmColors.glass,
       corners: HmCard.radiusHero,
