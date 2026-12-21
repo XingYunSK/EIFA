@@ -24,6 +24,7 @@ import 'package:omi/backend/schema/conversation.dart';
 import 'package:omi/backend/schema/geolocation.dart';
 import 'package:omi/services/audio_sources/audio_source.dart';
 import 'package:omi/services/devices/connectors/device_connection.dart';
+import 'package:omi/services/es100/es100_chunking.dart';
 import 'package:omi/services/services.dart';
 import 'package:omi/services/wals/wal_frame_encoder.dart';
 import 'package:omi/services/wals/wal_backlog_telemetry.dart';
@@ -613,7 +614,12 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
     }
 
     if (!_walReady.isCompleted) _walReady.complete();
-    if (_isCurrent(generation)) reportStaleMissingWals(trigger: 'startup');
+    if (_isCurrent(generation)) {
+      reportStaleMissingWals(trigger: 'startup');
+      if (_wals.any((w) => !_deletingWals.contains(w) && isOversizedEs100Wal(w))) {
+        unawaited(_splitOversizedEs100Wals(generation, wakeTransfer: true));
+      }
+    }
     _notifyUpdated(generation);
   }
 
@@ -2075,10 +2081,196 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
   Future<SyncLocalFilesResponse?> syncLiveCaptureOnly({IWalSyncProgressListener? progress}) =>
       _syncAll(progress: progress, liveCaptureOnly: true);
 
+  Future<void>? _oversizedEs100SplitInFlight;
+
+  Future<void> _splitOversizedEs100Wals(int generation, {bool wakeTransfer = false}) async {
+    final existing = _oversizedEs100SplitInFlight;
+    if (existing != null) {
+      await existing;
+      return;
+    }
+    final completer = Completer<void>();
+    _oversizedEs100SplitInFlight = completer.future;
+    var anyAdmitted = false;
+    try {
+      final candidates = _wals.where((w) => !_deletingWals.contains(w) && isOversizedEs100Wal(w)).toList();
+      for (final wal in candidates) {
+        if (!_isCurrent(generation) || !_wals.contains(wal) || wal.isSyncing || _deletingWals.contains(wal)) {
+          continue;
+        }
+        final key = extractEs100KeyFromFileName(wal.filePath);
+        final fullPath = await Wal.getFilePath(wal.filePath);
+        if (key == null || fullPath == null) continue;
+        if (!_isCurrent(generation) || !_wals.contains(wal) || wal.isSyncing || _deletingWals.contains(wal)) {
+          continue;
+        }
+        final sourceFile = File(fullPath);
+        final totalFrames = await validateEs100FramedFile(sourceFile);
+        if (totalFrames == null || !_isCurrent(generation)) continue;
+
+        if (totalFrames <= es100MaxChunkFrames) {
+          // Crash recovery: chunk 0 was already renamed over the source file
+          // before the ledger persisted its new frame count and status.
+          wal.totalFrames = totalFrames;
+          wal.seconds = es100SecondsForFrames(totalFrames);
+          wal.recordingSessionId = 'es100-$key';
+          wal.status = WalStatus.miss;
+          wal.uploadRejectionReason = null;
+          wal.uploadRejectionStatusCode = 0;
+          wal.uploadRejectedAt = 0;
+          wal.uploadRefusalLastAttemptAt = 0;
+          wal.retryCount = 0;
+          wal.lastRetryAt = 0;
+          await _saveWalsToFile(generation);
+          anyAdmitted = true;
+          continue;
+        }
+
+        final tempAdmissionBytes = totalFrames * es100WalFrameBytes;
+        if (!await ensureStorageAdmission(bytes: tempAdmissionBytes, admittedGeneration: generation)) {
+          Logger.debug('LocalWalSync: skipping ES100 split for ${wal.id} due to low storage');
+          continue;
+        }
+        var admittedChunks = 0;
+        var skippedSilentChunks = 0;
+        RandomAccessFile? raf;
+        File? chunk0TempFile;
+        try {
+          raf = await sourceFile.open(mode: FileMode.read);
+          final chunkCount = (totalFrames + es100MaxChunkFrames - 1) ~/ es100MaxChunkFrames;
+          final ownerUid = wal.ownerUid ?? _currentWalOwnerUid();
+
+          // Write and admit chunks 1..N-1 before touching the original file.
+          for (var chunkIndex = 1; chunkIndex < chunkCount; chunkIndex++) {
+            if (!_isCurrent(generation)) break;
+            final chunkStartFrame = chunkIndex * es100MaxChunkFrames;
+            final chunkFrameCount = min(es100MaxChunkFrames, totalFrames - chunkStartFrame);
+            final chunkTimerStart = wal.timerStart + (chunkStartFrame ~/ es100PacketsPerSecond);
+            final chunkName = es100WalFileName(key, chunkTimerStart);
+            final chunkFile = File('${sourceFile.parent.path}/$chunkName');
+            if (!await chunkFile.exists()) {
+              await copyEs100FrameRange(
+                source: raf,
+                target: chunkFile,
+                startFrame: chunkStartFrame,
+                frameCount: chunkFrameCount,
+              );
+            }
+            final hasSpeech = await es100ChunkFileHasSpeech(chunkFile);
+            if (!_isCurrent(generation)) break;
+            if (!hasSpeech) {
+              if (!_wals.any((w) => w.filePath == chunkName)) {
+                try {
+                  if (await chunkFile.exists()) await chunkFile.delete();
+                } catch (_) {}
+              }
+              skippedSilentChunks++;
+              logEs100ChunkSilenceSkipped(
+                source: 'es100_split',
+                chunkIndex: chunkIndex,
+                seconds: es100SecondsForFrames(chunkFrameCount),
+              );
+              continue;
+            }
+            final chunkWal = buildEs100ChunkWal(
+              key: key,
+              ownerUid: ownerUid,
+              timerStart: chunkTimerStart,
+              frameCount: chunkFrameCount,
+              fileName: chunkName,
+            );
+            await addExternalWal(chunkWal, admittedGeneration: generation);
+            admittedChunks++;
+          }
+
+          if (!_isCurrent(generation)) continue;
+
+          // Write chunk 0 to a temporary file, close the source handle, then
+          // atomically replace the source file (or delete it if silent).
+          final chunk0Frames = min(es100MaxChunkFrames, totalFrames);
+          chunk0TempFile = File('${sourceFile.path}.split0.tmp');
+          await copyEs100FrameRange(
+            source: raf,
+            target: chunk0TempFile,
+            startFrame: 0,
+            frameCount: chunk0Frames,
+          );
+          await raf.close();
+          raf = null;
+
+          final chunk0HasSpeech = await es100ChunkFileHasSpeech(chunk0TempFile);
+          if (!_isCurrent(generation)) continue;
+
+          if (chunk0HasSpeech) {
+            await chunk0TempFile.rename(sourceFile.path);
+            chunk0TempFile = null;
+            wal.totalFrames = chunk0Frames;
+            wal.seconds = es100SecondsForFrames(chunk0Frames);
+            wal.recordingSessionId = 'es100-$key';
+            wal.status = WalStatus.miss;
+            wal.uploadRejectionReason = null;
+            wal.uploadRejectionStatusCode = 0;
+            wal.uploadRejectedAt = 0;
+            wal.uploadRefusalLastAttemptAt = 0;
+            wal.retryCount = 0;
+            wal.lastRetryAt = 0;
+            await _saveWalsToFile(generation);
+            admittedChunks++;
+          } else {
+            try {
+              if (await chunk0TempFile.exists()) await chunk0TempFile.delete();
+            } catch (_) {}
+            chunk0TempFile = null;
+            skippedSilentChunks++;
+            logEs100ChunkSilenceSkipped(
+              source: 'es100_split',
+              chunkIndex: 0,
+              seconds: es100SecondsForFrames(chunk0Frames),
+            );
+            await _deleteWal(wal, generation: generation);
+            await _saveWalsToFile(generation);
+          }
+
+          if (admittedChunks > 0) anyAdmitted = true;
+          DebugLogManager.logEvent('es100_oversized_wal_split', {
+            'originalFrames': totalFrames,
+            'admittedChunks': admittedChunks,
+            'skippedSilentChunks': skippedSilentChunks,
+          });
+        } catch (e) {
+          Logger.debug('LocalWalSync: failed to split oversized ES100 WAL ${wal.id}: $e');
+        } finally {
+          try {
+            await raf?.close();
+          } catch (_) {}
+          try {
+            if (chunk0TempFile != null && await chunk0TempFile.exists()) {
+              await chunk0TempFile.delete();
+            }
+          } catch (_) {}
+          releaseStorageAdmission(tempAdmissionBytes);
+        }
+      }
+      if (anyAdmitted && _isCurrent(generation)) {
+        _notifyUpdated(generation);
+        if (wakeTransfer) {
+          unawaited(RecordingTransferCoordinator.instance.wake(WakeTrigger.foregrounded));
+        }
+      }
+    } finally {
+      _oversizedEs100SplitInFlight = null;
+      if (!completer.isCompleted) completer.complete();
+    }
+  }
+
   Future<SyncLocalFilesResponse?> _syncAll({IWalSyncProgressListener? progress, required bool liveCaptureOnly}) async {
     final generation = _sessionGeneration;
     await _enqueueBuffer(() => _flush(generation));
     if (!_isCurrent(generation)) return null;
+    if (!liveCaptureOnly) {
+      await _splitOversizedEs100Wals(generation);
+      if (!_isCurrent(generation)) return null;
+    }
     _isCancelled = false;
     _accumulatedResponse = null;
 

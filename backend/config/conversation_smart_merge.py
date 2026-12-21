@@ -89,9 +89,9 @@ def smart_merge_flatten_chain_repair_enabled() -> bool:
     return rollout_default_on(SMART_MERGE_FLATTEN_CHAIN_REPAIR_ENV, not raw or raw in _ON)
 
 
-# Sources the benchmark measured. Pendant pairs were 113 of 138; desktop recall
-# was 0 of 2 and desktop rows carry meeting receipts and on-device projections.
-ELIGIBLE_SOURCES = frozenset({'omi'})
+# Sources eligible for smart merge: Omi pendant and ES100 wearable. Desktop rows
+# carry meeting receipts and on-device projections and stay excluded.
+ELIGIBLE_SOURCES = frozenset({'omi', 'es100'})
 
 # Merge when Jev's P(same occasion) is at least this cutoff (dev threshold: the
 # smallest cutoff with zero dev false merges, plus a 0.025 margin).

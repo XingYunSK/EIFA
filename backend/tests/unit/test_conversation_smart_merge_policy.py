@@ -64,6 +64,9 @@ def test_new_conversation_exclusions(monkeypatch):
         == 'refresh_unavailable'
     )
     assert (
+        policy.new_conversation_skip(dict(good, source='es100'), segments, capture_end=True) is None
+    )
+    assert (
         policy.new_conversation_skip(dict(good, source='desktop'), segments, capture_end=True) == 'not_eligible_source'
     )
     assert policy.new_conversation_skip(good, segments, capture_end=False) == 'not_capture_end'

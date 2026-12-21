@@ -356,7 +356,7 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
     );
     if (confirmed != true || !mounted || id != connectedId) return;
     final sync = context.read<SyncProvider>();
-    final wal = await runEs100Operation(() async {
+    final wals = await runEs100Operation(() async {
       await checkEs100Owner(id, owner);
       if (!mounted || id != connectedId || !await isEs100Connected(id)) {
         throw StateError('手环已断开');
@@ -372,12 +372,16 @@ class _Es100DevicePageState extends State<Es100DevicePage> {
             if (mounted) setState(() => message = '已下载 $bytes / ${file['size']} 字节');
           });
     });
-    if (wal == null) {
+    if (wals.isEmpty) {
       if (mounted) setState(() => message = '这段录音已导入，可在录音同步页查看进度');
       return;
     }
     if (mounted) setState(() => message = '已存手机，正在提交转写');
-    await sync.syncWal(wal);
+    if (wals.length == 1) {
+      await sync.syncWal(wals.first);
+    } else {
+      await sync.syncWals();
+    }
     if (mounted) setState(() => message = '已存手机，可在录音同步页查看进度');
   }
 

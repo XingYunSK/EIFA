@@ -160,7 +160,7 @@ class Es100AutomaticSync {
           final started = es100CaptureTime(session);
           if (started == null) continue;
           try {
-            final wal = await runEs100Operation(() async {
+            final wals = await runEs100Operation(() async {
               if (!canImport()) return null;
               return importEs100Recording(
                 owner: owner,
@@ -173,7 +173,7 @@ class Es100AutomaticSync {
                 canContinue: canImport,
               );
             });
-            if (wal != null && SharedPreferencesUtil().uid == owner) {
+            if (wals != null && wals.isNotEmpty && SharedPreferencesUtil().uid == owner) {
               unawaited(RecordingTransferCoordinator.instance.wake(WakeTrigger.foregrounded));
             }
           } on FormatException catch (error) {
