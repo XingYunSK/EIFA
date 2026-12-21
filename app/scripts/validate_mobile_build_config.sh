@@ -64,6 +64,16 @@ read_setting() {
   awk -F= -v key="$key" '$1 == key { value = $2 } END { print value }' "$env_file"
 }
 
+# The China release exchanges website sessions with the PostgreSQL backend.
+if [[ "$flavor" == prod && ${HOLLAMUSE_CN_RELEASE:-} == true ]]; then
+  if ! HOLLAMUSE_API_BASE_URL="$(read_setting API_BASE_URL)" python3 "$(dirname "$0")/prepare_hollamuse_cn_ios.py" --check-api; then
+    echo "ERROR: China release requires a valid HTTPS API_BASE_URL." >&2
+    exit 1
+  fi
+  echo "China mobile build config valid: profile=$expected_profile env=$env_file"
+  exit 0
+fi
+
 for key in USE_WEB_AUTH USE_AUTH_CUSTOM_TOKEN; do
   if [[ "$(read_setting "$key")" != 'true' ]]; then
     echo "ERROR: $env_file must contain $key=true for the supported $flavor/$expected_profile mobile build." >&2

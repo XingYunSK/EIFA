@@ -87,6 +87,7 @@ def prepare(app_dir):
     config.mkdir(parents=True, exist_ok=True)
     (app_dir / 'ios' / 'Flutter' / 'HollamuseRelease.xcconfig').write_text(
         'HOLLAMUSE_RELEASE_IDENTITY = hollamuse\n'
+        'EXCLUDED_SOURCE_FILE_NAMES = $(inherited) Config GoogleService-Info.plist\n'
         'OMI_RELEASE_ENTITLEMENTS = Runner/HollamuseRelease.entitlements\n'
         f'APP_BUNDLE_IDENTIFIER = {bundle}\n'
         f'HOLLAMUSE_DEVELOPMENT_TEAM_hollamuse = {team}\n'
@@ -103,6 +104,9 @@ def prepare(app_dir):
 
 if __name__ == '__main__':
     try:
-        prepare(Path(__file__).resolve().parent.parent)
+        if sys.argv[1:] == ['--check-api']:
+            release_url('HOLLAMUSE_API_BASE_URL', origin=True)
+        else:
+            prepare(Path(__file__).resolve().parent.parent)
     except (ValueError, OSError) as error:
         sys.exit(f'Hollamuse iOS configuration: {error}')

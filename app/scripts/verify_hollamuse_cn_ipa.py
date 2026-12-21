@@ -21,6 +21,8 @@ def app_targets(payload, bundle):
     watch_apps = list(app.glob('Watch/*.app'))
     if watch_apps:
         raise ValueError(f'Unexpected Watch app in the iPhone-only Hollamuse IPA: {watch_apps[0].name}')
+    if any(app.rglob('GoogleService-Info.plist')):
+        raise ValueError('Hollamuse IPA must not contain GoogleService-Info.plist')
     return {bundle: app, bundle + '.widget': widgets[0]}
 
 
@@ -44,7 +46,7 @@ def verify(ipa):
             ):
                 raise ValueError(f'Unexpected bundle ID or version for {target.name}')
             entitlements = plistlib.loads(subprocess.check_output(
-                ['codesign', '-d', '--entitlements', '-', str(target)], stderr=subprocess.DEVNULL
+                ['codesign', '-d', '--entitlements', ':-', str(target)], stderr=subprocess.DEVNULL
             ))
             if entitlements.get('com.apple.developer.team-identifier') != team:
                 raise ValueError(f'Unexpected signing team for {target.name}')
@@ -54,14 +56,12 @@ def verify(ipa):
                 if f'group.{bundle}' not in entitlements.get('com.apple.security.application-groups', []):
                     raise ValueError(f'Missing Hollamuse app group for {target.name}')
             if target == app:
-                if entitlements.get('aps-environment') is not None:
-                    raise ValueError('Hollamuse release must not enable remote push in this test build')
+                if entitlements.get('aps-environment') != 'production':
+                    raise ValueError('Hollamuse release requires production APNs signing')
                 share_host = urlsplit(os.environ['HOLLAMUSE_SHARE_BASE_URL'].strip()).hostname
                 if entitlements.get('com.apple.developer.associated-domains') != [f'applinks:{share_host}']:
                     raise ValueError('Wrong associated domain in the Hollamuse release')
 
-        if (app / 'GoogleService-Info.plist').exists():
-            raise ValueError('Hollamuse IPA must not contain GoogleService-Info.plist')
         subprocess.run(['codesign', '--verify', '--deep', '--strict', str(app)], check=True)
     print('Hollamuse IPA identity verified.')
 

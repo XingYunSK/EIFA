@@ -49,6 +49,13 @@ prod_output="$(
 )"
 [[ "$prod_output" == *'flavor=prod profile=mobile_beta'* ]]
 
+if HOLLAMUSE_CN_RELEASE=true "$VALIDATOR" --flavor prod --profile production --env-file "$fixture_dir/.env" 2>/dev/null; then
+  echo 'FAIL: accepted an upstream API for the China release' >&2
+  exit 1
+fi
+printf '%s\n' 'API_BASE_URL=https://api.example.cn/' >"$fixture_dir/.env"
+HOLLAMUSE_CN_RELEASE=true "$VALIDATOR" --flavor prod --profile production --env-file "$fixture_dir/.env"
+
 rm "$fixture_dir/.env"
 if (
   cd "$fixture_dir"

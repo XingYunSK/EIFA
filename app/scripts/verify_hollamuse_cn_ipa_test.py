@@ -39,6 +39,13 @@ class HollamuseIpaTargetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unexpected Watch app"):
             ipa_verifier.app_targets(self.payload, "com.example.hollamuse")
 
+    def test_rejects_nested_firebase_config(self) -> None:
+        config = self.app / "Config" / "Prod"
+        config.mkdir(parents=True)
+        (config / "GoogleService-Info.plist").touch()
+        with self.assertRaisesRegex(ValueError, "GoogleService-Info"):
+            ipa_verifier.app_targets(self.payload, "com.example.hollamuse")
+
     def test_requires_the_widget_extension(self) -> None:
         self.widget.rmdir()
         self.widget.parent.rmdir()
