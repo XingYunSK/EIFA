@@ -591,54 +591,61 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
             padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xs, OmiSpacing.md, OmiSpacing.xxl),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             children: [
-              if (!searching)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: OmiSpacing.sm),
-                  child: Row(
-                    children: [
-                      OmiBackButton.circled(
-                        color: HmColors.text,
-                        fillColor: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
-                        border: Border.all(
-                          color: HmColors.isDark ? HmColors.cardBorder : HmColors.glassBorder,
-                          width: 1,
-                        ),
-                        boxShadow: HmColors.cardShadowForTheme,
-                      ),
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            Localizations.localeOf(context).languageCode == 'zh' ? '我的与硬件' : l10n.settings,
-                            textAlign: TextAlign.center,
-                            style: HmType.cardTitle,
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (!searching)
+                    Padding(
+                      key: const ValueKey('profile-header'),
+                      padding: const EdgeInsets.only(bottom: OmiSpacing.sm),
+                      child: Row(
+                        children: [
+                          OmiBackButton.circled(
+                            color: HmColors.text,
+                            fillColor: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
+                            border: Border.all(
+                              color: HmColors.isDark ? HmColors.cardBorder : HmColors.glassBorder,
+                              width: 1,
+                            ),
+                            boxShadow: HmColors.cardShadowForTheme,
                           ),
-                        ),
-                      ),
-                      HmGlassIconButton(
-                        icon: Icon(Icons.search_rounded, size: 19, color: HmColors.text),
-                        label: l10n.searchSettings,
-                        onPressed: _startSearch,
-                      ),
-                    ],
-                  ),
-                ),
-              if (_isSearching)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: OmiSpacing.xs),
-                  child: Row(children: [
-                    Expanded(
-                      child: OmiSearchField(
-                        placeholder: l10n.searchSettings,
-                        controller: _searchController,
-                        focusNode: _searchFocusNode,
-                        autofocus: true,
-                        onChanged: (value) => setState(() => _searchQuery = value),
+                          Expanded(
+                            child: Semantics(
+                              header: true,
+                              child: Text(
+                                Localizations.localeOf(context).languageCode == 'zh' ? '我的与硬件' : l10n.settings,
+                                textAlign: TextAlign.center,
+                                style: HmType.cardTitle,
+                              ),
+                            ),
+                          ),
+                          HmGlassIconButton(
+                            icon: Icon(Icons.search_rounded, size: 19, color: HmColors.text),
+                            label: l10n.searchSettings,
+                            onPressed: _startSearch,
+                          ),
+                        ],
                       ),
                     ),
-                    OmiButton.tertiary(label: l10n.cancel, size: OmiButtonSize.compact, onPressed: _stopSearch),
-                  ]),
-                ),
+                  if (_isSearching)
+                    Padding(
+                      key: const ValueKey('profile-search-bar'),
+                      padding: const EdgeInsets.only(bottom: OmiSpacing.xs),
+                      child: Row(children: [
+                        Expanded(
+                          child: OmiSearchField(
+                            placeholder: l10n.searchSettings,
+                            controller: _searchController,
+                            focusNode: _searchFocusNode,
+                            autofocus: true,
+                            onChanged: (value) => setState(() => _searchQuery = value),
+                          ),
+                        ),
+                        OmiButton.tertiary(label: l10n.cancel, size: OmiButtonSize.compact, onPressed: _stopSearch),
+                      ]),
+                    ),
+                ],
+              ),
               if (searching) _buildSearchResults(context) else _buildProfile(context),
             ],
           ),
