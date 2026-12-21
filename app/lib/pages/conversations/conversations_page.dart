@@ -462,6 +462,43 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
               label: zh ? '取消定位' : 'Clear focus',
               onPressed: () => setState(() => _focusedRecordingId = null),
             ),
+          HomePendingRecordings(
+            store: _pendingWork,
+            builder: (count) => OmiIconButton(
+              key: const ValueKey('today_pending_sync_button'),
+              label: '${context.l10n.recordingsToSync} ($count)',
+              color: HmColors.recordingLink,
+              icon: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  const Icon(Icons.sync_rounded, size: 18),
+                  Positioned(
+                    top: -5,
+                    right: -6,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                      constraints: const BoxConstraints(minWidth: 14, minHeight: 14),
+                      decoration: BoxDecoration(
+                        color: HmColors.recordingLink,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        count > 99 ? '99+' : '$count',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                          height: 1.0,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              onPressed: () => routeToPage(context, OnTheWayPage(pendingWork: _pendingWork)),
+            ),
+          ),
           if (health != null)
             OmiIconButton(
               icon: const Icon(Icons.calendar_today_outlined, size: 16),
@@ -1056,7 +1093,7 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                           : HomeDailyRecaps(key: _recapsKey, load: widget.loadRecaps!),
                 ),
               ),
-              SliverToBoxAdapter(child: HomePendingRecordings(store: _pendingWork)),
+              if (!showToday) SliverToBoxAdapter(child: HomePendingRecordings(store: _pendingWork)),
               const SliverToBoxAdapter(child: OnDeviceQueueBanner()),
               const SliverToBoxAdapter(child: HeldAudioHomeSection()),
               const SliverToBoxAdapter(child: YearlySwitchHomeRow()),
@@ -1097,14 +1134,21 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                 // matches the polished Tasks empty state.
                 SliverFillRemaining(
                   hasScrollBody: false,
-                  child: Center(
-                    child: NoConversationsHero(
-                      message: switch (snapshot.homeEmptyExplanation) {
-                        HomeEmptyExplanation.tooShort => context.l10n.tooShortDesc,
-                        HomeEmptyExplanation.discardedOnly => context.l10n.discardedOnlyRecording,
-                        HomeEmptyExplanation.none => null,
-                      },
-                    ),
+                  child: Column(
+                    children: [
+                      if (showToday) _timelineHeading(context, convoProvider, day, health),
+                      Expanded(
+                        child: Center(
+                          child: NoConversationsHero(
+                            message: switch (snapshot.homeEmptyExplanation) {
+                              HomeEmptyExplanation.tooShort => context.l10n.tooShortDesc,
+                              HomeEmptyExplanation.discardedOnly => context.l10n.discardedOnlyRecording,
+                              HomeEmptyExplanation.none => null,
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 )
               else if (!onlyStarred &&
