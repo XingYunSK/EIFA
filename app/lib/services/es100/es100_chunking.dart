@@ -53,7 +53,10 @@ Wal buildEs100ChunkWal({
   required int timerStart,
   required int frameCount,
   required String fileName,
+  bool noSpeechDetected = false,
+  int? syncedAtSeconds,
 }) {
+  final nowSeconds = syncedAtSeconds ?? DateTime.now().millisecondsSinceEpoch ~/ 1000;
   return Wal(
     timerStart: timerStart,
     codec: BleAudioCodec.opusFS320,
@@ -64,7 +67,10 @@ Wal buildEs100ChunkWal({
     ownerUid: ownerUid,
     filePath: fileName,
     storage: WalStorage.disk,
-    status: WalStatus.miss,
+    status: noSpeechDetected ? WalStatus.synced : WalStatus.miss,
+    onDeviceOnly: noSpeechDetected,
+    noSpeechDetected: noSpeechDetected,
+    syncedAt: noSpeechDetected ? nowSeconds : 0,
     recordingSessionId: 'es100-$key',
   )..frameSize = es100FrameSamples;
 }

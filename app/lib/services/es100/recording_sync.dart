@@ -281,33 +281,29 @@ Future<List<Wal>> importEs100Recording({
 
         final hasSpeech = await es100ChunkFileHasSpeech(target, loadVad: loadVad, canContinue: canContinue);
         checkOwner();
-        if (!hasSpeech) {
-          try {
-            if (await target.exists()) await target.delete();
-          } catch (_) {}
-          await chunkMarker.writeAsString('SILENCE', flush: true);
-          logEs100ChunkSilenceSkipped(
-            source: 'es100_import',
-            chunkIndex: chunkIndex,
-            seconds: es100SecondsForFrames(chunkFrameCount),
-            session: session,
-          );
-          continue;
-        }
-
         final wal = buildEs100ChunkWal(
           key: key,
           ownerUid: owner,
           timerStart: chunkTimerStart,
           frameCount: chunkFrameCount,
           fileName: chunkName,
+          noSpeechDetected: !hasSpeech,
         );
         await ledger.addExternalWal(wal, admittedGeneration: generation);
         admitted = true;
         if (!await ledger.hasDurableWal(wal, admittedGeneration: generation)) throw StateError('待上传记录尚未保存');
         await chunkMarker.writeAsString(chunkName, flush: true);
         admittedNames.add(chunkName);
-        importedWals.add(wal);
+        if (hasSpeech) {
+          importedWals.add(wal);
+        } else {
+          logEs100ChunkSilenceSkipped(
+            source: 'es100_import',
+            chunkIndex: chunkIndex,
+            seconds: es100SecondsForFrames(chunkFrameCount),
+            session: session,
+          );
+        }
       } finally {
         if (!admitted) ledger.releaseStorageAdmission(chunkBytes);
       }

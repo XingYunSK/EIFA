@@ -1427,6 +1427,7 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
           (wal) =>
               wal.storage == WalStorage.disk &&
               wal.status == WalStatus.synced &&
+              !wal.noSpeechDetected &&
               wal.syncedAt > 0 &&
               wal.syncedAt <= cutoff,
         )
@@ -2158,29 +2159,26 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
             }
             final hasSpeech = await es100ChunkFileHasSpeech(chunkFile);
             if (!_isCurrent(generation)) break;
-            if (!hasSpeech) {
-              if (!_wals.any((w) => w.filePath == chunkName)) {
-                try {
-                  if (await chunkFile.exists()) await chunkFile.delete();
-                } catch (_) {}
-              }
-              skippedSilentChunks++;
-              logEs100ChunkSilenceSkipped(
-                source: 'es100_split',
-                chunkIndex: chunkIndex,
-                seconds: es100SecondsForFrames(chunkFrameCount),
-              );
-              continue;
-            }
             final chunkWal = buildEs100ChunkWal(
               key: key,
               ownerUid: ownerUid,
               timerStart: chunkTimerStart,
               frameCount: chunkFrameCount,
               fileName: chunkName,
+              noSpeechDetected: !hasSpeech,
+              syncedAtSeconds: _now().millisecondsSinceEpoch ~/ 1000,
             );
             await addExternalWal(chunkWal, admittedGeneration: generation);
-            admittedChunks++;
+            if (hasSpeech) {
+              admittedChunks++;
+            } else {
+              skippedSilentChunks++;
+              logEs100ChunkSilenceSkipped(
+                source: 'es100_split',
+                chunkIndex: chunkIndex,
+                seconds: es100SecondsForFrames(chunkFrameCount),
+              );
+            }
           }
 
           if (!_isCurrent(generation)) continue;
@@ -2201,35 +2199,37 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
           final chunk0HasSpeech = await es100ChunkFileHasSpeech(chunk0TempFile);
           if (!_isCurrent(generation)) continue;
 
+          // Always preserve chunk 0 audio on disk for playback; tag silent chunks
+          // as phone-only so they are never deleted and never sent to cloud STT.
+          await chunk0TempFile.rename(sourceFile.path);
+          chunk0TempFile = null;
+          wal.totalFrames = chunk0Frames;
+          wal.seconds = es100SecondsForFrames(chunk0Frames);
+          wal.recordingSessionId = 'es100-$key';
+          wal.uploadRejectionReason = null;
+          wal.uploadRejectionStatusCode = 0;
+          wal.uploadRejectedAt = 0;
+          wal.uploadRefusalLastAttemptAt = 0;
+          wal.retryCount = 0;
+          wal.lastRetryAt = 0;
           if (chunk0HasSpeech) {
-            await chunk0TempFile.rename(sourceFile.path);
-            chunk0TempFile = null;
-            wal.totalFrames = chunk0Frames;
-            wal.seconds = es100SecondsForFrames(chunk0Frames);
-            wal.recordingSessionId = 'es100-$key';
+            wal.noSpeechDetected = false;
+            wal.onDeviceOnly = false;
             wal.status = WalStatus.miss;
-            wal.uploadRejectionReason = null;
-            wal.uploadRejectionStatusCode = 0;
-            wal.uploadRejectedAt = 0;
-            wal.uploadRefusalLastAttemptAt = 0;
-            wal.retryCount = 0;
-            wal.lastRetryAt = 0;
-            await _saveWalsToFile(generation);
             admittedChunks++;
           } else {
-            try {
-              if (await chunk0TempFile.exists()) await chunk0TempFile.delete();
-            } catch (_) {}
-            chunk0TempFile = null;
+            wal.noSpeechDetected = true;
+            wal.onDeviceOnly = true;
+            wal.status = WalStatus.synced;
+            wal.syncedAt = _now().millisecondsSinceEpoch ~/ 1000;
             skippedSilentChunks++;
             logEs100ChunkSilenceSkipped(
               source: 'es100_split',
               chunkIndex: 0,
               seconds: es100SecondsForFrames(chunk0Frames),
             );
-            await _deleteWal(wal, generation: generation);
-            await _saveWalsToFile(generation);
           }
+          await _saveWalsToFile(generation);
 
           if (admittedChunks > 0) anyAdmitted = true;
           DebugLogManager.logEvent('es100_oversized_wal_split', {

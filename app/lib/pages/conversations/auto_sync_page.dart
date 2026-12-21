@@ -803,6 +803,10 @@ class _AutoSyncPageState extends State<AutoSyncPage> {
   }
 
   (Color, String) _rowLabel(Wal wal) {
+    if (wal.noSpeechDetected) {
+      final zh = Localizations.localeOf(context).languageCode == 'zh';
+      return (OmiColors.textTertiary, zh ? '静音 / 非人声 · 仅存本地' : 'Silence / non-speech · On phone');
+    }
     final state = wal.syncDisplayState;
     var (color, _, label) = _rowVisual(state, rejectionReason: wal.uploadRejectionReason);
     // On-device WALs surface their transfer state instead of "Waiting to sync".

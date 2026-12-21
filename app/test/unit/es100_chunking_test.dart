@@ -208,11 +208,11 @@ void main() {
       }
     });
 
-    test('splits a 650s too_large ES100 WAL into 5-min chunks and skips pure-silence chunks', () async {
+    test('splits a 650s too_large ES100 WAL into 5-min chunks and preserves pure-silence chunks locally with tag', () async {
       // 650s = 32,500 frames => 3 chunks:
-      // chunk 0: 15,000 frames (300s) -> marker 0x10 (speech)
-      // chunk 1: 15,000 frames (300s) -> marker 0x00 (silence -> skipped)
-      // chunk 2:  2,500 frames ( 50s) -> marker 0x10 (speech)
+      // chunk 0: 15,000 frames (300s) -> marker 0x10 (speech -> uploaded)
+      // chunk 1: 15,000 frames (300s) -> marker 0x00 (silence -> kept on phone & tagged, NOT uploaded)
+      // chunk 2:  2,500 frames ( 50s) -> marker 0x10 (speech -> uploaded)
       final bytes = BytesBuilder(copy: false)
         ..add(_makeEs100FramedBytes(es100MaxChunkFrames, markerByte: 0x10))
         ..add(_makeEs100FramedBytes(es100MaxChunkFrames, markerByte: 0x00))
@@ -225,6 +225,7 @@ void main() {
 
       es100DefaultVadLoader = () async => _FakeVad((packet, _) => packet[0] == 0x10 ? 0.9 : 0.02);
 
+      final uploadedFileNames = <String>[];
       final sync = LocalWalSyncImpl(
         _NoopWalListener(),
         loadWals: () async => [],
@@ -244,6 +245,7 @@ void main() {
             claimLiveCapture = false,
             geolocation,
           }) async {
+            uploadedFileNames.addAll(files.map((f) => f.uri.pathSegments.last));
             return UploadFilesResult.done(SyncLocalFilesResponse(newConversationIds: [], updatedConversationIds: []));
           },
         ),
@@ -275,24 +277,40 @@ void main() {
       await sync.syncAll();
 
       final wals = List<Wal>.of(await sync.getAllWals())..sort((a, b) => a.timerStart.compareTo(b.timerStart));
-      // Chunk 1 (pure silence) was skipped and deleted; chunks 0 and 2 were uploaded & synced.
-      expect(wals.length, 2);
+      // All 3 chunks are preserved (zero audio lost); chunk 1 is tagged noSpeechDetected and not uploaded.
+      expect(wals.length, 3);
       expect(wals[0].timerStart, baseStart);
       expect(wals[0].seconds, 300);
       expect(wals[0].totalFrames, es100MaxChunkFrames);
       expect(wals[0].recordingSessionId, 'es100-$sampleKey');
       expect(wals[0].uploadRejectionReason, isNull);
+      expect(wals[0].noSpeechDetected, isFalse);
       expect(wals[0].status, WalStatus.synced);
 
-      expect(wals[1].timerStart, baseStart + 600);
-      expect(wals[1].seconds, 50);
-      expect(wals[1].totalFrames, 2500);
-      expect(wals[1].recordingSessionId, 'es100-$sampleKey');
+      expect(wals[1].timerStart, baseStart + 300);
+      expect(wals[1].seconds, 300);
+      expect(wals[1].totalFrames, es100MaxChunkFrames);
+      expect(wals[1].noSpeechDetected, isTrue);
+      expect(wals[1].onDeviceOnly, isTrue);
       expect(wals[1].status, WalStatus.synced);
 
-      // Silent chunk 1 file must not remain on disk.
+      expect(wals[2].timerStart, baseStart + 600);
+      expect(wals[2].seconds, 50);
+      expect(wals[2].totalFrames, 2500);
+      expect(wals[2].recordingSessionId, 'es100-$sampleKey');
+      expect(wals[2].noSpeechDetected, isFalse);
+      expect(wals[2].status, WalStatus.synced);
+
+      // Only speech chunks (0 and 2) were uploaded; silent chunk 1 was NOT uploaded.
       final silentChunkName = es100WalFileName(sampleKey, baseStart + 300);
-      expect(await File('${docsDir.path}/$silentChunkName').exists(), isFalse);
+      expect(uploadedFileNames, contains(originalName));
+      expect(uploadedFileNames, contains(es100WalFileName(sampleKey, baseStart + 600)));
+      expect(uploadedFileNames, isNot(contains(silentChunkName)));
+
+      // Silent chunk 1 audio file MUST remain intact on disk for user playback.
+      final silentFile = File('${docsDir.path}/$silentChunkName');
+      expect(await silentFile.exists(), isTrue);
+      expect(await silentFile.length(), es100MaxChunkFrames * es100WalFrameBytes);
 
       // Chunk 0 file on disk was atomically truncated to 300s.
       expect(await originalFile.length(), es100MaxChunkFrames * es100WalFrameBytes);

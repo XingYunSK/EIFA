@@ -337,6 +337,16 @@ class Wal {
     _changed();
   }
 
+  /// On-device VAD found no speech in this chunk; audio is preserved locally
+  /// for playback/export and tagged for the user without uploading to cloud STT.
+  bool _noSpeechDetected;
+  bool get noSpeechDetected => _noSpeechDetected;
+  set noSpeechDetected(bool value) {
+    if (_noSpeechDetected == value) return;
+    _noSpeechDetected = value;
+    _changed();
+  }
+
   /// Explicit Transcribe Later consent: only a manual upload may release this hold.
   bool _holdForUser;
   bool get holdForUser => _holdForUser;
@@ -838,6 +848,7 @@ class Wal {
     WalStatus status = WalStatus.inProgress,
     WalStorage storage = WalStorage.mem,
     bool onDeviceOnly = false,
+    bool noSpeechDetected = false,
     bool holdForUser = false,
     DeviceType? deviceType,
     Map<String, dynamic>? onDeviceConversation,
@@ -884,6 +895,7 @@ class Wal {
         _status = status,
         _storage = storage,
         _onDeviceOnly = onDeviceOnly,
+        _noSpeechDetected = noSpeechDetected,
         _holdForUser = holdForUser,
         _deviceType = deviceType,
         _onDeviceConversation = onDeviceConversation,
@@ -934,6 +946,7 @@ class Wal {
       status: WalStatus.values.asNameMap()[json['status']] ?? WalStatus.inProgress,
       storage: WalStorage.values.asNameMap()[json['storage']] ?? WalStorage.mem,
       onDeviceOnly: json['on_device_only'] == true,
+      noSpeechDetected: json['no_speech_detected'] == true,
       holdForUser: json['hold_for_user'] == true,
       deviceType: DeviceType.values.asNameMap()[json['device_type']],
       onDeviceConversation:
@@ -994,6 +1007,7 @@ class Wal {
       'status': status.name,
       'storage': storage.name,
       'on_device_only': onDeviceOnly,
+      if (noSpeechDetected) 'no_speech_detected': true,
       'hold_for_user': holdForUser,
       if (deviceType != null) 'device_type': deviceType!.name,
       'on_device_conversation': onDeviceConversation,
@@ -1054,6 +1068,7 @@ class Wal {
     h = _mixFingerprint(h, status.index);
     h = _mixFingerprint(h, storage.index);
     h = _mixFingerprint(h, onDeviceOnly ? 1 : 0);
+    h = _mixFingerprint(h, noSpeechDetected ? 1 : 0);
     h = _mixFingerprint(h, holdForUser ? 1 : 0);
     h = _mixFingerprint(h, deviceType?.index ?? -1);
     h = _mixFingerprint(h, identityHashCode(onDeviceConversation));
