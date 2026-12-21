@@ -8,7 +8,6 @@ import 'package:omi/backend/http/api/messages.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/conversation.dart';
 import 'package:omi/backend/schema/transcript_segment.dart';
-import 'package:omi/branding/app_brand.dart';
 import 'package:omi/pages/chat/page.dart';
 import 'package:omi/pages/chat/widgets/chat_recording_picker.dart';
 import 'package:omi/pages/workshop/workshop_api.dart';
@@ -31,7 +30,7 @@ void _openWorkshopChat(
     context,
     ChatPage(
       standalone: true,
-      standaloneTitle: AppBrand.name,
+      standaloneTitle: context.l10n.appTitle,
       initialDraft: draft,
       onSaveGeneratedDraft: onSaveGeneratedDraft,
       initialChatContext: ChatPageContext(type: 'recap', title: title, mode: ChatRequestMode.personalIp),
@@ -1614,7 +1613,7 @@ class _WorkshopSkillDetailState extends State<_WorkshopSkillDetail> {
                               'Help me plan content using “$title”.\n\n$excerpt'),
                         );
                       },
-                      child: Text(workshopLabel(context, '问问 Hollamuse', 'Ask Hollamuse')),
+                      child: Text(context.l10n.askOmi),
                     ),
                   ],
                 ),

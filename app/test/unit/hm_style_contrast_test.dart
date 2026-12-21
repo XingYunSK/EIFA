@@ -62,9 +62,24 @@ void main() {
     }
   });
 
-  group('AppBrand Hollamuse defaults (R2.5)', () {
-    test('exposes Hollamuse name, websiteHost, and legal URL defaults', () {
-      expect(AppBrand.name, 'Hollamuse');
+  group('AppBrand VocMuse defaults (R2.5)', () {
+    test('uses the local brand for the app, login and chat across supported locales', () async {
+      for (final locale in AppLocalizations.supportedLocales) {
+        final strings = await AppLocalizations.delegate.load(locale);
+        final name = locale.languageCode == 'zh' ? '声沐' : 'VocMuse';
+        expect(strings.appTitle, name, reason: locale.toString());
+        expect(strings.signInToBrand(strings.appTitle), contains(name), reason: locale.toString());
+        if (locale.languageCode == 'zh') {
+          expect(strings.askOmi, '问问声沐');
+          expect(strings.aboutOmi, '关于声沐（VocMuse）');
+        }
+      }
+      expect(AppBrand.displayName('Hollamuse ES100'), 'VocMuse ES100');
+      expect(AppBrand.displayName('Omi'), 'VocMuse');
+    });
+
+    test('exposes VocMuse name, websiteHost, and legal URL defaults', () {
+      expect(AppBrand.name, 'VocMuse');
       expect(AppBrand.websiteHost, 'hollamuse.com');
       expect(AppBrand.privacyUrl, const String.fromEnvironment('HOLLAMUSE_PRIVACY_URL'));
       expect(AppBrand.termsUrl, const String.fromEnvironment('HOLLAMUSE_TERMS_URL'));

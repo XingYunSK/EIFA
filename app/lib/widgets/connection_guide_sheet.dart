@@ -24,7 +24,7 @@ class ConnectionGuideSheet extends StatelessWidget {
     return [
       DeviceGuideProduct(
         id: 'omi',
-        name: 'Hollamuse',
+        name: l10n.appTitle,
         pairingTitle: l10n.pairingTitleOmi,
         pairingDescription: l10n.pairingDescOmi,
         localImagePath: 'assets/images/hollamuse-es100-hero.jpg',

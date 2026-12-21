@@ -1,7 +1,6 @@
 import 'dart:ui' show Locale;
 
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:omi/branding/app_brand.dart';
 import 'package:omi/l10n/app_localizations.dart';
 
 /// Localized labels for Android / desktop notification *channels*.
@@ -41,7 +40,7 @@ class NotificationChannelStrings {
 
   /// Public channel identity; the underlying channel ID stays unchanged.
   static String get omiChannelName {
-    return '${AppBrand.name} · ${_l10n.notifications}';
+    return '${_l10n.appTitle} · ${_l10n.notifications}';
   }
 
   /// Description of the main Omi notification channel.

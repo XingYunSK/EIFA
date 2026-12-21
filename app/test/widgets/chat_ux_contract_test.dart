@@ -92,8 +92,8 @@ void main() {
 
     testWidgets('is translated', (tester) async {
       await tester.pumpWidget(_host(ChatReplyError(onRetry: () {}), locale: const Locale('de')));
-      expect(find.text('Hollamuse konnte nicht antworten. Prüfe deine Verbindung und versuche es erneut.'),
-          findsOneWidget);
+      expect(
+          find.text('VocMuse konnte nicht antworten. Prüfe deine Verbindung und versuche es erneut.'), findsOneWidget);
     });
   });
 

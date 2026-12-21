@@ -424,6 +424,9 @@
 		EF770A936DE2AA63387FD198 /* devLaunchScreen.storyboard */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file.storyboard; name = devLaunchScreen.storyboard; path = Runner/devLaunchScreen.storyboard; sourceTree = "<group>"; };
 		F0E325766888761A213589D3 /* LivePreviewSelection.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LivePreviewSelection.swift; sourceTree = "<group>"; };
 		F5D14DCA5CCF1F3CB05D36D2 /* SiriEntities.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SiriEntities.swift; sourceTree = "<group>"; };
+		73C7E369AD534B6FA4318F01 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/LaunchScreen.strings"; sourceTree = "<group>"; };
+		73C7E369AD534B6FA4318F02 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/LaunchScreen.strings"; sourceTree = "<group>"; };
+		73C7E369AD534B6FA4318F03 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -887,6 +890,7 @@
 				en,
 				ja,
 				"zh-Hans",
+				"zh-Hant",
 				Base,
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
@@ -1363,6 +1367,7 @@
 			children = (
 				9E3D54F7F2F961A21E817773 /* ja */,
 				A52F7C49B3344A839C8B1001 /* zh-Hans */,
+				73C7E369AD534B6FA4318F03 /* zh-Hant */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";
@@ -1379,6 +1384,8 @@
 			isa = PBXVariantGroup;
 			children = (
 				97C147001CF9000F007C117D /* Base */,
+				73C7E369AD534B6FA4318F02 /* zh-Hant */,
+				73C7E369AD534B6FA4318F01 /* zh-Hans */,
 			);
 			name = LaunchScreen.storyboard;
 			sourceTree = "<group>";
@@ -1395,7 +1402,7 @@
 				CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = "Runner/RunnerDebug-prod.entitlements";
 				DEVELOPMENT_TEAM = Y672A4HMJL;
-				INFOPLIST_KEY_CFBundleDisplayName = Hollamuse;
+				INFOPLIST_KEY_CFBundleDisplayName = VocMuse;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = Runner;
@@ -1414,7 +1421,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = Y672A4HMJL;
-				INFOPLIST_KEY_CFBundleDisplayName = Hollamuse;
+				INFOPLIST_KEY_CFBundleDisplayName = VocMuse;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = Runner;
@@ -1433,7 +1440,7 @@
 				CODE_SIGN_ENTITLEMENTS = "$(OMI_RELEASE_ENTITLEMENTS)";
 				DEVELOPMENT_TEAM = "$(HOLLAMUSE_DEVELOPMENT_TEAM_$(HOLLAMUSE_RELEASE_IDENTITY))";
 				HOLLAMUSE_DEVELOPMENT_TEAM_upstream = Y672A4HMJL;
-				INFOPLIST_KEY_CFBundleDisplayName = Hollamuse;
+				INFOPLIST_KEY_CFBundleDisplayName = VocMuse;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = Runner;
@@ -1450,7 +1457,7 @@
 				CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = "Runner/RunnerDebug-dev.entitlements";
 				DEVELOPMENT_TEAM = 7F8GM97YUV;
-				INFOPLIST_KEY_CFBundleDisplayName = Hollamuse;
+				INFOPLIST_KEY_CFBundleDisplayName = VocMuse;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = Runner;
@@ -1468,7 +1475,7 @@
 				CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = "Runner/RunnerProfile-dev.entitlements";
 				DEVELOPMENT_TEAM = Y672A4HMJL;
-				INFOPLIST_KEY_CFBundleDisplayName = Hollamuse;
+				INFOPLIST_KEY_CFBundleDisplayName = VocMuse;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = Runner;
@@ -1487,7 +1494,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = Y672A4HMJL;
-				INFOPLIST_KEY_CFBundleDisplayName = Hollamuse;
+				INFOPLIST_KEY_CFBundleDisplayName = VocMuse;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = Runner;
@@ -1654,7 +1661,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 9536L8KLMP;
-				INFOPLIST_KEY_CFBundleDisplayName = Hollamuse;
+				INFOPLIST_KEY_CFBundleDisplayName = VocMuse;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.friend-app-with-wearable.ios12.development";
 				PRODUCT_NAME = Runner;
@@ -1737,7 +1744,7 @@
 					"$(PROJECT_DIR)/Flutter",
 				);
 				INFOPLIST_FILE = Runner/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Hollamuse;
+				INFOPLIST_KEY_CFBundleDisplayName = VocMuse;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1939,7 +1946,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 9536L8KLMP;
-				INFOPLIST_KEY_CFBundleDisplayName = Hollamuse;
+				INFOPLIST_KEY_CFBundleDisplayName = VocMuse;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.friend-app-with-wearable.ios12.development";
 				PRODUCT_NAME = Runner;
@@ -2609,7 +2616,7 @@
 					"$(PROJECT_DIR)/Flutter",
 				);
 				INFOPLIST_FILE = Runner/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Hollamuse;
+				INFOPLIST_KEY_CFBundleDisplayName = VocMuse;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -2656,7 +2663,7 @@
 					"$(PROJECT_DIR)/Flutter",
 				);
 				INFOPLIST_FILE = Runner/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Hollamuse;
+				INFOPLIST_KEY_CFBundleDisplayName = VocMuse;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -2692,7 +2699,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 9536L8KLMP;
-				INFOPLIST_KEY_CFBundleDisplayName = Hollamuse;
+				INFOPLIST_KEY_CFBundleDisplayName = VocMuse;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.friend-app-with-wearable.ios12.development";
 				PRODUCT_NAME = Runner;
@@ -2975,7 +2982,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 9536L8KLMP;
-				INFOPLIST_KEY_CFBundleDisplayName = Hollamuse;
+				INFOPLIST_KEY_CFBundleDisplayName = VocMuse;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.friend-app-with-wearable.ios12.development";
 				PRODUCT_NAME = Runner;
@@ -2995,7 +3002,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 9536L8KLMP;
-				INFOPLIST_KEY_CFBundleDisplayName = Hollamuse;
+				INFOPLIST_KEY_CFBundleDisplayName = VocMuse;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.friend-app-with-wearable.ios12.development";
 				PRODUCT_NAME = Runner;
@@ -3015,7 +3022,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 9536L8KLMP;
-				INFOPLIST_KEY_CFBundleDisplayName = Hollamuse;
+				INFOPLIST_KEY_CFBundleDisplayName = VocMuse;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.friend-app-with-wearable.ios12.development";
 				PRODUCT_NAME = Runner;

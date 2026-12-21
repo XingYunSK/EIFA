@@ -1002,9 +1002,7 @@ class _ConversationBottomBarState extends State<ConversationBottomBar> {
   /// "Ask Omi", centred in a full-width 56 pt capsule.
   Widget _buildAskBar(BuildContext context) {
     final ios = Theme.of(context).platform == TargetPlatform.iOS;
-    final label = ios
-        ? (Localizations.localeOf(context).languageCode == 'zh' ? '问问 Hollamuse' : 'Ask Hollamuse')
-        : context.l10n.askOmi;
+    final label = context.l10n.askOmi;
     return Semantics(
       button: true,
       label: label,

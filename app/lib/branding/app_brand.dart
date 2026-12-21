@@ -10,9 +10,10 @@ abstract final class AppBrand {
 
   static const appStoreId = String.fromEnvironment('HOLLAMUSE_APP_STORE_ID');
 
-  static const name = 'Hollamuse';
+  static const name = 'VocMuse';
 
-  static String displayName(String value) => value.replaceAll(RegExp(r'\bomi\b|欧米', caseSensitive: false), name);
+  static String displayName(String value) =>
+      value.replaceAll(RegExp(r'\b(?:omi|hollamuse)\b|欧米', caseSensitive: false), name);
   static const website = 'https://www.hollamuse.com/';
   static const websiteHost = 'hollamuse.com';
 

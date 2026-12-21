@@ -1962,7 +1962,7 @@ class _ChatMessageSlot extends StatelessWidget {
                 spacing: OmiSpacing.xs,
                 children: [
                   Text(
-                    sender?.getName() ?? 'Hollamuse Advisor',
+                    sender?.getName() ?? 'VocMuse Advisor',
                     style: HmType.caption.copyWith(color: HmColors.methodologyInk, fontWeight: FontWeight.w600),
                   ),
                   if (!message.isEmpty)

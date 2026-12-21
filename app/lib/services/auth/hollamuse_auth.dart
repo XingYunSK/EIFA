@@ -44,7 +44,7 @@ final class HollamuseAuth implements AuthTokenGateway {
     if (localPairing) {
       Env.validateStartupRouting(productionFamily: false);
     } else if (uri.scheme != 'https' || (AppBrand.chinaRelease && !Env.isHollamuseApiAuthority(uri))) {
-      throw StateError('Untrusted Hollamuse login endpoint');
+      throw StateError('Untrusted VocMuse login endpoint');
     }
     final request = http.Request('POST', uri)
       ..followRedirects = false

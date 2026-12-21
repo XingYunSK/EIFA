@@ -5,11 +5,11 @@ import 'package:omi/services/devices/discovery/native_bluetooth_discoverer.dart'
 import 'package:omi/services/devices/models.dart';
 
 void main() {
-  group('NativeBluetoothDiscoverer Hollamuse-only discovery', () {
-    test('accepts the Hollamuse service UUID and assigns the Hollamuse device type', () {
+  group('NativeBluetoothDiscoverer VocMuse-only discovery', () {
+    test('accepts the VocMuse service UUID and assigns the VocMuse device type', () {
       final peripheral = BlePeripheral(
         uuid: '0000-1111-2222',
-        name: 'Hollamuse Device',
+        name: 'VocMuse Device',
         rssi: -55,
         serviceUuids: [omiServiceUuid],
       );
@@ -18,11 +18,11 @@ void main() {
 
       final device = NativeBluetoothDiscoverer.peripheralToDevice(peripheral);
       expect(device.type, DeviceType.omi);
-      expect(device.name, 'Hollamuse Device');
+      expect(device.name, 'VocMuse Device');
       expect(device.id, '0000-1111-2222');
     });
 
-    test('matches the Hollamuse service UUID without case sensitivity', () {
+    test('matches the VocMuse service UUID without case sensitivity', () {
       final peripheral = BlePeripheral(
         uuid: '0000-2222-3333',
         name: 'Device',

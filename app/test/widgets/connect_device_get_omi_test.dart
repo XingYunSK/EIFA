@@ -16,7 +16,7 @@ void main() {
 
   tearDown(AnalyticsManager.resetForTesting);
 
-  test('Hollamuse device action emits purchase intent and opens the store', () async {
+  test('VocMuse device action emits purchase intent and opens the store', () async {
     final analytics = _TestAnalyticsAdapter();
     AnalyticsManager.configure(analytics);
     await AnalyticsManager.init();

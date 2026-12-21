@@ -21,7 +21,7 @@ void main() {
       tester,
       FakeAgentBackend(chatGptConnected: true, keys: {'Muse': null}),
     );
-    expect(find.text('Use your Hollamuse memory in ChatGPT and your AI agents'), findsOneWidget);
+    expect(find.text('Use your VocMuse memory in ChatGPT and your AI agents'), findsOneWidget);
     expect(find.text('ChatGPT'), findsOneWidget);
     expect(find.text('Connected'), findsOneWidget);
     for (final name in ['Grok Bot', 'Muse', 'Instinct', 'Other Agent']) {
@@ -52,21 +52,21 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('agent_key_copy_prompt')));
     await settle(tester);
-    expect(backend.created, ['Instinct (Hollamuse app)']);
-    expect(find.text('Key “Instinct (Hollamuse app)” created'), findsOneWidget);
+    expect(backend.created, ['Instinct (VocMuse app)']);
+    expect(find.text('Key “Instinct (VocMuse app)” created'), findsOneWidget);
     expect(copied.single, contains(fakeAgentLink));
     expect(copied.single, isNot(contains('omi_mcp_secret')));
 
     // Copying again reuses the same key and link.
     await tester.tap(find.byKey(const ValueKey('agent_key_copy_prompt')));
     await settle(tester);
-    expect(backend.created, ['Instinct (Hollamuse app)']);
+    expect(backend.created, ['Instinct (VocMuse app)']);
     expect(copied, hasLength(2));
 
     // A new link replaces the key instead of adding a second one, once the new one exists.
     await tester.tap(find.byKey(const ValueKey('agent_key_new_link')));
     await settle(tester);
-    expect(backend.created, ['Instinct (Hollamuse app)', 'Instinct (Hollamuse app)']);
+    expect(backend.created, ['Instinct (VocMuse app)', 'Instinct (VocMuse app)']);
     expect(backend.revokedKeys, ['key-new-1']);
     expect(backend.keys.keys, ['key-new-2']);
   });
@@ -120,7 +120,7 @@ void main() {
     await settle(tester);
     backend.holdShare!.complete();
     await settle(tester);
-    expect(backend.created, ['Instinct (Hollamuse app)']);
+    expect(backend.created, ['Instinct (VocMuse app)']);
     expect(backend.revokedKeys, ['key-new-1']);
     expect(find.text('Key active'), findsNothing);
   });
@@ -137,7 +137,7 @@ void main() {
     // The list reloaded while the key existed; the link then fails and the key is deleted.
     backend.holdShare!.completeError(Exception('zkr down'));
     await settle(tester);
-    expect(backend.created, ['Instinct (Hollamuse app)']);
+    expect(backend.created, ['Instinct (VocMuse app)']);
     expect(backend.revokedKeys, ['key-new-1']);
     expect(find.text('Waiting for the agent to use its key'), findsNothing);
     expect(find.text('Connect'), findsNWidgets(5));

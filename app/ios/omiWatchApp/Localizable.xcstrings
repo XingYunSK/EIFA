@@ -148,19 +148,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Hollamuse on your iPhone before recording."
+            "value" : "Open VocMuse on your iPhone before recording."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "録音する前にiPhoneでHollamuseを開いてください。"
+            "value" : "録音する前にiPhoneでVocMuseを開いてください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请先在 iPhone 上打开 Hollamuse，再开始录音。"
+            "value" : "请先在 iPhone 上打开声沐，再开始录音。"
           }
         }
       }
@@ -202,19 +202,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Some saved audio needs recovery. Keep Hollamuse installed."
+            "value" : "Some saved audio needs recovery. Keep VocMuse installed."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存済み音声の一部に復元が必要です。Hollamuseを削除しないでください。"
+            "value" : "保存済み音声の一部に復元が必要です。VocMuseを削除しないでください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "部分已保存的音频需要恢复，请保留 Hollamuse。"
+            "value" : "部分已保存的音频需要恢复，请保留声沐。"
           }
         }
       }
@@ -224,19 +224,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recording stopped. Keep Hollamuse installed; check storage."
+            "value" : "Recording stopped. Keep VocMuse installed; check storage."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "録音を停止しました。Hollamuseを削除せず、空き容量を確認してください。"
+            "value" : "録音を停止しました。VocMuseを削除せず、空き容量を確認してください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "录音已停止。请保留 Hollamuse 并检查剩余存储空间。"
+            "value" : "录音已停止。请保留声沐并检查剩余存储空间。"
           }
         }
       }

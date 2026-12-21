@@ -12,7 +12,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get sessionExpiredSignInAgain => 'Sesija je istekla — prijavite se ponovno.';
 
   @override
-  String get appTitle => 'Hollamuse';
+  String get appTitle => 'VocMuse';
 
   @override
   String get conversationTab => 'Razgovor';
@@ -131,7 +131,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get editPerson => 'Uredi osobu';
 
   @override
-  String get createPersonHint => 'Kreiraj novu osobu i nauči Hollamuse da prepoznaje i njihov govor!';
+  String get createPersonHint => 'Kreiraj novu osobu i nauči VocMuse da prepoznaje i njihov govor!';
 
   @override
   String get speechProfile => 'Glasovni profil';
@@ -170,7 +170,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get couldNotAccessFile => 'Nije moguće pristupiti odabranoj datoteci';
 
   @override
-  String get askOmi => 'Pitaj Hollamuse';
+  String get askOmi => 'Pitaj VocMuse';
 
   @override
   String get done => 'Gotovo';
@@ -271,7 +271,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get noMessagesYet => 'Nema poruka još!\nZašto ne započneš razgovor?';
 
   @override
-  String get deletingMessages => 'Brisanje tvojih poruka iz Hollamuse memorije…';
+  String get deletingMessages => 'Brisanje tvojih poruka iz VocMuse memorije…';
 
   @override
   String get messageCopied => '✨ Poruka kopirana u međuspremnik';
@@ -301,7 +301,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get maxFilesLimit => 'Možeš prenijeti samo 4 datoteke odjednom';
 
   @override
-  String get chatWithOmi => 'Razgovaraj s Hollamuse';
+  String get chatWithOmi => 'Razgovaraj s VocMuse';
 
   @override
   String get apps => 'Aplikacije';
@@ -328,7 +328,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get unableToFetchApps => 'Nije moguće preuzeti aplikacije :(\n\nProvjeri internetsku vezu i pokušaj ponovno.';
 
   @override
-  String get aboutOmi => 'O Hollamuse';
+  String get aboutOmi => 'O VocMuse';
 
   @override
   String get privacyPolicy => 'Politika privatnosti';
@@ -431,7 +431,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get autoSyncDescription => 'Automatski sinkroniziraj izvanmrežne snimke kada se uređaj poveže';
 
   @override
-  String get omiButtonActions => 'Radnje gumba Hollamuse';
+  String get omiButtonActions => 'Radnje gumba VocMuse';
 
   @override
   String get deviceSettings => 'Postavke uređaja';
@@ -449,7 +449,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get developerSettings => 'Razvojne postavke';
 
   @override
-  String get getOmiForMac => 'Preuzmi Hollamuse za Mac';
+  String get getOmiForMac => 'Preuzmi VocMuse za Mac';
 
   @override
   String get referralProgram => 'Program preporuke';
@@ -531,7 +531,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get unpairAndForget => 'Ukloni i zaboravi uređaj';
 
   @override
-  String get deviceDisconnectedMessage => 'Tvoj Hollamuse je odspojen 😔';
+  String get deviceDisconnectedMessage => 'Tvoj VocMuse je odspojen 😔';
 
   @override
   String get deviceUnpairedMessage =>
@@ -548,7 +548,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get deviceNotConnected => 'Uređaj nije spojen';
 
   @override
-  String get connectDeviceMessage => 'Spoji svoj Hollamuse uređaj za pristup\npostavkama uređaja i prilagodbi';
+  String get connectDeviceMessage => 'Spoji svoj VocMuse uređaj za pristup\npostavkama uređaja i prilagodbi';
 
   @override
   String get deviceInfoSection => 'Informacije o uređaju';
@@ -648,7 +648,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get conversationTimeout => 'Vremensko ograničenje razgovora';
 
   @override
-  String get conversationTimeoutConfig => 'Koliko dugo Hollamuse čeka u tišini prije nego što završi razgovor';
+  String get conversationTimeoutConfig => 'Koliko dugo VocMuse čeka u tišini prije nego što završi razgovor';
 
   @override
   String get importData => 'Uvezi podatke';
@@ -672,7 +672,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get docs => 'Dokumentacija';
 
   @override
-  String get yourOmiInsights => 'Tvoji Hollamuse uvidi';
+  String get yourOmiInsights => 'Tvoji VocMuse uvidi';
 
   @override
   String get today => 'Danas';
@@ -690,13 +690,13 @@ class AppLocalizationsHr extends AppLocalizations {
   String get noActivityYet => 'Nema aktivnosti još';
 
   @override
-  String get startConversationToSeeInsights => 'Započni razgovor s Hollamuse\nda vidiš svoje uvide o korištenju ovdje.';
+  String get startConversationToSeeInsights => 'Započni razgovor s VocMuse\nda vidiš svoje uvide o korištenju ovdje.';
 
   @override
   String get listening => 'Slušanje';
 
   @override
-  String get listeningSubtitle => 'Ukupno vrijeme koje je Hollamuse aktivno slušao.';
+  String get listeningSubtitle => 'Ukupno vrijeme koje je VocMuse aktivno slušao.';
 
   @override
   String get understanding => 'Razumijevanje';
@@ -711,7 +711,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get remembering => 'Pamćenje';
 
   @override
-  String get unlimitedPlan => 'Hollamuse Pro';
+  String get unlimitedPlan => 'VocMuse Pro';
 
   @override
   String get managePlan => 'Upravljaj planom';
@@ -733,7 +733,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get upgrade => 'Nadogradi';
 
   @override
-  String get upgradeToUnlimited => 'Nadogradi na Hollamuse Pro';
+  String get upgradeToUnlimited => 'Nadogradi na VocMuse Pro';
 
   @override
   String basicPlanDesc(int limit) {
@@ -742,19 +742,19 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get shareStatsMessage =>
-      'Dijeljenje mojih Hollamuse statistike! (hollamuse.com - tvoj AI asistent koji je uvijek dostupan)';
+      'Dijeljenje mojih VocMuse statistike! (hollamuse.com - tvoj AI asistent koji je uvijek dostupan)';
 
   @override
-  String get sharePeriodToday => 'Danas, Hollamuse je:';
+  String get sharePeriodToday => 'Danas, VocMuse je:';
 
   @override
-  String get sharePeriodMonth => 'Ovaj mjesec, Hollamuse je:';
+  String get sharePeriodMonth => 'Ovaj mjesec, VocMuse je:';
 
   @override
-  String get sharePeriodYear => 'Ove godine, Hollamuse je:';
+  String get sharePeriodYear => 'Ove godine, VocMuse je:';
 
   @override
-  String get sharePeriodAllTime => 'Do sada, Hollamuse je:';
+  String get sharePeriodAllTime => 'Do sada, VocMuse je:';
 
   @override
   String shareStatsListened(String minutes) {
@@ -786,7 +786,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get noLogFilesFound => 'Nema pronađenih datoteka zapisnika.';
 
   @override
-  String get omiDebugLog => 'Hollamuse zapisnik otklanjanja grešaka';
+  String get omiDebugLog => 'VocMuse zapisnik otklanjanja grešaka';
 
   @override
   String get logShared => 'Zapisnik je dijeljen';
@@ -810,7 +810,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get exportDataDesc => 'Izvezi razgovore u JSON datoteku';
 
   @override
-  String get exportedConversations => 'Izvezeni razgovori iz Hollamuse';
+  String get exportedConversations => 'Izvezeni razgovori iz VocMuse';
 
   @override
   String get exportShared => 'Izvoz je dijeljen';
@@ -977,7 +977,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get addWordsDesc => 'Imena, izrazi ili neobične riječi';
 
   @override
-  String get vocabularyHint => 'Hollamuse, Callie, OpenAI';
+  String get vocabularyHint => 'VocMuse, Callie, OpenAI';
 
   @override
   String get connect => 'Spoji';
@@ -1021,7 +1021,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String authAccessMessage(String appName) {
-    return 'Trebat će ti autorizirati Hollamuse da pristupi tvojim $appName podacima. Ovo će otvoriti tvoj preglednik za autentifikaciju.';
+    return 'Trebat će ti autorizirati VocMuse da pristupi tvojim $appName podacima. Ovo će otvoriti tvoj preglednik za autentifikaciju.';
   }
 
   @override
@@ -1113,7 +1113,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get editName => 'Uredi Ime';
 
   @override
-  String get howShouldOmiCallYou => 'Kako vas Hollamuse trebao/trebala zvati?';
+  String get howShouldOmiCallYou => 'Kako vas VocMuse trebao/trebala zvati?';
 
   @override
   String get enterYourName => 'Unesite svoje ime';
@@ -1239,7 +1239,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get tellUsPrimaryLanguage => 'Recite nam gdje je vaš primarni jezik';
 
   @override
-  String get languageForTranscription => 'Hollamuse koristi ovaj jezik za transkripciju, sažetke i uspomene.';
+  String get languageForTranscription => 'VocMuse koristi ovaj jezik za transkripciju, sažetke i uspomene.';
 
   @override
   String get singleLanguageModeInfo => 'Jednojezični način je omogućen. Prijevod je onemogućen za veću točnost.';
@@ -1385,7 +1385,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String authorizeOmiForTasks(String appName) {
-    return 'Trebat ćete autorizirati Hollamuse da stvara zadatke u vašem $appName računu. Ovo će otvoriti vaš preglednik za autentifikaciju.';
+    return 'Trebat ćete autorizirati VocMuse da stvara zadatke u vašem $appName računu. Ovo će otvoriti vaš preglednik za autentifikaciju.';
   }
 
   @override
@@ -1420,13 +1420,13 @@ class AppLocalizationsHr extends AppLocalizations {
   String get bringYourOwn => 'Donesi svoje';
 
   @override
-  String get payYourSttProvider => 'Besplatno u Hollamuse-ju. Pružatelju transkripcije plaćaš izravno.';
+  String get payYourSttProvider => 'Besplatno u VocMuse-ju. Pružatelju transkripcije plaćaš izravno.';
 
   @override
   String get freeMinutesMonth => '300 besplatnih minuta/mjesec uključeno. Neograničeno sa ';
 
   @override
-  String get omiUnlimited => 'Hollamuse Unlimited';
+  String get omiUnlimited => 'VocMuse Unlimited';
 
   @override
   String get hostRequired => 'Domaćin je obavezan';
@@ -1544,11 +1544,11 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String deviceUsesCodec(String device, String reason) {
-    return '$device snima u formatu koji ovaj pružatelj ne može čitati ($reason), pa će se umjesto toga koristiti Hollamuse-jeva transkripcija.';
+    return '$device snima u formatu koji ovaj pružatelj ne može čitati ($reason), pa će se umjesto toga koristiti VocMuse-jeva transkripcija.';
   }
 
   @override
-  String get omiTranscription => 'Hollamuse Transkripcija';
+  String get omiTranscription => 'VocMuse Transkripcija';
 
   @override
   String get instantSpeakerLabels => 'Instant oznake govornika';
@@ -1688,7 +1688,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get bluetoothNeeded =>
-      'Hollamuse trebaju Bluetooth da bi se spojio na tvoj prijenosni uređaj. Molimo omogući Bluetooth i pokušaj ponovno.';
+      'VocMuse trebaju Bluetooth da bi se spojio na tvoj prijenosni uređaj. Molimo omogući Bluetooth i pokušaj ponovno.';
 
   @override
   String get contactSupport => 'Kontaktiraj Podršku?';
@@ -1704,20 +1704,20 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get backgroundActivityDesc =>
-      'Kako bi Hollamuse nastavio snimati kad je zaslon isključen ili kad promijenite aplikaciju.';
+      'Kako bi VocMuse nastavio snimati kad je zaslon isključen ili kad promijenite aplikaciju.';
 
   @override
   String get locationAccess => 'Pristup Lokaciji';
 
   @override
-  String get locationAccessDesc => 'Kako bi Hollamuse mogao zabilježiti gdje su se vaši razgovori odvijali.';
+  String get locationAccessDesc => 'Kako bi VocMuse mogao zabilježiti gdje su se vaši razgovori odvijali.';
 
   @override
   String get notifications => 'Obavijesti';
 
   @override
   String get notificationsDesc =>
-      'Kako bi vam Hollamuse mogao slati sažetke razgovora, podsjetnike za zadatke i odgovore iz vaših aplikacija.';
+      'Kako bi vam VocMuse mogao slati sažetke razgovora, podsjetnike za zadatke i odgovore iz vaših aplikacija.';
 
   @override
   String get locationServiceDisabled => 'Usluga Lokacije Onemogućena';
@@ -1733,13 +1733,13 @@ class AppLocalizationsHr extends AppLocalizations {
       'Molimo idi na postavke uređaja i postavi dozvolu lokacije na \"Uvijek Dozvoli\"';
 
   @override
-  String get lovingOmi => 'Sviđa ti se Hollamuse?';
+  String get lovingOmi => 'Sviđa ti se VocMuse?';
 
   @override
   String get maybeLater => 'Možda kasnije';
 
   @override
-  String get speechProfileIntro => 'Hollamuse trebalo nauči tvoje ciljeve i tvoj glas. Moći ćeš ga later promijeniti.';
+  String get speechProfileIntro => 'VocMuse trebalo nauči tvoje ciljeve i tvoj glas. Moći ćeš ga later promijeniti.';
 
   @override
   String get getStarted => 'Počni';
@@ -1793,7 +1793,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get tryAgain => 'Pokušaj Ponovno';
 
   @override
-  String get connectOmiOmiGlass => 'Poveži Hollamuse / OpenGlass';
+  String get connectOmiOmiGlass => 'Poveži VocMuse / OpenGlass';
 
   @override
   String get continueWithoutDevice => 'Nastavi Bez Uređaja';
@@ -1827,10 +1827,10 @@ class AppLocalizationsHr extends AppLocalizations {
   String get termsOfUse => 'Uvjetima Korištenja';
 
   @override
-  String get omiYourAiCompanion => 'Hollamuse – Tvoj AI Pratilac';
+  String get omiYourAiCompanion => 'VocMuse – Tvoj AI Pratilac';
 
   @override
-  String get captureEveryMoment => 'Hollamuse snima vaše razgovore i za vas piše\nsažetak i zadatke.';
+  String get captureEveryMoment => 'VocMuse snima vaše razgovore i za vas piše\nsažetak i zadatke.';
 
   @override
   String get appleWatchSetup => 'Postava Apple Watch';
@@ -1843,7 +1843,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get permissionGrantedNow =>
-      'Dozvola dana! Sada:\n\nOtvori Hollamuse aplikaciju na svojem satu i dodirni \"Nastavi\" ispod';
+      'Dozvola dana! Sada:\n\nOtvori VocMuse aplikaciju na svojem satu i dodirni \"Nastavi\" ispod';
 
   @override
   String get needMicrophonePermission =>
@@ -1857,7 +1857,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get troubleshootingSteps =>
-      'Otklanjanje Problema:\n\n1. Osiguraj da je Hollamuse instaliran na svojem satu\n2. Otvori Hollamuse aplikaciju na svojem satu\n3. Traži popup dozvole\n4. Dodirni \"Dozvoli\" kada se pojavi\n5. Aplikacija na твом satu će se zatvoriti - ponovno je otvori\n6. Vrati se i dodirni \"Nastavi\" na svom iPhoneu';
+      'Otklanjanje Problema:\n\n1. Osiguraj da je VocMuse instaliran na svojem satu\n2. Otvori VocMuse aplikaciju na svojem satu\n3. Traži popup dozvole\n4. Dodirni \"Dozvoli\" kada se pojavi\n5. Aplikacija na твом satu će se zatvoriti - ponovno je otvori\n6. Vrati se i dodirni \"Nastavi\" na svom iPhoneu';
 
   @override
   String get recordingStartedSuccessfully => 'Snimanje je uspješno započeto!';
@@ -1880,7 +1880,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get selectPrimaryLanguage => 'Odaberite svoj primarni jezik';
 
   @override
-  String get languageBenefits => 'Hollamuse koristi ovaj jezik za transkripciju, sažetke i uspomene.';
+  String get languageBenefits => 'VocMuse koristi ovaj jezik za transkripciju, sažetke i uspomene.';
 
   @override
   String get whatsYourPrimaryLanguage => 'Koji je tvoj primarni jezik?';
@@ -2012,7 +2012,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get addFirstMemory => 'Dodaj svoju prvu uspomenu';
 
   @override
-  String get clearMemoryTitle => 'Očisti Hollamusejinu Uspomenu';
+  String get clearMemoryTitle => 'Očisti VocMusejinu Uspomenu';
 
   @override
   String get clearMemoryMessage => 'Sve vaše uspomene bit će obrisane. Ovo se ne može poništiti.';
@@ -2021,7 +2021,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get clearMemoryButton => 'Očisti Uspomenu';
 
   @override
-  String get memoryClearedSuccess => 'Hollamusejina uspomena o tebi je očišćena';
+  String get memoryClearedSuccess => 'VocMusejina uspomena o tebi je očišćena';
 
   @override
   String get noMemoriesToDelete => 'Nema uspomena za brisanje';
@@ -2178,7 +2178,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get translationNoticeMessage =>
-      'Hollamuse prevodi razgovore u tvoj primarni jezik. Ažuriraj ga bilo kada u Postavkama → Profili.';
+      'VocMuse prevodi razgovore u tvoj primarni jezik. Ažuriraj ga bilo kada u Postavkama → Profili.';
 
   @override
   String get pleaseCheckInternetConnection => 'Molimo provjeri svoju internetsku vezu i pokušaj ponovno';
@@ -2368,7 +2368,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get privacyPolicyTitle => 'Politika privatnosti';
 
   @override
-  String get omiSttProvider => 'Hollamuse';
+  String get omiSttProvider => 'VocMuse';
 
   @override
   String labelCopied(String label) {
@@ -2382,7 +2382,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get createKeyToGetStarted => 'Kreiraj ključ za početak';
 
   @override
-  String get setWhenConversationsAutoEnd => 'Koliko dugo Hollamuse čeka u tišini prije nego što završi razgovor';
+  String get setWhenConversationsAutoEnd => 'Koliko dugo VocMuse čeka u tišini prije nego što završi razgovor';
 
   @override
   String get importDataFromOtherSources => 'Uvezite podatke iz drugih izvora';
@@ -2495,7 +2495,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get checksForAudioFiles => 'Provjerava audio datoteke na SD kartici';
 
   @override
-  String get omiSyncsAudioFiles => 'Hollamuse zatim sinkronizira audio datoteke sa serverom';
+  String get omiSyncsAudioFiles => 'VocMuse zatim sinkronizira audio datoteke sa serverom';
 
   @override
   String get serverProcessesAudio => 'Server obrađuje audio datoteke i kreira uspomene';
@@ -2504,7 +2504,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get youreAllSet => 'Sve je spremno!';
 
   @override
-  String get startUsingOmi => 'Počni koristiti Hollamuse';
+  String get startUsingOmi => 'Počni koristiti VocMuse';
 
   @override
   String get back => 'Nazad';
@@ -2586,7 +2586,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get showAll => 'Prikaži sve';
 
   @override
-  String get noTasksForToday => 'Nema zadataka za danas.\nZatraži od Hollamuse više zadataka ili kreiraj ručno.';
+  String get noTasksForToday => 'Nema zadataka za danas.\nZatraži od VocMuse više zadataka ili kreiraj ručno.';
 
   @override
   String get dailyScore => 'DNEVNA OCJENA';
@@ -2731,7 +2731,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get createNewApp => 'Kreiraj novu aplikaciju';
 
   @override
-  String get buildSubmitCustomOmiApp => 'Kreiraj i podnesi svoju prilagođenu Hollamuse aplikaciju';
+  String get buildSubmitCustomOmiApp => 'Kreiraj i podnesi svoju prilagođenu VocMuse aplikaciju';
 
   @override
   String get submittingYourApp => 'Podnošenje aplikacije…';
@@ -2779,7 +2779,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get submitAppTermsAgreement =>
-      'Podnošenjem ove aplikacije, slažem se sa Hollamuse AI Uvjetima korištenja i Politikom privatnosti';
+      'Podnošenjem ove aplikacije, slažem se sa VocMuse AI Uvjetima korištenja i Politikom privatnosti';
 
   @override
   String get submitApp => 'Podnesi aplikaciju';
@@ -2824,7 +2824,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get dataAccessWarning =>
-      'Ova aplikacija će pristupiti tvojim podacima. Hollamuse AI nije odgovorna za način na koji se tvoji podaci koriste, mijenjaju ili brišu od strane ove aplikacije';
+      'Ova aplikacija će pristupiti tvojim podacima. VocMuse AI nije odgovorna za način na koji se tvoji podaci koriste, mijenjaju ili brišu od strane ove aplikacije';
 
   @override
   String get installApp => 'Instaliraj aplikaciju';
@@ -3164,10 +3164,10 @@ class AppLocalizationsHr extends AppLocalizations {
   String get pro => 'Pro';
 
   @override
-  String get upgradeToPro => 'Nadogradi na Hollamuse Pro';
+  String get upgradeToPro => 'Nadogradi na VocMuse Pro';
 
   @override
-  String get getOmiDevice => 'Pribili Hollamuse uređaj';
+  String get getOmiDevice => 'Pribili VocMuse uređaj';
 
   @override
   String get loadingMemories => 'Učitavanje uspomena…';
@@ -3221,7 +3221,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get makeAllMemoriesPublic => 'Učini sve uspomene javnima';
 
   @override
-  String get permanentlyRemoveAllMemories => 'Trajno ukloni sve uspomene iz Hollamuse-ja';
+  String get permanentlyRemoveAllMemories => 'Trajno ukloni sve uspomene iz VocMuse-ja';
 
   @override
   String get allMemoriesAreNowPrivate => 'Sve uspomene su sada privatne';
@@ -3230,7 +3230,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get allMemoriesAreNowPublic => 'Sve uspomene su sada javne';
 
   @override
-  String get clearOmisMemory => 'Obriši Hollamuse-jevu memoriju';
+  String get clearOmisMemory => 'Obriši VocMuse-jevu memoriju';
 
   @override
   String clearMemoryConfirmation(int count) {
@@ -3238,10 +3238,10 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get omisMemoryCleared => 'Hollamuse-jeva memorija o tebi je obrisana';
+  String get omisMemoryCleared => 'VocMuse-jeva memorija o tebi je obrisana';
 
   @override
-  String get welcomeToOmi => 'Dobrodošao u Hollamuse';
+  String get welcomeToOmi => 'Dobrodošao u VocMuse';
 
   @override
   String get continueWithApple => 'Nastavi sa Apple ID-om';
@@ -3303,7 +3303,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get tellUsHowYouWouldLikeToBeAddressed =>
-      'Recite nam kako biste voljeli biti obraćeni. To pomaže personalizirati vaše Hollamuse iskustvo.';
+      'Recite nam kako biste voljeli biti obraćeni. To pomaže personalizirati vaše VocMuse iskustvo.';
 
   @override
   String charactersCount(int count) {
@@ -3318,7 +3318,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get microphoneAccessDescription =>
-      'Hollamuse trebam pristup mikrofonu kako bi snimio vaše razgovore i dao transkripcije.';
+      'VocMuse trebam pristup mikrofonu kako bi snimio vaše razgovore i dao transkripcije.';
 
   @override
   String get screenRecording => 'Snimanje zaslona';
@@ -3328,7 +3328,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get screenRecordingDescription =>
-      'Hollamuse trebam dozvolu za snimanje zaslona kako bi hvatao sistemski zvuk s vaših mrežnih sastanaka.';
+      'VocMuse trebam dozvolu za snimanje zaslona kako bi hvatao sistemski zvuk s vaših mrežnih sastanaka.';
 
   @override
   String get accessibility => 'Pristupačnost';
@@ -3338,7 +3338,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get accessibilityDescription =>
-      'Hollamuse trebam dozvolu za pristupačnost kako bi otkrio kada se pridružite Zoom, Meet ili Teams sastancima u vašem pregledniku.';
+      'VocMuse trebam dozvolu za pristupačnost kako bi otkrio kada se pridružite Zoom, Meet ili Teams sastancima u vašem pregledniku.';
 
   @override
   String get pleaseWait => 'Molimo pričekajte…';
@@ -3371,10 +3371,10 @@ class AppLocalizationsHr extends AppLocalizations {
   String get voiceAndPeople => 'Glas i osobe';
 
   @override
-  String get teachOmiYourVoice => 'Učite Hollamuse vaš glas';
+  String get teachOmiYourVoice => 'Učite VocMuse vaš glas';
 
   @override
-  String get tellOmiWhoSaidIt => 'Recite Hollamuse tko je to rekao 🗣️';
+  String get tellOmiWhoSaidIt => 'Recite VocMuse tko je to rekao 🗣️';
 
   @override
   String get payment => 'Plaćanje';
@@ -3386,7 +3386,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get preferences => 'Preferences';
 
   @override
-  String get helpImproveOmiBySharing => 'Pomozite poboljšati Hollamuse dijeljenjem anonimizirane analitike';
+  String get helpImproveOmiBySharing => 'Pomozite poboljšati VocMuse dijeljenjem anonimizirane analitike';
 
   @override
   String get deleteAccount => 'Izbriši račun';
@@ -3412,7 +3412,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get mcpDescription =>
-      'Za povezivanje Hollamuse-ja s drugim aplikacijama kako bi čitao, pretraživao i upravljao vašim uspomenama i razgovorima. Kreirajte ključ kako bi započeli.';
+      'Za povezivanje VocMuse-ja s drugim aplikacijama kako bi čitao, pretraživao i upravljao vašim uspomenama i razgovorima. Kreirajte ključ kako bi započeli.';
 
   @override
   String get apiKeys => 'API ključevi';
@@ -3447,7 +3447,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get triggersWhenDaySummaryGenerated => 'Aktivira se kada se generiše dnevni sažetak.';
 
   @override
-  String get tryLatestExperimentalFeatures => 'Pokušajte najnovije eksperimentalne značajke iz Hollamuse tima.';
+  String get tryLatestExperimentalFeatures => 'Pokušajte najnovije eksperimentalne značajke iz VocMuse tima.';
 
   @override
   String get transcriptionServiceDiagnosticStatus => 'Status dijagnostike usluge transkripcije';
@@ -3518,7 +3518,7 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get letOmiChooseAutomatically => 'Neka Hollamuse automatski odabere najbolju aplikaciju';
+  String get letOmiChooseAutomatically => 'Neka VocMuse automatski odabere najbolju aplikaciju';
 
   @override
   String get deleteConversationConfirmation => 'Obrisati ovaj razgovor? Ovo se ne može poništiti.';
@@ -3645,7 +3645,7 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get translatedByOmi => 'prevedeno od Hollamuse';
+  String get translatedByOmi => 'prevedeno od VocMuse';
 
   @override
   String get backToConversations => 'Natrag na razgovore';
@@ -3707,7 +3707,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get customVocabularyHeader => 'PRILAGOĐENI RJEČNIK';
 
   @override
-  String get addWordsDescription => 'Dodajte riječi koje bi Hollamuse trebao prepoznati tijekom transkripcije.';
+  String get addWordsDescription => 'Dodajte riječi koje bi VocMuse trebao prepoznati tijekom transkripcije.';
 
   @override
   String get enterWordsHint => 'Unesite riječi (odvojene zarezom)';
@@ -3778,7 +3778,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get deleteKnowledgeGraphQuestion => 'Obriši graf znanja?';
 
   @override
-  String get connectOmiWithAI => 'Povežite Hollamuse-ja s AI asistentima';
+  String get connectOmiWithAI => 'Povežite VocMuse-ja s AI asistentima';
 
   @override
   String get noAPIKeys => 'Nema API ključeva. Kreirajte jedan da biste započeli.';
@@ -3811,7 +3811,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get holdOnPreparingForm => 'Sačekajte, pripremamo obrazac za vas';
 
   @override
-  String get bySubmittingYouAgreeToOmi => 'Slanjem se slažete s Hollamuse ';
+  String get bySubmittingYouAgreeToOmi => 'Slanjem se slažete s VocMuse ';
 
   @override
   String get termsAndPrivacyPolicy => 'Uvjeti korištenja i política privatnosti';
@@ -3970,7 +3970,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get dataAccessNoticeDescription =>
-      'Ova aplikacija će pristupiti vašim podacima. Hollamuse AI nije odgovorna za kako se vaši podaci koriste, mijenjaju ili brišu od strane ove aplikacije';
+      'Ova aplikacija će pristupiti vašim podacima. VocMuse AI nije odgovorna za kako se vaši podaci koriste, mijenjaju ili brišu od strane ove aplikacije';
 
   @override
   String get copyUrl => 'Kopira URL';
@@ -4055,14 +4055,14 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get omiApiKeys => 'Hollamuse API ključevi';
+  String get omiApiKeys => 'VocMuse API ključevi';
 
   @override
   String get apiKeysDescription =>
-      'API ključevi se koriste za autentifikaciju kada vaša aplikacija komunicira s Hollamuse poslužiteljem. Omogućavaju vašoj aplikaciji da sigurno kreira uspomene i pristupa drugim Hollamuse uslugama.';
+      'API ključevi se koriste za autentifikaciju kada vaša aplikacija komunicira s VocMuse poslužiteljem. Omogućavaju vašoj aplikaciji da sigurno kreira uspomene i pristupa drugim VocMuse uslugama.';
 
   @override
-  String get aboutOmiApiKeys => 'O Hollamuse API ključevima';
+  String get aboutOmiApiKeys => 'O VocMuse API ključevima';
 
   @override
   String get yourNewKey => 'Vaš novi ključ:';
@@ -4284,13 +4284,13 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get omiTraining => 'Hollamuse obuka';
+  String get omiTraining => 'VocMuse obuka';
 
   @override
   String get trainingDataProgram => 'Program za podatke o obukama';
 
   @override
-  String get getOmiUnlimitedFree => 'Dobijte Hollamuse Pro besplatno doprinoseći svoje podatke za obuku AI modela.';
+  String get getOmiUnlimitedFree => 'Dobijte VocMuse Pro besplatno doprinoseći svoje podatke za obuku AI modela.';
 
   @override
   String get trainingDataBullets => '• Vaši podaci pomažu poboljšati AI modele\n• Dijele se samo neosjetljivi podaci';
@@ -4413,7 +4413,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get unlimitedConversations => 'Neograničeni razgovori';
 
   @override
-  String get askOmiAnything => 'Pitajte Hollamuseja bilo što o svojoj životu';
+  String get askOmiAnything => 'Pitajte VocMuseja bilo što o svojoj životu';
 
   @override
   String get unlockOmiInfiniteMemory => 'Neograničene uspomene';
@@ -4565,7 +4565,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get minutes => 'minuta';
 
   @override
-  String get omiHas => 'Hollamuse ima:';
+  String get omiHas => 'VocMuse ima:';
 
   @override
   String get premiumMinutesUsed => 'Korištene premium minute.';
@@ -4935,7 +4935,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get enableApps => 'Omogući aplikacije';
 
   @override
-  String get omiAppName => 'Hollamuse';
+  String get omiAppName => 'VocMuse';
 
   @override
   String get showMore => 'prikaži više ↓';
@@ -4959,18 +4959,18 @@ class AppLocalizationsHr extends AppLocalizations {
   String get checkingAppleWatch => 'Provjera Apple Watcha…';
 
   @override
-  String get installOmiOnAppleWatch => 'Instalirajte Hollamuse na vaš\nApple Watch';
+  String get installOmiOnAppleWatch => 'Instalirajte VocMuse na vaš\nApple Watch';
 
   @override
   String get installOmiOnAppleWatchDescription =>
-      'Kako biste koristili Apple Watch sa Hollamusejem, morate prvo instalirati Hollamuse aplikaciju na vaš sat.';
+      'Kako biste koristili Apple Watch sa VocMusejem, morate prvo instalirati VocMuse aplikaciju na vaš sat.';
 
   @override
-  String get openOmiOnAppleWatch => 'Otvorite Hollamuse na vaš\nApple Watch';
+  String get openOmiOnAppleWatch => 'Otvorite VocMuse na vaš\nApple Watch';
 
   @override
   String get openOmiOnAppleWatchDescription =>
-      'Hollamuse aplikacija je instalirana na vaš Apple Watch. Otvorite je i dodirnite Start kako biste počeli.';
+      'VocMuse aplikacija je instalirana na vaš Apple Watch. Otvorite je i dodirnite Start kako biste počeli.';
 
   @override
   String get openWatchApp => 'Otvori Watch aplikaciju';
@@ -4980,14 +4980,14 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get unableToOpenWatchApp =>
-      'Nije moguće otvoriti Apple Watch aplikaciju. Molimo ručno otvorite Watch aplikaciju na vašem Apple Watchu i instalirajte Hollamuse iz \"Available Apps\" sekcije.';
+      'Nije moguće otvoriti Apple Watch aplikaciju. Molimo ručno otvorite Watch aplikaciju na vašem Apple Watchu i instalirajte VocMuse iz \"Available Apps\" sekcije.';
 
   @override
   String get appleWatchConnectedSuccessfully => 'Apple Watch je uspješno povezan!';
 
   @override
   String get appleWatchNotReachable =>
-      'Apple Watch još nije dostižan. Provjerite da li je Hollamuse aplikacija otvorena na vašem satnom.';
+      'Apple Watch još nije dostižan. Provjerite da li je VocMuse aplikacija otvorena na vašem satnom.';
 
   @override
   String errorCheckingConnection(String error) {
@@ -5062,7 +5062,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get noSummary => 'Nema sažetka';
 
   @override
-  String get updateOmiFirmware => 'Ažuriraj Hollamuse firmver';
+  String get updateOmiFirmware => 'Ažuriraj VocMuse firmver';
 
   @override
   String get anErrorOccurredTryAgain => 'Došlo je do greške. Pokušajte ponovno.';
@@ -5071,7 +5071,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get welcomeBackSimple => 'Dobrodošli natrag';
 
   @override
-  String get addVocabularyDescription => 'Dodajte riječi koje Hollamuse treba prepoznati tijekom transkripcije.';
+  String get addVocabularyDescription => 'Dodajte riječi koje VocMuse treba prepoznati tijekom transkripcije.';
 
   @override
   String get enterWordsCommaSeparated => 'Unesite riječi (odvojene zarezima)';
@@ -5232,13 +5232,13 @@ class AppLocalizationsHr extends AppLocalizations {
   String get wrappedNoDataAvailable => 'Nema dostupnih podataka';
 
   @override
-  String get wrappedOmiLifeRecap => 'Hollamuse životni pregled';
+  String get wrappedOmiLifeRecap => 'VocMuse životni pregled';
 
   @override
   String get wrappedSwipeUpToBegin => 'Swipenite gore za početak';
 
   @override
-  String get wrappedShareText => 'Moj 2025, zapamćen od Hollamuseja ✨ hollamuse.com';
+  String get wrappedShareText => 'Moj 2025, zapamćen od VocMuseja ✨ hollamuse.com';
 
   @override
   String get wrappedFailedToShare => 'Nije moguće dijeliti. Pokušajte ponovno.';
@@ -5259,7 +5259,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get wrappedMy2025 => 'Moj 2025';
 
   @override
-  String get wrappedRememberedByOmi => 'zapamćen od Hollamuseja';
+  String get wrappedRememberedByOmi => 'zapamćen od VocMuseja';
 
   @override
   String get wrappedMostFunDay => 'Najzabavniji';
@@ -5475,7 +5475,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get notificationFrequency => 'Učestalost obavijesti';
 
   @override
-  String get controlNotificationFrequency => 'Kontrolirajte kako često vam Hollamuse šalje proaktivne obavijesti.';
+  String get controlNotificationFrequency => 'Kontrolirajte kako često vam VocMuse šalje proaktivne obavijesti.';
 
   @override
   String get yourScore => 'Vaš rezultat';
@@ -5501,7 +5501,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get notificationFrequencyDescription =>
-      'Kontrolirajte kako često vam Hollamuse šalje proaktivne obavijesti i podsjetnika.';
+      'Kontrolirajte kako često vam VocMuse šalje proaktivne obavijesti i podsjetnika.';
 
   @override
   String get sliderOff => 'Isključeno';
@@ -5694,7 +5694,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get noRecordings => 'Nema snimki';
 
   @override
-  String get audioFromOmiWillAppearHere => 'Zvuk sa vašeg Hollamuse uređaja će se pojaviti ovdje';
+  String get audioFromOmiWillAppearHere => 'Zvuk sa vašeg VocMuse uređaja će se pojaviti ovdje';
 
   @override
   String get deleteProcessed => 'Izbrisati obrađene';
@@ -5815,7 +5815,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get batteryUsageHigher => 'Potrošnja baterije bit će veća nego u transkripciji na oblaku.';
 
   @override
-  String get considerOmiCloud => 'Razmotriti korištenje Hollamuse Cloud-a za bolje performanse.';
+  String get considerOmiCloud => 'Razmotriti korištenje VocMuse Cloud-a za bolje performanse.';
 
   @override
   String get highResourceUsage => 'Visoka potrošnja resursa';
@@ -5970,7 +5970,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get omiTranscriptionOptimized =>
-      'Hollamuse transkripcija uživo izrađena je za razgovore u stvarnom vremenu i označava tko je što rekao.';
+      'VocMuse transkripcija uživo izrađena je za razgovore u stvarnom vremenu i označava tko je što rekao.';
 
   @override
   String get reset => 'Resetiraj';
@@ -6058,13 +6058,13 @@ class AppLocalizationsHr extends AppLocalizations {
   String get writeReviewOptional => 'Napišite recenziju (opciono)';
 
   @override
-  String get setupQuestionsIntro => 'Pomoći nam poboljšati Hollamuse odgovarajući na nekoliko pitanja. 🫶 💜';
+  String get setupQuestionsIntro => 'Pomoći nam poboljšati VocMuse odgovarajući na nekoliko pitanja. 🫶 💜';
 
   @override
   String get setupQuestionProfession => '1. Što radite?';
 
   @override
-  String get setupQuestionUsage => '2. Gdje planirate koristiti svoj Hollamuse?';
+  String get setupQuestionUsage => '2. Gdje planirate koristiti svoj VocMuse?';
 
   @override
   String get setupQuestionAge => '3. Koji je vaš raspon godina?';
@@ -6579,24 +6579,24 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get batteryFullyChargedTitle => 'Hollamuse je potpuno napunjen';
+  String get batteryFullyChargedTitle => 'VocMuse je potpuno napunjen';
 
   @override
-  String get batteryFullyChargedBody => 'Vaš Hollamuse uređaj je potpuno napunjen. Možete ga iskopčati!';
+  String get batteryFullyChargedBody => 'Vaš VocMuse uređaj je potpuno napunjen. Možete ga iskopčati!';
 
   @override
-  String get deviceDisconnectedNotificationTitle => 'Vaš Hollamuse Uređaj Je Odspoj';
+  String get deviceDisconnectedNotificationTitle => 'Vaš VocMuse Uređaj Je Odspoj';
 
   @override
   String get deviceDisconnectedNotificationBody =>
-      'Molim vas da se ponovno povežete da biste nastavili koristiti vaš Hollamuse.';
+      'Molim vas da se ponovno povežete da biste nastavili koristiti vaš VocMuse.';
 
   @override
   String get firmwareUpdateAvailable => 'Dostupna Je Ažuriranja Firmwarea';
 
   @override
   String firmwareUpdateAvailableDescription(String version) {
-    return 'Novo ažuriranje firmwarea ($version) je dostupno za vaš Hollamuse uređaj. Želite li ažurirati sada?';
+    return 'Novo ažuriranje firmwarea ($version) je dostupno za vaš VocMuse uređaj. Želite li ažurirati sada?';
   }
 
   @override
@@ -6634,7 +6634,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get almostDone => 'Gotovo je…';
 
   @override
-  String get omiSays => 'Hollamuse kaže';
+  String get omiSays => 'VocMuse kaže';
 
   @override
   String get analyzingYourData => 'Analiziranje tvojih podataka…';
@@ -6878,7 +6878,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get nextButton => 'Dalje';
 
   @override
-  String get connectOmiDevice => 'Povežite Hollamuse Uređaj';
+  String get connectOmiDevice => 'Povežite VocMuse Uređaj';
 
   @override
   String planSwitchingDescriptionWithTitle(String title) {
@@ -6909,7 +6909,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get transcriptionJsonPlaceholder => 'Zalijepite vašu JSON konfiguraciju ovdje…';
 
   @override
-  String get transcriptionSourceOmi => 'Hollamuse';
+  String get transcriptionSourceOmi => 'VocMuse';
 
   @override
   String get pricePlaceholder => '0.00';
@@ -6933,7 +6933,7 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get actionItemReminderTitle => 'Hollamuse Podsjetnik';
+  String get actionItemReminderTitle => 'VocMuse Podsjetnik';
 
   @override
   String deviceDisconnectedTitle(String deviceName) {
@@ -6961,7 +6961,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get onboardingComplete => 'Dovršeno';
 
   @override
-  String get onboardingWelcomeToOmi => 'Dobrodošli na Hollamuse';
+  String get onboardingWelcomeToOmi => 'Dobrodošli na VocMuse';
 
   @override
   String get onboardingTellUsAboutYourself => 'Recite nam nešto o sebi';
@@ -7695,13 +7695,13 @@ class AppLocalizationsHr extends AppLocalizations {
   String get reportAnIssue => 'Prijavite problem';
 
   @override
-  String get pairingTitleOmi => 'Uključite Hollamuse';
+  String get pairingTitleOmi => 'Uključite VocMuse';
 
   @override
   String get pairingDescOmi => 'Dugo pritisnite uređaj dok ne vibrira da ga uključite.';
 
   @override
-  String get pairingTitleOmiDevkit => 'Stavite Hollamuse DevKit u modus uparivanja';
+  String get pairingTitleOmiDevkit => 'Stavite VocMuse DevKit u modus uparivanja';
 
   @override
   String get pairingDescOmiDevkit =>
@@ -7751,7 +7751,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get pairingDescAppleWatch =>
-      'Instalirajte i otvorite Hollamuse aplikaciju na vašem Apple Watchu, zatim dodirnite Poveži u aplikaciji.';
+      'Instalirajte i otvorite VocMuse aplikaciju na vašem Apple Watchu, zatim dodirnite Poveži u aplikaciji.';
 
   @override
   String get pairingTitleNeoOne => 'Stavite Neo One u modus uparivanja';
@@ -7846,7 +7846,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get onboardingWhatIKnowAboutYouTitle => 'Evo što znam o vama';
 
   @override
-  String get onboardingWhatIKnowAboutYouDescription => 'Ova mapa se ažurira dok Hollamuse uči iz vaših razgovora.';
+  String get onboardingWhatIKnowAboutYouDescription => 'Ova mapa se ažurira dok VocMuse uči iz vaših razgovora.';
 
   @override
   String get apiEnvironment => 'API okruženje';
@@ -7897,7 +7897,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get tasksOverdue => 'Isteklo';
 
   @override
-  String get phoneCallsWithOmi => 'Telefonski razgovori s Hollamuse';
+  String get phoneCallsWithOmi => 'Telefonski razgovori s VocMuse';
 
   @override
   String get phoneCallsSubtitle => 'Pravite pozive s prijenosom u stvarnom vremenu';
@@ -8099,11 +8099,11 @@ class AppLocalizationsHr extends AppLocalizations {
   String get showTasksOnHomepage => 'Prikaži zadatke na početnoj stranici';
 
   @override
-  String get phoneCallsUnlimitedOnly => 'Telefonski razgovori putem Hollamuse';
+  String get phoneCallsUnlimitedOnly => 'Telefonski razgovori putem VocMuse';
 
   @override
   String get phoneCallsUpsellSubtitle =>
-      'Pravite pozive kroz Hollamuse i dobijte prenos u stvarnom vremenu, automatske sažetke i još mnogo toga. Dostupno isključivo za pretplatnike Unlimited plana.';
+      'Pravite pozive kroz VocMuse i dobijte prenos u stvarnom vremenu, automatske sažetke i još mnogo toga. Dostupno isključivo za pretplatnike Unlimited plana.';
 
   @override
   String get phoneCallsUpsellFeature1 => 'Prenos svakog poziva u stvarnom vremenu';
@@ -8220,7 +8220,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get fairUseAboutBody =>
-      'Hollamuse je namijenjen osobnim razgovorima, sastancima i interakcijama uživo. Upotreba se mjeri vremenom provedenim u govoru, a ne vremenom povezanosti. Ako je tvoja upotreba znatno iznad uobičajene osobne upotrebe, prvo ćeš dobiti upozorenje. Stalna intenzivna upotreba može usporiti ili ograničiti transkripciju.';
+      'VocMuse je namijenjen osobnim razgovorima, sastancima i interakcijama uživo. Upotreba se mjeri vremenom provedenim u govoru, a ne vremenom povezanosti. Ako je tvoja upotreba znatno iznad uobičajene osobne upotrebe, prvo ćeš dobiti upozorenje. Stalna intenzivna upotreba može usporiti ili ograničiti transkripciju.';
 
   @override
   String fairUseCaseRefCopied(String caseRef) {
@@ -8259,7 +8259,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get improveConnectionContent =>
-      'Poboljšali smo kako Hollamuse ostaje povezan s vašim uređajem. Da biste ovo aktivirali, molimo idite na stranicu Informacije o uređaju, dodirnite \"Odvoji uređaj\", a zatim ponovno upari uređaj.';
+      'Poboljšali smo kako VocMuse ostaje povezan s vašim uređajem. Da biste ovo aktivirali, molimo idite na stranicu Informacije o uređaju, dodirnite \"Odvoji uređaj\", a zatim ponovno upari uređaj.';
 
   @override
   String get improveConnectionAction => 'Razumijem';
@@ -8270,7 +8270,7 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get omisStorage => 'Pohrana Hollamuse-ja';
+  String get omisStorage => 'Pohrana VocMuse-ja';
 
   @override
   String get phoneStorage => 'Pohrana telefona';
@@ -8315,7 +8315,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get phoneStorageDesc =>
-      'Kada se Hollamuse ponovno poveže, snimke se automatski prebacuju na vaš telefon kao privremeno skladište prije učitavanja.';
+      'Kada se VocMuse ponovno poveže, snimke se automatski prebacuju na vaš telefon kao privremeno skladište prije učitavanja.';
 
   @override
   String get cloudStorageDesc =>
@@ -8344,11 +8344,11 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get permissionsPageDescription =>
-      'Hollamuse ih koristi za povezivanje s uređajem, snimanje zvuka, rad u pozadini, slanje podsjetnika i bilježenje mjesta na kojima su se razgovori odvijali.';
+      'VocMuse ih koristi za povezivanje s uređajem, snimanje zvuka, rad u pozadini, slanje podsjetnika i bilježenje mjesta na kojima su se razgovori odvijali.';
 
   @override
   String get permissionsRequiredDescription =>
-      'Hollamuse trebaju nekoliko dozvola da bi radio pravilno. Molimo dodijelite ih kako biste nastavili.';
+      'VocMuse trebaju nekoliko dozvola da bi radio pravilno. Molimo dodijelite ih kako biste nastavili.';
 
   @override
   String get permissionsSetupTitle => 'Uživajte u najboljem iskustvu';
@@ -8447,7 +8447,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get feedbackTitleFoundAlternative => 'Na što prelazite?';
 
   @override
-  String get feedbackTitleNotUsing => 'Što bi vas učinilo da više koristite Hollamuse?';
+  String get feedbackTitleNotUsing => 'Što bi vas učinilo da više koristite VocMuse?';
 
   @override
   String get feedbackSubtitleTooExpensive => 'Vaša povratna informacija nam pomaže da pronađemo pravi balans.';
@@ -8465,7 +8465,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get feedbackSubtitleFoundAlternative => 'Voljeli bismo saznati što vas je zainteresiralo.';
 
   @override
-  String get feedbackSubtitleNotUsing => 'Želimo učiniti Hollamuse korisnijim za vas.';
+  String get feedbackSubtitleNotUsing => 'Želimo učiniti VocMuse korisnijim za vas.';
 
   @override
   String get deviceDiagnostics => 'Dijagnostika uređaja';
@@ -8685,7 +8685,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get appleHealthManageNote =>
-      'Hollamuse pristupa Apple Health-u putem Appleovog HealthKit okvira. Pristup možete opozvati u bilo kojem trenutku u iOS postavkama.';
+      'VocMuse pristupa Apple Health-u putem Appleovog HealthKit okvira. Pristup možete opozvati u bilo kojem trenutku u iOS postavkama.';
 
   @override
   String get appleHealthConnectCta => 'Poveži s Apple Health';
@@ -8700,32 +8700,32 @@ class AppLocalizationsHr extends AppLocalizations {
   String get appleHealthFeatureChatTitle => 'Razgovarajte o svom zdravlju';
 
   @override
-  String get appleHealthFeatureChatDesc => 'Pitajte Hollamuse o svojim koracima, snu, otkucajima srca i treninzima.';
+  String get appleHealthFeatureChatDesc => 'Pitajte VocMuse o svojim koracima, snu, otkucajima srca i treninzima.';
 
   @override
   String get appleHealthFeatureReadOnlyTitle => 'Pristup samo za čitanje';
 
   @override
-  String get appleHealthFeatureReadOnlyDesc => 'Hollamuse nikada ne piše u Apple Health niti mijenja vaše podatke.';
+  String get appleHealthFeatureReadOnlyDesc => 'VocMuse nikada ne piše u Apple Health niti mijenja vaše podatke.';
 
   @override
   String get appleHealthFeatureSecureTitle => 'Sigurna sinkronizacija';
 
   @override
-  String get appleHealthFeatureSecureDesc => 'Vaši Apple Health podaci sinkroniziraju se privatno s Hollamuse računom.';
+  String get appleHealthFeatureSecureDesc => 'Vaši Apple Health podaci sinkroniziraju se privatno s VocMuse računom.';
 
   @override
   String get appleHealthDeniedTitle => 'Pristup Apple Health-u odbijen';
 
   @override
   String get appleHealthDeniedBody =>
-      'Hollamuse nema dozvolu za čitanje vaših Apple Health podataka. Omogućite ga u iOS Postavke → Privatnost i sigurnost → Health → Hollamuse.';
+      'VocMuse nema dozvolu za čitanje vaših Apple Health podataka. Omogućite ga u iOS Postavke → Privatnost i sigurnost → Health → VocMuse.';
 
   @override
   String get deleteFlowReasonTitle => 'Zašto odlazite?';
 
   @override
-  String get deleteFlowReasonSubtitle => 'Vaše povratne informacije pomažu nam poboljšati Hollamuse za sve.';
+  String get deleteFlowReasonSubtitle => 'Vaše povratne informacije pomažu nam poboljšati VocMuse za sve.';
 
   @override
   String get deleteReasonPrivacy => 'Brige o privatnosti';
@@ -8749,7 +8749,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get deleteReasonOther => 'Ostalo';
 
   @override
-  String get deletePauseInsteadTitle => 'Umjesto toga pauzirati Hollamuse?';
+  String get deletePauseInsteadTitle => 'Umjesto toga pauzirati VocMuse?';
 
   @override
   String get deletePauseInsteadSubtitle => 'Zaustavite snimanje i sačuvajte sve. Vratite se kad god želite.';
@@ -8765,7 +8765,7 @@ class AppLocalizationsHr extends AppLocalizations {
       'Ostat ćete prijavljeni. Snimanje možete nastaviti kad god želite. Pretplata se nastavlja bez promjena.';
 
   @override
-  String get pauseOmiButton => 'Pauziraj Hollamuse';
+  String get pauseOmiButton => 'Pauziraj VocMuse';
 
   @override
   String get continueDeletingButton => 'Nastavi brisanje';
@@ -8774,7 +8774,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get deleteFlowFeedbackTitle => 'Recite nam više';
 
   @override
-  String get deleteFlowFeedbackSubtitle => 'Što bi Hollamuse učinilo prikladnim za vas?';
+  String get deleteFlowFeedbackSubtitle => 'Što bi VocMuse učinilo prikladnim za vas?';
 
   @override
   String get deleteFlowFeedbackHint => 'Neobavezno — vaše misli pomažu nam izgraditi bolji proizvod.';
@@ -8936,14 +8936,14 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get chatQuotaSubtitle => 'AI chat messages used with Hollamuse this month.';
+  String get chatQuotaSubtitle => 'AI chat messages used with VocMuse this month.';
 
   @override
   String get chatQuotaExceededReply =>
-      'Dosegli ste svoj mjesečni limit. Nadogradite da nastavite razgovarati s Hollamuse bez ograničenja.';
+      'Dosegli ste svoj mjesečni limit. Nadogradite da nastavite razgovarati s VocMuse bez ograničenja.';
 
   @override
-  String get voiceResponseAudio => 'Pročitaj Hollamusejev odgovor naglas';
+  String get voiceResponseAudio => 'Pročitaj VocMusejev odgovor naglas';
 
   @override
   String get voiceResponseMode => 'Glasovni odgovor';
@@ -8976,7 +8976,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get voiceMode => 'Glasovni način';
 
   @override
-  String get quickActionAskOmi => 'Pitajte Hollamuse bilo što';
+  String get quickActionAskOmi => 'Pitajte VocMuse bilo što';
 
   @override
   String get record => 'Snimi';
@@ -9088,14 +9088,14 @@ class AppLocalizationsHr extends AppLocalizations {
   String get syncInProgress => 'Sinkronizacija u tijeku';
 
   @override
-  String get syncStatusUploaded => 'Učitano · obrađuje se na Hollamuse';
+  String get syncStatusUploaded => 'Učitano · obrađuje se na VocMuse';
 
   @override
   String get deleteWhileProcessingTitle => 'Još se obrađuje';
 
   @override
   String get deleteWhileProcessingMessage =>
-      'Ova je snimka učitana, ali Hollamuse još stvara razgovor. Ako je sada izbrišete i obrada ne uspije, neće se moći vratiti. Svejedno izbrisati?';
+      'Ova je snimka učitana, ali VocMuse još stvara razgovor. Ako je sada izbrišete i obrada ne uspije, neće se moći vratiti. Svejedno izbrisati?';
 
   @override
   String get syncCardAllBackedUp => 'Sve snimke sinkronizirane';
@@ -9113,7 +9113,7 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get syncCardProcessing => 'Obrada u Hollamuse…';
+  String get syncCardProcessing => 'Obrada u VocMuse…';
 
   @override
   String get syncCardWaitingInternet => 'Čekanje interneta';
@@ -9132,19 +9132,19 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get syncFlowIntro =>
-      'Snimke se prenose s vašeg uređaja na ovaj telefon i pohranjuju lokalno, a zatim učitavaju na Hollamusejev poslužitelj gdje se transkribiraju i pretvaraju u razgovore.';
+      'Snimke se prenose s vašeg uređaja na ovaj telefon i pohranjuju lokalno, a zatim učitavaju na VocMusejev poslužitelj gdje se transkribiraju i pretvaraju u razgovore.';
 
   @override
   String get syncStepUpload => 'Sinkronizacija';
 
   @override
-  String get syncStepUploadDesc => 'Vaša snimka šalje se na Hollamusejev poslužitelj';
+  String get syncStepUploadDesc => 'Vaša snimka šalje se na VocMusejev poslužitelj';
 
   @override
   String get syncStepProcess => 'Transkripcija';
 
   @override
-  String get syncStepProcessDesc => 'Hollamuse pretvara zvuk u razgovor';
+  String get syncStepProcessDesc => 'VocMuse pretvara zvuk u razgovor';
 
   @override
   String get syncStepBackedUp => 'Razgovor je spreman';
@@ -9159,7 +9159,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get syncStatusConversationCreated => 'Razgovor stvoren';
 
   @override
-  String get syncCardUploadingTitle => 'Slanje u Hollamuse';
+  String get syncCardUploadingTitle => 'Slanje u VocMuse';
 
   @override
   String get syncCardDownloadingTitle => 'Preuzimanje s vašeg uređaja';
@@ -9198,7 +9198,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get syncCardBackendBusy =>
-      'Hollamuse poslužitelji su zauzeti — vaše snimke će se sinkronizirati čim se oslobodi kapacitet';
+      'VocMuse poslužitelji su zauzeti — vaše snimke će se sinkronizirati čim se oslobodi kapacitet';
 
   @override
   String get unableToDetermineFirmwareVersion => 'Nije moguće utvrditi trenutnu verziju firmvera';
@@ -9216,11 +9216,11 @@ class AppLocalizationsHr extends AppLocalizations {
   String get backgroundModeTitle => 'Pozadinski način rada';
 
   @override
-  String get backgroundModeDescription => 'Zadržite Hollamuse snimanje čak i kada je aplikacija potpuno zatvorena.';
+  String get backgroundModeDescription => 'Zadržite VocMuse snimanje čak i kada je aplikacija potpuno zatvorena.';
 
   @override
   String get backgroundModeUnavailable =>
-      'Pozadinski način nije dostupan jer nije povezan kompatibilan uređaj. Povežite Hollamuse, OpenGlass ili Friend Pendant uređaj da biste koristili ovu značajku.';
+      'Pozadinski način nije dostupan jer nije povezan kompatibilan uređaj. Povežite VocMuse, OpenGlass ili Friend Pendant uređaj da biste koristili ovu značajku.';
 
   @override
   String get regenerateRecap => 'Ponovno generiraj sažetak';
@@ -9238,11 +9238,11 @@ class AppLocalizationsHr extends AppLocalizations {
   String get recapRegenerateNoConversations => 'Nema razgovora za sažimanje za ovaj dan.';
 
   @override
-  String get syncCustomSttWarningTitle => 'Sinkronizacija koristi Hollamuse transkripciju';
+  String get syncCustomSttWarningTitle => 'Sinkronizacija koristi VocMuse transkripciju';
 
   @override
   String get syncCustomSttWarningMessage =>
-      'Koristite vlastiti pružatelj transkripcije. Sinkronizacija ovih snimaka transkribira ih na Hollamusejevim poslužiteljima i broje se u ograničenje transkripcije vašeg plana.';
+      'Koristite vlastiti pružatelj transkripcije. Sinkronizacija ovih snimaka transkribira ih na VocMusejevim poslužiteljima i broje se u ograničenje transkripcije vašeg plana.';
 
   @override
   String get transcribeLaterTitle => 'Transkribiraj poslije';
@@ -9253,7 +9253,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get transcribeLaterNote =>
-      'Radi s mikrofonom telefona te Hollamuse i Limitless uređajima. Zvuk ostaje na tvom telefonu dok ga ne odlučiš prenijeti.';
+      'Radi s mikrofonom telefona te VocMuse i Limitless uređajima. Zvuk ostaje na tvom telefonu dok ga ne odlučiš prenijeti.';
 
   @override
   String get transcribeLaterStorageFull =>
@@ -9299,10 +9299,10 @@ class AppLocalizationsHr extends AppLocalizations {
   String get memoryProvenanceAndroid => 'Android';
 
   @override
-  String get deviceTutorial => 'Kako koristiti Hollamuse';
+  String get deviceTutorial => 'Kako koristiti VocMuse';
 
   @override
-  String get deviceOnboardingTranscriptionTitle => 'Govorite u svoj Hollamuse';
+  String get deviceOnboardingTranscriptionTitle => 'Govorite u svoj VocMuse';
 
   @override
   String get deviceOnboardingTranscriptionSubtitle =>
@@ -9315,7 +9315,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get deviceOnboardingStartSpeaking => 'Počnite govoriti…';
 
   @override
-  String get deviceOnboardingAskQuestionTitle => 'Postavite Hollamuseju pitanje';
+  String get deviceOnboardingAskQuestionTitle => 'Postavite VocMuseju pitanje';
 
   @override
   String get deviceOnboardingAskQuestionSubtitle =>
@@ -9379,7 +9379,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get deviceOnboardingSingleTapHint => 'To je bio jedan dodir – pokušajte brzo dodirnuti dvaput!';
 
   @override
-  String get deviceOnboardingTryDoubleTap => 'Pokušajte sada! Dvaput dodirnite svoj Hollamuse';
+  String get deviceOnboardingTryDoubleTap => 'Pokušajte sada! Dvaput dodirnite svoj VocMuse';
 
   @override
   String get deviceOnboardingContinue => 'Nastavi';
@@ -9388,7 +9388,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get deviceOnboardingFinish => 'Završi';
 
   @override
-  String get deviceOnboardingIntroTitle => 'Upoznajte svoj Hollamuse';
+  String get deviceOnboardingIntroTitle => 'Upoznajte svoj VocMuse';
 
   @override
   String get deviceOnboardingIntroSubtitle =>
@@ -9438,7 +9438,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get raybanMetaSetupDescription =>
-      'Koristite svoje Ray-Ban Meta naočale kao Hollamuse uređaj za snimanje razgovora i vizualnog konteksta. Hollamuse će otvoriti aplikaciju Meta AI za povezivanje vaših naočala.';
+      'Koristite svoje Ray-Ban Meta naočale kao VocMuse uređaj za snimanje razgovora i vizualnog konteksta. VocMuse će otvoriti aplikaciju Meta AI za povezivanje vaših naočala.';
 
   @override
   String get raybanMetaOpenMetaAI => 'Poveži putem Meta AI';
@@ -9454,7 +9454,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get raybanMetaCameraExplanation =>
-      'Hollamuse koristi kameru vaših naočala za dodavanje fotografija u vaše razgovore. Ovaj korak možete preskočiti i koristiti samo zvuk.';
+      'VocMuse koristi kameru vaših naočala za dodavanje fotografija u vaše razgovore. Ovaj korak možete preskočiti i koristiti samo zvuk.';
 
   @override
   String get raybanMetaSkipForNow => 'Preskoči za sada';
@@ -9464,7 +9464,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get raybanMetaAudioOnlyExplanation =>
-      'Ova verzija Hollamuseja može koristiti mikrofon vaših naočala putem Bluetooth veze. Za snimanje fotografija potrebna je Meta razvojna verzija Hollamuseja.';
+      'Ova verzija VocMuseja može koristiti mikrofon vaših naočala putem Bluetooth veze. Za snimanje fotografija potrebna je Meta razvojna verzija VocMuseja.';
 
   @override
   String get raybanMetaMusicPauseNote => 'Glazba na vašem telefonu pauzira se dok je mikrofon naočala u upotrebi.';
@@ -9679,7 +9679,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get rayBanMetaMicPickerDescription =>
-      'Odaberite Bluetooth mikrofon naočala. Glazba se pauzira dok ga Hollamuse koristi.';
+      'Odaberite Bluetooth mikrofon naočala. Glazba se pauzira dok ga VocMuse koristi.';
 
   @override
   String get rayBanMetaMicPickerEmpty =>
@@ -9694,7 +9694,7 @@ class AppLocalizationsHr extends AppLocalizations {
       'Povezivanje s tim mikrofonom nije uspjelo. Provjerite je li povezan u postavkama iPhonea.';
 
   @override
-  String get syncStatusTooOld => 'Prestaro za sinkronizaciju — Hollamuse ga ne može prihvatiti';
+  String get syncStatusTooOld => 'Prestaro za sinkronizaciju — VocMuse ga ne može prihvatiti';
 
   @override
   String get planSheetChooseYourPlan => 'Odaberite plan koji vam odgovara.';
@@ -9730,7 +9730,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get freemiumLimitsIntro =>
-      'Hollamuse je besplatan, ali besplatna inačica ima ograničenja koja utječu na vaše iskustvo:';
+      'VocMuse je besplatan, ali besplatna inačica ima ograničenja koja utječu na vaše iskustvo:';
 
   @override
   String get downgradeLimitDelayNotRealTime => 'Kašnjenje od 5-7 sekundi (nije u stvarnom vremenu)';
@@ -9739,7 +9739,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get downgradeToFreemiumAction => 'Prijeđite na besplatnu inačicu';
 
   @override
-  String get getFreeUnlimitedAccess => 'Dobijte Hollamuse Pro besplatno';
+  String get getFreeUnlimitedAccess => 'Dobijte VocMuse Pro besplatno';
 
   @override
   String get shareDataForTraining => 'Podijelite podatke za treniranje';
@@ -9752,7 +9752,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get accountCutoverUpdateRequiredMessage =>
-      'Nainstalujte nejnovější aplikaci Hollamuse, abyste mohli pokračovat po migraci účtu.';
+      'Nainstalujte nejnovější aplikaci VocMuse, abyste mohli pokračovat po migraci účtu.';
 
   @override
   String get accountCutoverMigrationInProgressTitle => 'Probíhá migrace';
@@ -9777,11 +9777,11 @@ class AppLocalizationsHr extends AppLocalizations {
   String get askAboutThisConversation => 'Pitaj o ovome';
 
   @override
-  String get sendRawAudioToOmi => 'Šalji neobrađeni zvuk u Hollamuse';
+  String get sendRawAudioToOmi => 'Šalji neobrađeni zvuk u VocMuse';
 
   @override
   String get sendRawAudioToOmiDescription =>
-      'Isključite kako biste spriječili slanje neobrađenog zvuka u Hollamuse. Transkripti i podaci potrebni za funkcije u oblaku i dalje se mogu slati u Hollamuse.';
+      'Isključite kako biste spriječili slanje neobrađenog zvuka u VocMuse. Transkripti i podaci potrebni za funkcije u oblaku i dalje se mogu slati u VocMuse.';
 
   @override
   String get findDevice => 'Pronađi';
@@ -9797,7 +9797,7 @@ class AppLocalizationsHr extends AppLocalizations {
       'Njezina krajnja točka nije radila 72 sata zaredom pa je isporuka zaustavljena.';
 
   @override
-  String get appDisabledGeneric => 'Onemogućila ju je Hollamuse.';
+  String get appDisabledGeneric => 'Onemogućila ju je VocMuse.';
 
   @override
   String get appDisabledOwnerHint =>
@@ -9913,7 +9913,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get speechProfileEnrollmentPrompt =>
-      'Kako bi Hollamuse znao koji je vaš glas — govorite oko 5 sekundi o bilo čemu.';
+      'Kako bi VocMuse znao koji je vaš glas — govorite oko 5 sekundi o bilo čemu.';
 
   @override
   String get home => 'Početna';
@@ -9965,9 +9965,9 @@ class AppLocalizationsHr extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       part,
       {
-        'title': 'Let Hollamuse get to know you',
+        'title': 'Let VocMuse get to know you',
         'intro':
-            'Finish four short sentences out loud. This helps Hollamuse recognize your voice and remember what matters to you. Share only what you want.',
+            'Finish four short sentences out loud. This helps VocMuse recognize your voice and remember what matters to you. Share only what you want.',
         'hint': 'Say the whole sentence and finish it in your own words.',
         'name': 'My name is ___, and I spend most of my time ___.',
         'work': 'Right now, I am working on ___.',
@@ -9995,7 +9995,7 @@ class AppLocalizationsHr extends AppLocalizations {
         'uploadError': 'Your voice profile could not be saved. Retry with the same recording, or set it up later.',
         'memoryError': 'Some answers could not be saved. Saved items are safe; retry to save the rest.',
         'transcriptionError': 'We could not transcribe that answer. Try again, keep speaking, or skip this question.',
-        'noMemories': 'You can tell Hollamuse more about yourself whenever you like.',
+        'noMemories': 'You can tell VocMuse more about yourself whenever you like.',
         'voiceOnlyHint': 'You can skip any personal prompt and talk about something else.',
         'goalPrompt': 'Right now my number one goal is to ___.',
         'savedGoal': 'Your goal is saved',
@@ -10382,7 +10382,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get phoneNoVerifiedNumbersTitle => 'Nema potvrđenih brojeva';
 
   @override
-  String get phoneNoVerifiedNumbersMessage => 'Potvrdite svoj broj za pozive putem Hollamuseja.';
+  String get phoneNoVerifiedNumbersMessage => 'Potvrdite svoj broj za pozive putem VocMuseja.';
 
   @override
   String get phoneDeleteNumberFailed => 'Broj nije moguće izbrisati';
@@ -10391,7 +10391,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get forgetDeviceConfirmTitle => 'Zaboraviti uređaj?';
 
   @override
-  String get forgetDeviceConfirmMessage => 'Hollamuse se više neće povezivati s ovim uređajem.';
+  String get forgetDeviceConfirmMessage => 'VocMuse se više neće povezivati s ovim uređajem.';
 
   @override
   String get deviceForgottenMessage => 'Uređaj je zaboravljen';
@@ -10408,7 +10408,7 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get diagnosticsExportTitle => 'Dijagnostika Hollamuse uređaja';
+  String get diagnosticsExportTitle => 'Dijagnostika VocMuse uređaja';
 
   @override
   String get diagnosticsFailBadge => 'Neuspjelo';
@@ -10522,7 +10522,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get customFirmwareWarning =>
-      'Prilagođeni firmver može trajno oštetiti uređaj. Provjerite je li ovo ispravna verzija Hollamuse firmvera i ne prekidajte vezu tijekom ažuriranja.';
+      'Prilagođeni firmver može trajno oštetiti uređaj. Provjerite je li ovo ispravna verzija VocMuse firmvera i ne prekidajte vezu tijekom ažuriranja.';
 
   @override
   String get firmwareFlashed => 'Firmver je instaliran';
@@ -10574,7 +10574,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get onboardingCompleteMessage =>
-      'Ostavite Hollamuse da radi nekoliko dana. Vaši razgovori, uspomene i zadaci počet će se popunjavati.';
+      'Ostavite VocMuse da radi nekoliko dana. Vaši razgovori, uspomene i zadaci počet će se popunjavati.';
 
   @override
   String get cantFindDeviceHint =>
@@ -10689,15 +10689,15 @@ class AppLocalizationsHr extends AppLocalizations {
   String get appNotFoundOrRemoved => 'Ova aplikacija više nije dostupna';
 
   @override
-  String get startupFailedTitle => 'Hollamuse se nije uspio pokrenuti';
+  String get startupFailedTitle => 'VocMuse se nije uspio pokrenuti';
 
   @override
   String get startupFailedMessage =>
-      'Nešto je pošlo po zlu tijekom pokretanja Hollamuseja. Provjerite vezu, a zatim pokušajte ponovno.';
+      'Nešto je pošlo po zlu tijekom pokretanja VocMuseja. Provjerite vezu, a zatim pokušajte ponovno.';
 
   @override
   String get startupFailedConfigMessage =>
-      'Ova verzija Hollamuseja ima problem s konfiguracijom. Nije riječ o problemu s vašim uređajem. Kontaktirajte podršku i priložite detalje u nastavku.';
+      'Ova verzija VocMuseja ima problem s konfiguracijom. Nije riječ o problemu s vašim uređajem. Kontaktirajte podršku i priložite detalje u nastavku.';
 
   @override
   String get discardRecordingTitle => 'Odbaciti snimanje?';
@@ -10718,7 +10718,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String appDataAccessMessage(String appName) {
-    return '$appName će primati vaše razgovore, uspomene i snimke na poslužitelju svog razvojnog programera. Hollamuse nije odgovoran za to kako se ti podaci ondje koriste.';
+    return '$appName će primati vaše razgovore, uspomene i snimke na poslužitelju svog razvojnog programera. VocMuse nije odgovoran za to kako se ti podaci ondje koriste.';
   }
 
   @override
@@ -10774,7 +10774,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get chatOfflineHint => 'Niste na mreži. Ponovno se povežite da biste slali poruke.';
 
   @override
-  String get chatReplyFailed => 'Hollamuse nije mogao odgovoriti. Provjerite vezu i pokušajte ponovno.';
+  String get chatReplyFailed => 'VocMuse nije mogao odgovoriti. Provjerite vezu i pokušajte ponovno.';
 
   @override
   String disableAppNamed(String appName) {
@@ -11011,7 +11011,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get helpAndAbout => 'Pomoć i o aplikaciji';
 
   @override
-  String get speakerTagPromptTitle => 'Pomozite Hollamuseju prepoznavati glasove';
+  String get speakerTagPromptTitle => 'Pomozite VocMuseju prepoznavati glasove';
 
   @override
   String get speakerTagPromptIsThisYou => 'Jeste li ovo bili vi?';
@@ -11052,10 +11052,10 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get speakerTagPromptSaveVoicesBody =>
-      'Hollamuse čuva kratak uzorak glasa kako bi ih sljedeći put prepoznao. To možete promijeniti bilo kada u Postavkama.';
+      'VocMuse čuva kratak uzorak glasa kako bi ih sljedeći put prepoznao. To možete promijeniti bilo kada u Postavkama.';
 
   @override
-  String get speakerTagPromptThanks => 'Hvala! Hollamuse će sve bolje prepoznavati glasove.';
+  String get speakerTagPromptThanks => 'Hvala! VocMuse će sve bolje prepoznavati glasove.';
 
   @override
   String get speakerTagPromptNameHint => 'Ime osobe';
@@ -11073,11 +11073,11 @@ class AppLocalizationsHr extends AppLocalizations {
   String get voiceSettingsAskToTag => 'Traži od mene da označim glasove';
 
   @override
-  String get voiceSettingsAskToTagSubtitle => 'Povremeno Hollamuse pita tko je govorio u vašim nedavnim razgovorima';
+  String get voiceSettingsAskToTagSubtitle => 'Povremeno VocMuse pita tko je govorio u vašim nedavnim razgovorima';
 
   @override
   String get voiceSettingsSaveOthersSubtitle =>
-      'Kada nekoga imenujete, Hollamuse čuva kratak uzorak glasa kako bi ga sljedeći put prepoznao';
+      'Kada nekoga imenujete, VocMuse čuva kratak uzorak glasa kako bi ga sljedeći put prepoznao';
 
   @override
   String get leaveBlank => 'Ostavite prazno';
@@ -11129,7 +11129,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get pendantIsListeningTitle => 'Vaš privjesak sluša';
 
   @override
-  String get oneSourceAtATime => 'Hollamuse snima samo iz jednog izvora odjednom.';
+  String get oneSourceAtATime => 'VocMuse snima samo iz jednog izvora odjednom.';
 
   @override
   String get recordWithPhoneInstead => 'Umjesto toga snimaj telefonom';
@@ -11153,7 +11153,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get openCall => 'Otvori poziv';
 
   @override
-  String get captureRecoveryBannerTitle => 'Hollamuse ne šalje zvuk';
+  String get captureRecoveryBannerTitle => 'VocMuse ne šalje zvuk';
 
   @override
   String get phoneRecordingBlockedByPendantBatch =>
@@ -11173,7 +11173,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get captureWedgeBleExplanation =>
-      'Bluetooth veza s vašim Hollamusejem je zastala, pa zvuk ne dolazi do aplikacije. Hollamuse nastavlja snimati na uređaju i sinkronizirat će se kada se veza oporavi. Ponovni pokušaj ponovno uspostavlja vezu; ako i dalje ne uspijeva, provjerite uređaj u Postavke > Uređaj.';
+      'Bluetooth veza s vašim VocMusejem je zastala, pa zvuk ne dolazi do aplikacije. VocMuse nastavlja snimati na uređaju i sinkronizirat će se kada se veza oporavi. Ponovni pokušaj ponovno uspostavlja vezu; ako i dalje ne uspijeva, provjerite uređaj u Postavke > Uređaj.';
 
   @override
   String get captureConnecting => 'Povezivanje…';
@@ -11182,11 +11182,11 @@ class AppLocalizationsHr extends AppLocalizations {
   String get captureNoAudioDetail => 'Privjesak je povezan, ali zvuk ne dolazi do vašeg telefona';
 
   @override
-  String get captureIngressNeedsReconnect => 'Audio ne stiže do aplikacije — ponovno povežite Hollamuse';
+  String get captureIngressNeedsReconnect => 'Audio ne stiže do aplikacije — ponovno povežite VocMuse';
 
   @override
   String get captureIngressNeedsReconnectExplanation =>
-      'Aplikacija više ne može primati audio s Hollamuse uređaja i nije uspjela automatski vratiti vezu. Isključite i ponovo povežite uređaj — iz postavki uređaja ili ga isključite i uključite. Audio spremljen na uređaju sinkronizirat će se kasnije.';
+      'Aplikacija više ne može primati audio s VocMuse uređaja i nije uspjela automatski vratiti vezu. Isključite i ponovo povežite uređaj — iz postavki uređaja ili ga isključite i uključite. Audio spremljen na uređaju sinkronizirat će se kasnije.';
 
   @override
   String get captureStillRecording => 'Snimanje se nastavlja';
@@ -11196,11 +11196,11 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get captureMicInterruptedDetail =>
-      'Poziv ili druga aplikacija preuzela je mikrofon, pa Hollamuse trenutačno ne čuje. Hollamuse će sam nastaviti kad mikrofon bude slobodan. Sve dosad snimljeno je sigurno.';
+      'Poziv ili druga aplikacija preuzela je mikrofon, pa VocMuse trenutačno ne čuje. VocMuse će sam nastaviti kad mikrofon bude slobodan. Sve dosad snimljeno je sigurno.';
 
   @override
   String get captureCustomSttUnreachableDetail =>
-      'Vaša prilagođena usluga pretvorbe govora u tekst nije dostupna. Hollamuse čuva zvuk na ovom telefonu i poslat će ga kad se usluga vrati. Ništa se ne gubi.';
+      'Vaša prilagođena usluga pretvorbe govora u tekst nije dostupna. VocMuse čuva zvuk na ovom telefonu i poslat će ga kad se usluga vrati. Ništa se ne gubi.';
 
   @override
   String get captureStarting => 'Pokretanje…';
@@ -11217,7 +11217,7 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get deviceOnboardingVoiceReplyTitle => 'Poslušajte Hollamusejeve odgovore';
+  String get deviceOnboardingVoiceReplyTitle => 'Poslušajte VocMusejeve odgovore';
 
   @override
   String get deviceOnboardingVoiceReplySample => 'U redu. Vaš sljedeći sastanak počinje za dvadeset minuta.';
@@ -11236,7 +11236,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get deviceOnboardingVoiceReplySubtitle =>
-      'Kada pitate pomoću gumba, Hollamuse može pročitati svoj odgovor naglas.';
+      'Kada pitate pomoću gumba, VocMuse može pročitati svoj odgovor naglas.';
 
   @override
   String get deviceOnboardingVoiceReplyPreviewIdle => 'Čuj svoj posljednji odgovor';
@@ -11266,17 +11266,16 @@ class AppLocalizationsHr extends AppLocalizations {
   String get deviceOnboardingVoiceReplyAlwaysDescription => 'Koristi zvučnik telefona kada nisu spojene slušalice.';
 
   @override
-  String get deviceOnboardingVoiceReplyStatusOff =>
-      'Hollamuse će šutjeti. Odgovori se i dalje pojavljuju u aplikaciji.';
+  String get deviceOnboardingVoiceReplyStatusOff => 'VocMuse će šutjeti. Odgovori se i dalje pojavljuju u aplikaciji.';
 
   @override
   String deviceOnboardingVoiceReplyStatusHeadphonesConnected(String device) {
-    return '$device povezan. Ovdje će govoriti Hollamuse.';
+    return '$device povezan. Ovdje će govoriti VocMuse.';
   }
 
   @override
   String get deviceOnboardingVoiceReplyStatusHeadphonesDisconnected =>
-      'Nisu spojene slušalice. Hollamuse ostaje tih dok ne povežete neke.';
+      'Nisu spojene slušalice. VocMuse ostaje tih dok ne povežete neke.';
 
   @override
   String deviceOnboardingVoiceReplyStatusAlwaysHeadphones(String device) {
@@ -11363,7 +11362,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get voiceQuestionNoSpeech => 'Nisam razumio — pokušajte ponovno';
 
   @override
-  String get siriIndexSetting => 'Use Hollamuse with Siri & Apple Intelligence';
+  String get siriIndexSetting => 'Use VocMuse with Siri & Apple Intelligence';
 
   @override
   String get siriIndexSettingDescription =>
@@ -11534,7 +11533,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get askSuggestOwe => 'Što još dugujem ljudima?';
 
   @override
-  String get askSuggestNotice => 'Što je Hollamuse primijetio?';
+  String get askSuggestNotice => 'Što je VocMuse primijetio?';
 
   @override
   String get pastChats => 'Prethodni razgovori';
@@ -11546,7 +11545,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get startFresh => 'Počni ispočetka';
 
   @override
-  String get noPastChats => 'Vaši razgovori s Hollamusejem pojavljuju se ovdje.';
+  String get noPastChats => 'Vaši razgovori s VocMusejem pojavljuju se ovdje.';
 
   @override
   String get deleteChatQuestion => 'Izbrisati ovaj razgovor?';
@@ -11558,7 +11557,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get deleteChat => 'Izbriši razgovor';
 
   @override
-  String get appsAskWith => 'Pitaj Hollamuse uz';
+  String get appsAskWith => 'Pitaj VocMuse uz';
 
   @override
   String conversationsTodayCount(int count) {
@@ -11689,17 +11688,17 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String confidenceSummaryConfirmed(String name) {
-    return 'Hollamuse prepoznaje glas osobe $name, a glas je potvrđen.';
+    return 'VocMuse prepoznaje glas osobe $name, a glas je potvrđen.';
   }
 
   @override
   String confidenceSummaryLikely(String name) {
-    return 'Hollamuse obično prepoznaje glas osobe $name, ali je potvrđen tek nekoliko puta.';
+    return 'VocMuse obično prepoznaje glas osobe $name, ali je potvrđen tek nekoliko puta.';
   }
 
   @override
   String confidenceSummaryUnverified(String name) {
-    return 'Još nisi označio ni potvrdio osobu $name, pa Hollamuse nije siguran da prepoznaje njihov glas.';
+    return 'Još nisi označio ni potvrdio osobu $name, pa VocMuse nije siguran da prepoznaje njihov glas.';
   }
 
   @override
@@ -11806,7 +11805,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String confidenceNextVoice(String name) {
-    return 'Hollamuse treba i uzorak glasa osobe $name. Označi je uz uključeno „Zapamti glasove”.';
+    return 'VocMuse treba i uzorak glasa osobe $name. Označi je uz uključeno „Zapamti glasove”.';
   }
 
   @override
@@ -11854,7 +11853,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String deletePinnedPersonMessage(String name) {
-    return 'Osoba $name je prikvačena. Njezini uzorci glasa bit će uklonjeni, Hollamuse je više neće prepoznavati, a u prošlim transkriptima prikazivat će se kao govornik bez imena. Ovo se ne može poništiti.';
+    return 'Osoba $name je prikvačena. Njezini uzorci glasa bit će uklonjeni, VocMuse je više neće prepoznavati, a u prošlim transkriptima prikazivat će se kao govornik bez imena. Ovo se ne može poništiti.';
   }
 
   @override
@@ -11873,8 +11872,8 @@ class AppLocalizationsHr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Osobe u koje Hollamuse nije siguran: $count',
-      one: '1 osoba u koju Hollamuse nije siguran',
+      other: 'Osobe u koje VocMuse nije siguran: $count',
+      one: '1 osoba u koju VocMuse nije siguran',
     );
     return '$_temp0';
   }
@@ -11894,8 +11893,8 @@ class AppLocalizationsHr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Hollamuse nije siguran u ovih $count osoba. Većinom su to krivo čuta imena iz transkripata. Odznači one koje želiš zadržati.',
-      one: 'Hollamuse nije siguran u ovu osobu. Odznači je da je zadržiš.',
+          'VocMuse nije siguran u ovih $count osoba. Većinom su to krivo čuta imena iz transkripata. Odznači one koje želiš zadržati.',
+      one: 'VocMuse nije siguran u ovu osobu. Odznači je da je zadržiš.',
     );
     return '$_temp0';
   }
@@ -11929,7 +11928,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get cleanUpNothingTitle => 'Nema se što čistiti';
 
   @override
-  String get cleanUpNothingMessage => 'Hollamuse trenutno nema nedoumica ni oko koga.';
+  String get cleanUpNothingMessage => 'VocMuse trenutno nema nedoumica ni oko koga.';
 
   @override
   String get selectAllSkipsPinned =>
@@ -11951,7 +11950,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get restoreAction => 'Vrati';
 
   @override
-  String get voiceRestoredToast => 'Hollamuse bi opet mogao pitati o ovom glasu';
+  String get voiceRestoredToast => 'VocMuse bi opet mogao pitati o ovom glasu';
 
   @override
   String get speakerTagPromptSomeoneElse => 'Netko drugi…';
@@ -11986,7 +11985,7 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get speakerTagPromptHintIdentify => 'Tvoj odgovor pomaže Hollamuse-ju da sljedeći put prepozna ovaj glas.';
+  String get speakerTagPromptHintIdentify => 'Tvoj odgovor pomaže VocMuse-ju da sljedeći put prepozna ovaj glas.';
 
   @override
   String get speakerTagPromptHintOwner => 'Vaš odgovor označava samo reproducirani isječak.';
@@ -12000,7 +11999,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get speakerTagPromptSavedAsYou => 'Spremljeno kao ti';
 
   @override
-  String get speakerTagPromptIgnoredNote => 'Hollamuse više neće pitati o ovom glasu';
+  String get speakerTagPromptIgnoredNote => 'VocMuse više neće pitati o ovom glasu';
 
   @override
   String speakerTagPromptLabeledToast(String name) {
@@ -12057,7 +12056,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String siriShortcutsSetupHint(String askPhrase, String questionPhrase) {
-    return 'Uključite Hollamuse u Prečacima → Siri. Recite „$askPhrase“ ili „$questionPhrase“, a zatim postavite pitanje.';
+    return 'Uključite VocMuse u Prečacima → Siri. Recite „$askPhrase“ ili „$questionPhrase“, a zatim postavite pitanje.';
   }
 
   @override
@@ -12069,18 +12068,18 @@ class AppLocalizationsHr extends AppLocalizations {
   String get updateAvailableTitle => 'Dostupno je ažuriranje';
 
   @override
-  String get updateAvailableMessage => 'Nova verzija Hollamuseja je spremna, s ispravcima i poboljšanjima.';
+  String get updateAvailableMessage => 'Nova verzija VocMuseja je spremna, s ispravcima i poboljšanjima.';
 
   @override
   String get updateRequiredTitle => 'Potrebno je ažuriranje';
 
   @override
   String get updateRequiredMessage =>
-      'Ova verzija Hollamuseja više nije podržana. Ažurirajte kako biste nastavili snimati i sinkronizirati.';
+      'Ova verzija VocMuseja više nije podržana. Ažurirajte kako biste nastavili snimati i sinkronizirati.';
 
   @override
   String get exportingAllData =>
-      'Izvoz vaših podataka… Držite Hollamuse otvorenim; veliki računi mogu potrajati nekoliko minuta.';
+      'Izvoz vaših podataka… Držite VocMuse otvorenim; veliki računi mogu potrajati nekoliko minuta.';
 
   @override
   String transcriptSpeakerCount(int count) {
@@ -12136,10 +12135,10 @@ class AppLocalizationsHr extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       state,
       {
-        'learned': 'Hollamuse će prepoznati osobu $name sljedeći put.',
+        'learned': 'VocMuse će prepoznati osobu $name sljedeći put.',
         'pending': 'To traje nekoliko sekundi.',
-        'disabled': 'Uključite spremanje glasova u postavkama kako bi Hollamuse mogao prepoznati osobu $name.',
-        'other': 'Hollamuse treba više jasnog govora osobe $name i nastavit će pokušavati.',
+        'disabled': 'Uključite spremanje glasova u postavkama kako bi VocMuse mogao prepoznati osobu $name.',
+        'other': 'VocMuse treba više jasnog govora osobe $name i nastavit će pokušavati.',
       },
     );
     return '$_temp0';
@@ -12165,7 +12164,7 @@ class AppLocalizationsHr extends AppLocalizations {
         'soundsLike': 'Zvuči kao $name',
         'notPerson': 'Nije $name',
         'alsoTitle': 'Je li ovo također $name?',
-        'alsoBody': 'Hollamuse je pronašao isti glas u ranijim razgovorima.',
+        'alsoBody': 'VocMuse je pronašao isti glas u ranijim razgovorima.',
         'confirmed': 'Potvrdili ste ovu oznaku',
         'other': 'Pregledaj',
       },
@@ -12179,7 +12178,7 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get findDeviceNoneTitle => 'Hollamuse nije pronađen';
+  String get findDeviceNoneTitle => 'VocMuse nije pronađen';
 
   @override
   String get findDeviceNoneMessage => 'Uključite ga i držite blizu telefona.';
@@ -12273,7 +12272,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get readChatRepliesAloudDescription => 'Govori samo kada to dopusti \"Glasovni odgovor\".';
 
   @override
-  String get voicePreviewSample => 'Bok, ja sam Hollamuse. Ovo je moj glas.';
+  String get voicePreviewSample => 'Bok, ja sam VocMuse. Ovo je moj glas.';
 
   @override
   String get peopleStatsIncomplete => 'Brojevi možda nisu potpuni.';
@@ -12321,7 +12320,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get unresolvedSpeakersMessage =>
-      'Hollamuse nije mogao razlikovati ostale glasove kroz snimke. Dodirnite oznaku govornika da imenujete tko govori.';
+      'VocMuse nije mogao razlikovati ostale glasove kroz snimke. Dodirnite oznaku govornika da imenujete tko govori.';
 
   @override
   String get nameSpeakerTitle => 'Imenuj govornika';
@@ -12352,10 +12351,10 @@ class AppLocalizationsHr extends AppLocalizations {
       'Ovaj račun se briše. Prijavite se drugim računom ili pričekajte nekoliko minuta i pokušajte ponovno.';
 
   @override
-  String get onboardingSetupTitle => 'Postavljamo tvoj Hollamuse';
+  String get onboardingSetupTitle => 'Postavljamo tvoj VocMuse';
 
   @override
-  String get onboardingSetupSubtitle => 'Daj Hollamuseju trenutak da se prilagodi';
+  String get onboardingSetupSubtitle => 'Daj VocMuseju trenutak da se prilagodi';
 
   @override
   String get onboardingSetupStepWorkspace => 'Pripremamo tvoj radni prostor';
@@ -12373,7 +12372,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get onboardingSetupStepPersonalize => 'Personaliziramo tvoje iskustvo';
 
   @override
-  String get onboardingRatingPromptTitle => 'Uživate li u Hollamuse?';
+  String get onboardingRatingPromptTitle => 'Uživate li u VocMuse?';
 
   @override
   String get onboardingRatingPromptYes => 'Da';
@@ -12512,7 +12511,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get reviewCaughtUpTitle => 'Nema na što odgovoriti';
 
   @override
-  String get reviewCaughtUpBody => 'Hollamuse će ovdje pitati samo kad vas zatreba.';
+  String get reviewCaughtUpBody => 'VocMuse će ovdje pitati samo kad vas zatreba.';
 
   @override
   String get reviewRecentChanges => 'Nedavne promjene';
@@ -12528,10 +12527,10 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get reviewChangesIntro =>
-      'Što je Hollamuse sam promijenio u posljednjih 30 dana. Poništite sve što izgleda krivo.';
+      'Što je VocMuse sam promijenio u posljednjih 30 dana. Poništite sve što izgleda krivo.';
 
   @override
-  String get reviewChangeUndone => 'Poništeno. Hollamuse to neće ponoviti sam.';
+  String get reviewChangeUndone => 'Poništeno. VocMuse to neće ponoviti sam.';
 
   @override
   String get reviewChangeFailed => 'Ovu promjenu nije moguće ažurirati. Pokušajte ponovno.';
@@ -12543,7 +12542,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get reviewNoChangesTitle => 'Još nema promjena';
 
   @override
-  String get reviewNoChangesBody => 'Kad Hollamuse sredi vaše bilješke, promjene će se pojaviti ovdje.';
+  String get reviewNoChangesBody => 'Kad VocMuse sredi vaše bilješke, promjene će se pojaviti ovdje.';
 
   @override
   String get reviewChangesSectionTerms => 'Imena i pojmovi';
@@ -12602,7 +12601,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get reviewShowMore => 'Prikaži više';
 
   @override
-  String get entityKeptCurrent => 'Hollamuse održava ažurnim';
+  String get entityKeptCurrent => 'VocMuse održava ažurnim';
 
   @override
   String get entityNotRight => 'Nije točno?';
@@ -12611,10 +12610,10 @@ class AppLocalizationsHr extends AppLocalizations {
   String get entityCorrectionTitle => 'Što nije točno?';
 
   @override
-  String get entityCorrectionHint => 'Recite Hollamuseju što treba ispraviti';
+  String get entityCorrectionHint => 'Recite VocMuseju što treba ispraviti';
 
   @override
-  String get entityCorrectionSaved => 'Hvala. Hollamuse će to ispraviti.';
+  String get entityCorrectionSaved => 'Hvala. VocMuse će to ispraviti.';
 
   @override
   String get entityCorrectionFailed => 'Ispravak nije moguće poslati. Pokušajte ponovno.';
@@ -12648,7 +12647,7 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get entityWhatOmiKnows => 'Što Hollamuse zna';
+  String get entityWhatOmiKnows => 'Što VocMuse zna';
 
   @override
   String get entityRecentConversations => 'Nedavni razgovori';
@@ -12735,7 +12734,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get dreamReportLearnedWords => 'Naučene riječi';
 
   @override
-  String get dreamReportFeedback => 'Prijavljeno timu Hollamuse';
+  String get dreamReportFeedback => 'Prijavljeno timu VocMuse';
 
   @override
   String get dreamReportDeletedItem => 'Izbrisana stavka';
@@ -12826,7 +12825,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String chatAppsReadOnlyBanner(String app) {
-    return 'Samo za čitanje. Odgovori Hollamuseju u aplikaciji $app.';
+    return 'Samo za čitanje. Odgovori VocMuseju u aplikaciji $app.';
   }
 
   @override
@@ -12859,7 +12858,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get chatAppsConnectTelegramMessage =>
-      'Hollamuse će otvoriti Telegram s privatnom poveznicom koja je samo za tebe.';
+      'VocMuse će otvoriti Telegram s privatnom poveznicom koja je samo za tebe.';
 
   @override
   String get chatAppsOpenMessages => 'Otvori Poruke';
@@ -12875,15 +12874,15 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get chatAppsConnectIMessageMessage =>
-      'Pošalji Hollamuseju jednu poruku s broja koji želiš koristiti. Kôd u njoj povezuje taj broj s tvojim računom.';
+      'Pošalji VocMuseju jednu poruku s broja koji želiš koristiti. Kôd u njoj povezuje taj broj s tvojim računom.';
 
   @override
   String get chatAppsWhatsAppMessage =>
-      'Radimo na dolasku Hollamuseja na WhatsApp. Pojavit će se ovdje kad bude spreman.';
+      'Radimo na dolasku VocMuseja na WhatsApp. Pojavit će se ovdje kad bude spreman.';
 
   @override
   String chatAppsNoChatsMessage(String app) {
-    return 'Razgovori koje imaš s Hollamusejem u aplikaciji $app pojavljuju se ovdje.';
+    return 'Razgovori koje imaš s VocMusejem u aplikaciji $app pojavljuju se ovdje.';
   }
 
   @override
@@ -12891,7 +12890,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String chatAppsDisconnectMessage(String app) {
-    return 'Hollamuse će prestati odgovarati u aplikaciji $app i obrisat će povijest razgovora koju čuva za nju. Poruke koje su već u aplikaciji $app ostaju tamo.';
+    return 'VocMuse će prestati odgovarati u aplikaciji $app i obrisat će povijest razgovora koju čuva za nju. Poruke koje su već u aplikaciji $app ostaju tamo.';
   }
 
   @override
@@ -12900,10 +12899,10 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get chatAppsAddToContacts => 'Dodaj Hollamuseja u Kontakte';
+  String get chatAppsAddToContacts => 'Dodaj VocMuseja u Kontakte';
 
   @override
-  String get chatAppsProPerkContext => 'Hollamuse pamti kontekst u svakoj aplikaciji';
+  String get chatAppsProPerkContext => 'VocMuse pamti kontekst u svakoj aplikaciji';
 
   @override
   String get chatAppsWhatsAppMeantime => 'Telegram i iMessage rade već danas, s istim uspomenama i zadacima.';
@@ -12929,7 +12928,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get chatAppsLoadFailedTitle => 'Nije moguće učitati aplikacije za chat';
 
   @override
-  String get chatAppsInsights => 'Uvidi od Hollamuseja';
+  String get chatAppsInsights => 'Uvidi od VocMuseja';
 
   @override
   String chatAppsShowInAppOff(String app) {
@@ -12937,13 +12936,13 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get chatAppsProPerkText => 'Piši Hollamuseju iz Telegrama i iMessagea';
+  String get chatAppsProPerkText => 'Piši VocMuseju iz Telegrama i iMessagea';
 
   @override
-  String get chatAppsVoiceNotesSubtitle => 'Pošalji glasovnu bilješku i Hollamuse će odgovoriti na nju.';
+  String get chatAppsVoiceNotesSubtitle => 'Pošalji glasovnu bilješku i VocMuse će odgovoriti na nju.';
 
   @override
-  String get chatAppsPartOfPro => 'Aplikacije za chat dio su Hollamuse Pro plana';
+  String get chatAppsPartOfPro => 'Aplikacije za chat dio su VocMuse Pro plana';
 
   @override
   String get chatAppsMessagesApp => 'Poruke';
@@ -12953,7 +12952,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get chatAppsHeroMessage =>
-      'Pitaj o svom danu, spremaj uspomene i upravljaj zadacima iz Telegrama ili iMessagea. Tvoji razgovori ostaju u aplikaciji koju koristiš, a Hollamuse pamti što ste razgovarali posvuda.';
+      'Pitaj o svom danu, spremaj uspomene i upravljaj zadacima iz Telegrama ili iMessagea. Tvoji razgovori ostaju u aplikaciji koju koristiš, a VocMuse pamti što ste razgovarali posvuda.';
 
   @override
   String get chatAppsTryRemind => 'Podsjeti me da u nedjelju nazovem mamu';
@@ -12970,7 +12969,7 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get chatAppsIncludedWithPro => 'UKLJUČENO U Hollamuse Pro';
+  String get chatAppsIncludedWithPro => 'UKLJUČENO U VocMuse Pro';
 
   @override
   String get chatAppsLink => 'Poveznica';
@@ -12983,13 +12982,13 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get chatAppsTelegramPrivacyNote =>
-      'Telegram također pohranjuje tvoje razgovore s Hollamusejem. Hollamuse odgovara samo tebi, nikad drugim ljudima, a vezu možeš prekinuti bilo kada.';
+      'Telegram također pohranjuje tvoje razgovore s VocMusejem. VocMuse odgovara samo tebi, nikad drugim ljudima, a vezu možeš prekinuti bilo kada.';
 
   @override
   String get chatAppsProblemOffline => 'Izvan mreže si. Provjeri vezu i pokušaj ponovno.';
 
   @override
-  String get chatAppsIMessageSubtitle => 'Piši Hollamuseju sa svog broja telefona';
+  String get chatAppsIMessageSubtitle => 'Piši VocMuseju sa svog broja telefona';
 
   @override
   String get chatAppsPrivateMemories => 'Zadrži privatne uspomene u aplikaciji';
@@ -12998,13 +12997,13 @@ class AppLocalizationsHr extends AppLocalizations {
   String get chatAppsConnectTelegramTitle => 'Poveži Telegram';
 
   @override
-  String get chatAppsInsightsSubtitle => 'Dopusti Hollamuseju da ti ovdje šalje sažetak ili uvid.';
+  String get chatAppsInsightsSubtitle => 'Dopusti VocMuseju da ti ovdje šalje sažetak ili uvid.';
 
   @override
   String get chatAppsTelegramWaiting => 'Čekamo da dodirneš Pokreni u Telegramu…';
 
   @override
-  String get chatAppsEntrySubtitle => 'Razgovaraj s Hollamusejem iz aplikacija koje koristiš svaki dan.';
+  String get chatAppsEntrySubtitle => 'Razgovaraj s VocMusejem iz aplikacija koje koristiš svaki dan.';
 
   @override
   String chatAppsConnectedAs(String handle) {
@@ -13015,14 +13014,14 @@ class AppLocalizationsHr extends AppLocalizations {
   String get chatAppsProPerkSave => 'Spremaj uspomene i upravljaj zadacima izravno iz chata';
 
   @override
-  String get chatAppsConnectIMessageTitle => 'Pošalji poruku Hollamuseju za povezivanje';
+  String get chatAppsConnectIMessageTitle => 'Pošalji poruku VocMuseju za povezivanje';
 
   @override
   String get chatAppsWaitingMessage =>
-      'Pošalji poruku u aplikaciji Poruke. Ovaj se zaslon ažurira čim je Hollamuse primi.';
+      'Pošalji poruku u aplikaciji Poruke. Ovaj se zaslon ažurira čim je VocMuse primi.';
 
   @override
-  String get chatAppsShowInApp => 'Prikaži ove razgovore u aplikaciji Hollamuse';
+  String get chatAppsShowInApp => 'Prikaži ove razgovore u aplikaciji VocMuse';
 
   @override
   String get chatAppsCodeExpiredMessage => 'Dohvati novi kôd i pošalji ga iz aplikacije Poruke.';
@@ -13031,7 +13030,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get chatAppsNoMessages => 'Nema poruka';
 
   @override
-  String get chatAppsHeroTitle => 'Razgovaraj s Hollamusejem tamo gdje već razgovaraš';
+  String get chatAppsHeroTitle => 'Razgovaraj s VocMusejem tamo gdje već razgovaraš';
 
   @override
   String get chatAppsEntryRowSubtitle => 'Telegram, iMessage i više';
@@ -13045,16 +13044,16 @@ class AppLocalizationsHr extends AppLocalizations {
   String get chatAppsNotConnectedMessage => 'Veza s ovom aplikacijom za chat je prekinuta.';
 
   @override
-  String get chatAppsRepliesOnlyNote => 'Hollamuse odgovara samo tebi. Nikad ne piše prvi.';
+  String get chatAppsRepliesOnlyNote => 'VocMuse odgovara samo tebi. Nikad ne piše prvi.';
 
   @override
   String chatAppsDisconnectFooter(String app) {
-    return 'Prekidom veze briše se povijest koju Hollamuse čuva za aplikaciju $app.';
+    return 'Prekidom veze briše se povijest koju VocMuse čuva za aplikaciju $app.';
   }
 
   @override
   String chatAppsReplyThereAnytime(String app) {
-    return 'Piši Hollamuseju u aplikaciji $app kad god želiš.';
+    return 'Piši VocMuseju u aplikaciji $app kad god želiš.';
   }
 
   @override
@@ -13071,7 +13070,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String chatAppsChannelFooter(String app) {
-    return 'Tvoji razgovori u aplikaciji $app ostaju u aplikaciji $app. Hollamuse i dalje zna što ste razgovarali u toj aplikaciji i u tvojim drugim aplikacijama za chat.';
+    return 'Tvoji razgovori u aplikaciji $app ostaju u aplikaciji $app. VocMuse i dalje zna što ste razgovarali u toj aplikaciji i u tvojim drugim aplikacijama za chat.';
   }
 
   @override
@@ -13084,7 +13083,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get chatAppsProblemUnavailable => 'Aplikacije za chat još nisu dostupne za tvoj račun.';
 
   @override
-  String get chatAppsWhatOmiDoes => 'Što Hollamuse radi u aplikacijama za chat';
+  String get chatAppsWhatOmiDoes => 'Što VocMuse radi u aplikacijama za chat';
 
   @override
   String get chatAppsVoiceNotes => 'Glasovne bilješke';
@@ -13104,13 +13103,13 @@ class AppLocalizationsHr extends AppLocalizations {
   String get chatAppsWaitingTitle => 'Čekamo tvoju poruku';
 
   @override
-  String get chatAppsEntryTitle => 'Chat s Hollamusejem';
+  String get chatAppsEntryTitle => 'Chat s VocMusejem';
 
   @override
   String get chatAppsTelegramStepOpen => 'Dodirni Otvori Telegram u nastavku';
 
   @override
-  String get chatAppsShowInAppOn => 'Uključeno: pojavljuju se u aplikaciji Hollamuse kao razgovori samo za čitanje.';
+  String get chatAppsShowInAppOn => 'Uključeno: pojavljuju se u aplikaciji VocMuse kao razgovori samo za čitanje.';
 
   @override
   String chatAppsDisconnectChannel(String app) {
@@ -13118,14 +13117,14 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get chatAppsTelegramStepStart => 'Dodirni Pokreni u chatu s Hollamusejem';
+  String get chatAppsTelegramStepStart => 'Dodirni Pokreni u chatu s VocMusejem';
 
   @override
-  String get chatAppsLocked => 'Zahtijeva Hollamuse Pro';
+  String get chatAppsLocked => 'Zahtijeva VocMuse Pro';
 
   @override
   String chatAppsIMessageBody(String code) {
-    return 'Bok Hollamuse, kôd za povezivanje $code';
+    return 'Bok VocMuse, kôd za povezivanje $code';
   }
 
   @override
@@ -13164,11 +13163,11 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String chatAppsIMessageTo(String address) {
-    return 'Za: Hollamuse · $address';
+    return 'Za: VocMuse · $address';
   }
 
   @override
-  String get chatAppsOmiPro => 'Hollamuse Pro';
+  String get chatAppsOmiPro => 'VocMuse Pro';
 
   @override
   String reviewProposalCloseTask(String task) {
@@ -13260,7 +13259,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get firstCaptureDescription => 'Choose how you want to capture your first conversation.';
 
   @override
-  String get firstCaptureOmi => 'I Have a Hollamuse Device';
+  String get firstCaptureOmi => 'I Have a VocMuse Device';
 
   @override
   String get firstCapturePhone => 'This Phone';
@@ -13269,24 +13268,24 @@ class AppLocalizationsHr extends AppLocalizations {
   String get firstCaptureWatch => 'Apple Watch';
 
   @override
-  String get firstCaptureConnectTitle => 'Povežite svoj Hollamuse';
+  String get firstCaptureConnectTitle => 'Povežite svoj VocMuse';
 
   @override
   String get firstCaptureConnectDescription =>
-      'Uparite svoj Hollamuse i on će cijeli dan snimati vaše razgovore bez ruku.';
+      'Uparite svoj VocMuse i on će cijeli dan snimati vaše razgovore bez ruku.';
 
   @override
-  String get firstCaptureConnect => 'Poveži moj Hollamuse';
+  String get firstCaptureConnect => 'Poveži moj VocMuse';
 
   @override
-  String get firstCaptureNoDevice => 'Još nemam Hollamuse';
+  String get firstCaptureNoDevice => 'Još nemam VocMuse';
 
   @override
   String get firstCaptureSkip => 'Skip for Now';
 
   @override
   String get firstCapturePrompt =>
-      'Tell Hollamuse what you\'re working on today, or what\'s on your mind. Talk for about 30 seconds.';
+      'Tell VocMuse what you\'re working on today, or what\'s on your mind. Talk for about 30 seconds.';
 
   @override
   String get firstCaptureKeepGoing => 'Keep going… 30 seconds is ideal.';
@@ -13316,48 +13315,48 @@ class AppLocalizationsHr extends AppLocalizations {
   String get watchCaptureTitle => 'Record from your Apple Watch';
 
   @override
-  String get watchCaptureOpen => 'Open Hollamuse on your Apple Watch.';
+  String get watchCaptureOpen => 'Open VocMuse on your Apple Watch.';
 
   @override
   String get watchCaptureRecord => 'Tap Record. Allow microphone access if asked.';
 
   @override
-  String get watchCaptureSync => 'Your recording syncs to Hollamuse on this phone.';
+  String get watchCaptureSync => 'Your recording syncs to VocMuse on this phone.';
 
   @override
   String get pairingBluetoothOff => 'Turn on Bluetooth on your phone, then try again.';
 
   @override
-  String get pairingBluetoothPermission => 'Allow Bluetooth access for Hollamuse in Settings, then try again.';
+  String get pairingBluetoothPermission => 'Allow Bluetooth access for VocMuse in Settings, then try again.';
 
   @override
-  String get pairingNearbyPermission => 'Allow Nearby devices access for Hollamuse in Settings, then try again.';
+  String get pairingNearbyPermission => 'Allow Nearby devices access for VocMuse in Settings, then try again.';
 
   @override
   String get pairingLocationPermission =>
-      'Allow location access for Hollamuse in Settings so this phone can find your device, then try again.';
+      'Allow location access for VocMuse in Settings so this phone can find your device, then try again.';
 
   @override
   String get pairingNotFoundOrDropped =>
-      'Couldn\'t reach your Hollamuse. Make sure it\'s charged, close to your phone, and its light is blinking, then try again.';
+      'Couldn\'t reach your VocMuse. Make sure it\'s charged, close to your phone, and its light is blinking, then try again.';
 
   @override
-  String get pairingBondRecovery => 'Forget Hollamuse in your phone’s Bluetooth settings, then try pairing again.';
+  String get pairingBondRecovery => 'Forget VocMuse in your phone’s Bluetooth settings, then try pairing again.';
 
   @override
   String get pairingHowTo => 'How to pair';
 
   @override
   String get firstCaptureWatchInstructions =>
-      'Open Hollamuse on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Hollamuse on this phone.';
+      'Open VocMuse on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to VocMuse on this phone.';
 
   @override
   String get firstCaptureWatchInstall =>
-      'In the Watch app on your iPhone, install Hollamuse on your Apple Watch. Then open Hollamuse on your watch and tap Record.';
+      'In the Watch app on your iPhone, install VocMuse on your Apple Watch. Then open VocMuse on your watch and tap Record.';
 
   @override
   String get firstCaptureWatchPair =>
-      'Pair your Apple Watch with this iPhone using the Watch app, then install and open Hollamuse on your watch.';
+      'Pair your Apple Watch with this iPhone using the Watch app, then install and open VocMuse on your watch.';
 
   @override
   String get firstCaptureUnavailable =>
@@ -13374,18 +13373,17 @@ class AppLocalizationsHr extends AppLocalizations {
   String get firstCaptureShortTitle => 'Finish This Recording?';
 
   @override
-  String get firstCaptureShortWarning =>
-      'A few more sentences help Hollamuse understand you. About 30 seconds is ideal.';
+  String get firstCaptureShortWarning => 'A few more sentences help VocMuse understand you. About 30 seconds is ideal.';
 
   @override
   String get firstCaptureCancelTitle => 'Leave This Recording?';
 
   @override
   String get firstCaptureCancelWarning =>
-      'Going back stops this recording. Keep talking to give Hollamuse a few more sentences.';
+      'Going back stops this recording. Keep talking to give VocMuse a few more sentences.';
 
   @override
-  String get firstCaptureSiriTip => 'Tip: Enable Hollamuse in Shortcuts → Siri.';
+  String get firstCaptureSiriTip => 'Tip: Enable VocMuse in Shortcuts → Siri.';
 
   @override
   String get paywallOutlineHeadline => 'Nikad više ne propustite ni riječ.';
@@ -13415,7 +13413,7 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get paywallTrialBrand => 'Hollamuse Pro';
+  String get paywallTrialBrand => 'VocMuse Pro';
 
   @override
   String get paywallTrialHeadline => 'Evo kako radi vaša besplatna proba.';
@@ -13476,7 +13474,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String paywallTrialFreeDaysBody(int days) {
-    return '$days dana Hollamuse Pro, na naš račun.';
+    return '$days dana VocMuse Pro, na naš račun.';
   }
 
   @override
@@ -13491,7 +13489,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get paywallTrialFeatureModels => 'Najnoviji AI modeli';
 
   @override
-  String get paywallTrialFeatureAsk => 'Unlimited Ask Hollamuse';
+  String get paywallTrialFeatureAsk => 'Unlimited Ask VocMuse';
 
   @override
   String get paywallTrialBilledMonthly => 'Naplaćuje se mjesečno';
@@ -13514,7 +13512,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String paywallTrialStarted(int days) {
-    return 'Vaše $days-dnevno besplatno probno razdoblje Hollamuse Pro je započelo.';
+    return 'Vaše $days-dnevno besplatno probno razdoblje VocMuse Pro je započelo.';
   }
 
   @override
@@ -13536,7 +13534,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String syncStepDownloadingAmount(String done, String total) {
-    return 'Preuzimanje s uređaja Hollamuse · $done od $total';
+    return 'Preuzimanje s uređaja VocMuse · $done od $total';
   }
 
   @override
@@ -13560,7 +13558,7 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get syncStepLabelDownload => 'Hollamuse → telefon';
+  String get syncStepLabelDownload => 'VocMuse → telefon';
 
   @override
   String get syncStepLabelUpload => 'Slanje';
@@ -13575,19 +13573,19 @@ class AppLocalizationsHr extends AppLocalizations {
   String get syncDetailsRightNow => 'Trenutno';
 
   @override
-  String get syncDetailsYourOmi => 'Vaš Hollamuse';
+  String get syncDetailsYourOmi => 'Vaš VocMuse';
 
   @override
   String get syncDetailsTransferSpeed => 'Brzina prijenosa';
 
   @override
-  String get syncDetailsWaitingOnOmi => 'Čeka na Hollamuse';
+  String get syncDetailsWaitingOnOmi => 'Čeka na VocMuse';
 
   @override
   String get syncDetailsWaitingOnPhone => 'Čeka na ovom telefonu';
 
   @override
-  String get syncDetailsTranscribing => 'Transkripcija na Hollamuse';
+  String get syncDetailsTranscribing => 'Transkripcija na VocMuse';
 
   @override
   String get syncDetailsForSupport => 'Za podršku';
@@ -13602,7 +13600,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get syncDetailsCopy => 'Kopiraj detalje za podršku';
 
   @override
-  String get chatAppsChannelPlanRequired => 'Dostupno uz Hollamuse Pro';
+  String get chatAppsChannelPlanRequired => 'Dostupno uz VocMuse Pro';
 
   @override
   String chatAppsAtCapacity(String app) {
@@ -13637,10 +13635,10 @@ class AppLocalizationsHr extends AppLocalizations {
   String get onboardingActDemoTitle => 'Ručak sa Sam';
 
   @override
-  String get onboardingActDictateBody => 'Recite to na svoj način. Hollamuse se brine za ostalo.';
+  String get onboardingActDictateBody => 'Recite to na svoj način. VocMuse se brine za ostalo.';
 
   @override
-  String get onboardingActDictateBodyOmi => 'Samo pričajte. Vaš Hollamuse sluša.';
+  String get onboardingActDictateBodyOmi => 'Samo pričajte. Vaš VocMuse sluša.';
 
   @override
   String get onboardingActDictateExample =>
@@ -13650,10 +13648,10 @@ class AppLocalizationsHr extends AppLocalizations {
   String get onboardingActDictateHint => 'Dodirnite kvačicu kad završite';
 
   @override
-  String get onboardingActDictateTitle => 'Ispričajte Hollamuseju svoj dan';
+  String get onboardingActDictateTitle => 'Ispričajte VocMuseju svoj dan';
 
   @override
-  String get onboardingActIntro => 'Isprobajmo Hollamuse.';
+  String get onboardingActIntro => 'Isprobajmo VocMuse.';
 
   @override
   String get onboardingActJustNow => 'Upravo sada';
@@ -13662,16 +13660,16 @@ class AppLocalizationsHr extends AppLocalizations {
   String get onboardingActMicAllow => 'Dopusti mikrofon';
 
   @override
-  String get onboardingActMicBody => 'Da vas Hollamuse čuje kad mu se obratite.';
+  String get onboardingActMicBody => 'Da vas VocMuse čuje kad mu se obratite.';
 
   @override
-  String get onboardingActMicFallbackBody => 'Hollamuse još ne šalje zvuk. Za sada koristite telefon.';
+  String get onboardingActMicFallbackBody => 'VocMuse još ne šalje zvuk. Za sada koristite telefon.';
 
   @override
-  String get onboardingActMicTitle => 'Hollamuse treba vaš mikrofon';
+  String get onboardingActMicTitle => 'VocMuse treba vaš mikrofon';
 
   @override
-  String get onboardingActNoAudioOmi => 'Ne čujemo Hollamuse. Provjerite je li uključen i blizu.';
+  String get onboardingActNoAudioOmi => 'Ne čujemo VocMuse. Provjerite je li uključen i blizu.';
 
   @override
   String get onboardingActNoAudioPhone => 'Još vas ne čujemo. Pokušajte govoriti malo glasnije.';
@@ -13683,16 +13681,16 @@ class AppLocalizationsHr extends AppLocalizations {
   String get onboardingActPhoneMic => 'Mikrofon telefona';
 
   @override
-  String get onboardingActRateTitle => 'Sviđa li vam se Hollamuse zasad?';
+  String get onboardingActRateTitle => 'Sviđa li vam se VocMuse zasad?';
 
   @override
-  String get onboardingActRemembers => 'Hollamuse pamti da vi ne morate';
+  String get onboardingActRemembers => 'VocMuse pamti da vi ne morate';
 
   @override
   String get onboardingActSavedToTasks => 'Spremljeno u vaše zadatke';
 
   @override
-  String get onboardingActTasksLabel => 'Hollamuse je uhvatio vaše zadatke';
+  String get onboardingActTasksLabel => 'VocMuse je uhvatio vaše zadatke';
 
   @override
   String get onboardingActWriting => 'Sažimamo…';
@@ -13701,13 +13699,13 @@ class AppLocalizationsHr extends AppLocalizations {
   String get onboardingActYourWords => 'Evo što ste rekli';
 
   @override
-  String get onboardingConnectOmi => 'Povežite Hollamuse';
+  String get onboardingConnectOmi => 'Povežite VocMuse';
 
   @override
-  String get onboardingConnectTapToConnect => 'Dodirnite svoj Hollamuse da biste se povezali.';
+  String get onboardingConnectTapToConnect => 'Dodirnite svoj VocMuse da biste se povezali.';
 
   @override
-  String get onboardingNoOmiYet => 'Još nemate Hollamuse?';
+  String get onboardingNoOmiYet => 'Još nemate VocMuse?';
 
   @override
   String get onboardingOmiNotOrdered => 'Još nisam naručio/la';
@@ -13786,7 +13784,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get activityAttentionSemantics => 'Aktivnost, zahtijeva pažnju';
 
   @override
-  String get connectAgentHeadline => 'Koristite svoju Hollamuse memoriju u ChatGPT-u i svojim AI agentima';
+  String get connectAgentHeadline => 'Koristite svoju VocMuse memoriju u ChatGPT-u i svojim AI agentima';
 
   @override
   String get connectAgentIntro => 'Povežite se jednom. Zatim ih pitajte o svojim razgovorima, uspomenama i zadacima.';
@@ -13799,7 +13797,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get connectAgentComputerAgentsSubtitle =>
-      'Kopirajte jedan prompt. Hollamuse izrađuje ključ samo za tog agenta i sigurno ga šalje.';
+      'Kopirajte jedan prompt. VocMuse izrađuje ključ samo za tog agenta i sigurno ga šalje.';
 
   @override
   String get connectAgentOtherAgent => 'Drugi agent';
@@ -13829,19 +13827,19 @@ class AppLocalizationsHr extends AppLocalizations {
       'Traje oko 30 sekundi. Odobravate to u ChatGPT-u i radi na vašem telefonu i računalu.';
 
   @override
-  String get connectChatGptStepOpen => 'Otvaramo Hollamuse u ChatGPT-u';
+  String get connectChatGptStepOpen => 'Otvaramo VocMuse u ChatGPT-u';
 
   @override
-  String get connectChatGptStepOpenBody => 'ChatGPT se otvara izravno na stranici aplikacije Hollamuse.';
+  String get connectChatGptStepOpenBody => 'ChatGPT se otvara izravno na stranici aplikacije VocMuse.';
 
   @override
-  String get connectChatGptStepApprove => 'Dodirnite „Spoji“, zatim se prijavite u Hollamuse';
+  String get connectChatGptStepApprove => 'Dodirnite „Spoji“, zatim se prijavite u VocMuse';
 
   @override
   String get connectChatGptStepApproveBody => 'Koristite isti račun koji koristite ovdje.';
 
   @override
-  String get connectChatGptStepReturn => 'Vratite se u Hollamuse';
+  String get connectChatGptStepReturn => 'Vratite se u VocMuse';
 
   @override
   String get connectChatGptStepReturnBody => 'Vezu provjeravamo automatski.';
@@ -13862,10 +13860,10 @@ class AppLocalizationsHr extends AppLocalizations {
   String get chatGptExampleMeetings => 'Na što sam pristao na jučerašnjim sastancima?';
 
   @override
-  String get chatGptExampleTasks => 'Pretvori moje otvorene Hollamuse zadatke u plan za ovaj tjedan.';
+  String get chatGptExampleTasks => 'Pretvori moje otvorene VocMuse zadatke u plan za ovaj tjedan.';
 
   @override
-  String get chatGptExampleGoals => 'Što Hollamuse zna o mojim ciljevima?';
+  String get chatGptExampleGoals => 'Što VocMuse zna o mojim ciljevima?';
 
   @override
   String get disconnectChatGpt => 'Odspoji ChatGPT';
@@ -13874,7 +13872,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get disconnectChatGptQuestion => 'Odspojiti ChatGPT?';
 
   @override
-  String get disconnectChatGptMessage => 'ChatGPT više neće moći čitati vaše Hollamuse uspomene, razgovore ni zadatke.';
+  String get disconnectChatGptMessage => 'ChatGPT više neće moći čitati vaše VocMuse uspomene, razgovore ni zadatke.';
 
   @override
   String connectAgentNamed(String name) {
@@ -13883,12 +13881,12 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String connectAgentPromptSubtitle(String name) {
-    return 'Zalijepite jedan prompt. $name postavlja Hollamuse na vlastitom računalu.';
+    return 'Zalijepite jedan prompt. $name postavlja VocMuse na vlastitom računalu.';
   }
 
   @override
   String get connectAgentGenericPromptSubtitle =>
-      'Zalijepite jedan prompt. Vaš agent postavlja Hollamuse na vlastitom računalu.';
+      'Zalijepite jedan prompt. Vaš agent postavlja VocMuse na vlastitom računalu.';
 
   @override
   String connectAgentKeyCreated(String name) {
@@ -13918,7 +13916,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String connectAgentActiveBody(String name) {
-    return '$name ima Hollamuse ključ. Opozovite ga da prekinete pristup. Možete se ponovno povezati u bilo kojem trenutku.';
+    return '$name ima VocMuse ključ. Opozovite ga da prekinete pristup. Možete se ponovno povezati u bilo kojem trenutku.';
   }
 
   @override
@@ -13928,7 +13926,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String revokeAgentKeyMessage(String name) {
-    return '$name odmah gubi pristup vašoj Hollamuse memoriji.';
+    return '$name odmah gubi pristup vašoj VocMuse memoriji.';
   }
 
   @override
@@ -13936,7 +13934,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get askAboutConversationSubtitle =>
-      'Otvara ChatGPT sa spremnim pitanjem. Razgovor pronalazi putem Hollamuseja, pa ne morate lijepiti transkript.';
+      'Otvara ChatGPT sa spremnim pitanjem. Razgovor pronalazi putem VocMuseja, pa ne morate lijepiti transkript.';
 
   @override
   String get askYourQuestion => 'Vaše pitanje';
@@ -13977,10 +13975,10 @@ class AppLocalizationsHr extends AppLocalizations {
   String get summaryNotSummarizedYet => 'Još nije sažeto';
 
   @override
-  String get summaryEmptyStateBody => 'Hollamuse može ovaj razgovor pretvoriti u pregled, ključne točke i zadatke.';
+  String get summaryEmptyStateBody => 'VocMuse može ovaj razgovor pretvoriti u pregled, ključne točke i zadatke.';
 
   @override
-  String get summaryWithOmi => 'Sažmi s Hollamuse';
+  String get summaryWithOmi => 'Sažmi s VocMuse';
 
   @override
   String summaryWithTemplate(String name) {
@@ -14018,7 +14016,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get summaryUseForNewConversations => 'Postavi kao moj zadani';
 
   @override
-  String get summaryTemplatesLoadFailed => 'Nije moguće učitati vaše predloške. Hollamuse i dalje radi.';
+  String get summaryTemplatesLoadFailed => 'Nije moguće učitati vaše predloške. VocMuse i dalje radi.';
 
   @override
   String get summaryNoTemplatesYet => 'Još niste dodali nijedan predložak. Pregledajte neke ili izradite vlastiti.';
@@ -14037,13 +14035,13 @@ class AppLocalizationsHr extends AppLocalizations {
   String get summaryTemplateFailedBody => 'Predložak nije vratio sažetak za ovaj razgovor.';
 
   @override
-  String get summaryWithOmiInstead => 'Ipak sažmi s Hollamuse';
+  String get summaryWithOmiInstead => 'Ipak sažmi s VocMuse';
 
   @override
   String get summaryBusyTitle => 'Obrada je još u tijeku';
 
   @override
-  String get summaryBusyBody => 'Hollamuse već radi na ovom razgovoru. Sažetak će se pojaviti ovdje kad bude gotov.';
+  String get summaryBusyBody => 'VocMuse već radi na ovom razgovoru. Sažetak će se pojaviti ovdje kad bude gotov.';
 
   @override
   String get summaryCheckAgain => 'Provjeri ponovno';
@@ -14071,7 +14069,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get onDeviceAtCapTitle => 'Dostigli ste ograničenje za ovaj mjesec';
 
   @override
-  String get onDeviceAtCapBody => 'Hollamuse i dalje snima. Odaberite kako će se transkribirati ostatak mjeseca.';
+  String get onDeviceAtCapBody => 'VocMuse i dalje snima. Odaberite kako će se transkribirati ostatak mjeseca.';
 
   @override
   String onDeviceLiveHoursReturn(String date) {
@@ -14088,7 +14086,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get onDeviceOptionChargingBody => 'Radi dok se telefon puni.';
 
   @override
-  String get onDeviceUpgradeBody => 'Nadogradite na Hollamuse Pro za razdvajanje govornika i veću točnost';
+  String get onDeviceUpgradeBody => 'Nadogradite na VocMuse Pro za razdvajanje govornika i veću točnost';
 
   @override
   String get onDeviceAtCapFooter =>
@@ -14101,7 +14099,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get onDeviceSetupBody =>
-      'Hollamuse jednom preuzima govorni model. Nakon toga se vaše snimke pretvaraju u tekst ovdje, bez uračunavanja u korištenje.';
+      'VocMuse jednom preuzima govorni model. Nakon toga se vaše snimke pretvaraju u tekst ovdje, bez uračunavanja u korištenje.';
 
   @override
   String get onDeviceSpeechModel => 'Govorni model';
@@ -14159,7 +14157,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get onDeviceScheduleTitle => 'Kada transkribirati';
 
   @override
-  String get onDeviceScheduleHeadline => 'Kada bi Hollamuse trebao transkribirati?';
+  String get onDeviceScheduleHeadline => 'Kada bi VocMuse trebao transkribirati?';
 
   @override
   String get onDeviceScheduleBody => 'Ovo možete promijeniti bilo kada.';
@@ -14190,7 +14188,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get onDeviceScheduleLive => 'Dok govorite';
 
   @override
-  String get onDeviceScheduleLiveBody => 'Redovito transkribira dok je Hollamuse otvoren.';
+  String get onDeviceScheduleLiveBody => 'Redovito transkribira dok je VocMuse otvoren.';
 
   @override
   String onDeviceBatteryPerHour(int percent) {
@@ -14207,7 +14205,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get onDeviceQueueHoursBody =>
-      'Hollamuse sustiže zaostatak svakih nekoliko sati. Snimanje se nastavlja normalno.';
+      'VocMuse sustiže zaostatak svakih nekoliko sati. Snimanje se nastavlja normalno.';
 
   @override
   String get onDeviceQueueLowBatteryBody => 'Čeka se punjač jer je baterija slaba. Snimanje se nastavlja normalno.';
@@ -14240,14 +14238,14 @@ class AppLocalizationsHr extends AppLocalizations {
   String get onDeviceTranscribedSummarizedOnIphone => 'Transkribirano i sažeto na ovom iPhoneu';
 
   @override
-  String get onDeviceSummarizedByCloud => 'Sažetak izradio Hollamuse Cloud';
+  String get onDeviceSummarizedByCloud => 'Sažetak izradio VocMuse Cloud';
 
   @override
   String get onDeviceWhyPhoneTitle => 'Zašto je ovo napravljeno na vašem telefonu';
 
   @override
   String get onDeviceWhyLiveHoursUsed =>
-      'Dostigli ste ograničenje za ovaj mjesec, pa je Hollamuse ovo transkribirao na vašem telefonu.';
+      'Dostigli ste ograničenje za ovaj mjesec, pa je VocMuse ovo transkribirao na vašem telefonu.';
 
   @override
   String get onDeviceWhySavingLiveHours =>
@@ -14260,21 +14258,21 @@ class AppLocalizationsHr extends AppLocalizations {
   String get onDeviceWhyNoSummary => 'Sve čuvate na ovom telefonu pa nema sažetka.';
 
   @override
-  String get onDeviceWhyCloudTitle => 'Zašto je Hollamuse Cloud napisao ovaj sažetak';
+  String get onDeviceWhyCloudTitle => 'Zašto je VocMuse Cloud napisao ovaj sažetak';
 
   @override
   String get onDeviceWhyCloudIphone =>
-      'Ovaj iPhone ne može sam izraditi sažetak (za to je potreban iPhone 15 Pro ili noviji). Transkript je napravljen na vašem telefonu, a Hollamuseju je za sažetak poslan samo njegov tekst. Ne uračunava se u vaše korištenje.';
+      'Ovaj iPhone ne može sam izraditi sažetak (za to je potreban iPhone 15 Pro ili noviji). Transkript je napravljen na vašem telefonu, a VocMuseju je za sažetak poslan samo njegov tekst. Ne uračunava se u vaše korištenje.';
 
   @override
   String get onDeviceWhyCloudPhone =>
-      'Ovaj telefon ne može sam izraditi sažetak. Transkript je napravljen na vašem telefonu, a Hollamuseju je za sažetak poslan samo njegov tekst. Ne uračunava se u vaše korištenje.';
+      'Ovaj telefon ne može sam izraditi sažetak. Transkript je napravljen na vašem telefonu, a VocMuseju je za sažetak poslan samo njegov tekst. Ne uračunava se u vaše korištenje.';
 
   @override
-  String get onDeviceRedoWithCloud => 'Ponovi s Hollamuse Cloudom';
+  String get onDeviceRedoWithCloud => 'Ponovi s VocMuse Cloudom';
 
   @override
-  String get onDeviceRedoHint => 'Nadogradite na Hollamuse Pro za razdvajanje govornika i veću točnost';
+  String get onDeviceRedoHint => 'Nadogradite na VocMuse Pro za razdvajanje govornika i veću točnost';
 
   @override
   String get onDeviceKeepEverything => 'Sve čuvaj na ovom telefonu';
@@ -14295,7 +14293,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get onDeviceSummariesOnIphone => 'Na ovom iPhoneu';
 
   @override
-  String get onDeviceSummariesCloud => 'Putem Hollamuse Clouda';
+  String get onDeviceSummariesCloud => 'Putem VocMuse Clouda';
 
   @override
   String get onDeviceSaveLiveHours => 'Uvijek transkribiraj na ovom telefonu';
@@ -14327,7 +14325,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get onDeviceFinishSetupBody =>
-      'Dostigli ste ograničenje za ovaj mjesec. Hollamuse i dalje snima i sprema zvuk na vaš telefon. Preuzmite govorni model i sustići će.';
+      'Dostigli ste ograničenje za ovaj mjesec. VocMuse i dalje snima i sprema zvuk na vaš telefon. Preuzmite govorni model i sustići će.';
 
   @override
   String onDeviceDownloadSize(String size) {
@@ -14383,7 +14381,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get heldAudioLiveTitle => 'Transkripcija u oblaku je pauzirana';
 
   @override
-  String get heldAudioLiveBody => 'Dosegli ste ograničenje za ovaj mjesec. Hollamuse nastavlja snimanje.';
+  String get heldAudioLiveBody => 'Dosegli ste ograničenje za ovaj mjesec. VocMuse nastavlja snimanje.';
 
   @override
   String heldAudioRecordedSinceLimit(int minutes) {
@@ -14471,7 +14469,7 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get activityAttentionLinkStalledSubtitle => 'Hollamuse i dalje snima';
+  String get activityAttentionLinkStalledSubtitle => 'VocMuse i dalje snima';
 
   @override
   String get episodeNow => 'Sada';
@@ -14535,7 +14533,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get episodeWrapUpNow => 'Završi sada';
 
   @override
-  String get episodeWrapsUpHint => 'Hollamuse ovo završava kad prijeđete na nešto drugo';
+  String get episodeWrapsUpHint => 'VocMuse ovo završava kad prijeđete na nešto drugo';
 
   @override
   String episodeTaskCaptured(String text) {
@@ -14554,7 +14552,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String episodeAddingFromOmi(String duration) {
-    return 'dodaje se $duration s vašeg Hollamuseja';
+    return 'dodaje se $duration s vašeg VocMuseja';
   }
 
   @override
@@ -14599,7 +14597,7 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get deviceOnboardingPressButtonTitle => 'Pritisnite gumb na Hollamuseju';
+  String get deviceOnboardingPressButtonTitle => 'Pritisnite gumb na VocMuseju';
 
   @override
   String get deviceOnboardingPressButtonSubtitle => 'Jedan kratki pritisak. Zatim pitajte bilo što.';
@@ -14608,7 +14606,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get deviceOnboardingAskNowTitle => 'Postavite pitanje';
 
   @override
-  String get deviceOnboardingAskNowSubtitle => 'Recite naglas. Hollamuse sluša.';
+  String get deviceOnboardingAskNowSubtitle => 'Recite naglas. VocMuse sluša.';
 
   @override
   String get deviceOnboardingPressAgainHint => 'Gotovo? Pritisnite gumb ponovno za slanje.';
@@ -14620,7 +14618,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String trialUpsellBody(int days) {
-    return '$days dana Hollamuse Pro na naš račun. Podsjetit ćemo vas prije naplate. Otkažite bilo kada.';
+    return '$days dana VocMuse Pro na naš račun. Podsjetit ćemo vas prije naplate. Otkažite bilo kada.';
   }
 
   @override
@@ -14634,14 +14632,13 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get pairingPowerOnTitle => 'Uključite svoj Hollamuse';
+  String get pairingPowerOnTitle => 'Uključite svoj VocMuse';
 
   @override
   String get pairingPowerOnSubtitle => 'Pritisnite gumb jednom i držite ga blizu telefona.';
 
   @override
-  String get walkthroughBackgroundRecordingNote =>
-      'To je to. Hollamuse će nastaviti snimati vaše razgovore u pozadini.';
+  String get walkthroughBackgroundRecordingNote => 'To je to. VocMuse će nastaviti snimati vaše razgovore u pozadini.';
 
   @override
   String get noThanks => 'Ne, hvala';
@@ -14824,7 +14821,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get deleteConfirmGraceSubtitle => 'Prije odlaska pogledajte što će se dogoditi s vašim podacima.';
 
   @override
-  String get deletePauseConfirmation => 'Hollamuse je pauziran. Snimanje možete nastaviti kad god želite.';
+  String get deletePauseConfirmation => 'VocMuse je pauziran. Snimanje možete nastaviti kad god želite.';
 
   @override
   String deleteProcessingKept(int count, int days) {
@@ -14907,18 +14904,18 @@ class AppLocalizationsHr extends AppLocalizations {
   String get syncHealthAlerts => 'Upozorenja o stanju sinkronizacije';
 
   @override
-  String get syncHealthAlertsDescription => 'Upozori me ako Hollamuse nije sinkronizirao snimke dulje od jednog dana';
+  String get syncHealthAlertsDescription => 'Upozori me ako VocMuse nije sinkronizirao snimke dulje od jednog dana';
 
   @override
-  String get syncStallAlertTitle => 'Hollamuse se ne sinkronizira';
+  String get syncStallAlertTitle => 'VocMuse se ne sinkronizira';
 
   @override
   String syncStallAlertBody(int hours) {
-    return 'Snimke se nisu sinkronizirale s vašeg Hollamuseja dulje od $hours sati. Otvorite Hollamuse da biste provjerili vezu uređaja.';
+    return 'Snimke se nisu sinkronizirale s vašeg VocMuseja dulje od $hours sati. Otvorite VocMuse da biste provjerili vezu uređaja.';
   }
 
   @override
-  String get activityAttentionSyncStalledTitle => 'Hollamuse se ne sinkronizira';
+  String get activityAttentionSyncStalledTitle => 'VocMuse se ne sinkronizira';
 
   @override
   String activityAttentionSyncStalledSubtitle(int hours) {
@@ -15001,7 +14998,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String chatAppsWaitingMessageIn(String app) {
-    return 'Pošalji poruku u aplikaciji $app. Ovaj se zaslon ažurira čim je Hollamuse primi.';
+    return 'Pošalji poruku u aplikaciji $app. Ovaj se zaslon ažurira čim je VocMuse primi.';
   }
 
   @override

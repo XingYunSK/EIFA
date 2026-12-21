@@ -1,7 +1,5 @@
 import 'package:flutter/services.dart';
 
-import 'package:omi/branding/app_brand.dart';
-
 import 'package:omi/utils/logger.dart';
 
 enum Environment {
@@ -22,12 +20,12 @@ enum Environment {
 class F {
   static Environment env = Environment.fromFlavor();
 
-  static String get title {
+  static String title(String appName) {
     switch (env) {
       case Environment.prod:
-        return AppBrand.name;
+        return appName;
       case Environment.dev:
-        return '${AppBrand.name} Dev';
+        return '$appName Dev';
     }
   }
 }

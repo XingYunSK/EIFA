@@ -41,7 +41,7 @@ enum ComputerAgent {
 
   /// The MCP key's name, which is also how the row finds its active key again. The suffix keeps a
   /// key someone named "Muse" or "Agent" on the web from being mistaken for one this screen made.
-  String get keyName => '${brandName ?? 'Agent'} (Hollamuse app)';
+  String get keyName => '${brandName ?? 'Agent'} (VocMuse app)';
 
   bool ownsKeyName(String name) => name == keyName || name == '${brandName ?? 'Agent'} (Omi app)';
 }

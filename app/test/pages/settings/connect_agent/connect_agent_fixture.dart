@@ -24,7 +24,7 @@ class FakeAgentBackend {
           for (final entry in keys.entries)
             'key-${entry.key}': McpApiKey.fromJson({
               'id': 'key-${entry.key}',
-              'name': '${entry.key} (Hollamuse app)',
+              'name': '${entry.key} (VocMuse app)',
               'key_prefix': 'omi_mcp_ab',
               'created_at': '2026-10-14T09:00:00Z',
               if (entry.value != null) 'last_used_at': entry.value!.toUtc().toIso8601String(),

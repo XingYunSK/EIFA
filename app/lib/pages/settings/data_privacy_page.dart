@@ -197,9 +197,9 @@ class _DataPrivacyPageState extends State<DataPrivacyPage> {
                             const SizedBox(height: OmiSpacing.xs),
                             Text(
                               _searchHintSupported
-                                  ? '${context.l10n.siriShortcutsSetupHint('Ask Hollamuse', 'Question for Hollamuse')}'
-                                      '${context.l10n.siriShortcutsSearchHint('Search Hollamuse')}'
-                                  : context.l10n.siriShortcutsSetupHint('Ask Hollamuse', 'Question for Hollamuse'),
+                                  ? '${context.l10n.siriShortcutsSetupHint('Ask VocMuse', 'Question for VocMuse')}'
+                                      '${context.l10n.siriShortcutsSearchHint('Search VocMuse')}'
+                                  : context.l10n.siriShortcutsSetupHint('Ask VocMuse', 'Question for VocMuse'),
                               style: OmiType.body.copyWith(color: OmiColors.textSecondary),
                             ),
                             const SizedBox(height: OmiSpacing.md),

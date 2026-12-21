@@ -42,7 +42,7 @@ void main() {
         await pump(tester, ChannelSettingsPage(linkId: linkIdTelegram));
         expect(find.text('@sam'), findsOneWidget);
         expect(find.textContaining('Connected'), findsOneWidget);
-        expect(find.text('Show these chats in the Hollamuse app'), findsOneWidget);
+        expect(find.text('Show these chats in the VocMuse app'), findsOneWidget);
         expect(
           find.text('Off: you only see them in Telegram.'),
           findsOneWidget,
@@ -265,7 +265,7 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.text('Read-only. Reply to Hollamuse in Telegram.'),
+          find.text('Read-only. Reply to VocMuse in Telegram.'),
           findsOneWidget,
         );
         expect(find.byType(TextField), findsNothing);

@@ -50,12 +50,12 @@ enum SiriListeningFailure: Error {
 
     func spokenDialog(starting: Bool) -> String {
         switch self {
-        case .deviceAlreadyListening: "Hollamuse is already listening from your device."
-        case .recordingOff: "Turn on audio recording in Hollamuse first."
-        case .micDenied: "Allow microphone access in Hollamuse first."
-        case .nothingToStop: "Hollamuse isn't listening right now."
-        case .capturePaused: "Hollamuse is paused. Open Hollamuse to resume."
-        case .unavailable: starting ? "Open Hollamuse to start listening." : "Open Hollamuse to stop listening."
+        case .deviceAlreadyListening: "VocMuse is already listening from your device."
+        case .recordingOff: "Turn on audio recording in VocMuse first."
+        case .micDenied: "Allow microphone access in VocMuse first."
+        case .nothingToStop: "VocMuse isn't listening right now."
+        case .capturePaused: "VocMuse is paused. Open VocMuse to resume."
+        case .unavailable: starting ? "Open VocMuse to start listening." : "Open VocMuse to stop listening."
         }
     }
 }
@@ -162,7 +162,7 @@ final class SiriBridge: SiriIndexApi {
         currentActivity = nil
         guard let entityId, !entityId.isEmpty, #available(iOS 27.0, *) else { return }
         let activity = NSUserActivity(activityType: "com.omi.siri.viewing")
-        activity.title = "Viewing in Hollamuse"
+        activity.title = "Viewing in VocMuse"
         if route.hasPrefix("/conversation/") {
             activity.appEntityIdentifier = EntityIdentifier(for: ConversationEntity.self, identifier: entityId)
         } else if route.hasPrefix("/memory/") {

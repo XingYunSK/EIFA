@@ -427,8 +427,8 @@ class _HelpAboutGroupPageState extends State<HelpAboutGroupPage> with _GroupRows
 
   Future<void> _copyVersionInfo() async {
     final versionPart = _buildNumber != null
-        ? '${AppBrand.name} ${_version ?? ""} ($_buildNumber)'
-        : '${AppBrand.name} ${_version ?? ""}';
+        ? '${context.l10n.appTitle} ${_version ?? ""} ($_buildNumber)'
+        : '${context.l10n.appTitle} ${_version ?? ""}';
     final devicePart = _shortDeviceInfo ?? context.l10n.unknownDevice;
     await OmiClipboard.copy(context, '$versionPart — $devicePart');
   }
@@ -460,7 +460,8 @@ class _HelpAboutGroupPageState extends State<HelpAboutGroupPage> with _GroupRows
       children: [
         Image.asset('assets/images/hollamuse-logo.png', height: 64, color: OmiColors.textPrimary),
         const SizedBox(height: OmiSpacing.md),
-        Text(l10n.appTitle, style: OmiType.title1, textAlign: TextAlign.center),
+        Text(l10n.localeName.startsWith('zh') ? '${l10n.appTitle}（${AppBrand.name}）' : l10n.appTitle,
+            style: OmiType.title1, textAlign: TextAlign.center),
         const SizedBox(height: OmiSpacing.xs),
         Text(l10n.captureEveryMoment, style: OmiType.callout, textAlign: TextAlign.center),
         const SizedBox(height: OmiSpacing.xl),

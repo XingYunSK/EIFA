@@ -8,7 +8,7 @@ import GeoToolbox
 @AppEntity(schema: .notes.folder)
 struct OmiFolderEntity: IndexedEntity {
     static let defaultQuery = OmiFolderQuery()
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Hollamuse folder")
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "VocMuse folder")
     let id: String
     var name: String
     var parentFolder: OmiFolderEntity?
@@ -28,7 +28,7 @@ struct OmiFolderEntity: IndexedEntity {
 @AppEntity(schema: .notes.account)
 struct OmiAccountEntity: AppEntity {
     static let defaultQuery = OmiAccountQuery()
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Hollamuse account")
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "VocMuse account")
     let id: String
     var name: String
     var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)") }
@@ -38,7 +38,7 @@ struct OmiAccountEntity: AppEntity {
 @AppEntity(schema: .notes.note)
 struct ConversationEntity: IndexedEntity {
     static let defaultQuery = ConversationQuery()
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Hollamuse conversation")
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "VocMuse conversation")
     let id: String
     var name: AttributedString
     var content: AttributedString?
@@ -80,7 +80,7 @@ struct ConversationEntity: IndexedEntity {
 
 @available(iOS 27.0, *)
 struct MemoryEntity: IndexedEntity {
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Hollamuse memory")
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "VocMuse memory")
     static let defaultQuery = MemoryQuery()
     let id: String
     @Property(title: "Name", indexingKey: \.displayName) var name: String
@@ -106,13 +106,13 @@ struct MemoryEntity: IndexedEntity {
 @AppEntity(schema: .reminders.list)
 struct OmiListEntity: IndexedEntity {
     static let defaultQuery = OmiListQuery()
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Hollamuse task list")
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "VocMuse task list")
     let id: String
     var name: String
     var type: OmiReminderListType
     var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)") }
     init(id: String, name: String) { self.id = id; self.name = name; self.type = .standard }
-    static let omi = OmiListEntity(id: "omi", name: "Hollamuse")
+    static let omi = OmiListEntity(id: "omi", name: "VocMuse")
     var attributeSet: CSSearchableItemAttributeSet {
         let attributes = defaultAttributeSet
         attributes.title = name
@@ -143,7 +143,7 @@ struct OmiLocationTriggerEntity: IndexedEntity {
 @AppEntity(schema: .reminders.section)
 struct OmiSectionEntity: IndexedEntity {
     static let defaultQuery = OmiSectionQuery()
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Hollamuse section")
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "VocMuse section")
     let id: String
     var name: String
     var list: OmiListEntity
@@ -162,7 +162,7 @@ enum OmiLocationTriggerEvent: String, AppEnum {
 @AppEntity(schema: .reminders.reminder)
 struct TaskEntity: IndexedEntity {
     static let defaultQuery = TaskQuery()
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Hollamuse task")
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "VocMuse task")
     let id: String
     var title: String
     var note: AttributedString?

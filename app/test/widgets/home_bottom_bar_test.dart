@@ -224,7 +224,7 @@ void main() {
                 items: const [
                   (icon: Icons.today_outlined, selectedIcon: Icons.today_rounded, label: 'Today'),
                   (icon: Icons.auto_awesome_outlined, selectedIcon: Icons.auto_awesome, label: 'Workshop'),
-                  (icon: Icons.chat_bubble_outline, selectedIcon: Icons.chat_bubble, label: 'Ask Hollamuse'),
+                  (icon: Icons.chat_bubble_outline, selectedIcon: Icons.chat_bubble, label: 'Ask VocMuse'),
                 ],
                 selected: selected,
                 onSelected: (index) => setState(() => selected = index),
@@ -280,8 +280,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.descendant(of: find.byType(HmNavGlass), matching: find.byType(BackdropFilter)), findsOneWidget);
-    expect(find.descendant(of: find.byType(HmRecordFabSurface), matching: find.byIcon(Icons.mic_rounded)),
-        findsOneWidget);
+    expect(
+        find.descendant(of: find.byType(HmRecordFabSurface), matching: find.byIcon(Icons.mic_rounded)), findsOneWidget);
     expect(find.byType(HmBreathingOrb), findsOneWidget);
 
     HmSheetDepth.openCount.value = 1;

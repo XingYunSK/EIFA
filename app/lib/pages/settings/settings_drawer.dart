@@ -561,7 +561,7 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
             key: 'settings_es100_hero',
             icon: Icons.watch_rounded,
             color: HmColors.methodologyInk,
-            title: paired != null ? 'HollaMuse ES100' : l10n.device,
+            title: paired != null ? '${l10n.appTitle} ES100' : l10n.device,
             subtitle: subtitle.isEmpty ? null : subtitle,
             onTap: paired == null ? null : () => routeToPage(context, Es100DevicePage(deviceId: paired)),
           ),

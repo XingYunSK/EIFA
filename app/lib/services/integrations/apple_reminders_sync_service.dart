@@ -76,7 +76,7 @@ class AppleRemindersSyncService {
     for (final item in pendingItems) {
       final calendarItemId = await _remindersService.addReminder(
         title: item.description,
-        notes: 'From Hollamuse',
+        notes: 'From VocMuse',
         dueDate: item.dueAt,
       );
 

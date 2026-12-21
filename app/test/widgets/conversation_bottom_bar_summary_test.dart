@@ -76,8 +76,7 @@ Future<void> _pumpBar(
 }
 
 void main() {
-  testWidgets('one bar: Ask Hollamuse alone on Summary and on a silent Transcript, centred, with no mic',
-      (tester) async {
+  testWidgets('one bar: Ask VocMuse alone on Summary and on a silent Transcript, centred, with no mic', (tester) async {
     final provider = _provider(_conversation(appResults: [AppResponse('Imported app output.')]));
     addTearDown(provider.dispose);
     var asked = 0;
@@ -85,8 +84,8 @@ void main() {
     await _pumpBar(tester, provider, onAskOmi: () => asked++);
     final bar = find.byKey(const ValueKey('detail_ask_omi'));
     expect(bar, findsOneWidget);
-    expect(find.text('Ask Hollamuse'), findsOneWidget);
-    expect(tester.getCenter(find.text('Ask Hollamuse')).dx, moreOrLessEquals(tester.getCenter(bar).dx, epsilon: 1));
+    expect(find.text('Ask VocMuse'), findsOneWidget);
+    expect(tester.getCenter(find.text('Ask VocMuse')).dx, moreOrLessEquals(tester.getCenter(bar).dx, epsilon: 1));
     expect(find.descendant(of: bar, matching: find.byType(FaIcon)), findsNothing,
         reason: 'no mic, no glyph: just the words');
     // The summarizing app is picked from the ⋯ menu now, not the bar.
@@ -120,7 +119,7 @@ void main() {
     expect(asked, 1);
 
     await _pumpBar(tester, provider, onAskOmi: () => asked++);
-    expect(player, findsNothing, reason: 'Summary shows the Ask Hollamuse bar alone');
+    expect(player, findsNothing, reason: 'Summary shows the Ask VocMuse bar alone');
     expect(find.byKey(const ValueKey('detail_ask_omi')), findsOneWidget);
   });
 

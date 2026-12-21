@@ -98,7 +98,7 @@ class _FindDevicesPageState extends State<FindDevicesPage> {
     final id = data['id'];
     if (id is! String || id.isEmpty) return;
     final name = data['name'];
-    final displayName = name is String && name.isNotEmpty ? name : 'Hollamuse';
+    final displayName = name is String && name.isNotEmpty ? name : context.l10n.appTitle;
     if (_es100Devices[id] == displayName) return;
     setState(() => _es100Devices[id] = displayName);
   }
@@ -130,7 +130,7 @@ class _FindDevicesPageState extends State<FindDevicesPage> {
           connected?['id'] is String) {
         final id = connected!['id'] as String;
         final name = connected['name'];
-        final displayName = name is String && name.isNotEmpty ? name : 'Hollamuse';
+        final displayName = name is String && name.isNotEmpty ? name : context.l10n.appTitle;
         if (_es100Devices[id] != displayName) setState(() => _es100Devices[id] = displayName);
       }
     } on PlatformException catch (error) {

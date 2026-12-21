@@ -1530,7 +1530,7 @@ class MemoryGraphPageState extends State<MemoryGraphPage> with SingleTickerProvi
       context,
       ChatPage(
         standalone: true,
-        standaloneTitle: AppBrand.name,
+        standaloneTitle: context.l10n.appTitle,
         initialDraft: _wikiLabel('请根据我的记忆梳理「${node.label}」。', 'Summarize “${node.label}” from my memories.'),
         initialChatContext: ChatPageContext(type: 'recap', mode: ChatRequestMode.memory, title: node.label),
       ),

@@ -48,9 +48,9 @@ void main() {
       ),
     );
     expect(find.text(l10n.deviceName), findsOneWidget);
-    expect(find.text('Hollamuse Device'), findsOneWidget);
+    expect(find.text('VocMuse Device'), findsOneWidget);
     expect(find.text(l10n.hardwareSection), findsOneWidget);
-    expect(find.text('Hollamuse DevKit 2'), findsOneWidget);
+    expect(find.text('VocMuse DevKit 2'), findsOneWidget);
     expect(find.text('Based Hardware'), findsOneWidget);
     expect(find.text(l10n.hardwareRevision), findsNothing);
   });

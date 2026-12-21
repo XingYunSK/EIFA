@@ -125,16 +125,16 @@ void main() {
     final l10n = AppLocalizations.of(tester.element(find.byType(PlansSheet)));
     final upgradeButton = find.byKey(const ValueKey('plans_sheet_upgrade_button'));
 
-    await _tapVisible(tester, find.widgetWithText(PlanOptionCard, 'Hollamuse Pro'));
-    expect(_selected(tester, 'Hollamuse Pro'), isTrue);
+    await _tapVisible(tester, find.widgetWithText(PlanOptionCard, 'VocMuse Pro'));
+    expect(_selected(tester, 'VocMuse Pro'), isTrue);
 
     await _tapVisible(tester, find.text(l10n.billingMonthly));
-    expect(_selected(tester, 'Hollamuse Pro'), isTrue);
+    expect(_selected(tester, 'VocMuse Pro'), isTrue);
     expect(upgradeButton, findsOneWidget);
 
     await _tapVisible(tester, find.widgetWithText(PlanOptionCard, 'Plus'));
     expect(_selected(tester, 'Plus'), isTrue);
-    expect(_selected(tester, 'Hollamuse Pro'), isFalse);
+    expect(_selected(tester, 'VocMuse Pro'), isFalse);
     expect(upgradeButton, findsNothing, reason: 'nothing to switch to on the price already paid');
 
     await _tapVisible(tester, find.text(l10n.billingYearly));
@@ -154,15 +154,15 @@ void main() {
     );
     final l10n = AppLocalizations.of(tester.element(find.byType(PlansSheet)));
 
-    await _tapVisible(tester, find.widgetWithText(PlanOptionCard, 'Hollamuse Pro'));
-    expect(_selected(tester, 'Hollamuse Pro'), isTrue);
+    await _tapVisible(tester, find.widgetWithText(PlanOptionCard, 'VocMuse Pro'));
+    expect(_selected(tester, 'VocMuse Pro'), isTrue);
 
     await _tapVisible(tester, find.text(l10n.billingMonthly));
-    expect(find.widgetWithText(PlanOptionCard, 'Hollamuse Pro'), findsNothing);
-    expect(_selected(tester, 'Plus'), isTrue, reason: 'the hidden Hollamuse Pro card must not stay selected');
+    expect(find.widgetWithText(PlanOptionCard, 'VocMuse Pro'), findsNothing);
+    expect(_selected(tester, 'Plus'), isTrue, reason: 'the hidden VocMuse Pro card must not stay selected');
   });
 
-  testWidgets('an Operator subscriber sees Hollamuse Pro first, on Desktop, and may switch to it', (tester) async {
+  testWidgets('an Operator subscriber sees VocMuse Pro first, on Desktop, and may switch to it', (tester) async {
     await _pumpPlansSheet(
       tester,
       subscription: Subscription(
@@ -182,14 +182,14 @@ void main() {
     await _tapVisible(tester, find.text(l10n.billingMonthly));
 
     final cards = tester.widgetList<PlanOptionCard>(find.byType(PlanOptionCard)).toList();
-    expect(cards.map((card) => card.title), ['Hollamuse Pro', 'Operator']);
+    expect(cards.map((card) => card.title), ['VocMuse Pro', 'Operator']);
     expect(cards.map((card) => card.desktopAccess), [true, true]);
 
-    await _tapVisible(tester, find.widgetWithText(PlanOptionCard, 'Hollamuse Pro'));
+    await _tapVisible(tester, find.widgetWithText(PlanOptionCard, 'VocMuse Pro'));
     expect(find.byKey(const ValueKey('plans_sheet_upgrade_button')), findsOneWidget);
   });
 
-  testWidgets('a single-plan catalog renders both Hollamuse Pro intervals with no empty cards', (tester) async {
+  testWidgets('a single-plan catalog renders both VocMuse Pro intervals with no empty cards', (tester) async {
     // 2026-10-24 ruling: a new buyer's catalog is unlimited_v2 only. The sheet
     // falls back to its single-tier layout — one card per billing interval,
     // a working selection and an Upgrade action, nothing empty or dangling.
@@ -207,12 +207,12 @@ void main() {
       findsNWidgets(2),
       reason: 'one card per billing interval of the single tier, no empty tier slots',
     );
-    expect(_selected(tester, 'Hollamuse Pro · Yearly'), isTrue, reason: 'yearly stays the default selection');
-    expect(find.text('Works on Desktop'), findsNWidgets(2), reason: 'Hollamuse Pro includes the desktop app');
+    expect(_selected(tester, 'VocMuse Pro · Yearly'), isTrue, reason: 'yearly stays the default selection');
+    expect(find.text('Works on Desktop'), findsNWidgets(2), reason: 'VocMuse Pro includes the desktop app');
 
-    await _tapVisible(tester, find.widgetWithText(PlanOptionCard, 'Hollamuse Pro · Monthly'));
-    expect(_selected(tester, 'Hollamuse Pro · Monthly'), isTrue);
-    expect(_selected(tester, 'Hollamuse Pro · Yearly'), isFalse);
+    await _tapVisible(tester, find.widgetWithText(PlanOptionCard, 'VocMuse Pro · Monthly'));
+    expect(_selected(tester, 'VocMuse Pro · Monthly'), isTrue);
+    expect(_selected(tester, 'VocMuse Pro · Yearly'), isFalse);
     expect(find.byKey(const ValueKey('plans_sheet_upgrade_button')), findsOneWidget);
   });
   testWidgets('JPY annual card uses whole-yen billing total and keeps the selected target', (tester) async {
@@ -226,9 +226,9 @@ void main() {
         plans: [yearly, monthly]);
     expect(find.textContaining('¥43,200'), findsWidgets);
     expect(find.textContaining('\$432'), findsNothing);
-    expect(_selected(tester, 'Hollamuse Pro · Yearly'), isTrue);
-    await _tapVisible(tester, find.widgetWithText(PlanOptionCard, 'Hollamuse Pro · Monthly'));
-    expect(_selected(tester, 'Hollamuse Pro · Monthly'), isTrue);
+    expect(_selected(tester, 'VocMuse Pro · Yearly'), isTrue);
+    await _tapVisible(tester, find.widgetWithText(PlanOptionCard, 'VocMuse Pro · Monthly'));
+    expect(_selected(tester, 'VocMuse Pro · Monthly'), isTrue);
     await _tapVisible(tester, find.byKey(const ValueKey('plans_sheet_upgrade_button')));
     // Continue stays busy while its confirmation is open, so its spinner
     // intentionally keeps scheduling frames. Pump the dialog transition only.

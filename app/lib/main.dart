@@ -152,9 +152,9 @@ Future<FirebaseApp> _ensureFirebaseApp() async {
 Future<void> onDeviceOverflowBackground() {
   if (AppBrand.chinaRelease) return Future<void>.value();
   return runOnDeviceBackground(initialize: () async {
-      await _ensureFirebaseApp();
-      initOpus(await opus_flutter.load());
-    });
+    await _ensureFirebaseApp();
+    initOpus(await opus_flutter.load());
+  });
 }
 
 /// Background message handler for FCM data messages
@@ -775,7 +775,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         return WithForegroundTask(
           child: MaterialApp(
             debugShowCheckedModeBanner: F.env == Environment.dev,
-            title: F.title,
+            onGenerateTitle: (context) => F.title(context.l10n.appTitle),
             navigatorKey: MyApp.navigatorKey,
             navigatorObservers: [if (!PhysicalQualification.enabled) _performanceTelemetry],
             locale: context.watch<LocaleProvider>().locale,

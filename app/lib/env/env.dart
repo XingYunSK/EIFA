@@ -199,7 +199,7 @@ abstract class Env {
         (!productionFamily ||
             effectiveProfile != AppEnvironmentProfile.production ||
             !isHollamuseApiAuthority(Uri.tryParse(expectedUrl)))) {
-      throw StateError('Hollamuse iOS requires the production flavor and a configured HTTPS backend.');
+      throw StateError('VocMuse iOS requires the production flavor and a configured HTTPS backend.');
     }
 
     if (effectiveProfile == AppEnvironmentProfile.localDev) {

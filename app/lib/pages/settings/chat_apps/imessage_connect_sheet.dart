@@ -6,7 +6,6 @@ import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:provider/provider.dart';
 
 import 'package:omi/backend/http/api_result.dart';
-import 'package:omi/branding/app_brand.dart';
 import 'package:omi/backend/schema/gen/messaging_wire.g.dart' as wire;
 import 'package:omi/pages/settings/chat_apps/channel_link_waiter.dart';
 import 'package:omi/pages/settings/chat_apps/chat_app_widgets.dart';
@@ -172,7 +171,7 @@ class _IMessageConnectSheetState extends State<IMessageConnectSheet>
     final endpoint = _endpoint;
     if (endpoint == null) return;
     try {
-      await addContactLauncher(AppBrand.name, _address(_proof) ?? endpoint.address);
+      await addContactLauncher(context.l10n.appTitle, _address(_proof) ?? endpoint.address);
     } catch (_) {
       if (mounted) {
         OmiFeedback.error(

@@ -1,6 +1,7 @@
 // Derived by python3 tool/perf_shell.py from main.dart. Do not hand edit.
-// Extracted shell SHA256 (imports, telemetry field, builder chain): a3b3930d4fbd4db035ca8b831a88ae17cedb050ab6bdecb35d4b69f7ae768da5
+// Extracted shell SHA256 (imports, telemetry field, builder chain): 23bee2e29743fd068490849411a5a7ef342512ee292719bccdfd11efed41d631
 // ignore_for_file: unused_import, unnecessary_import
+import 'package:omi/branding/app_brand.dart';
 import 'package:omi/services/on_device/on_device_background.dart';
 import 'package:omi/services/onboarding_sync_runtime.dart';
 import 'package:omi/env/physical_qualification.dart';
@@ -16,6 +17,7 @@ import 'package:omi/services/dev_controls/semantic_controls.dart';
 import 'package:marionette_flutter/marionette_flutter.dart';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:omi/services/auth/hollamuse_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -165,7 +167,7 @@ class _PerfProductionShellState extends State<PerfProductionShell> {
           return WithForegroundTask(
             child: MaterialApp(
               debugShowCheckedModeBanner: F.env == Environment.dev,
-              title: F.title,
+              onGenerateTitle: (context) => F.title(context.l10n.appTitle),
               navigatorKey: MyApp.navigatorKey,
               navigatorObservers: [if (!PhysicalQualification.enabled) _performanceTelemetry],
               locale: context.watch<LocaleProvider>().locale,

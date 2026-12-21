@@ -39,23 +39,23 @@ enum SiriDebugProbe {
             NSLog("[SiriSceneProbe] syntheticIndexStage=published")
             let now = CheckedIntegerConversion.epochMs()
             try await SiriSnapshotStore.shared.upsert([
-                SiriConversation(id: "spotlight-conversation", title: "Spotlight Hollamuse Probe Conversation",
+                SiriConversation(id: "spotlight-conversation", title: "Spotlight VocMuse Probe Conversation",
                                  summary: "Synthetic probe", startedAtMs: now, updatedAtMs: now)
             ], uid: uid)
             NSLog("[SiriSceneProbe] syntheticIndexStage=conversation")
             try await SiriSnapshotStore.shared.upsert([
-                SiriMemory(id: "spotlight-memory", content: "Spotlight Hollamuse Probe Memory",
+                SiriMemory(id: "spotlight-memory", content: "Spotlight VocMuse Probe Memory",
                            createdAtMs: now, expiresAtMs: nil)
             ], uid: uid)
             NSLog("[SiriSceneProbe] syntheticIndexStage=memory")
             try await SiriSnapshotStore.shared.upsert([
-                SiriTask(id: "spotlight-task", title: "Spotlight Hollamuse Probe Task", completed: false,
+                SiriTask(id: "spotlight-task", title: "Spotlight VocMuse Probe Task", completed: false,
                          createdAtMs: now, dueAtMs: nil, completedAtMs: nil)
             ], uid: uid)
             try await SiriSnapshotStore.shared.rebuildIndex()
             NSLog("[SiriSceneProbe] syntheticIndex=ready owner=%@", uid)
             let found: Int = await withCheckedContinuation { continuation in
-                let query = CSSearchQuery(queryString: "title == \"Spotlight Hollamuse Probe Conversation\"",
+                let query = CSSearchQuery(queryString: "title == \"Spotlight VocMuse Probe Conversation\"",
                                           queryContext: nil)
                 query.completionHandler = { error in
                     NSLog("[SiriSceneProbe] syntheticQueryError=%@", String(describing: error))
@@ -534,7 +534,7 @@ enum SiriDebugProbe {
                         query.start()
                     }
                     NSLog("[SiriProbe] spotlightFetch=%d", fetched)
-                    for title in ["Conversations", "Memories", "Hollamuse"] {
+                    for title in ["Conversations", "Memories", "VocMuse"] {
                         let count: Int = await withCheckedContinuation { continuation in
                             let query = CSSearchQuery(queryString: "title == \"\(title)\"", queryContext: nil)
                             query.completionHandler = { error in
@@ -706,16 +706,16 @@ enum SiriDebugProbe {
                           SiriSnapshotStore.shared.tasks(ids: [oldTask.id]).isEmpty ? "PASS" : "FAIL")
                     NSLog("[SiriProbe] deviceListeningDialog=%@",
                           SiriListeningFailure(pigeonCode: "device_already_listening").spokenDialog(starting: true) ==
-                          "Hollamuse is already listening from your device." ? "PASS" : "FAIL")
+                          "VocMuse is already listening from your device." ? "PASS" : "FAIL")
                     NSLog("[SiriProbe] listeningFailureDialogs=%@",
                           SiriListeningFailure(pigeonCode: "recording_off").spokenDialog(starting: true) ==
-                            "Turn on audio recording in Hollamuse first." &&
+                            "Turn on audio recording in VocMuse first." &&
                           SiriListeningFailure(pigeonCode: "mic_permission_denied").spokenDialog(starting: true) ==
-                            "Allow microphone access in Hollamuse first." &&
+                            "Allow microphone access in VocMuse first." &&
                           SiriListeningFailure(pigeonCode: "capture_paused").spokenDialog(starting: true) ==
-                            "Hollamuse is paused. Open Hollamuse to resume." &&
+                            "VocMuse is paused. Open VocMuse to resume." &&
                           SiriListeningFailure(pigeonCode: "nothing_to_stop").spokenDialog(starting: false) ==
-                            "Hollamuse isn't listening right now." ? "PASS" : "FAIL")
+                            "VocMuse isn't listening right now." ? "PASS" : "FAIL")
                     defaults.removeObject(forKey: SiriStorageNamespace.current.ownerKey)
                     NSLog("[SiriProbe] ownerMissingVisible=%d", SiriSnapshotStore.shared.memories(ids: nil).count)
                     try await SiriSnapshotStore.shared.bind(uid: "siri-probe-next")
@@ -776,7 +776,7 @@ enum SiriDebugProbe {
                         NSLog("[SiriProbe] unsupportedNoteFolder=%@ spoken=%@",
                               SiriProbeURLProtocol.requestCount == beforeUnsupported &&
                               (error as? LocalizedError)?.errorDescription ==
-                              "Hollamuse can only save note text to Memories." ? "PASS" : "FAIL",
+                              "VocMuse can only save note text to Memories." ? "PASS" : "FAIL",
                               (error as? LocalizedError)?.errorDescription ?? "nil")
                     }
                     var extraTask = CreateOmiTaskIntent()
@@ -789,7 +789,7 @@ enum SiriDebugProbe {
                         NSLog("[SiriProbe] unsupportedTaskFields=%@ spoken=%@",
                               SiriProbeURLProtocol.requestCount == beforeUnsupported &&
                               (error as? LocalizedError)?.errorDescription ==
-                              "Hollamuse can only create tasks with a title, due date, and its task list." ? "PASS" : "FAIL",
+                              "VocMuse can only create tasks with a title, due date, and its task list." ? "PASS" : "FAIL",
                               (error as? LocalizedError)?.errorDescription ?? "nil")
                     }
                     for status in [401, 402, 429, 500, 200, 0] {

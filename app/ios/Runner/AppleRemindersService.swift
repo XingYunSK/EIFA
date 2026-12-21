@@ -73,7 +73,7 @@ class AppleRemindersService {
 
             let reminder = EKReminder(eventStore: eventStore)
             reminder.title = reminderTitle
-            reminder.notes = "From Hollamuse"
+            reminder.notes = "From VocMuse"
             reminder.calendar = calendar
 
             if let due = dueDate {

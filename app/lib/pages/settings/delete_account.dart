@@ -365,8 +365,8 @@ class _DeleteConfirmStepState extends State<_DeleteConfirmStep> {
       title: context.l10n.deleteFlowConfirmTitle,
       subtitle: SharedPreferencesUtil().uid.startsWith('hm_')
           ? (Localizations.localeOf(context).languageCode == 'zh'
-              ? '此操作将注销 HollaMuse 网页与手机共用账号，并删除稿件、排期、录音、健康记录和记忆。提交后无法撤回。'
-              : 'This permanently deletes your HollaMuse web and mobile account, drafts, schedule, recordings, health records and memories.')
+              ? '此操作将注销声沐（VocMuse）网页与手机共用账号，并删除稿件、排期、录音、健康记录和记忆。提交后无法撤回。'
+              : 'This permanently deletes your VocMuse web and mobile account, drafts, schedule, recordings, health records and memories.')
           : _pending?.hasGrace != true
               ? context.l10n.deleteFlowConfirmSubtitle
               : context.l10n.deleteConfirmGraceSubtitle,

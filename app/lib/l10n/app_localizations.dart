@@ -198,7 +198,7 @@ abstract class AppLocalizations {
   /// The app title displayed in various places
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse'**
+  /// **'VocMuse'**
   String get appTitle;
 
   /// Tab label for conversation summary
@@ -432,7 +432,7 @@ abstract class AppLocalizations {
   /// Hint text for creating a person
   ///
   /// In en, this message translates to:
-  /// **'Create a new person and train Hollamuse to recognize their speech too!'**
+  /// **'Create a new person and train VocMuse to recognize their speech too!'**
   String get createPersonHint;
 
   /// Speech profile setting
@@ -504,7 +504,7 @@ abstract class AppLocalizations {
   /// Shortcut to ask Omi a question
   ///
   /// In en, this message translates to:
-  /// **'Ask Hollamuse'**
+  /// **'Ask VocMuse'**
   String get askOmi;
 
   /// Status when download is done
@@ -696,7 +696,7 @@ abstract class AppLocalizations {
   /// Loading text when clearing chat
   ///
   /// In en, this message translates to:
-  /// **'Deleting your messages from Hollamuse\'s memory…'**
+  /// **'Deleting your messages from VocMuse\'s memory…'**
   String get deletingMessages;
 
   /// Snackbar message for copied text
@@ -756,7 +756,7 @@ abstract class AppLocalizations {
   /// Chat share subject
   ///
   /// In en, this message translates to:
-  /// **'Chat with Hollamuse'**
+  /// **'Chat with VocMuse'**
   String get chatWithOmi;
 
   /// Navigation label for apps page
@@ -810,7 +810,7 @@ abstract class AppLocalizations {
   /// About page title
   ///
   /// In en, this message translates to:
-  /// **'About Hollamuse'**
+  /// **'About VocMuse'**
   String get aboutOmi;
 
   /// Link text for Privacy Policy
@@ -1008,7 +1008,7 @@ abstract class AppLocalizations {
   /// Toggle in device settings that controls whether the mobile app responds to Omi button actions
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse Button Actions'**
+  /// **'VocMuse Button Actions'**
   String get omiButtonActions;
 
   /// Device settings menu item
@@ -1044,7 +1044,7 @@ abstract class AppLocalizations {
   /// Mac app download link
   ///
   /// In en, this message translates to:
-  /// **'Get Hollamuse for Mac'**
+  /// **'Get VocMuse for Mac'**
   String get getOmiForMac;
 
   /// Referral program menu item
@@ -1206,7 +1206,7 @@ abstract class AppLocalizations {
   /// Message shown when device is disconnected
   ///
   /// In en, this message translates to:
-  /// **'Your Hollamuse has been disconnected 😔'**
+  /// **'Your VocMuse has been disconnected 😔'**
   String get deviceDisconnectedMessage;
 
   /// Message shown after device is unpaired
@@ -1236,7 +1236,7 @@ abstract class AppLocalizations {
   /// Message encouraging user to connect device
   ///
   /// In en, this message translates to:
-  /// **'Connect your Hollamuse device to access\ndevice settings and customization'**
+  /// **'Connect your VocMuse device to access\ndevice settings and customization'**
   String get connectDeviceMessage;
 
   /// Device information section header
@@ -1266,7 +1266,7 @@ abstract class AppLocalizations {
   /// Dialog message when the connected device has no SD-card offline sync
   ///
   /// In en, this message translates to:
-  /// **'Offline Sync needs a connected Hollamuse device with SD-card storage. Your current device doesn\'t support it.'**
+  /// **'Offline Sync needs a connected VocMuse device with SD-card storage. Your current device doesn\'t support it.'**
   String get v2UndetectedMessage;
 
   /// End conversation action
@@ -1434,7 +1434,7 @@ abstract class AppLocalizations {
   /// Conversation timeout configuration subtitle
   ///
   /// In en, this message translates to:
-  /// **'How long Hollamuse waits in silence before ending a conversation'**
+  /// **'How long VocMuse waits in silence before ending a conversation'**
   String get conversationTimeoutConfig;
 
   /// Import data feature name
@@ -1482,7 +1482,7 @@ abstract class AppLocalizations {
   /// Usage page title
   ///
   /// In en, this message translates to:
-  /// **'Your Hollamuse Insights'**
+  /// **'Your VocMuse Insights'**
   String get yourOmiInsights;
 
   /// Label for today date
@@ -1518,7 +1518,7 @@ abstract class AppLocalizations {
   /// Empty state description
   ///
   /// In en, this message translates to:
-  /// **'Start a conversation with Hollamuse\nto see your usage insights here.'**
+  /// **'Start a conversation with VocMuse\nto see your usage insights here.'**
   String get startConversationToSeeInsights;
 
   /// Listening stat title
@@ -1530,7 +1530,7 @@ abstract class AppLocalizations {
   /// Listening stat subtitle
   ///
   /// In en, this message translates to:
-  /// **'Total time Hollamuse has actively listened.'**
+  /// **'Total time VocMuse has actively listened.'**
   String get listeningSubtitle;
 
   /// Understanding stat title
@@ -1560,7 +1560,7 @@ abstract class AppLocalizations {
   /// Plan name shown after a successful purchase; Omi Pro is a product name and is not translated
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse Pro'**
+  /// **'VocMuse Pro'**
   String get unlimitedPlan;
 
   /// Manage plan button
@@ -1596,7 +1596,7 @@ abstract class AppLocalizations {
   /// Message shown on locked memory items
   ///
   /// In en, this message translates to:
-  /// **'Upgrade to Hollamuse Pro'**
+  /// **'Upgrade to VocMuse Pro'**
   String get upgradeToUnlimited;
 
   /// Basic plan description
@@ -1608,31 +1608,31 @@ abstract class AppLocalizations {
   /// Share stats base message
   ///
   /// In en, this message translates to:
-  /// **'My Hollamuse recording stats · hollamuse.com'**
+  /// **'My VocMuse recording stats · hollamuse.com'**
   String get shareStatsMessage;
 
   /// Share stats period: Today
   ///
   /// In en, this message translates to:
-  /// **'Today, Hollamuse has:'**
+  /// **'Today, VocMuse has:'**
   String get sharePeriodToday;
 
   /// Share stats period: Month
   ///
   /// In en, this message translates to:
-  /// **'This month, Hollamuse has:'**
+  /// **'This month, VocMuse has:'**
   String get sharePeriodMonth;
 
   /// Share stats period: Year
   ///
   /// In en, this message translates to:
-  /// **'This year, Hollamuse has:'**
+  /// **'This year, VocMuse has:'**
   String get sharePeriodYear;
 
   /// Share stats period: All Time
   ///
   /// In en, this message translates to:
-  /// **'So far, Hollamuse has:'**
+  /// **'So far, VocMuse has:'**
   String get sharePeriodAllTime;
 
   /// Share stats: listened
@@ -1680,7 +1680,7 @@ abstract class AppLocalizations {
   /// No description provided for @omiDebugLog.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse debug log'**
+  /// **'VocMuse debug log'**
   String get omiDebugLog;
 
   /// No description provided for @logShared.
@@ -1728,7 +1728,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportedConversations.
   ///
   /// In en, this message translates to:
-  /// **'Exported Conversations from Hollamuse'**
+  /// **'Exported Conversations from VocMuse'**
   String get exportedConversations;
 
   /// No description provided for @exportShared.
@@ -2040,7 +2040,7 @@ abstract class AppLocalizations {
   /// No description provided for @vocabularyHint.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse, Callie, OpenAI'**
+  /// **'VocMuse, Callie, OpenAI'**
   String get vocabularyHint;
 
   /// Title for device connection page
@@ -2106,7 +2106,7 @@ abstract class AppLocalizations {
   /// No description provided for @authAccessMessage.
   ///
   /// In en, this message translates to:
-  /// **'You\'ll need to authorize Hollamuse to access your {appName} data. This will open your browser for authentication.'**
+  /// **'You\'ll need to authorize VocMuse to access your {appName} data. This will open your browser for authentication.'**
   String authAccessMessage(String appName);
 
   /// No description provided for @continueAction.
@@ -2280,7 +2280,7 @@ abstract class AppLocalizations {
   /// No description provided for @howShouldOmiCallYou.
   ///
   /// In en, this message translates to:
-  /// **'How should Hollamuse call you?'**
+  /// **'How should VocMuse call you?'**
   String get howShouldOmiCallYou;
 
   /// Hint text for name input field
@@ -2520,7 +2520,7 @@ abstract class AppLocalizations {
   /// No description provided for @languageForTranscription.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse uses this language for transcription, summaries, and memories.'**
+  /// **'VocMuse uses this language for transcription, summaries, and memories.'**
   String get languageForTranscription;
 
   /// No description provided for @singleLanguageModeInfo.
@@ -2754,7 +2754,7 @@ abstract class AppLocalizations {
   /// No description provided for @authorizeOmiForTasks.
   ///
   /// In en, this message translates to:
-  /// **'You\'ll need to authorize Hollamuse to create tasks in your {appName} account. This will open your browser for authentication.'**
+  /// **'You\'ll need to authorize VocMuse to create tasks in your {appName} account. This will open your browser for authentication.'**
   String authorizeOmiForTasks(String appName);
 
   /// Continue button label
@@ -2814,7 +2814,7 @@ abstract class AppLocalizations {
   /// No description provided for @payYourSttProvider.
   ///
   /// In en, this message translates to:
-  /// **'Free in Hollamuse. You pay your transcription provider directly.'**
+  /// **'Free in VocMuse. You pay your transcription provider directly.'**
   String get payYourSttProvider;
 
   /// No description provided for @freeMinutesMonth.
@@ -2826,7 +2826,7 @@ abstract class AppLocalizations {
   /// No description provided for @omiUnlimited.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse Unlimited'**
+  /// **'VocMuse Unlimited'**
   String get omiUnlimited;
 
   /// No description provided for @hostRequired.
@@ -3048,13 +3048,13 @@ abstract class AppLocalizations {
   /// Warning about device codec compatibility
   ///
   /// In en, this message translates to:
-  /// **'{device} records in a format this provider can\'t read ({reason}), so Hollamuse\'s transcription will be used instead.'**
+  /// **'{device} records in a format this provider can\'t read ({reason}), so VocMuse\'s transcription will be used instead.'**
   String deviceUsesCodec(String device, String reason);
 
   /// No description provided for @omiTranscription.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse Transcription'**
+  /// **'VocMuse Transcription'**
   String get omiTranscription;
 
   /// No description provided for @instantSpeakerLabels.
@@ -3312,7 +3312,7 @@ abstract class AppLocalizations {
   /// Explanation text for why Bluetooth is required
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse needs Bluetooth to connect to your wearable. Please enable Bluetooth and try again.'**
+  /// **'VocMuse needs Bluetooth to connect to your wearable. Please enable Bluetooth and try again.'**
   String get bluetoothNeeded;
 
   /// Link text to contact support
@@ -3342,7 +3342,7 @@ abstract class AppLocalizations {
   /// Description for background activity permission
   ///
   /// In en, this message translates to:
-  /// **'So Hollamuse keeps capturing when the screen is off or you switch apps.'**
+  /// **'So VocMuse keeps capturing when the screen is off or you switch apps.'**
   String get backgroundActivityDesc;
 
   /// Title for location access permission
@@ -3354,7 +3354,7 @@ abstract class AppLocalizations {
   /// Description for location access permission
   ///
   /// In en, this message translates to:
-  /// **'So Hollamuse can note where your conversations happened.'**
+  /// **'So VocMuse can note where your conversations happened.'**
   String get locationAccessDesc;
 
   /// AppBar title for notifications settings page
@@ -3366,7 +3366,7 @@ abstract class AppLocalizations {
   /// Description for notifications permission
   ///
   /// In en, this message translates to:
-  /// **'So Hollamuse can send you conversation summaries, task reminders and replies from your apps.'**
+  /// **'So VocMuse can send you conversation summaries, task reminders and replies from your apps.'**
   String get notificationsDesc;
 
   /// Title for dialog when location services are off
@@ -3396,7 +3396,7 @@ abstract class AppLocalizations {
   /// Title for the app review prompt
   ///
   /// In en, this message translates to:
-  /// **'Loving Hollamuse?'**
+  /// **'Loving VocMuse?'**
   String get lovingOmi;
 
   /// Button text to defer action
@@ -3510,7 +3510,7 @@ abstract class AppLocalizations {
   /// Button text to connect specific device models
   ///
   /// In en, this message translates to:
-  /// **'Connect Hollamuse / OpenGlass'**
+  /// **'Connect VocMuse / OpenGlass'**
   String get connectOmiOmiGlass;
 
   /// Button text to proceed without connecting a hardware device
@@ -3576,7 +3576,7 @@ abstract class AppLocalizations {
   /// App title or branding on onboarding screen
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse — Voice notes and inspiration'**
+  /// **'VocMuse — Voice notes and inspiration'**
   String get omiYourAiCompanion;
 
   /// App value proposition or description
@@ -3606,7 +3606,7 @@ abstract class AppLocalizations {
   /// Instructions after permission is granted
   ///
   /// In en, this message translates to:
-  /// **'Permission granted! Now:\n\nOpen the Hollamuse app on your watch and tap \"Continue\" below'**
+  /// **'Permission granted! Now:\n\nOpen the VocMuse app on your watch and tap \"Continue\" below'**
   String get permissionGrantedNow;
 
   /// Instructions for granting microphone permission
@@ -3630,7 +3630,7 @@ abstract class AppLocalizations {
   /// Troubleshooting instructions for watch setup
   ///
   /// In en, this message translates to:
-  /// **'Troubleshooting:\n\n1. Ensure Hollamuse is installed on your watch\n2. Open the Hollamuse app on your watch\n3. Look for the permission popup\n4. Tap \"Allow\" when prompted\n5. App on your watch will close - reopen it\n6. Come back and tap \"Continue\" on your iPhone'**
+  /// **'Troubleshooting:\n\n1. Ensure VocMuse is installed on your watch\n2. Open the VocMuse app on your watch\n3. Look for the permission popup\n4. Tap \"Allow\" when prompted\n5. App on your watch will close - reopen it\n6. Come back and tap \"Continue\" on your iPhone'**
   String get troubleshootingSteps;
 
   /// Success message
@@ -3666,7 +3666,7 @@ abstract class AppLocalizations {
   /// Explanation of why language selection matters
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse uses this language for transcription, summaries, and memories.'**
+  /// **'VocMuse uses this language for transcription, summaries, and memories.'**
   String get languageBenefits;
 
   /// Question asking for primary language
@@ -3912,7 +3912,7 @@ abstract class AppLocalizations {
   /// Dialog title for clearing memory
   ///
   /// In en, this message translates to:
-  /// **'Clear Hollamuse\'s Memory'**
+  /// **'Clear VocMuse\'s Memory'**
   String get clearMemoryTitle;
 
   /// Dialog content for clearing memory
@@ -3930,7 +3930,7 @@ abstract class AppLocalizations {
   /// Snackbar success message
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse\'s memory about you has been cleared'**
+  /// **'VocMuse\'s memory about you has been cleared'**
   String get memoryClearedSuccess;
 
   /// Info message when there are no memories to delete
@@ -4236,7 +4236,7 @@ abstract class AppLocalizations {
   /// Message explaining how translation works and where to change language settings
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse translates conversations into your primary language. Update it anytime in Settings → Profiles.'**
+  /// **'VocMuse translates conversations into your primary language. Update it anytime in Settings → Profiles.'**
   String get translationNoticeMessage;
 
   /// Error message shown when network request fails
@@ -4584,7 +4584,7 @@ abstract class AppLocalizations {
   /// Label for default Omi STT provider
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse'**
+  /// **'VocMuse'**
   String get omiSttProvider;
 
   /// Message shown when a value is copied
@@ -4608,7 +4608,7 @@ abstract class AppLocalizations {
   /// Description for conversation timeout setting
   ///
   /// In en, this message translates to:
-  /// **'How long Hollamuse waits in silence before ending a conversation'**
+  /// **'How long VocMuse waits in silence before ending a conversation'**
   String get setWhenConversationsAutoEnd;
 
   /// Description for import data feature
@@ -4830,7 +4830,7 @@ abstract class AppLocalizations {
   /// Step 2: Syncing audio files
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse then syncs the audio files with the server'**
+  /// **'VocMuse then syncs the audio files with the server'**
   String get omiSyncsAudioFiles;
 
   /// Step 3: Server processing
@@ -4848,7 +4848,7 @@ abstract class AppLocalizations {
   /// Button to complete onboarding and start using the app
   ///
   /// In en, this message translates to:
-  /// **'Start Using Hollamuse'**
+  /// **'Start Using VocMuse'**
   String get startUsingOmi;
 
   /// Back button text
@@ -5004,7 +5004,7 @@ abstract class AppLocalizations {
   /// Message shown when there are no tasks due today
   ///
   /// In en, this message translates to:
-  /// **'No tasks for today.\nAsk Hollamuse for more tasks or create manually.'**
+  /// **'No tasks for today.\nAsk VocMuse for more tasks or create manually.'**
   String get noTasksForToday;
 
   /// Header for daily score widget
@@ -5292,7 +5292,7 @@ abstract class AppLocalizations {
   /// Subtitle describing the purpose of the create app page
   ///
   /// In en, this message translates to:
-  /// **'Build and submit your custom Hollamuse app'**
+  /// **'Build and submit your custom VocMuse app'**
   String get buildSubmitCustomOmiApp;
 
   /// Loading message shown while app is being submitted
@@ -5382,7 +5382,7 @@ abstract class AppLocalizations {
   /// Terms and conditions agreement checkbox text
   ///
   /// In en, this message translates to:
-  /// **'By submitting this app, I agree to the Hollamuse AI Terms of Service and Privacy Policy'**
+  /// **'By submitting this app, I agree to the VocMuse AI Terms of Service and Privacy Policy'**
   String get submitAppTermsAgreement;
 
   /// Button text to submit the app
@@ -5466,7 +5466,7 @@ abstract class AppLocalizations {
   /// Warning message about app data access in confirmation dialog
   ///
   /// In en, this message translates to:
-  /// **'This app will access your data. Hollamuse AI is not responsible for how your data is used, modified, or deleted by this app'**
+  /// **'This app will access your data. VocMuse AI is not responsible for how your data is used, modified, or deleted by this app'**
   String get dataAccessWarning;
 
   /// Button label to install an app
@@ -6114,7 +6114,7 @@ abstract class AppLocalizations {
   /// Subscription banner button text
   ///
   /// In en, this message translates to:
-  /// **'Upgrade to Hollamuse Pro'**
+  /// **'Upgrade to VocMuse Pro'**
   String get upgradeToPro;
 
   /// Widget title for device promotion
@@ -6228,7 +6228,7 @@ abstract class AppLocalizations {
   /// Description for deleting all memories
   ///
   /// In en, this message translates to:
-  /// **'Permanently remove all memories from Hollamuse'**
+  /// **'Permanently remove all memories from VocMuse'**
   String get permanentlyRemoveAllMemories;
 
   /// Success message after making all memories private
@@ -6246,7 +6246,7 @@ abstract class AppLocalizations {
   /// Confirmation dialog title for clearing all memories
   ///
   /// In en, this message translates to:
-  /// **'Clear Hollamuse\'s Memory'**
+  /// **'Clear VocMuse\'s Memory'**
   String get clearOmisMemory;
 
   /// Confirmation message for clearing all memories
@@ -6258,13 +6258,13 @@ abstract class AppLocalizations {
   /// Success message after clearing all memories
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse\'s memory about you has been cleared'**
+  /// **'VocMuse\'s memory about you has been cleared'**
   String get omisMemoryCleared;
 
   /// Welcome message on auth screen
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Hollamuse'**
+  /// **'Welcome to VocMuse'**
   String get welcomeToOmi;
 
   /// Button to sign in with Apple
@@ -6384,7 +6384,7 @@ abstract class AppLocalizations {
   /// No description provided for @tellUsHowYouWouldLikeToBeAddressed.
   ///
   /// In en, this message translates to:
-  /// **'Tell us how you\'d like to be addressed. This helps personalize your Hollamuse experience.'**
+  /// **'Tell us how you\'d like to be addressed. This helps personalize your VocMuse experience.'**
   String get tellUsHowYouWouldLikeToBeAddressed;
 
   /// No description provided for @charactersCount.
@@ -6408,7 +6408,7 @@ abstract class AppLocalizations {
   /// No description provided for @microphoneAccessDescription.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse needs microphone access to record your conversations and provide transcriptions.'**
+  /// **'VocMuse needs microphone access to record your conversations and provide transcriptions.'**
   String get microphoneAccessDescription;
 
   /// No description provided for @screenRecording.
@@ -6426,7 +6426,7 @@ abstract class AppLocalizations {
   /// No description provided for @screenRecordingDescription.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse needs screen recording permission to capture system audio from your browser-based meetings.'**
+  /// **'VocMuse needs screen recording permission to capture system audio from your browser-based meetings.'**
   String get screenRecordingDescription;
 
   /// No description provided for @accessibility.
@@ -6444,7 +6444,7 @@ abstract class AppLocalizations {
   /// No description provided for @accessibilityDescription.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse needs accessibility permission to detect when you join Zoom, Meet, or Teams meetings in your browser.'**
+  /// **'VocMuse needs accessibility permission to detect when you join Zoom, Meet, or Teams meetings in your browser.'**
   String get accessibilityDescription;
 
   /// No description provided for @pleaseWait.
@@ -6510,13 +6510,13 @@ abstract class AppLocalizations {
   /// No description provided for @teachOmiYourVoice.
   ///
   /// In en, this message translates to:
-  /// **'Teach Hollamuse your voice'**
+  /// **'Teach VocMuse your voice'**
   String get teachOmiYourVoice;
 
   /// No description provided for @tellOmiWhoSaidIt.
   ///
   /// In en, this message translates to:
-  /// **'Tell Hollamuse who said it 🗣️'**
+  /// **'Tell VocMuse who said it 🗣️'**
   String get tellOmiWhoSaidIt;
 
   /// No description provided for @payment.
@@ -6540,7 +6540,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpImproveOmiBySharing.
   ///
   /// In en, this message translates to:
-  /// **'Help improve Hollamuse by sharing anonymized analytics data'**
+  /// **'Help improve VocMuse by sharing anonymized analytics data'**
   String get helpImproveOmiBySharing;
 
   /// Delete account button
@@ -6588,7 +6588,7 @@ abstract class AppLocalizations {
   /// No description provided for @mcpDescription.
   ///
   /// In en, this message translates to:
-  /// **'To connect Hollamuse with other applications to read, search, and manage your memories and conversations. Create a key to get started.'**
+  /// **'To connect VocMuse with other applications to read, search, and manage your memories and conversations. Create a key to get started.'**
   String get mcpDescription;
 
   /// No description provided for @apiKeys.
@@ -6654,7 +6654,7 @@ abstract class AppLocalizations {
   /// No description provided for @tryLatestExperimentalFeatures.
   ///
   /// In en, this message translates to:
-  /// **'Try the latest experimental features from Hollamuse Team.'**
+  /// **'Try the latest experimental features from VocMuse Team.'**
   String get tryLatestExperimentalFeatures;
 
   /// No description provided for @transcriptionServiceDiagnosticStatus.
@@ -6786,7 +6786,7 @@ abstract class AppLocalizations {
   /// No description provided for @letOmiChooseAutomatically.
   ///
   /// In en, this message translates to:
-  /// **'Let Hollamuse choose the best app automatically'**
+  /// **'Let VocMuse choose the best app automatically'**
   String get letOmiChooseAutomatically;
 
   /// No description provided for @deleteConversationConfirmation.
@@ -7020,7 +7020,7 @@ abstract class AppLocalizations {
   /// Credit line for translations
   ///
   /// In en, this message translates to:
-  /// **'translated by Hollamuse'**
+  /// **'translated by VocMuse'**
   String get translatedByOmi;
 
   /// Back button text
@@ -7134,7 +7134,7 @@ abstract class AppLocalizations {
   /// Custom vocabulary description
   ///
   /// In en, this message translates to:
-  /// **'Add words that Hollamuse should recognize during transcription.'**
+  /// **'Add words that VocMuse should recognize during transcription.'**
   String get addWordsDescription;
 
   /// Text field hint for vocabulary input
@@ -7272,7 +7272,7 @@ abstract class AppLocalizations {
   /// No description provided for @connectOmiWithAI.
   ///
   /// In en, this message translates to:
-  /// **'Connect Hollamuse with AI assistants'**
+  /// **'Connect VocMuse with AI assistants'**
   String get connectOmiWithAI;
 
   /// No description provided for @noAPIKeys.
@@ -7338,7 +7338,7 @@ abstract class AppLocalizations {
   /// Text before Terms & Privacy Policy link
   ///
   /// In en, this message translates to:
-  /// **'By submitting, you agree to Hollamuse '**
+  /// **'By submitting, you agree to VocMuse '**
   String get bySubmittingYouAgreeToOmi;
 
   /// Terms and Privacy Policy link text
@@ -7632,7 +7632,7 @@ abstract class AppLocalizations {
   /// Description for data access notice dialog
   ///
   /// In en, this message translates to:
-  /// **'This app will access your data. Hollamuse AI is not responsible for how your data is used, modified, or deleted by this app'**
+  /// **'This app will access your data. VocMuse AI is not responsible for how your data is used, modified, or deleted by this app'**
   String get dataAccessNoticeDescription;
 
   /// Button to copy conversation URL to clipboard
@@ -7770,19 +7770,19 @@ abstract class AppLocalizations {
   /// Dialog title for API keys info
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse API Keys'**
+  /// **'VocMuse API Keys'**
   String get omiApiKeys;
 
   /// Description of what API keys are used for
   ///
   /// In en, this message translates to:
-  /// **'API Keys are used for authentication when your app communicates with the Hollamuse server. They allow your application to create memories and access other Hollamuse services securely.'**
+  /// **'API Keys are used for authentication when your app communicates with the VocMuse server. They allow your application to create memories and access other VocMuse services securely.'**
   String get apiKeysDescription;
 
   /// Tooltip for API keys info button
   ///
   /// In en, this message translates to:
-  /// **'About Hollamuse API Keys'**
+  /// **'About VocMuse API Keys'**
   String get aboutOmiApiKeys;
 
   /// Label shown above newly created API key
@@ -8166,7 +8166,7 @@ abstract class AppLocalizations {
   /// Title for the Omi Training page/section
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse Training'**
+  /// **'VocMuse Training'**
   String get omiTraining;
 
   /// Label for training data program
@@ -8178,7 +8178,7 @@ abstract class AppLocalizations {
   /// Description for getting Omi Pro free by contributing data
   ///
   /// In en, this message translates to:
-  /// **'Get Hollamuse Pro for free by contributing your data to train AI models.'**
+  /// **'Get VocMuse Pro for free by contributing your data to train AI models.'**
   String get getOmiUnlimitedFree;
 
   /// Bullet points explaining training data program benefits
@@ -8388,7 +8388,7 @@ abstract class AppLocalizations {
   /// Feature: ask Omi anything
   ///
   /// In en, this message translates to:
-  /// **'Ask Hollamuse anything about your life'**
+  /// **'Ask VocMuse anything about your life'**
   String get askOmiAnything;
 
   /// Feature: unlock infinite memory
@@ -8664,7 +8664,7 @@ abstract class AppLocalizations {
   /// Fallback text for share stats when period is unknown
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse has:'**
+  /// **'VocMuse has:'**
   String get omiHas;
 
   /// Message shown when all premium minutes are used
@@ -9342,7 +9342,7 @@ abstract class AppLocalizations {
   /// The Omi app/assistant name shown in chat app selection
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse'**
+  /// **'VocMuse'**
   String get omiAppName;
 
   /// Text shown to expand collapsed content, with down arrow
@@ -9390,25 +9390,25 @@ abstract class AppLocalizations {
   /// Title prompting user to install Omi on Apple Watch
   ///
   /// In en, this message translates to:
-  /// **'Install Hollamuse on your\nApple Watch'**
+  /// **'Install VocMuse on your\nApple Watch'**
   String get installOmiOnAppleWatch;
 
   /// Description explaining need to install Omi app on watch
   ///
   /// In en, this message translates to:
-  /// **'To use your Apple Watch with Hollamuse, you need to install the Hollamuse app on your watch first.'**
+  /// **'To use your Apple Watch with VocMuse, you need to install the VocMuse app on your watch first.'**
   String get installOmiOnAppleWatchDescription;
 
   /// Title prompting user to open Omi on Apple Watch
   ///
   /// In en, this message translates to:
-  /// **'Open Hollamuse on your\nApple Watch'**
+  /// **'Open VocMuse on your\nApple Watch'**
   String get openOmiOnAppleWatch;
 
   /// Description explaining Omi is installed and user should open it
   ///
   /// In en, this message translates to:
-  /// **'The Hollamuse app is installed on your Apple Watch. Open it and tap Start to begin.'**
+  /// **'The VocMuse app is installed on your Apple Watch. Open it and tap Start to begin.'**
   String get openOmiOnAppleWatchDescription;
 
   /// Button text to open Watch app on iPhone
@@ -9426,7 +9426,7 @@ abstract class AppLocalizations {
   /// Error message when Watch app cannot be opened automatically
   ///
   /// In en, this message translates to:
-  /// **'Unable to open Apple Watch app. Please manually open the Watch app on your Apple Watch and install Hollamuse from the \"Available Apps\" section.'**
+  /// **'Unable to open Apple Watch app. Please manually open the Watch app on your Apple Watch and install VocMuse from the \"Available Apps\" section.'**
   String get unableToOpenWatchApp;
 
   /// Success message when Apple Watch connects
@@ -9438,7 +9438,7 @@ abstract class AppLocalizations {
   /// Error message when Apple Watch is not reachable
   ///
   /// In en, this message translates to:
-  /// **'Apple Watch still not reachable. Please make sure the Hollamuse app is open on your watch.'**
+  /// **'Apple Watch still not reachable. Please make sure the VocMuse app is open on your watch.'**
   String get appleWatchNotReachable;
 
   /// Error message with error details when connection check fails
@@ -9576,7 +9576,7 @@ abstract class AppLocalizations {
   /// Button text to update Omi device firmware
   ///
   /// In en, this message translates to:
-  /// **'Update Hollamuse firmware'**
+  /// **'Update VocMuse firmware'**
   String get updateOmiFirmware;
 
   /// Generic error message asking user to try again
@@ -9594,7 +9594,7 @@ abstract class AppLocalizations {
   /// Description for custom vocabulary section
   ///
   /// In en, this message translates to:
-  /// **'Add words that Hollamuse should recognize during transcription.'**
+  /// **'Add words that VocMuse should recognize during transcription.'**
   String get addVocabularyDescription;
 
   /// Placeholder hint for vocabulary input field
@@ -9900,7 +9900,7 @@ abstract class AppLocalizations {
   /// Subtitle on the intro card
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse Life Recap'**
+  /// **'VocMuse Life Recap'**
   String get wrappedOmiLifeRecap;
 
   /// Instruction text on intro card
@@ -9912,7 +9912,7 @@ abstract class AppLocalizations {
   /// Text shared when sharing wrapped images
   ///
   /// In en, this message translates to:
-  /// **'My 2025, remembered by Hollamuse'**
+  /// **'My 2025, remembered by VocMuse'**
   String get wrappedShareText;
 
   /// Error message when sharing fails
@@ -9954,7 +9954,7 @@ abstract class AppLocalizations {
   /// Subtitle text for shareable image
   ///
   /// In en, this message translates to:
-  /// **'remembered by Hollamuse'**
+  /// **'remembered by VocMuse'**
   String get wrappedRememberedByOmi;
 
   /// Label for the most fun day in memorable days
@@ -10380,7 +10380,7 @@ abstract class AppLocalizations {
   /// Description for notification frequency control
   ///
   /// In en, this message translates to:
-  /// **'Control how often Hollamuse sends you proactive notifications.'**
+  /// **'Control how often VocMuse sends you proactive notifications.'**
   String get controlNotificationFrequency;
 
   /// Label for your score button
@@ -10428,7 +10428,7 @@ abstract class AppLocalizations {
   /// Description text for notification frequency section
   ///
   /// In en, this message translates to:
-  /// **'Control how often Hollamuse sends you proactive notifications and reminders.'**
+  /// **'Control how often VocMuse sends you proactive notifications and reminders.'**
   String get notificationFrequencyDescription;
 
   /// Label for slider minimum value
@@ -10788,7 +10788,7 @@ abstract class AppLocalizations {
   /// Empty state description for recordings
   ///
   /// In en, this message translates to:
-  /// **'Audio from your Hollamuse device will appear here'**
+  /// **'Audio from your VocMuse device will appear here'**
   String get audioFromOmiWillAppearHere;
 
   /// Menu item to delete processed files
@@ -11004,7 +11004,7 @@ abstract class AppLocalizations {
   /// Suggestion to use cloud transcription
   ///
   /// In en, this message translates to:
-  /// **'Consider using Hollamuse Cloud for better performance.'**
+  /// **'Consider using VocMuse Cloud for better performance.'**
   String get considerOmiCloud;
 
   /// Title for high resource usage dialog
@@ -11268,7 +11268,7 @@ abstract class AppLocalizations {
   /// Description of Omi transcription features
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse\'s live transcription is built for real-time conversations and labels who said what.'**
+  /// **'VocMuse\'s live transcription is built for real-time conversations and labels who said what.'**
   String get omiTranscriptionOptimized;
 
   /// Reset button label
@@ -11436,7 +11436,7 @@ abstract class AppLocalizations {
   /// Intro text for setup questions page
   ///
   /// In en, this message translates to:
-  /// **'Help us improve Hollamuse by answering a few questions.  🫶 💜'**
+  /// **'Help us improve VocMuse by answering a few questions.  🫶 💜'**
   String get setupQuestionsIntro;
 
   /// Question about profession
@@ -11448,7 +11448,7 @@ abstract class AppLocalizations {
   /// Question about Omi usage location
   ///
   /// In en, this message translates to:
-  /// **'2. Where do you plan to use your Hollamuse?'**
+  /// **'2. Where do you plan to use your VocMuse?'**
   String get setupQuestionUsage;
 
   /// Question about age range
@@ -12390,25 +12390,25 @@ abstract class AppLocalizations {
   /// No description provided for @batteryFullyChargedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse is fully charged'**
+  /// **'VocMuse is fully charged'**
   String get batteryFullyChargedTitle;
 
   /// No description provided for @batteryFullyChargedBody.
   ///
   /// In en, this message translates to:
-  /// **'Your Hollamuse device is fully charged. Feel free to unplug!'**
+  /// **'Your VocMuse device is fully charged. Feel free to unplug!'**
   String get batteryFullyChargedBody;
 
   /// Title for device disconnected notification
   ///
   /// In en, this message translates to:
-  /// **'Your Hollamuse Device Disconnected'**
+  /// **'Your VocMuse Device Disconnected'**
   String get deviceDisconnectedNotificationTitle;
 
   /// Body text for device disconnected notification
   ///
   /// In en, this message translates to:
-  /// **'Please reconnect to continue using your Hollamuse.'**
+  /// **'Please reconnect to continue using your VocMuse.'**
   String get deviceDisconnectedNotificationBody;
 
   /// Title for firmware update available dialog
@@ -12420,7 +12420,7 @@ abstract class AppLocalizations {
   /// Description for firmware update dialog with version parameter
   ///
   /// In en, this message translates to:
-  /// **'A new firmware update ({version}) is available for your Hollamuse device. Would you like to update now?'**
+  /// **'A new firmware update ({version}) is available for your VocMuse device. Would you like to update now?'**
   String firmwareUpdateAvailableDescription(String version);
 
   /// Button text to postpone an action
@@ -12486,7 +12486,7 @@ abstract class AppLocalizations {
   /// Notification title for omi app messages
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse says'**
+  /// **'VocMuse says'**
   String get omiSays;
 
   /// Migration start message when analyzing data
@@ -12936,7 +12936,7 @@ abstract class AppLocalizations {
   /// Button text to connect Omi device
   ///
   /// In en, this message translates to:
-  /// **'Connect Hollamuse Device'**
+  /// **'Connect VocMuse Device'**
   String get connectOmiDevice;
 
   /// Dialog description when switching from unlimited plan
@@ -12990,7 +12990,7 @@ abstract class AppLocalizations {
   /// Tab title for Omi transcription source option
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse'**
+  /// **'VocMuse'**
   String get transcriptionSourceOmi;
 
   /// Placeholder text for the price input field showing a sample price format
@@ -13026,7 +13026,7 @@ abstract class AppLocalizations {
   /// Title for action item reminder notifications
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse Reminder'**
+  /// **'VocMuse Reminder'**
   String get actionItemReminderTitle;
 
   /// Notification title when a device disconnects
@@ -13074,7 +13074,7 @@ abstract class AppLocalizations {
   /// Onboarding step description for sign in
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Hollamuse'**
+  /// **'Welcome to VocMuse'**
   String get onboardingWelcomeToOmi;
 
   /// Onboarding step description for name entry
@@ -14370,7 +14370,7 @@ abstract class AppLocalizations {
   /// Pairing title for Omi device
   ///
   /// In en, this message translates to:
-  /// **'Turn On Hollamuse'**
+  /// **'Turn On VocMuse'**
   String get pairingTitleOmi;
 
   /// Pairing description for Omi device
@@ -14382,7 +14382,7 @@ abstract class AppLocalizations {
   /// Pairing title for Omi DevKit
   ///
   /// In en, this message translates to:
-  /// **'Put Hollamuse DevKit in Pairing Mode'**
+  /// **'Put VocMuse DevKit in Pairing Mode'**
   String get pairingTitleOmiDevkit;
 
   /// Pairing description for Omi DevKit
@@ -14472,7 +14472,7 @@ abstract class AppLocalizations {
   /// Pairing description for Apple Watch
   ///
   /// In en, this message translates to:
-  /// **'Install and open the Hollamuse app on your Apple Watch, then tap Connect in the app.'**
+  /// **'Install and open the VocMuse app on your Apple Watch, then tap Connect in the app.'**
   String get pairingDescAppleWatch;
 
   /// Pairing title for Neo One device
@@ -14640,7 +14640,7 @@ abstract class AppLocalizations {
   /// Description for onboarding memory graph preview step
   ///
   /// In en, this message translates to:
-  /// **'This map updates as Hollamuse learns from your conversations.'**
+  /// **'This map updates as VocMuse learns from your conversations.'**
   String get onboardingWhatIKnowAboutYouDescription;
 
   /// Title for the API environment switcher in developer settings
@@ -14736,7 +14736,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneCallsWithOmi.
   ///
   /// In en, this message translates to:
-  /// **'Phone Calls with Hollamuse'**
+  /// **'Phone Calls with VocMuse'**
   String get phoneCallsWithOmi;
 
   /// No description provided for @phoneCallsSubtitle.
@@ -15120,13 +15120,13 @@ abstract class AppLocalizations {
   /// Title for the phone calls upsell sheet shown to non-unlimited users
   ///
   /// In en, this message translates to:
-  /// **'Phone Calls via Hollamuse'**
+  /// **'Phone Calls via VocMuse'**
   String get phoneCallsUnlimitedOnly;
 
   /// Subtitle explaining phone calls feature on upsell sheet
   ///
   /// In en, this message translates to:
-  /// **'Make calls through Hollamuse and get real-time transcription, automatic summaries, and more. Available exclusively for Unlimited plan subscribers.'**
+  /// **'Make calls through VocMuse and get real-time transcription, automatic summaries, and more. Available exclusively for Unlimited plan subscribers.'**
   String get phoneCallsUpsellSubtitle;
 
   /// Phone calls upsell feature 1
@@ -15348,7 +15348,7 @@ abstract class AppLocalizations {
   /// No description provided for @fairUseAboutBody.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse is designed for personal conversations, meetings, and live interactions. Usage is measured by time spent speaking, not time connected. If your usage is far above normal personal use, you\'ll get a warning first. Continued heavy use can slow down or limit transcription.'**
+  /// **'VocMuse is designed for personal conversations, meetings, and live interactions. Usage is measured by time spent speaking, not time connected. If your usage is far above normal personal use, you\'ll get a warning first. Continued heavy use can slow down or limit transcription.'**
   String get fairUseAboutBody;
 
   /// Snackbar message when case reference is copied to clipboard
@@ -15408,7 +15408,7 @@ abstract class AppLocalizations {
   /// No description provided for @improveConnectionContent.
   ///
   /// In en, this message translates to:
-  /// **'We\'ve improved how Hollamuse stays connected to your device. To activate this, please go to the Device Info page, tap \"Disconnect Device\", and then pair your device again.'**
+  /// **'We\'ve improved how VocMuse stays connected to your device. To activate this, please go to the Device Info page, tap \"Disconnect Device\", and then pair your device again.'**
   String get improveConnectionContent;
 
   /// No description provided for @improveConnectionAction.
@@ -15426,7 +15426,7 @@ abstract class AppLocalizations {
   /// Label for device storage tier in sync pipeline
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse\'s Storage'**
+  /// **'VocMuse\'s Storage'**
   String get omisStorage;
 
   /// Label for phone storage tier in sync pipeline
@@ -15498,7 +15498,7 @@ abstract class AppLocalizations {
   /// Description of phone storage in sync info sheet
   ///
   /// In en, this message translates to:
-  /// **'When Hollamuse reconnects, recordings are automatically transferred to your phone as a temporary holding area before uploading.'**
+  /// **'When VocMuse reconnects, recordings are automatically transferred to your phone as a temporary holding area before uploading.'**
   String get phoneStorageDesc;
 
   /// Description of cloud storage in sync info sheet
@@ -15552,13 +15552,13 @@ abstract class AppLocalizations {
   /// Description text shown at the bottom of the permissions page
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse uses these to connect to your device, record audio, keep working in the background, send reminders, and note where conversations happened.'**
+  /// **'VocMuse uses these to connect to your device, record audio, keep working in the background, send reminders, and note where conversations happened.'**
   String get permissionsPageDescription;
 
   /// Description for the permissions interstitial screen
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse needs a few permissions to work properly. Please grant them to continue.'**
+  /// **'VocMuse needs a few permissions to work properly. Please grant them to continue.'**
   String get permissionsRequiredDescription;
 
   /// Title for the permissions interstitial screen
@@ -15750,7 +15750,7 @@ abstract class AppLocalizations {
   /// Feedback title when cancel reason is not using enough
   ///
   /// In en, this message translates to:
-  /// **'What would make you use Hollamuse more?'**
+  /// **'What would make you use VocMuse more?'**
   String get feedbackTitleNotUsing;
 
   /// Feedback subtitle for too expensive
@@ -15786,7 +15786,7 @@ abstract class AppLocalizations {
   /// Feedback subtitle for not using enough
   ///
   /// In en, this message translates to:
-  /// **'We want to make Hollamuse more useful for you.'**
+  /// **'We want to make VocMuse more useful for you.'**
   String get feedbackSubtitleNotUsing;
 
   /// No description provided for @deviceDiagnostics.
@@ -16182,7 +16182,7 @@ abstract class AppLocalizations {
   /// No description provided for @appleHealthManageNote.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse accesses Apple Health through Apple\'s HealthKit framework. You can revoke access anytime in iOS Settings.'**
+  /// **'VocMuse accesses Apple Health through Apple\'s HealthKit framework. You can revoke access anytime in iOS Settings.'**
   String get appleHealthManageNote;
 
   /// No description provided for @appleHealthConnectCta.
@@ -16212,7 +16212,7 @@ abstract class AppLocalizations {
   /// No description provided for @appleHealthFeatureChatDesc.
   ///
   /// In en, this message translates to:
-  /// **'Ask Hollamuse about your steps, sleep, heart rate, and workouts.'**
+  /// **'Ask VocMuse about your steps, sleep, heart rate, and workouts.'**
   String get appleHealthFeatureChatDesc;
 
   /// No description provided for @appleHealthFeatureReadOnlyTitle.
@@ -16224,7 +16224,7 @@ abstract class AppLocalizations {
   /// No description provided for @appleHealthFeatureReadOnlyDesc.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse never writes to Apple Health or modifies your data.'**
+  /// **'VocMuse never writes to Apple Health or modifies your data.'**
   String get appleHealthFeatureReadOnlyDesc;
 
   /// No description provided for @appleHealthFeatureSecureTitle.
@@ -16236,7 +16236,7 @@ abstract class AppLocalizations {
   /// No description provided for @appleHealthFeatureSecureDesc.
   ///
   /// In en, this message translates to:
-  /// **'Your Apple Health data syncs privately to your Hollamuse account.'**
+  /// **'Your Apple Health data syncs privately to your VocMuse account.'**
   String get appleHealthFeatureSecureDesc;
 
   /// No description provided for @appleHealthDeniedTitle.
@@ -16248,7 +16248,7 @@ abstract class AppLocalizations {
   /// No description provided for @appleHealthDeniedBody.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse doesn\'t have permission to read your Apple Health data. Enable it in iOS Settings → Privacy & Security → Health → Hollamuse.'**
+  /// **'VocMuse doesn\'t have permission to read your Apple Health data. Enable it in iOS Settings → Privacy & Security → Health → VocMuse.'**
   String get appleHealthDeniedBody;
 
   /// Title on delete-account flow reason step
@@ -16260,7 +16260,7 @@ abstract class AppLocalizations {
   /// Subtitle on delete-account flow reason step
   ///
   /// In en, this message translates to:
-  /// **'Your feedback helps us improve Hollamuse for everyone.'**
+  /// **'Your feedback helps us improve VocMuse for everyone.'**
   String get deleteFlowReasonSubtitle;
 
   /// Delete reason option
@@ -16308,7 +16308,7 @@ abstract class AppLocalizations {
   /// Interstitial offered when the delete reason is taking a break or technical issues
   ///
   /// In en, this message translates to:
-  /// **'Pause Hollamuse Instead?'**
+  /// **'Pause VocMuse Instead?'**
   String get deletePauseInsteadTitle;
 
   /// Subtitle of the pause-instead interstitial
@@ -16338,7 +16338,7 @@ abstract class AppLocalizations {
   /// Primary action of the pause-instead interstitial
   ///
   /// In en, this message translates to:
-  /// **'Pause Hollamuse'**
+  /// **'Pause VocMuse'**
   String get pauseOmiButton;
 
   /// Secondary action of the pause-instead interstitial; continues the delete flow
@@ -16356,7 +16356,7 @@ abstract class AppLocalizations {
   /// Subtitle on delete-account flow feedback step
   ///
   /// In en, this message translates to:
-  /// **'What would have made Hollamuse work for you?'**
+  /// **'What would have made VocMuse work for you?'**
   String get deleteFlowFeedbackSubtitle;
 
   /// TextField hint on delete feedback step
@@ -16596,19 +16596,19 @@ abstract class AppLocalizations {
   /// No description provided for @chatQuotaSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'AI chat messages used with Hollamuse this month.'**
+  /// **'AI chat messages used with VocMuse this month.'**
   String get chatQuotaSubtitle;
 
   /// AI reply message shown when user exceeds chat quota
   ///
   /// In en, this message translates to:
-  /// **'You\'ve hit your monthly limit. Upgrade to keep chatting with Hollamuse without restrictions.'**
+  /// **'You\'ve hit your monthly limit. Upgrade to keep chatting with VocMuse without restrictions.'**
   String get chatQuotaExceededReply;
 
   /// Voice response audio feature title
   ///
   /// In en, this message translates to:
-  /// **'Speak Hollamuse responses aloud'**
+  /// **'Speak VocMuse responses aloud'**
   String get voiceResponseAudio;
 
   /// Voice response mode setting row title
@@ -16674,7 +16674,7 @@ abstract class AppLocalizations {
   /// iOS home screen quick action: opens chat page
   ///
   /// In en, this message translates to:
-  /// **'Ask Hollamuse Anything'**
+  /// **'Ask VocMuse Anything'**
   String get quickActionAskOmi;
 
   /// Label for the Record button on the home page app bar
@@ -16884,7 +16884,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncStatusUploaded.
   ///
   /// In en, this message translates to:
-  /// **'Uploaded · processing on Hollamuse'**
+  /// **'Uploaded · processing on VocMuse'**
   String get syncStatusUploaded;
 
   /// No description provided for @deleteWhileProcessingTitle.
@@ -16896,7 +16896,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteWhileProcessingMessage.
   ///
   /// In en, this message translates to:
-  /// **'This recording is uploaded but Hollamuse is still creating the conversation. If you delete it now and processing fails, it can\'t be recovered. Delete anyway?'**
+  /// **'This recording is uploaded but VocMuse is still creating the conversation. If you delete it now and processing fails, it can\'t be recovered. Delete anyway?'**
   String get deleteWhileProcessingMessage;
 
   /// No description provided for @syncCardAllBackedUp.
@@ -16914,7 +16914,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncCardProcessing.
   ///
   /// In en, this message translates to:
-  /// **'Processing on Hollamuse…'**
+  /// **'Processing on VocMuse…'**
   String get syncCardProcessing;
 
   /// No description provided for @syncCardWaitingInternet.
@@ -16932,7 +16932,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncFlowIntro.
   ///
   /// In en, this message translates to:
-  /// **'Recordings are transferred from your device to this phone and stored locally, then uploaded to Hollamuse\'s server where they\'re transcribed and turned into conversations.'**
+  /// **'Recordings are transferred from your device to this phone and stored locally, then uploaded to VocMuse\'s server where they\'re transcribed and turned into conversations.'**
   String get syncFlowIntro;
 
   /// No description provided for @syncStepUpload.
@@ -16944,7 +16944,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncStepUploadDesc.
   ///
   /// In en, this message translates to:
-  /// **'Your recording is sent to Hollamuse\'s server'**
+  /// **'Your recording is sent to VocMuse\'s server'**
   String get syncStepUploadDesc;
 
   /// No description provided for @syncStepProcess.
@@ -16956,7 +16956,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncStepProcessDesc.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse turns the audio into a conversation'**
+  /// **'VocMuse turns the audio into a conversation'**
   String get syncStepProcessDesc;
 
   /// No description provided for @syncStepBackedUp.
@@ -16986,7 +16986,7 @@ abstract class AppLocalizations {
   /// Top status card: phase title when uploading audio batches to Omi (sub-line shows X of Y)
   ///
   /// In en, this message translates to:
-  /// **'Uploading to Hollamuse'**
+  /// **'Uploading to VocMuse'**
   String get syncCardUploadingTitle;
 
   /// Top status card: phase title when downloading recordings from the Omi device over BLE/Wi-Fi
@@ -17052,7 +17052,7 @@ abstract class AppLocalizations {
   /// Status card line when the backend stale-guard has flagged queued jobs (i.e. workers are saturated, not the user being rate-limited). Distinct from the 429 fair-use case.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse servers are busy — your recordings will sync once capacity returns'**
+  /// **'VocMuse servers are busy — your recordings will sync once capacity returns'**
   String get syncCardBackendBusy;
 
   /// Shown when the device firmware revision cannot be read over BLE, so an OTA update offer would be unreliable.
@@ -17088,13 +17088,13 @@ abstract class AppLocalizations {
   /// Subtitle explaining the background mode toggle
   ///
   /// In en, this message translates to:
-  /// **'Keep your Hollamuse recording even when the app is fully closed.'**
+  /// **'Keep your VocMuse recording even when the app is fully closed.'**
   String get backgroundModeDescription;
 
   /// Warning shown in Background Mode sheet when no device with a native BLE audio route is connected
   ///
   /// In en, this message translates to:
-  /// **'Background Mode is not available because no compatible device is connected. Connect a Hollamuse, OpenGlass, or Friend Pendant device to use this feature.'**
+  /// **'Background Mode is not available because no compatible device is connected. Connect a VocMuse, OpenGlass, or Friend Pendant device to use this feature.'**
   String get backgroundModeUnavailable;
 
   /// No description provided for @regenerateRecap.
@@ -17130,13 +17130,13 @@ abstract class AppLocalizations {
   /// Title of the dialog shown when a third-party (custom) STT user manually syncs offline recordings
   ///
   /// In en, this message translates to:
-  /// **'Sync uses Hollamuse transcription'**
+  /// **'Sync uses VocMuse transcription'**
   String get syncCustomSttWarningTitle;
 
   /// Body warning that syncing transcribes on Omi servers and counts toward the plan limit
   ///
   /// In en, this message translates to:
-  /// **'You use your own transcription provider. Syncing these recordings transcribes them on Hollamuse\'s servers instead, and they count toward your plan\'s transcription limit.'**
+  /// **'You use your own transcription provider. Syncing these recordings transcribes them on VocMuse\'s servers instead, and they count toward your plan\'s transcription limit.'**
   String get syncCustomSttWarningMessage;
 
   /// Title for the 'transcribe later' capture-mode toggle in device settings
@@ -17154,7 +17154,7 @@ abstract class AppLocalizations {
   /// Caveat note shown in the Transcribe Later sheet
   ///
   /// In en, this message translates to:
-  /// **'Works with the phone microphone and Hollamuse or Limitless wearables. Audio stays on your phone until you choose to upload it.'**
+  /// **'Works with the phone microphone and VocMuse or Limitless wearables. Audio stays on your phone until you choose to upload it.'**
   String get transcribeLaterNote;
 
   /// Warning shown when storage is too low to keep recording in Transcribe Later mode
@@ -17244,13 +17244,13 @@ abstract class AppLocalizations {
   /// Row label that opens the interactive Omi device tutorial (Settings and the connected-device page)
   ///
   /// In en, this message translates to:
-  /// **'How to Use Your Hollamuse'**
+  /// **'How to Use Your VocMuse'**
   String get deviceTutorial;
 
   /// Tutorial step 1 title — prompts the user to speak into the Omi device for the live-transcription demo
   ///
   /// In en, this message translates to:
-  /// **'Speak Into Your Hollamuse'**
+  /// **'Speak Into Your VocMuse'**
   String get deviceOnboardingTranscriptionTitle;
 
   /// Tutorial step 1 subtitle — explains that spoken words appear in real time
@@ -17274,7 +17274,7 @@ abstract class AppLocalizations {
   /// Tutorial step 2 title — prompts the user to ask Omi a voice question with a single button press
   ///
   /// In en, this message translates to:
-  /// **'Ask Hollamuse a Question'**
+  /// **'Ask VocMuse a Question'**
   String get deviceOnboardingAskQuestionTitle;
 
   /// Tutorial step 2 subtitle — instructions for the single-press ask-a-question flow
@@ -17400,7 +17400,7 @@ abstract class AppLocalizations {
   /// Tutorial step 4 prompt encouraging the user to double-tap the device
   ///
   /// In en, this message translates to:
-  /// **'Try it now! Double tap your Hollamuse'**
+  /// **'Try it now! Double tap your VocMuse'**
   String get deviceOnboardingTryDoubleTap;
 
   /// Onboarding tutorial primary button label to advance to the next step
@@ -17418,7 +17418,7 @@ abstract class AppLocalizations {
   /// Onboarding intro screen title shown before the device tutorial steps
   ///
   /// In en, this message translates to:
-  /// **'Get to Know Your Hollamuse'**
+  /// **'Get to Know Your VocMuse'**
   String get deviceOnboardingIntroTitle;
 
   /// Onboarding intro screen subtitle explaining the tutorial
@@ -17502,7 +17502,7 @@ abstract class AppLocalizations {
   /// No description provided for @raybanMetaSetupDescription.
   ///
   /// In en, this message translates to:
-  /// **'Use your Ray-Ban Meta glasses as your Hollamuse capture device for conversations and visual context. Hollamuse will open the Meta AI app to link your glasses.'**
+  /// **'Use your Ray-Ban Meta glasses as your VocMuse capture device for conversations and visual context. VocMuse will open the Meta AI app to link your glasses.'**
   String get raybanMetaSetupDescription;
 
   /// No description provided for @raybanMetaOpenMetaAI.
@@ -17532,7 +17532,7 @@ abstract class AppLocalizations {
   /// No description provided for @raybanMetaCameraExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse uses your glasses camera to add photos to your conversations. You can skip this and use audio only.'**
+  /// **'VocMuse uses your glasses camera to add photos to your conversations. You can skip this and use audio only.'**
   String get raybanMetaCameraExplanation;
 
   /// No description provided for @raybanMetaSkipForNow.
@@ -17550,7 +17550,7 @@ abstract class AppLocalizations {
   /// No description provided for @raybanMetaAudioOnlyExplanation.
   ///
   /// In en, this message translates to:
-  /// **'This version of Hollamuse can use your glasses microphone over Bluetooth. Photo capture needs the Meta developer build of Hollamuse.'**
+  /// **'This version of VocMuse can use your glasses microphone over Bluetooth. Photo capture needs the Meta developer build of VocMuse.'**
   String get raybanMetaAudioOnlyExplanation;
 
   /// No description provided for @raybanMetaMusicPauseNote.
@@ -17952,7 +17952,7 @@ abstract class AppLocalizations {
   /// Explains how to choose the glasses microphone and the Bluetooth HFP music tradeoff
   ///
   /// In en, this message translates to:
-  /// **'Select the Bluetooth microphone for your glasses. Music pauses while Hollamuse uses it.'**
+  /// **'Select the Bluetooth microphone for your glasses. Music pauses while VocMuse uses it.'**
   String get rayBanMetaMicPickerDescription;
 
   /// Empty state when iOS reports no Bluetooth HFP microphone inputs
@@ -17976,7 +17976,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncStatusTooOld.
   ///
   /// In en, this message translates to:
-  /// **'Too old to sync — Hollamuse can\'t accept it'**
+  /// **'Too old to sync — VocMuse can\'t accept it'**
   String get syncStatusTooOld;
 
   /// Plans sheet subtitle prompting a free user to pick a paid plan
@@ -18024,7 +18024,7 @@ abstract class AppLocalizations {
   /// Intro line above the list of free-tier limitations
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse is free, but freemium has limits that affect your experience:'**
+  /// **'VocMuse is free, but freemium has limits that affect your experience:'**
   String get freemiumLimitsIntro;
 
   /// Free-tier limitation: transcription is delayed rather than live
@@ -18042,7 +18042,7 @@ abstract class AppLocalizations {
   /// Title of the training-data opt-in card offering free Omi Pro
   ///
   /// In en, this message translates to:
-  /// **'Get Hollamuse Pro Free'**
+  /// **'Get VocMuse Pro Free'**
   String get getFreeUnlimitedAccess;
 
   /// Subtitle of the training-data opt-in card
@@ -18066,7 +18066,7 @@ abstract class AppLocalizations {
   /// Body for account cutover force-upgrade blocking screen
   ///
   /// In en, this message translates to:
-  /// **'Install the latest Hollamuse app to continue after account migration.'**
+  /// **'Install the latest VocMuse app to continue after account migration.'**
   String get accountCutoverUpdateRequiredMessage;
 
   /// Title for account cutover migration-maintenance blocking screen
@@ -18108,13 +18108,13 @@ abstract class AppLocalizations {
   /// Toggle label controlling whether Custom STT raw audio is also sent to Omi
   ///
   /// In en, this message translates to:
-  /// **'Send raw audio to Hollamuse'**
+  /// **'Send raw audio to VocMuse'**
   String get sendRawAudioToOmi;
 
   /// Explains that disabling raw audio forwarding preserves transcript-based cloud features
   ///
   /// In en, this message translates to:
-  /// **'Turn off to prevent raw audio from being sent to Hollamuse. Transcripts and data needed by cloud features may still be sent to Hollamuse.'**
+  /// **'Turn off to prevent raw audio from being sent to VocMuse. Transcripts and data needed by cloud features may still be sent to VocMuse.'**
   String get sendRawAudioToOmiDescription;
 
   /// Action that makes a nearby connected Omi pendant vibrate so the user can locate it
@@ -18144,7 +18144,7 @@ abstract class AppLocalizations {
   /// Explains that an app was disabled for a reason other than webhook failures
   ///
   /// In en, this message translates to:
-  /// **'It was disabled by Hollamuse.'**
+  /// **'It was disabled by VocMuse.'**
   String get appDisabledGeneric;
 
   /// Hint telling the app owner to repair their endpoint before re-enabling the app
@@ -18354,7 +18354,7 @@ abstract class AppLocalizations {
   /// First-run onboarding instruction: why Omi needs a short voice sample and the approximate duration.
   ///
   /// In en, this message translates to:
-  /// **'So Hollamuse knows which voice is yours — talk for about 5 seconds about anything.'**
+  /// **'So VocMuse knows which voice is yours — talk for about 5 seconds about anything.'**
   String get speechProfileEnrollmentPrompt;
 
   /// Screen-reader label for the Home tab in the bottom navigation bar.
@@ -18402,7 +18402,7 @@ abstract class AppLocalizations {
   /// Guided voice introduction copy. English source fallback pending translation review.
   ///
   /// In en, this message translates to:
-  /// **'{part, select, title{Let Hollamuse get to know you} intro{Finish four short sentences out loud. This helps Hollamuse recognize your voice and remember what matters to you. Share only what you want.} hint{Say the whole sentence and finish it in your own words.} name{My name is ___, and I spend most of my time ___.} work{Right now, I am working on ___.} enjoy{Outside of that, I really enjoy ___.} food{My favorite food is ___.} remember{Something I would like help remembering is ___.} day{A good day for me includes ___.} another{Try Another Prompt} start{Start Speaking} skipPrompt{Skip Question} captured{Voice sample captured} silence{Take your time. Speak toward your phone microphone.} audio{Audio detected} review{Here is what I heard} reviewHint{Uncheck anything you don\'t want saved.} saveVoice{Save Voice Profile} savingVoice{Saving your voice profile…} savedVoice{Voice profile saved} voiceLater{Set Up My Voice Later} keep{Save Selected Answers} without{Continue Without Saving Answers} savedMemories{Your memories are saved} short{We need a little more audio. Add one more sentence; your earlier answers are safe.} addSample{Add Another Sentence} uploadError{Your voice profile could not be saved. Retry with the same recording, or set it up later.} memoryError{Some answers could not be saved. Saved items are safe; retry to save the rest.} transcriptionError{We could not transcribe that answer. Try again, keep speaking, or skip this question.} noMemories{You can tell Hollamuse more about yourself whenever you like.} voiceOnlyHint{You can skip any personal prompt and talk about something else.} goalPrompt{Right now my number one goal is to ___.} savedGoal{Your goal is saved} goalError{Your goal could not be saved. Retry to save the same goal without duplicating it. Any memories already saved are safe.} goalLong{Shorten your goal to 500 characters or fewer, then try again.} voiceUnavailable{Voice setup is temporarily unavailable. Saved answers are safe. Retry, or continue and set up your voice later.} saveFinish{Save and Finish} retryRemaining{Retry Remaining} saveHint{Saves your voice profile and checked answers.} savedAll{Your introduction is saved.} continueSaved{Continue With What Is Saved} reviewAnswers{Review Answers} originalGoal{Use Original Wording} savingAnswers{Saving your answers…} other{}}'**
+  /// **'{part, select, title{Let VocMuse get to know you} intro{Finish four short sentences out loud. This helps VocMuse recognize your voice and remember what matters to you. Share only what you want.} hint{Say the whole sentence and finish it in your own words.} name{My name is ___, and I spend most of my time ___.} work{Right now, I am working on ___.} enjoy{Outside of that, I really enjoy ___.} food{My favorite food is ___.} remember{Something I would like help remembering is ___.} day{A good day for me includes ___.} another{Try Another Prompt} start{Start Speaking} skipPrompt{Skip Question} captured{Voice sample captured} silence{Take your time. Speak toward your phone microphone.} audio{Audio detected} review{Here is what I heard} reviewHint{Uncheck anything you don\'t want saved.} saveVoice{Save Voice Profile} savingVoice{Saving your voice profile…} savedVoice{Voice profile saved} voiceLater{Set Up My Voice Later} keep{Save Selected Answers} without{Continue Without Saving Answers} savedMemories{Your memories are saved} short{We need a little more audio. Add one more sentence; your earlier answers are safe.} addSample{Add Another Sentence} uploadError{Your voice profile could not be saved. Retry with the same recording, or set it up later.} memoryError{Some answers could not be saved. Saved items are safe; retry to save the rest.} transcriptionError{We could not transcribe that answer. Try again, keep speaking, or skip this question.} noMemories{You can tell VocMuse more about yourself whenever you like.} voiceOnlyHint{You can skip any personal prompt and talk about something else.} goalPrompt{Right now my number one goal is to ___.} savedGoal{Your goal is saved} goalError{Your goal could not be saved. Retry to save the same goal without duplicating it. Any memories already saved are safe.} goalLong{Shorten your goal to 500 characters or fewer, then try again.} voiceUnavailable{Voice setup is temporarily unavailable. Saved answers are safe. Retry, or continue and set up your voice later.} saveFinish{Save and Finish} retryRemaining{Retry Remaining} saveHint{Saves your voice profile and checked answers.} savedAll{Your introduction is saved.} continueSaved{Continue With What Is Saved} reviewAnswers{Review Answers} originalGoal{Use Original Wording} savingAnswers{Saving your answers…} other{}}'**
   String voiceIntroduction(String part);
 
   /// Stored voice readiness only; no guarantee of a queued learning job.
@@ -18900,7 +18900,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneNoVerifiedNumbersMessage.
   ///
   /// In en, this message translates to:
-  /// **'Verify your number to make calls through Hollamuse.'**
+  /// **'Verify your number to make calls through VocMuse.'**
   String get phoneNoVerifiedNumbersMessage;
 
   /// No description provided for @phoneDeleteNumberFailed.
@@ -18918,7 +18918,7 @@ abstract class AppLocalizations {
   /// Consequence of forgetting a paired device
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse will stop connecting to this device.'**
+  /// **'VocMuse will stop connecting to this device.'**
   String get forgetDeviceConfirmMessage;
 
   /// Toast after the device was forgotten
@@ -18948,7 +18948,7 @@ abstract class AppLocalizations {
   /// Title and subject of the shared device diagnostics file
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse Device Diagnostics'**
+  /// **'VocMuse Device Diagnostics'**
   String get diagnosticsExportTitle;
 
   /// Badge on a device diagnostics event where the device failed to connect
@@ -19122,7 +19122,7 @@ abstract class AppLocalizations {
   /// No description provided for @customFirmwareWarning.
   ///
   /// In en, this message translates to:
-  /// **'Flashing custom firmware can brick your device. Make sure this is a valid Hollamuse firmware build. Do not disconnect during the update.'**
+  /// **'Flashing custom firmware can brick your device. Make sure this is a valid VocMuse firmware build. Do not disconnect during the update.'**
   String get customFirmwareWarning;
 
   /// No description provided for @firmwareFlashed.
@@ -19212,7 +19212,7 @@ abstract class AppLocalizations {
   /// Completion screen at the end of first-run onboarding
   ///
   /// In en, this message translates to:
-  /// **'Keep Hollamuse running for a couple of days. Your conversations, memories, and to-dos will start filling in.'**
+  /// **'Keep VocMuse running for a couple of days. Your conversations, memories, and to-dos will start filling in.'**
   String get onboardingCompleteMessage;
 
   /// Shown when no device was found after scanning for a while
@@ -19410,19 +19410,19 @@ abstract class AppLocalizations {
   /// Title of the screen shown when the app fails to launch
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse couldn’t start'**
+  /// **'VocMuse couldn’t start'**
   String get startupFailedTitle;
 
   /// Launch failure screen, runtime failure
   ///
   /// In en, this message translates to:
-  /// **'Something went wrong while Hollamuse was starting. Check your connection, then try again.'**
+  /// **'Something went wrong while VocMuse was starting. Check your connection, then try again.'**
   String get startupFailedMessage;
 
   /// Launch failure screen, rejected build configuration
   ///
   /// In en, this message translates to:
-  /// **'This build of Hollamuse has a configuration problem. It is not a problem with your device. Contact support and include the details below.'**
+  /// **'This build of VocMuse has a configuration problem. It is not a problem with your device. Contact support and include the details below.'**
   String get startupFailedConfigMessage;
 
   /// Dialog title when leaving the voice-sample recording mid-recording
@@ -19458,7 +19458,7 @@ abstract class AppLocalizations {
   /// Body of the consent dialog before enabling an app that works outside Omi: what leaves Omi and where it goes
   ///
   /// In en, this message translates to:
-  /// **'{appName} will receive your conversations, memories and recordings on its developer\'s server. Hollamuse isn\'t responsible for how that data is used there.'**
+  /// **'{appName} will receive your conversations, memories and recordings on its developer\'s server. VocMuse isn\'t responsible for how that data is used there.'**
   String appDataAccessMessage(String appName);
 
   /// Undo toast after disabling an app
@@ -19536,7 +19536,7 @@ abstract class AppLocalizations {
   /// Shown in place of a chat reply that failed, next to Try Again
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse couldn\'t reply. Check your connection and try again.'**
+  /// **'VocMuse couldn\'t reply. Check your connection and try again.'**
   String get chatReplyFailed;
 
   /// Screen-reader label and tooltip of the control in the chat apps drawer that disables an app
@@ -19932,7 +19932,7 @@ abstract class AppLocalizations {
   /// Card title asking the user to label speakers from recent conversations
   ///
   /// In en, this message translates to:
-  /// **'Help Hollamuse recognize voices'**
+  /// **'Help VocMuse recognize voices'**
   String get speakerTagPromptTitle;
 
   /// Question shown under a short audio clip of a speaker
@@ -20004,13 +20004,13 @@ abstract class AppLocalizations {
   /// Explanation under the remember-voices switch
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse keeps a short voice sample so it can recognize them next time. You can change this anytime in Settings.'**
+  /// **'VocMuse keeps a short voice sample so it can recognize them next time. You can change this anytime in Settings.'**
   String get speakerTagPromptSaveVoicesBody;
 
   /// Shown after answering all speaker questions
   ///
   /// In en, this message translates to:
-  /// **'Thanks! Hollamuse will get better at recognizing voices.'**
+  /// **'Thanks! VocMuse will get better at recognizing voices.'**
   String get speakerTagPromptThanks;
 
   /// Placeholder text in a name input field
@@ -20046,13 +20046,13 @@ abstract class AppLocalizations {
   /// Settings switch explanation for periodic speaker tagging prompts
   ///
   /// In en, this message translates to:
-  /// **'Once in a while, Hollamuse asks who was speaking in your recent conversations'**
+  /// **'Once in a while, VocMuse asks who was speaking in your recent conversations'**
   String get voiceSettingsAskToTagSubtitle;
 
   /// Settings switch explanation for remembering voices of people the user names
   ///
   /// In en, this message translates to:
-  /// **'When you name someone, Hollamuse keeps a short voice sample so it can recognize them next time'**
+  /// **'When you name someone, VocMuse keeps a short voice sample so it can recognize them next time'**
   String get voiceSettingsSaveOthersSubtitle;
 
   /// Hint for an intentionally empty field (e.g. OAuth client secret)
@@ -20142,7 +20142,7 @@ abstract class AppLocalizations {
   /// Explanation line under the 'Your pendant is listening' sheet title.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse records from one source at a time.'**
+  /// **'VocMuse records from one source at a time.'**
   String get oneSourceAtATime;
 
   /// Option in the 'Your pendant is listening' sheet that switches recording to the phone microphone.
@@ -20190,7 +20190,7 @@ abstract class AppLocalizations {
   /// Capture banner title: the pendant's audio stopped reaching the app; the Reconnect button sits below
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse isn\'t sending audio'**
+  /// **'VocMuse isn\'t sending audio'**
   String get captureRecoveryBannerTitle;
 
   /// No description provided for @phoneRecordingBlockedByPendantBatch.
@@ -20226,7 +20226,7 @@ abstract class AppLocalizations {
   /// Details sheet body for a BLE-health capture recovery episode: what stalled, that audio is safe, and what retry does.
   ///
   /// In en, this message translates to:
-  /// **'The Bluetooth link to your Hollamuse stalled, so audio isn\'t reaching the app. Hollamuse keeps recording on the device and will sync once the link recovers. Retrying reconnects the link; if it keeps failing, check your device in Settings > Device.'**
+  /// **'The Bluetooth link to your VocMuse stalled, so audio isn\'t reaching the app. VocMuse keeps recording on the device and will sync once the link recovers. Retrying reconnects the link; if it keeps failing, check your device in Settings > Device.'**
   String get captureWedgeBleExplanation;
 
   /// Capture status while a pendant link is being verified: no Listening claim and no timer until the subscription is confirmed (CaptureIngressHealth).
@@ -20244,13 +20244,13 @@ abstract class AppLocalizations {
   /// Capture recovery banner title for an ingress_recovery_failed episode: automatic recovery is exhausted, so the reader must manually reconnect the device. Not a retry affordance and not an in-progress claim.
   ///
   /// In en, this message translates to:
-  /// **'Audio isn\'t reaching the app — reconnect your Hollamuse'**
+  /// **'Audio isn\'t reaching the app — reconnect your VocMuse'**
   String get captureIngressNeedsReconnect;
 
   /// Details sheet body for an ingress_recovery_failed capture episode: automatic recovery is exhausted; the manual fix is disconnect/reconnect. Sync-later wording is scoped to audio actually saved on the device.
   ///
   /// In en, this message translates to:
-  /// **'The app stopped receiving audio from your Hollamuse and could not restore the connection automatically. Disconnect and reconnect the device — from device settings, or by powering it off and on. Any audio saved on the device will sync later.'**
+  /// **'The app stopped receiving audio from your VocMuse and could not restore the connection automatically. Disconnect and reconnect the device — from device settings, or by powering it off and on. Any audio saved on the device will sync later.'**
   String get captureIngressNeedsReconnectExplanation;
 
   /// Home live capture card, line 2 after the timer while the transcription connection is being restored: recording has not stopped.
@@ -20268,13 +20268,13 @@ abstract class AppLocalizations {
   /// Details sheet opened from the Home live capture card when a call or another app took the microphone. Explains the pause and that it resumes by itself.
   ///
   /// In en, this message translates to:
-  /// **'A call or another app took the microphone, so Hollamuse can\'t hear right now. Hollamuse resumes on its own when the microphone is free. Everything recorded before this is safe.'**
+  /// **'A call or another app took the microphone, so VocMuse can\'t hear right now. VocMuse resumes on its own when the microphone is free. Everything recorded before this is safe.'**
   String get captureMicInterruptedDetail;
 
   /// Details sheet opened from the Home live capture card when the user's custom speech-to-text endpoint cannot be reached; audio is buffered on the phone.
   ///
   /// In en, this message translates to:
-  /// **'Your custom speech-to-text service can\'t be reached. Hollamuse keeps your audio on this phone and sends it when the service is back. Nothing is lost.'**
+  /// **'Your custom speech-to-text service can\'t be reached. VocMuse keeps your audio on this phone and sends it when the service is back. Nothing is lost.'**
   String get captureCustomSttUnreachableDetail;
 
   /// Home live capture card, line 1: the phone microphone recording is starting and audio is not flowing yet.
@@ -20304,7 +20304,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceOnboardingVoiceReplyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Hear Hollamuse\'s Answers'**
+  /// **'Hear VocMuse\'s Answers'**
   String get deviceOnboardingVoiceReplyTitle;
 
   /// No description provided for @deviceOnboardingVoiceReplySample.
@@ -20340,7 +20340,7 @@ abstract class AppLocalizations {
   /// Teaching subtitle for the voice reply onboarding step
   ///
   /// In en, this message translates to:
-  /// **'When you ask with the button, Hollamuse can read its answer out loud.'**
+  /// **'When you ask with the button, VocMuse can read its answer out loud.'**
   String get deviceOnboardingVoiceReplySubtitle;
 
   /// Title of the idle voice answer preview card
@@ -20394,19 +20394,19 @@ abstract class AppLocalizations {
   /// Output consequence when voice responses are off
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse will stay silent. Answers still appear in the app.'**
+  /// **'VocMuse will stay silent. Answers still appear in the app.'**
   String get deviceOnboardingVoiceReplyStatusOff;
 
   /// Output consequence for Headphones only mode with connected headphones
   ///
   /// In en, this message translates to:
-  /// **'{device} connected. Hollamuse will speak here.'**
+  /// **'{device} connected. VocMuse will speak here.'**
   String deviceOnboardingVoiceReplyStatusHeadphonesConnected(String device);
 
   /// Output consequence for Headphones only mode without connected headphones
   ///
   /// In en, this message translates to:
-  /// **'No headphones connected. Hollamuse stays silent until you connect some.'**
+  /// **'No headphones connected. VocMuse stays silent until you connect some.'**
   String get deviceOnboardingVoiceReplyStatusHeadphonesDisconnected;
 
   /// Output consequence for Always mode with connected headphones
@@ -20568,7 +20568,7 @@ abstract class AppLocalizations {
   /// No description provided for @siriIndexSetting.
   ///
   /// In en, this message translates to:
-  /// **'Use Hollamuse with Siri & Apple Intelligence'**
+  /// **'Use VocMuse with Siri & Apple Intelligence'**
   String get siriIndexSetting;
 
   /// No description provided for @siriIndexSettingDescription.
@@ -20856,7 +20856,7 @@ abstract class AppLocalizations {
   /// Ask suggestion
   ///
   /// In en, this message translates to:
-  /// **'What did Hollamuse notice?'**
+  /// **'What did VocMuse notice?'**
   String get askSuggestNotice;
 
   /// Ask: the history page title and button
@@ -20880,7 +20880,7 @@ abstract class AppLocalizations {
   /// Ask: Past chats when there are none
   ///
   /// In en, this message translates to:
-  /// **'Your chats with Hollamuse show up here.'**
+  /// **'Your chats with VocMuse show up here.'**
   String get noPastChats;
 
   /// Ask: confirm before deleting a past chat
@@ -20904,7 +20904,7 @@ abstract class AppLocalizations {
   /// Apps: group of chat apps
   ///
   /// In en, this message translates to:
-  /// **'Ask Hollamuse with'**
+  /// **'Ask VocMuse with'**
   String get appsAskWith;
 
   /// Chat greeting: number of non-discarded conversations created today.
@@ -21072,19 +21072,19 @@ abstract class AppLocalizations {
   /// Sheet summary for a Confirmed person.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse recognizes {name}\'s voice, and you\'ve confirmed it.'**
+  /// **'VocMuse recognizes {name}\'s voice, and you\'ve confirmed it.'**
   String confidenceSummaryConfirmed(String name);
 
   /// Sheet summary for a Likely person.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse usually recognizes {name}\'s voice, but you\'ve only confirmed it a few times.'**
+  /// **'VocMuse usually recognizes {name}\'s voice, but you\'ve only confirmed it a few times.'**
   String confidenceSummaryLikely(String name);
 
   /// Sheet summary for an Unverified person: the user never labeled or confirmed them.
   ///
   /// In en, this message translates to:
-  /// **'You haven\'t labeled or confirmed {name} yet, so Hollamuse isn\'t sure it knows their voice.'**
+  /// **'You haven\'t labeled or confirmed {name} yet, so VocMuse isn\'t sure it knows their voice.'**
   String confidenceSummaryUnverified(String name);
 
   /// Section header in the confidence sheet listing what Omi's confidence is based on (Title Case).
@@ -21198,7 +21198,7 @@ abstract class AppLocalizations {
   /// What the user can do to reach Confirmed when a voice sample is missing. 'Remember voices' refers to the setting 'Remember voices of people you name'.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse also needs a voice sample of {name}. Label them with Remember voices on.'**
+  /// **'VocMuse also needs a voice sample of {name}. Label them with Remember voices on.'**
   String confidenceNextVoice(String name);
 
   /// Shown in the confidence sheet for a Confirmed person instead of next steps.
@@ -21264,7 +21264,7 @@ abstract class AppLocalizations {
   /// Dialog message when deleting a pinned person.
   ///
   /// In en, this message translates to:
-  /// **'{name} is pinned. Their voice samples are removed, Hollamuse stops recognizing them, and past transcripts show them as an unnamed speaker. This can\'t be undone.'**
+  /// **'{name} is pinned. Their voice samples are removed, VocMuse stops recognizing them, and past transcripts show them as an unnamed speaker. This can\'t be undone.'**
   String deletePinnedPersonMessage(String name);
 
   /// Destructive dialog button that names the person being deleted (Title Case).
@@ -21288,7 +21288,7 @@ abstract class AppLocalizations {
   /// Banner title and menu subtitle: how many people have Unverified confidence.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 person Hollamuse is unsure about} other{{count} people Hollamuse is unsure about}}'**
+  /// **'{count, plural, =1{1 person VocMuse is unsure about} other{{count} people VocMuse is unsure about}}'**
   String cleanUpUnsureCount(int count);
 
   /// Banner body on the People list offering to clean up unsure people.
@@ -21312,7 +21312,7 @@ abstract class AppLocalizations {
   /// Explanation at the top of the clean-up review.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Hollamuse is unsure about this person. Untick them to keep them.} other{Hollamuse is unsure about these {count} people. Most are names misheard from transcripts. Untick anyone you want to keep.}}'**
+  /// **'{count, plural, =1{VocMuse is unsure about this person. Untick them to keep them.} other{VocMuse is unsure about these {count} people. Most are names misheard from transcripts. Untick anyone you want to keep.}}'**
   String cleanUpLead(int count);
 
   /// Footnote under the clean-up review list.
@@ -21342,7 +21342,7 @@ abstract class AppLocalizations {
   /// Empty state message when no one is unsure.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse isn\'t unsure about anyone right now.'**
+  /// **'VocMuse isn\'t unsure about anyone right now.'**
   String get cleanUpNothingMessage;
 
   /// Footnote in select mode under the Pinned group.
@@ -21384,7 +21384,7 @@ abstract class AppLocalizations {
   /// Toast after restoring an ignored voice.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse may ask about this voice again'**
+  /// **'VocMuse may ask about this voice again'**
   String get voiceRestoredToast;
 
   /// Answer chip on the voice suggestion card that opens a picker to choose who it is (Title Case, one-character ellipsis).
@@ -21450,7 +21450,7 @@ abstract class AppLocalizations {
   /// Hint at the bottom of the 'Who is this?' card.
   ///
   /// In en, this message translates to:
-  /// **'Your answer helps Hollamuse recognize this voice next time.'**
+  /// **'Your answer helps VocMuse recognize this voice next time.'**
   String get speakerTagPromptHintIdentify;
 
   /// Hint at the bottom of the 'Is this you?' card.
@@ -21474,7 +21474,7 @@ abstract class AppLocalizations {
   /// Answered state after Not a Person.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse won\'t ask about this voice again'**
+  /// **'VocMuse won\'t ask about this voice again'**
   String get speakerTagPromptIgnoredNote;
 
   /// Undo toast after answering the voice card with a person.
@@ -21558,7 +21558,7 @@ abstract class AppLocalizations {
   /// Guidance for enabling Ask Omi in the iOS Shortcuts app; askPhrase/questionPhrase are literal English Siri phrases
   ///
   /// In en, this message translates to:
-  /// **'Turn on Hollamuse in Shortcuts → Siri. Say “{askPhrase}” or “{questionPhrase},” then speak your question.'**
+  /// **'Turn on VocMuse in Shortcuts → Siri. Say “{askPhrase}” or “{questionPhrase},” then speak your question.'**
   String siriShortcutsSetupHint(String askPhrase, String questionPhrase);
 
   /// Optional iOS 27 search phrase guidance appended to the Shortcuts setup hint; searchPhrase is a literal English Siri phrase
@@ -21576,7 +21576,7 @@ abstract class AppLocalizations {
   /// Message of the pop-up that offers a newer version of the app
   ///
   /// In en, this message translates to:
-  /// **'A new version of Hollamuse is ready, with fixes and improvements.'**
+  /// **'A new version of VocMuse is ready, with fixes and improvements.'**
   String get updateAvailableMessage;
 
   /// Title of the pop-up when this app version is no longer supported and must be updated
@@ -21588,13 +21588,13 @@ abstract class AppLocalizations {
   /// Message of the pop-up when this app version is no longer supported and must be updated
   ///
   /// In en, this message translates to:
-  /// **'This version of Hollamuse is no longer supported. Update to keep recording and syncing.'**
+  /// **'This version of VocMuse is no longer supported. Update to keep recording and syncing.'**
   String get updateRequiredMessage;
 
   /// Data export progress sheet - status text while the account export downloads
   ///
   /// In en, this message translates to:
-  /// **'Exporting your data… Keep Hollamuse open; large accounts can take several minutes.'**
+  /// **'Exporting your data… Keep VocMuse open; large accounts can take several minutes.'**
   String get exportingAllData;
 
   /// How many people spoke, after the length in the transcript's heading: Transcript · 14 min · 2 speakers
@@ -21636,7 +21636,7 @@ abstract class AppLocalizations {
   /// One sentence under speakerLabelVoiceStatus; name is the tagged person
   ///
   /// In en, this message translates to:
-  /// **'{state, select, learned{Hollamuse will recognize {name} next time.} pending{This takes a few seconds.} disabled{Turn on saving voices in Settings so Hollamuse can recognize {name}.} other{Hollamuse needs more clear speech from {name} and will keep trying.}}'**
+  /// **'{state, select, learned{VocMuse will recognize {name} next time.} pending{This takes a few seconds.} disabled{Turn on saving voices in Settings so VocMuse can recognize {name}.} other{VocMuse needs more clear speech from {name} and will keep trying.}}'**
   String speakerLabelVoiceDetail(String state, String name);
 
   /// The tagged person's voice was found, unnamed, in this many earlier conversations
@@ -21648,7 +21648,7 @@ abstract class AppLocalizations {
   /// Short speaker-label texts: likely badge, sounds-like question, reject button, earlier-voice card title and body, confirmed check label, and the Review button (other)
   ///
   /// In en, this message translates to:
-  /// **'{part, select, likely{Likely} soundsLike{Sounds like {name}} notPerson{Not {name}} alsoTitle{Is this also {name}?} alsoBody{Hollamuse found the same voice in earlier conversations.} confirmed{You confirmed this label} other{Review}}'**
+  /// **'{part, select, likely{Likely} soundsLike{Sounds like {name}} notPerson{Not {name}} alsoTitle{Is this also {name}?} alsoBody{VocMuse found the same voice in earlier conversations.} confirmed{You confirmed this label} other{Review}}'**
   String speakerLabelText(String part, String name);
 
   /// How long an unnamed voice spoke in an earlier conversation; duration is already formatted (14m)
@@ -21828,7 +21828,7 @@ abstract class AppLocalizations {
   /// Sample text synthesized when previewing an assistant voice
   ///
   /// In en, this message translates to:
-  /// **'Hi, I\'m Hollamuse. This is my voice.'**
+  /// **'Hi, I\'m VocMuse. This is my voice.'**
   String get voicePreviewSample;
 
   /// No description provided for @peopleStatsIncomplete.
@@ -21918,7 +21918,7 @@ abstract class AppLocalizations {
   /// Body of the About Speaker Labels sheet
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse could not tell the other voices apart across the recordings. Tap a speaker label to name who is speaking.'**
+  /// **'VocMuse could not tell the other voices apart across the recordings. Tap a speaker label to name who is speaking.'**
   String get unresolvedSpeakersMessage;
 
   /// Title of the name-speaker sheet when the speaker has no resolvable number
@@ -21978,13 +21978,13 @@ abstract class AppLocalizations {
   /// Onboarding setup page title
   ///
   /// In en, this message translates to:
-  /// **'Setting up your Hollamuse'**
+  /// **'Setting up your VocMuse'**
   String get onboardingSetupTitle;
 
   /// Onboarding setup page subtitle
   ///
   /// In en, this message translates to:
-  /// **'Give Hollamuse a moment to personalize'**
+  /// **'Give VocMuse a moment to personalize'**
   String get onboardingSetupSubtitle;
 
   /// Onboarding setup checklist step
@@ -22020,7 +22020,7 @@ abstract class AppLocalizations {
   /// Store rating pre-prompt title shown on the onboarding setup page
   ///
   /// In en, this message translates to:
-  /// **'Are you enjoying Hollamuse?'**
+  /// **'Are you enjoying VocMuse?'**
   String get onboardingRatingPromptTitle;
 
   /// Store rating pre-prompt: open the store review sheet
@@ -22278,7 +22278,7 @@ abstract class AppLocalizations {
   /// Empty state body
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse will ask here only when it needs you.'**
+  /// **'VocMuse will ask here only when it needs you.'**
   String get reviewCaughtUpBody;
 
   /// Link and page title: changes the app made on its own (Title Case)
@@ -22308,13 +22308,13 @@ abstract class AppLocalizations {
   /// Intro line on Recent Changes
   ///
   /// In en, this message translates to:
-  /// **'What Hollamuse changed on its own in the last 30 days. Undo anything that looks wrong.'**
+  /// **'What VocMuse changed on its own in the last 30 days. Undo anything that looks wrong.'**
   String get reviewChangesIntro;
 
   /// Shown under a change the user undid
   ///
   /// In en, this message translates to:
-  /// **'Undone. Hollamuse won’t redo this on its own.'**
+  /// **'Undone. VocMuse won’t redo this on its own.'**
   String get reviewChangeUndone;
 
   /// Error toast
@@ -22338,7 +22338,7 @@ abstract class AppLocalizations {
   /// Empty state body
   ///
   /// In en, this message translates to:
-  /// **'When Hollamuse tidies your notes, the changes appear here.'**
+  /// **'When VocMuse tidies your notes, the changes appear here.'**
   String get reviewNoChangesBody;
 
   /// Recent changes section: spelling fixes to names and terms
@@ -22416,7 +22416,7 @@ abstract class AppLocalizations {
   /// Footnote under a summary the app maintains
   ///
   /// In en, this message translates to:
-  /// **'Kept current by Hollamuse'**
+  /// **'Kept current by VocMuse'**
   String get entityKeptCurrent;
 
   /// Button that opens a correction form
@@ -22434,13 +22434,13 @@ abstract class AppLocalizations {
   /// Text field hint
   ///
   /// In en, this message translates to:
-  /// **'Tell Hollamuse what to fix'**
+  /// **'Tell VocMuse what to fix'**
   String get entityCorrectionHint;
 
   /// Confirmation toast
   ///
   /// In en, this message translates to:
-  /// **'Thanks. Hollamuse will fix it.'**
+  /// **'Thanks. VocMuse will fix it.'**
   String get entityCorrectionSaved;
 
   /// Error toast
@@ -22500,7 +22500,7 @@ abstract class AppLocalizations {
   /// Section label: facts with their sources
   ///
   /// In en, this message translates to:
-  /// **'What Hollamuse knows'**
+  /// **'What VocMuse knows'**
   String get entityWhatOmiKnows;
 
   /// Section label
@@ -22662,7 +22662,7 @@ abstract class AppLocalizations {
   /// Section label for anonymous diagnostics sent to developers. 'Omi' is a product name.
   ///
   /// In en, this message translates to:
-  /// **'Reported to the Hollamuse team'**
+  /// **'Reported to the VocMuse team'**
   String get dreamReportFeedback;
 
   /// Label for an edit whose target no longer exists.
@@ -22740,7 +22740,7 @@ abstract class AppLocalizations {
   /// Banner above a chat app transcript
   ///
   /// In en, this message translates to:
-  /// **'Read-only. Reply to Hollamuse in {app}.'**
+  /// **'Read-only. Reply to VocMuse in {app}.'**
   String chatAppsReadOnlyBanner(String app);
 
   /// Confirmation after tapping Notify Me
@@ -22794,7 +22794,7 @@ abstract class AppLocalizations {
   /// Description on the Telegram connect sheet
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse will open Telegram with a private link that\'s only for you.'**
+  /// **'VocMuse will open Telegram with a private link that\'s only for you.'**
   String get chatAppsConnectTelegramMessage;
 
   /// Button that opens Apple's Messages app
@@ -22818,19 +22818,19 @@ abstract class AppLocalizations {
   /// Description on the iMessage connect sheet
   ///
   /// In en, this message translates to:
-  /// **'Send Hollamuse one message from the number you want to use. The code in it links that number to your account.'**
+  /// **'Send VocMuse one message from the number you want to use. The code in it links that number to your account.'**
   String get chatAppsConnectIMessageMessage;
 
   /// Description on the WhatsApp sheet
   ///
   /// In en, this message translates to:
-  /// **'We\'re working on bringing Hollamuse to WhatsApp. It will show up here when it\'s ready.'**
+  /// **'We\'re working on bringing VocMuse to WhatsApp. It will show up here when it\'s ready.'**
   String get chatAppsWhatsAppMessage;
 
   /// Empty state message
   ///
   /// In en, this message translates to:
-  /// **'Chats you have with Hollamuse in {app} show up here.'**
+  /// **'Chats you have with VocMuse in {app} show up here.'**
   String chatAppsNoChatsMessage(String app);
 
   /// Row that opens the list of this chat app's chats
@@ -22842,7 +22842,7 @@ abstract class AppLocalizations {
   /// Confirmation dialog message
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse will stop replying in {app} and delete the chat history it keeps for it. Messages already in {app} stay there.'**
+  /// **'VocMuse will stop replying in {app} and delete the chat history it keeps for it. Messages already in {app} stay there.'**
   String chatAppsDisconnectMessage(String app);
 
   /// Footer under the chat list
@@ -22854,13 +22854,13 @@ abstract class AppLocalizations {
   /// Button that opens the system new-contact form for Omi's number
   ///
   /// In en, this message translates to:
-  /// **'Add Hollamuse to Contacts'**
+  /// **'Add VocMuse to Contacts'**
   String get chatAppsAddToContacts;
 
   /// Pro benefit bullet
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse remembers context across every app'**
+  /// **'VocMuse remembers context across every app'**
   String get chatAppsProPerkContext;
 
   /// Tip on the WhatsApp sheet
@@ -22908,7 +22908,7 @@ abstract class AppLocalizations {
   /// Setting title
   ///
   /// In en, this message translates to:
-  /// **'Insights from Hollamuse'**
+  /// **'Insights from VocMuse'**
   String get chatAppsInsights;
 
   /// Switch subtitle when off
@@ -22920,19 +22920,19 @@ abstract class AppLocalizations {
   /// Pro benefit bullet
   ///
   /// In en, this message translates to:
-  /// **'Text Hollamuse from Telegram and iMessage'**
+  /// **'Text VocMuse from Telegram and iMessage'**
   String get chatAppsProPerkText;
 
   /// Setting subtitle
   ///
   /// In en, this message translates to:
-  /// **'Send a voice note and Hollamuse will answer it.'**
+  /// **'Send a voice note and VocMuse will answer it.'**
   String get chatAppsVoiceNotesSubtitle;
 
   /// Heading of the upgrade card for free users
   ///
   /// In en, this message translates to:
-  /// **'Chat apps are part of Hollamuse Pro'**
+  /// **'Chat apps are part of VocMuse Pro'**
   String get chatAppsPartOfPro;
 
   /// Name of Apple's Messages app, as shown on the device in this language
@@ -22950,7 +22950,7 @@ abstract class AppLocalizations {
   /// Description under the Chat apps heading
   ///
   /// In en, this message translates to:
-  /// **'Ask about your day, save memories, and manage tasks from Telegram or iMessage. Your chats stay in the app you use, and Hollamuse remembers what you talked about everywhere.'**
+  /// **'Ask about your day, save memories, and manage tasks from Telegram or iMessage. Your chats stay in the app you use, and VocMuse remembers what you talked about everywhere.'**
   String get chatAppsHeroMessage;
 
   /// Example request to send Omi
@@ -22980,7 +22980,7 @@ abstract class AppLocalizations {
   /// Small all-caps tag: chat apps come with the Omi Pro plan
   ///
   /// In en, this message translates to:
-  /// **'INCLUDED WITH Hollamuse Pro'**
+  /// **'INCLUDED WITH VocMuse Pro'**
   String get chatAppsIncludedWithPro;
 
   /// Noun used in the copy confirmation, e.g. 'Link copied'
@@ -23004,7 +23004,7 @@ abstract class AppLocalizations {
   /// Privacy note on the Telegram connect sheet
   ///
   /// In en, this message translates to:
-  /// **'Your chats with Hollamuse are also stored by Telegram. Hollamuse only answers you, never other people, and you can disconnect anytime.'**
+  /// **'Your chats with VocMuse are also stored by Telegram. VocMuse only answers you, never other people, and you can disconnect anytime.'**
   String get chatAppsTelegramPrivacyNote;
 
   /// Error shown when there is no internet connection
@@ -23016,7 +23016,7 @@ abstract class AppLocalizations {
   /// iMessage row subtitle before connecting
   ///
   /// In en, this message translates to:
-  /// **'Text Hollamuse from your phone number'**
+  /// **'Text VocMuse from your phone number'**
   String get chatAppsIMessageSubtitle;
 
   /// Setting title
@@ -23034,7 +23034,7 @@ abstract class AppLocalizations {
   /// Setting subtitle
   ///
   /// In en, this message translates to:
-  /// **'Let Hollamuse send you a recap or an insight here.'**
+  /// **'Let VocMuse send you a recap or an insight here.'**
   String get chatAppsInsightsSubtitle;
 
   /// Status line while waiting for the link to complete
@@ -23046,7 +23046,7 @@ abstract class AppLocalizations {
   /// Subtitle under the Chat apps section header on Integrations
   ///
   /// In en, this message translates to:
-  /// **'Talk to Hollamuse from the apps you already use every day.'**
+  /// **'Talk to VocMuse from the apps you already use every day.'**
   String get chatAppsEntrySubtitle;
 
   /// Row subtitle for a connected chat app; handle is a Telegram username or phone number
@@ -23064,19 +23064,19 @@ abstract class AppLocalizations {
   /// Heading of the iMessage connect sheet
   ///
   /// In en, this message translates to:
-  /// **'Text Hollamuse to connect'**
+  /// **'Text VocMuse to connect'**
   String get chatAppsConnectIMessageTitle;
 
   /// Description while waiting
   ///
   /// In en, this message translates to:
-  /// **'Send the message in Messages. This screen updates as soon as Hollamuse gets it.'**
+  /// **'Send the message in Messages. This screen updates as soon as VocMuse gets it.'**
   String get chatAppsWaitingMessage;
 
   /// Switch title
   ///
   /// In en, this message translates to:
-  /// **'Show these chats in the Hollamuse app'**
+  /// **'Show these chats in the VocMuse app'**
   String get chatAppsShowInApp;
 
   /// Description when the code expired
@@ -23094,7 +23094,7 @@ abstract class AppLocalizations {
   /// Large heading on the Chat apps page
   ///
   /// In en, this message translates to:
-  /// **'Chat with Hollamuse where you already chat'**
+  /// **'Chat with VocMuse where you already chat'**
   String get chatAppsHeroTitle;
 
   /// Row subtitle listing chat apps (brand names stay as-is)
@@ -23118,19 +23118,19 @@ abstract class AppLocalizations {
   /// Note that Omi does not start conversations
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse only replies to you. It never texts first.'**
+  /// **'VocMuse only replies to you. It never texts first.'**
   String get chatAppsRepliesOnlyNote;
 
   /// Footer under the disconnect row
   ///
   /// In en, this message translates to:
-  /// **'Disconnecting deletes the history Hollamuse keeps for {app}.'**
+  /// **'Disconnecting deletes the history VocMuse keeps for {app}.'**
   String chatAppsDisconnectFooter(String app);
 
   /// Success banner subtitle; app is Telegram or Messages
   ///
   /// In en, this message translates to:
-  /// **'Message Hollamuse in {app} anytime.'**
+  /// **'Message VocMuse in {app} anytime.'**
   String chatAppsReplyThereAnytime(String app);
 
   /// Section header above example questions to send Omi
@@ -23160,7 +23160,7 @@ abstract class AppLocalizations {
   /// Footer under a chat app's settings
   ///
   /// In en, this message translates to:
-  /// **'Your {app} chats stay in {app}. Hollamuse still knows what you talked about in the app and your other chat apps.'**
+  /// **'Your {app} chats stay in {app}. VocMuse still knows what you talked about in the app and your other chat apps.'**
   String chatAppsChannelFooter(String app);
 
   /// Heading of the WhatsApp sheet
@@ -23184,7 +23184,7 @@ abstract class AppLocalizations {
   /// Heading of a card listing what Omi can do in chat apps
   ///
   /// In en, this message translates to:
-  /// **'What Hollamuse does in chat apps'**
+  /// **'What VocMuse does in chat apps'**
   String get chatAppsWhatOmiDoes;
 
   /// Setting title
@@ -23220,7 +23220,7 @@ abstract class AppLocalizations {
   /// Row title on Integrations that opens the Chat apps page
   ///
   /// In en, this message translates to:
-  /// **'Chat with Hollamuse'**
+  /// **'Chat with VocMuse'**
   String get chatAppsEntryTitle;
 
   /// Step 1; 'Open Telegram' refers to the button label
@@ -23232,7 +23232,7 @@ abstract class AppLocalizations {
   /// Switch subtitle when on
   ///
   /// In en, this message translates to:
-  /// **'On: they appear in the Hollamuse app as read-only chats.'**
+  /// **'On: they appear in the VocMuse app as read-only chats.'**
   String get chatAppsShowInAppOn;
 
   /// Destructive row title
@@ -23244,19 +23244,19 @@ abstract class AppLocalizations {
   /// Step 2; 'Start' is Telegram's own button label
   ///
   /// In en, this message translates to:
-  /// **'Tap Start in your chat with Hollamuse'**
+  /// **'Tap Start in your chat with VocMuse'**
   String get chatAppsTelegramStepStart;
 
   /// Accessibility label for the lock icon on a chat app row for free users
   ///
   /// In en, this message translates to:
-  /// **'Requires Hollamuse Pro'**
+  /// **'Requires VocMuse Pro'**
   String get chatAppsLocked;
 
   /// The text message the person sends to Omi. Keep {code} exactly; it is a one-time code
   ///
   /// In en, this message translates to:
-  /// **'Hi Hollamuse, link code {code}'**
+  /// **'Hi VocMuse, link code {code}'**
   String chatAppsIMessageBody(String code);
 
   /// Fallback title for an untitled chat
@@ -23322,13 +23322,13 @@ abstract class AppLocalizations {
   /// Recipient line of the message preview; address is Omi's phone number
   ///
   /// In en, this message translates to:
-  /// **'To: Hollamuse · {address}'**
+  /// **'To: VocMuse · {address}'**
   String chatAppsIMessageTo(String address);
 
   /// Small all-caps plan tag
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse Pro'**
+  /// **'VocMuse Pro'**
   String get chatAppsOmiPro;
 
   /// Dream suggestion card: mark an open task as done
@@ -23526,7 +23526,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstCapturePrompt.
   ///
   /// In en, this message translates to:
-  /// **'Tell Hollamuse what you\'re working on today, or what\'s on your mind. Talk for about 30 seconds.'**
+  /// **'Tell VocMuse what you\'re working on today, or what\'s on your mind. Talk for about 30 seconds.'**
   String get firstCapturePrompt;
 
   /// No description provided for @firstCaptureKeepGoing.
@@ -23586,7 +23586,7 @@ abstract class AppLocalizations {
   /// No description provided for @watchCaptureOpen.
   ///
   /// In en, this message translates to:
-  /// **'Open Hollamuse on your Apple Watch.'**
+  /// **'Open VocMuse on your Apple Watch.'**
   String get watchCaptureOpen;
 
   /// No description provided for @watchCaptureRecord.
@@ -23598,7 +23598,7 @@ abstract class AppLocalizations {
   /// No description provided for @watchCaptureSync.
   ///
   /// In en, this message translates to:
-  /// **'Your recording syncs to Hollamuse on this phone.'**
+  /// **'Your recording syncs to VocMuse on this phone.'**
   String get watchCaptureSync;
 
   /// No description provided for @pairingBluetoothOff.
@@ -23610,31 +23610,31 @@ abstract class AppLocalizations {
   /// No description provided for @pairingBluetoothPermission.
   ///
   /// In en, this message translates to:
-  /// **'Allow Bluetooth access for Hollamuse in Settings, then try again.'**
+  /// **'Allow Bluetooth access for VocMuse in Settings, then try again.'**
   String get pairingBluetoothPermission;
 
   /// No description provided for @pairingNearbyPermission.
   ///
   /// In en, this message translates to:
-  /// **'Allow Nearby devices access for Hollamuse in Settings, then try again.'**
+  /// **'Allow Nearby devices access for VocMuse in Settings, then try again.'**
   String get pairingNearbyPermission;
 
   /// No description provided for @pairingLocationPermission.
   ///
   /// In en, this message translates to:
-  /// **'Allow location access for Hollamuse in Settings so this phone can find your device, then try again.'**
+  /// **'Allow location access for VocMuse in Settings so this phone can find your device, then try again.'**
   String get pairingLocationPermission;
 
   /// No description provided for @pairingNotFoundOrDropped.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t reach your Hollamuse. Make sure it\'s charged, close to your phone, and its light is blinking, then try again.'**
+  /// **'Couldn\'t reach your VocMuse. Make sure it\'s charged, close to your phone, and its light is blinking, then try again.'**
   String get pairingNotFoundOrDropped;
 
   /// No description provided for @pairingBondRecovery.
   ///
   /// In en, this message translates to:
-  /// **'Forget Hollamuse in your phone’s Bluetooth settings, then try pairing again.'**
+  /// **'Forget VocMuse in your phone’s Bluetooth settings, then try pairing again.'**
   String get pairingBondRecovery;
 
   /// No description provided for @pairingHowTo.
@@ -23646,19 +23646,19 @@ abstract class AppLocalizations {
   /// No description provided for @firstCaptureWatchInstructions.
   ///
   /// In en, this message translates to:
-  /// **'Open Hollamuse on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to Hollamuse on this phone.'**
+  /// **'Open VocMuse on your Apple Watch and tap Record. Allow microphone access if asked. Your capture will sync to VocMuse on this phone.'**
   String get firstCaptureWatchInstructions;
 
   /// No description provided for @firstCaptureWatchInstall.
   ///
   /// In en, this message translates to:
-  /// **'In the Watch app on your iPhone, install Hollamuse on your Apple Watch. Then open Hollamuse on your watch and tap Record.'**
+  /// **'In the Watch app on your iPhone, install VocMuse on your Apple Watch. Then open VocMuse on your watch and tap Record.'**
   String get firstCaptureWatchInstall;
 
   /// No description provided for @firstCaptureWatchPair.
   ///
   /// In en, this message translates to:
-  /// **'Pair your Apple Watch with this iPhone using the Watch app, then install and open Hollamuse on your watch.'**
+  /// **'Pair your Apple Watch with this iPhone using the Watch app, then install and open VocMuse on your watch.'**
   String get firstCaptureWatchPair;
 
   /// No description provided for @firstCaptureUnavailable.
@@ -23688,7 +23688,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstCaptureShortWarning.
   ///
   /// In en, this message translates to:
-  /// **'A few more sentences help Hollamuse understand you. About 30 seconds is ideal.'**
+  /// **'A few more sentences help VocMuse understand you. About 30 seconds is ideal.'**
   String get firstCaptureShortWarning;
 
   /// No description provided for @firstCaptureCancelTitle.
@@ -23700,13 +23700,13 @@ abstract class AppLocalizations {
   /// No description provided for @firstCaptureCancelWarning.
   ///
   /// In en, this message translates to:
-  /// **'Going back stops this recording. Keep talking to give Hollamuse a few more sentences.'**
+  /// **'Going back stops this recording. Keep talking to give VocMuse a few more sentences.'**
   String get firstCaptureCancelWarning;
 
   /// No description provided for @firstCaptureSiriTip.
   ///
   /// In en, this message translates to:
-  /// **'Tip: Enable Hollamuse in Shortcuts → Siri.'**
+  /// **'Tip: Enable VocMuse in Shortcuts → Siri.'**
   String get firstCaptureSiriTip;
 
   /// Headline of the Outline paywall variant (mobile paywall A/B test)
@@ -23730,7 +23730,7 @@ abstract class AppLocalizations {
   /// Paywall header: plan name
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse Pro'**
+  /// **'VocMuse Pro'**
   String get paywallTrialBrand;
 
   /// Paywall headline
@@ -23844,7 +23844,7 @@ abstract class AppLocalizations {
   /// Paywall timeline row body
   ///
   /// In en, this message translates to:
-  /// **'{days} days of Hollamuse Pro, on us.'**
+  /// **'{days} days of VocMuse Pro, on us.'**
   String paywallTrialFreeDaysBody(int days);
 
   /// Paywall timeline row title
@@ -23868,7 +23868,7 @@ abstract class AppLocalizations {
   /// Paywall feature row
   ///
   /// In en, this message translates to:
-  /// **'Unlimited Ask Hollamuse'**
+  /// **'Unlimited Ask VocMuse'**
   String get paywallTrialFeatureAsk;
 
   /// Paywall plan card footnote
@@ -23904,7 +23904,7 @@ abstract class AppLocalizations {
   /// Toast after a trial checkout completes; days is the trial length
   ///
   /// In en, this message translates to:
-  /// **'Your {days}-day free trial of Hollamuse Pro has started.'**
+  /// **'Your {days}-day free trial of VocMuse Pro has started.'**
   String paywallTrialStarted(int days);
 
   /// Caption under the upgrade button on the Outline paywall variant
@@ -23940,7 +23940,7 @@ abstract class AppLocalizations {
   /// Offline Sync status card subtitle: audio moved from the Omi device to the phone so far, as compact lengths.
   ///
   /// In en, this message translates to:
-  /// **'Downloading from your Hollamuse · {done} of {total}'**
+  /// **'Downloading from your VocMuse · {done} of {total}'**
   String syncStepDownloadingAmount(String done, String total);
 
   /// Offline Sync status card subtitle: audio uploaded from the phone to Omi so far, as compact lengths.
@@ -23970,7 +23970,7 @@ abstract class AppLocalizations {
   /// Tiny label under the first of three Offline Sync progress segments: moving audio from the Omi device to the phone.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse → phone'**
+  /// **'VocMuse → phone'**
   String get syncStepLabelDownload;
 
   /// Tiny label under the second of three Offline Sync progress segments: uploading to Omi.
@@ -24000,7 +24000,7 @@ abstract class AppLocalizations {
   /// Sync details row label for the Omi device; the value is Connected or Disconnected.
   ///
   /// In en, this message translates to:
-  /// **'Your Hollamuse'**
+  /// **'Your VocMuse'**
   String get syncDetailsYourOmi;
 
   /// Sync details row label for the Bluetooth transfer speed, e.g. 50 KB/s.
@@ -24012,7 +24012,7 @@ abstract class AppLocalizations {
   /// Sync details row label: audio still stored on the Omi device.
   ///
   /// In en, this message translates to:
-  /// **'Waiting on your Hollamuse'**
+  /// **'Waiting on your VocMuse'**
   String get syncDetailsWaitingOnOmi;
 
   /// Sync details row label: audio on the phone that has not been uploaded yet.
@@ -24024,7 +24024,7 @@ abstract class AppLocalizations {
   /// Sync details row label: audio uploaded and still being transcribed by Omi.
   ///
   /// In en, this message translates to:
-  /// **'Transcribing on Hollamuse'**
+  /// **'Transcribing on VocMuse'**
   String get syncDetailsTranscribing;
 
   /// Sync details section header for raw technical counts meant for customer support.
@@ -24054,7 +24054,7 @@ abstract class AppLocalizations {
   /// Chat apps row subtitle when the channel (iMessage) needs the Omi Pro plan; the plan name is not translated
   ///
   /// In en, this message translates to:
-  /// **'Available on Hollamuse Pro'**
+  /// **'Available on VocMuse Pro'**
   String get chatAppsChannelPlanRequired;
 
   /// Chat apps row subtitle when all seats for the channel are taken; app is iMessage or Telegram
@@ -24114,13 +24114,13 @@ abstract class AppLocalizations {
   /// Activation: line under the dictation title
   ///
   /// In en, this message translates to:
-  /// **'Say it your way. Hollamuse handles the rest.'**
+  /// **'Say it your way. VocMuse handles the rest.'**
   String get onboardingActDictateBody;
 
   /// Onboarding dictation subtitle when the words come from the connected Omi
   ///
   /// In en, this message translates to:
-  /// **'Just talk. Your Hollamuse is listening.'**
+  /// **'Just talk. Your VocMuse is listening.'**
   String get onboardingActDictateBodyOmi;
 
   /// Activation: faded example in the dictation card (casual tone; keep 'Remind me' so Omi keeps it; Sam and Lisbon are example names)
@@ -24138,13 +24138,13 @@ abstract class AppLocalizations {
   /// Activation: dictation step title
   ///
   /// In en, this message translates to:
-  /// **'Tell Hollamuse about your day'**
+  /// **'Tell VocMuse about your day'**
   String get onboardingActDictateTitle;
 
   /// Activation: animated line before the demo slides
   ///
   /// In en, this message translates to:
-  /// **'Let\'s try Hollamuse.'**
+  /// **'Let\'s try VocMuse.'**
   String get onboardingActIntro;
 
   /// Time label on the first note Omi wrote in onboarding
@@ -24162,25 +24162,25 @@ abstract class AppLocalizations {
   /// Activation: why the microphone is needed
   ///
   /// In en, this message translates to:
-  /// **'So Hollamuse can hear you when you talk to it.'**
+  /// **'So VocMuse can hear you when you talk to it.'**
   String get onboardingActMicBody;
 
   /// Onboarding microphone ask when the connected Omi is not streaming
   ///
   /// In en, this message translates to:
-  /// **'Your Hollamuse isn\'t sending audio yet. Use your phone for now.'**
+  /// **'Your VocMuse isn\'t sending audio yet. Use your phone for now.'**
   String get onboardingActMicFallbackBody;
 
   /// Activation: microphone pre-permission title (phone users)
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse needs your microphone'**
+  /// **'VocMuse needs your microphone'**
   String get onboardingActMicTitle;
 
   /// Onboarding dictation hint after a while with no words from the Omi
   ///
   /// In en, this message translates to:
-  /// **'Can\'t hear your Hollamuse. Make sure it\'s on and close by.'**
+  /// **'Can\'t hear your VocMuse. Make sure it\'s on and close by.'**
   String get onboardingActNoAudioOmi;
 
   /// Onboarding dictation hint after a while with no words from the phone microphone
@@ -24204,13 +24204,13 @@ abstract class AppLocalizations {
   /// Activation: rating ask on the congratulations screen
   ///
   /// In en, this message translates to:
-  /// **'Enjoying Hollamuse so far?'**
+  /// **'Enjoying VocMuse so far?'**
   String get onboardingActRateTitle;
 
   /// Line above the summary title at the end of the onboarding dictation
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse remembers so you don\'t have to'**
+  /// **'VocMuse remembers so you don\'t have to'**
   String get onboardingActRemembers;
 
   /// Confirmation under the to-dos Omi found in onboarding
@@ -24222,7 +24222,7 @@ abstract class AppLocalizations {
   /// Activation: small label above the generated tasks
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse caught your to-dos'**
+  /// **'VocMuse caught your to-dos'**
   String get onboardingActTasksLabel;
 
   /// Activation: shown while Omi processes the dictation
@@ -24246,7 +24246,7 @@ abstract class AppLocalizations {
   /// Connect Omi onboarding step, under the title once an Omi is found nearby
   ///
   /// In en, this message translates to:
-  /// **'Tap your Hollamuse to connect.'**
+  /// **'Tap your VocMuse to connect.'**
   String get onboardingConnectTapToConnect;
 
   /// Onboarding connect step: small prompt for people without their Omi device
@@ -24378,7 +24378,7 @@ abstract class AppLocalizations {
   /// Headline at the top of the Connect an Agent screen
   ///
   /// In en, this message translates to:
-  /// **'Use your Hollamuse memory in ChatGPT and your AI agents'**
+  /// **'Use your VocMuse memory in ChatGPT and your AI agents'**
   String get connectAgentHeadline;
 
   /// Intro under the Connect an Agent headline
@@ -24402,7 +24402,7 @@ abstract class AppLocalizations {
   /// Explains how agents with their own computer are connected
   ///
   /// In en, this message translates to:
-  /// **'Copy one prompt. Hollamuse makes a key just for that agent and sends it securely.'**
+  /// **'Copy one prompt. VocMuse makes a key just for that agent and sends it securely.'**
   String get connectAgentComputerAgentsSubtitle;
 
   /// Row for any other AI agent not listed by name
@@ -24456,19 +24456,19 @@ abstract class AppLocalizations {
   /// Step 1 title in the Connect ChatGPT sheet
   ///
   /// In en, this message translates to:
-  /// **'We open Hollamuse in ChatGPT'**
+  /// **'We open VocMuse in ChatGPT'**
   String get connectChatGptStepOpen;
 
   /// Step 1 detail in the Connect ChatGPT sheet
   ///
   /// In en, this message translates to:
-  /// **'ChatGPT opens straight to the Hollamuse app page.'**
+  /// **'ChatGPT opens straight to the VocMuse app page.'**
   String get connectChatGptStepOpenBody;
 
   /// Step 2 title in the Connect ChatGPT sheet
   ///
   /// In en, this message translates to:
-  /// **'Tap Connect, then sign in to Hollamuse'**
+  /// **'Tap Connect, then sign in to VocMuse'**
   String get connectChatGptStepApprove;
 
   /// Step 2 detail in the Connect ChatGPT sheet
@@ -24480,7 +24480,7 @@ abstract class AppLocalizations {
   /// Step 3 title in the Connect ChatGPT sheet
   ///
   /// In en, this message translates to:
-  /// **'Come back to Hollamuse'**
+  /// **'Come back to VocMuse'**
   String get connectChatGptStepReturn;
 
   /// Step 3 detail in the Connect ChatGPT sheet
@@ -24522,13 +24522,13 @@ abstract class AppLocalizations {
   /// Example question a person can ask ChatGPT about their Omi data
   ///
   /// In en, this message translates to:
-  /// **'Turn my open Hollamuse tasks into a plan for this week.'**
+  /// **'Turn my open VocMuse tasks into a plan for this week.'**
   String get chatGptExampleTasks;
 
   /// Example question a person can ask ChatGPT about their Omi data
   ///
   /// In en, this message translates to:
-  /// **'What does Hollamuse know about my goals?'**
+  /// **'What does VocMuse know about my goals?'**
   String get chatGptExampleGoals;
 
   /// Destructive button that removes ChatGPT's access to Omi
@@ -24546,7 +24546,7 @@ abstract class AppLocalizations {
   /// Confirm dialog message before removing ChatGPT's access
   ///
   /// In en, this message translates to:
-  /// **'ChatGPT will no longer be able to read your Hollamuse memories, conversations, or tasks.'**
+  /// **'ChatGPT will no longer be able to read your VocMuse memories, conversations, or tasks.'**
   String get disconnectChatGptMessage;
 
   /// Sheet title for connecting a named AI agent; name is a product name such as Muse
@@ -24558,13 +24558,13 @@ abstract class AppLocalizations {
   /// Subtitle of the sheet that connects an AI agent; name is the agent's product name
   ///
   /// In en, this message translates to:
-  /// **'Paste one prompt. {name} sets up Hollamuse on its own computer.'**
+  /// **'Paste one prompt. {name} sets up VocMuse on its own computer.'**
   String connectAgentPromptSubtitle(String name);
 
   /// Subtitle of the sheet that connects an unnamed AI agent
   ///
   /// In en, this message translates to:
-  /// **'Paste one prompt. Your agent sets up Hollamuse on its own computer.'**
+  /// **'Paste one prompt. Your agent sets up VocMuse on its own computer.'**
   String get connectAgentGenericPromptSubtitle;
 
   /// Notice that an Omi key was created for an agent; name is the key's name
@@ -24612,7 +24612,7 @@ abstract class AppLocalizations {
   /// Explains an agent's active key and how to remove it
   ///
   /// In en, this message translates to:
-  /// **'{name} holds a Hollamuse key. Revoke it to cut off access. You can connect again anytime.'**
+  /// **'{name} holds a VocMuse key. Revoke it to cut off access. You can connect again anytime.'**
   String connectAgentActiveBody(String name);
 
   /// Confirm dialog title before deleting an agent's Omi key
@@ -24624,7 +24624,7 @@ abstract class AppLocalizations {
   /// Confirm dialog message before deleting an agent's Omi key
   ///
   /// In en, this message translates to:
-  /// **'{name} loses access to your Hollamuse memory right away.'**
+  /// **'{name} loses access to your VocMuse memory right away.'**
   String revokeAgentKeyMessage(String name);
 
   /// Menu item and sheet title for asking ChatGPT about a conversation
@@ -24636,7 +24636,7 @@ abstract class AppLocalizations {
   /// Explains the ask-about-this-conversation sheet
   ///
   /// In en, this message translates to:
-  /// **'Opens ChatGPT with your question ready. It looks the conversation up through Hollamuse, so you don\'t paste the transcript.'**
+  /// **'Opens ChatGPT with your question ready. It looks the conversation up through VocMuse, so you don\'t paste the transcript.'**
   String get askAboutConversationSubtitle;
 
   /// Label of the question field in the ask sheet
@@ -24714,13 +24714,13 @@ abstract class AppLocalizations {
   /// Body of the card shown on a conversation that has no summary yet. Omi is the product name; keep it untranslated.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse can turn this conversation into an overview, key points and action items.'**
+  /// **'VocMuse can turn this conversation into an overview, key points and action items.'**
   String get summaryEmptyStateBody;
 
   /// Button that summarizes the conversation with Omi's built-in summary. Omi is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Summarize with Hollamuse'**
+  /// **'Summarize with VocMuse'**
   String get summaryWithOmi;
 
   /// Button that summarizes the conversation with the named summary template.
@@ -24792,7 +24792,7 @@ abstract class AppLocalizations {
   /// Inline message when the user's summary templates could not be loaded; the built-in Omi summary still works.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t load your templates. Hollamuse still works.'**
+  /// **'Couldn\'t load your templates. VocMuse still works.'**
   String get summaryTemplatesLoadFailed;
 
   /// Inline message when the user has no summary templates.
@@ -24822,7 +24822,7 @@ abstract class AppLocalizations {
   /// Button that falls back to Omi's built-in summary after a template failed. Omi is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Summarize with Hollamuse Instead'**
+  /// **'Summarize with VocMuse Instead'**
   String get summaryWithOmiInstead;
 
   /// Heading when the conversation is already being processed and a new summary cannot start.
@@ -24834,7 +24834,7 @@ abstract class AppLocalizations {
   /// Body when the conversation is already being processed. Omi is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse is already working on this conversation. The summary will appear here when it finishes.'**
+  /// **'VocMuse is already working on this conversation. The summary will appear here when it finishes.'**
   String get summaryBusyBody;
 
   /// Button that re-reads the conversation to see if processing finished.
@@ -24888,7 +24888,7 @@ abstract class AppLocalizations {
   /// Body of the live-hours-used sheet
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse is still recording. Choose how the rest of this month gets transcribed.'**
+  /// **'VocMuse is still recording. Choose how the rest of this month gets transcribed.'**
   String get onDeviceAtCapBody;
 
   /// Sentence saying when monthly usage resets; date is a formatted date like 'Nov 1'
@@ -24918,7 +24918,7 @@ abstract class AppLocalizations {
   /// Explains what upgrading the plan gives
   ///
   /// In en, this message translates to:
-  /// **'Upgrade to Hollamuse Pro for speaker separation and higher accuracy'**
+  /// **'Upgrade to VocMuse Pro for speaker separation and higher accuracy'**
   String get onDeviceUpgradeBody;
 
   /// Footer under the usage-limit sheet; 'Settings › Transcription' is a menu path
@@ -24936,7 +24936,7 @@ abstract class AppLocalizations {
   /// Explains the one-time speech model download and that on-phone transcription does not count toward usage
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse downloads a speech model once. After that, your recordings are turned into text right here, without counting toward your usage.'**
+  /// **'VocMuse downloads a speech model once. After that, your recordings are turned into text right here, without counting toward your usage.'**
   String get onDeviceSetupBody;
 
   /// Label for the downloadable on-device speech recognition model
@@ -25032,7 +25032,7 @@ abstract class AppLocalizations {
   /// Heading of the schedule screen
   ///
   /// In en, this message translates to:
-  /// **'When should Hollamuse transcribe?'**
+  /// **'When should VocMuse transcribe?'**
   String get onDeviceScheduleHeadline;
 
   /// Short note that the transcription schedule can be changed anytime
@@ -25086,7 +25086,7 @@ abstract class AppLocalizations {
   /// Explains the as-you-talk option
   ///
   /// In en, this message translates to:
-  /// **'Transcribes regularly while Hollamuse is open.'**
+  /// **'Transcribes regularly while VocMuse is open.'**
   String get onDeviceScheduleLiveBody;
 
   /// Battery cost per hour of recorded conversation
@@ -25110,7 +25110,7 @@ abstract class AppLocalizations {
   /// Banner text for the every-few-hours schedule
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse catches up every few hours. Recording continues as normal.'**
+  /// **'VocMuse catches up every few hours. Recording continues as normal.'**
   String get onDeviceQueueHoursBody;
 
   /// Banner text when the phone battery is too low
@@ -25176,7 +25176,7 @@ abstract class AppLocalizations {
   /// Provenance label: the summary was written by Omi's cloud service
   ///
   /// In en, this message translates to:
-  /// **'Summarized by Hollamuse Cloud'**
+  /// **'Summarized by VocMuse Cloud'**
   String get onDeviceSummarizedByCloud;
 
   /// Heading of an explanation box
@@ -25188,7 +25188,7 @@ abstract class AppLocalizations {
   /// Why a conversation was transcribed on the phone after the usage limit was reached
   ///
   /// In en, this message translates to:
-  /// **'You reached this month\'s limit, so Hollamuse transcribed this on your phone.'**
+  /// **'You reached this month\'s limit, so VocMuse transcribed this on your phone.'**
   String get onDeviceWhyLiveHoursUsed;
 
   /// Why a conversation was transcribed on the phone to save usage
@@ -25212,31 +25212,31 @@ abstract class AppLocalizations {
   /// Heading of an explanation box
   ///
   /// In en, this message translates to:
-  /// **'Why Hollamuse Cloud wrote this summary'**
+  /// **'Why VocMuse Cloud wrote this summary'**
   String get onDeviceWhyCloudTitle;
 
   /// Why a summary used the cloud on an iPhone that cannot summarize on device; it does not count toward usage
   ///
   /// In en, this message translates to:
-  /// **'This iPhone can\'t summarize on its own (that needs an iPhone 15 Pro or later). The transcript was made on your phone, and only its text was sent to Hollamuse to summarize. It doesn\'t count toward your usage.'**
+  /// **'This iPhone can\'t summarize on its own (that needs an iPhone 15 Pro or later). The transcript was made on your phone, and only its text was sent to VocMuse to summarize. It doesn\'t count toward your usage.'**
   String get onDeviceWhyCloudIphone;
 
   /// Why a summary used the cloud on a phone that cannot summarize on device; it does not count toward usage
   ///
   /// In en, this message translates to:
-  /// **'This phone can\'t summarize on its own. The transcript was made on your phone, and only its text was sent to Hollamuse to summarize. It doesn\'t count toward your usage.'**
+  /// **'This phone can\'t summarize on its own. The transcript was made on your phone, and only its text was sent to VocMuse to summarize. It doesn\'t count toward your usage.'**
   String get onDeviceWhyCloudPhone;
 
   /// Button: transcribe and summarize this conversation again in Omi's cloud
   ///
   /// In en, this message translates to:
-  /// **'Redo with Hollamuse Cloud'**
+  /// **'Redo with VocMuse Cloud'**
   String get onDeviceRedoWithCloud;
 
   /// Hint under the Redo with Omi Cloud button
   ///
   /// In en, this message translates to:
-  /// **'Upgrade to Hollamuse Pro for speaker separation and higher accuracy'**
+  /// **'Upgrade to VocMuse Pro for speaker separation and higher accuracy'**
   String get onDeviceRedoHint;
 
   /// Setting: never send anything to the cloud
@@ -25278,7 +25278,7 @@ abstract class AppLocalizations {
   /// Value: summaries are made by Omi's cloud
   ///
   /// In en, this message translates to:
-  /// **'By Hollamuse Cloud'**
+  /// **'By VocMuse Cloud'**
   String get onDeviceSummariesCloud;
 
   /// Setting title: always transcribe on this phone
@@ -25338,7 +25338,7 @@ abstract class AppLocalizations {
   /// Explains recordings are waiting because the usage limit was reached
   ///
   /// In en, this message translates to:
-  /// **'You\'ve reached this month\'s limit. Hollamuse is still recording and saving audio on your phone. Download the speech model and it will catch up.'**
+  /// **'You\'ve reached this month\'s limit. VocMuse is still recording and saving audio on your phone. Download the speech model and it will catch up.'**
   String get onDeviceFinishSetupBody;
 
   /// Download size, e.g. '600 MB download'
@@ -25416,7 +25416,7 @@ abstract class AppLocalizations {
   /// Body of the live-recording banner after the monthly limit.
   ///
   /// In en, this message translates to:
-  /// **'You\'ve reached this month\'s limit. Hollamuse keeps recording.'**
+  /// **'You\'ve reached this month\'s limit. VocMuse keeps recording.'**
   String get heldAudioLiveBody;
 
   /// Placeholder line in the live transcript. minutes is a whole number of minutes recorded since the limit.
@@ -25524,7 +25524,7 @@ abstract class AppLocalizations {
   /// Activity > Needs attention row subtitle when the Omi pendant's audio link stalled; the pendant keeps recording to its own storage
   ///
   /// In en, this message translates to:
-  /// **'Still recording on your Hollamuse'**
+  /// **'Still recording on your VocMuse'**
   String get activityAttentionLinkStalledSubtitle;
 
   /// Marks the moment of a live episode that is happening now, and starts a live row subtitle (Now · 24m).
@@ -25620,7 +25620,7 @@ abstract class AppLocalizations {
   /// Above the Wrap Up Now button: the episode also ends by itself when the user moves on.
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse wraps this up when you move on'**
+  /// **'VocMuse wraps this up when you move on'**
   String get episodeWrapsUpHint;
 
   /// Inline in a live transcript: Omi heard a possible task. It is not in Tasks yet; Undo removes it.
@@ -25644,7 +25644,7 @@ abstract class AppLocalizations {
   /// Subtitle of a conversation row that offline sync is still filling in: how much audio from the Omi device is being added.
   ///
   /// In en, this message translates to:
-  /// **'adding {duration} from your Hollamuse'**
+  /// **'adding {duration} from your VocMuse'**
   String episodeAddingFromOmi(String duration);
 
   /// Title of a live episode before Omi has named its topic.
@@ -25716,7 +25716,7 @@ abstract class AppLocalizations {
   /// Device walkthrough, Ask Omi step: PressButtonTitle
   ///
   /// In en, this message translates to:
-  /// **'Press the button on your Hollamuse'**
+  /// **'Press the button on your VocMuse'**
   String get deviceOnboardingPressButtonTitle;
 
   /// Device walkthrough, Ask Omi step: PressButtonSubtitle
@@ -25734,7 +25734,7 @@ abstract class AppLocalizations {
   /// Device walkthrough, Ask Omi step: AskNowSubtitle
   ///
   /// In en, this message translates to:
-  /// **'Say it out loud. Hollamuse is listening.'**
+  /// **'Say it out loud. VocMuse is listening.'**
   String get deviceOnboardingAskNowSubtitle;
 
   /// Device walkthrough, Ask Omi step: PressAgainHint
@@ -25752,7 +25752,7 @@ abstract class AppLocalizations {
   /// Pocket onboarding arm: trialUpsellBody
   ///
   /// In en, this message translates to:
-  /// **'{days} days of Hollamuse Pro, on us. We\'ll remind you before anything is charged. Cancel anytime.'**
+  /// **'{days} days of VocMuse Pro, on us. We\'ll remind you before anything is charged. Cancel anytime.'**
   String trialUpsellBody(int days);
 
   /// Pocket onboarding arm: trialUpsellClaim
@@ -25770,7 +25770,7 @@ abstract class AppLocalizations {
   /// Pocket onboarding arm: pairingPowerOnTitle
   ///
   /// In en, this message translates to:
-  /// **'Power on your Hollamuse'**
+  /// **'Power on your VocMuse'**
   String get pairingPowerOnTitle;
 
   /// Pocket onboarding arm: pairingPowerOnSubtitle
@@ -25782,7 +25782,7 @@ abstract class AppLocalizations {
   /// Pocket onboarding arm: walkthroughBackgroundRecordingNote
   ///
   /// In en, this message translates to:
-  /// **'That\'s it. Hollamuse will keep recording your conversations in the background.'**
+  /// **'That\'s it. VocMuse will keep recording your conversations in the background.'**
   String get walkthroughBackgroundRecordingNote;
 
   /// Pocket onboarding arm: noThanks
@@ -26058,7 +26058,7 @@ abstract class AppLocalizations {
   /// Brief confirmation after capture pause succeeds
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse is paused. Resume recording anytime.'**
+  /// **'VocMuse is paused. Resume recording anytime.'**
   String get deletePauseConfirmation;
 
   /// Server-held recordings survive the server-reported grace window. Two consecutive plurals: count controls recordings/pronoun; days controls day/days. Preserve the space between clauses and every selector/placeholder position. A one-day backend policy must say 1 day, not 1 days.
@@ -26160,25 +26160,25 @@ abstract class AppLocalizations {
   /// Device Settings toggle subtitle under Sync Health Alerts
   ///
   /// In en, this message translates to:
-  /// **'Alert if Hollamuse hasn\'t synced recordings for over a day'**
+  /// **'Alert if VocMuse hasn\'t synced recordings for over a day'**
   String get syncHealthAlertsDescription;
 
   /// Local notification title when the sync stall alert fires
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse Not Syncing'**
+  /// **'VocMuse Not Syncing'**
   String get syncStallAlertTitle;
 
   /// Local notification body when the sync stall alert fires
   ///
   /// In en, this message translates to:
-  /// **'No recordings have synced from your Hollamuse in over {hours} hours. Open Hollamuse to check your device connection.'**
+  /// **'No recordings have synced from your VocMuse in over {hours} hours. Open VocMuse to check your device connection.'**
   String syncStallAlertBody(int hours);
 
   /// Needs attention row title: no sync activity at all for the stall threshold
   ///
   /// In en, this message translates to:
-  /// **'Hollamuse isn\'t syncing'**
+  /// **'VocMuse isn\'t syncing'**
   String get activityAttentionSyncStalledTitle;
 
   /// Needs attention row subtitle: how long the pipeline has been silent
@@ -26298,7 +26298,7 @@ abstract class AppLocalizations {
   /// Waiting step after opening a chat app with the link code. app is a brand name such as WhatsApp.
   ///
   /// In en, this message translates to:
-  /// **'Send the message in {app}. This screen updates as soon as Hollamuse gets it.'**
+  /// **'Send the message in {app}. This screen updates as soon as VocMuse gets it.'**
   String chatAppsWaitingMessageIn(String app);
 
   /// The link code expired. app is a brand name such as WhatsApp.

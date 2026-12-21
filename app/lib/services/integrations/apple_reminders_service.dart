@@ -226,7 +226,7 @@ class AppleRemindersService {
       }
     }
 
-    final calendarItemId = await addReminder(title: actionItemDescription, notes: 'From Hollamuse');
+    final calendarItemId = await addReminder(title: actionItemDescription, notes: 'From VocMuse');
     return calendarItemId != null ? AppleRemindersResult.success : AppleRemindersResult.failed;
   }
 }

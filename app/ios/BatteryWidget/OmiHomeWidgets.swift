@@ -133,7 +133,7 @@ struct OmiUpNextWidget: Widget {
                 .widgetBackground(OmiWidgetPalette.background)
         }
         .configurationDisplayName("Up next")
-        .description("Your next tasks and reminders from Hollamuse.")
+        .description("Your next tasks and reminders from VocMuse.")
         .supportedFamilies([.systemMedium])
     }
 }
@@ -183,7 +183,7 @@ struct UpNextMediumView: View {
                 Spacer(minLength: 0)
             } else {
                 Spacer(minLength: 0)
-                Text(entry.data == nil ? "Open Hollamuse to continue" : "All caught up")
+                Text(entry.data == nil ? "Open VocMuse to continue" : "All caught up")
                     .font(.system(size: 15))
                     .foregroundStyle(OmiWidgetPalette.secondary)
                     .frame(maxWidth: .infinity)
@@ -243,7 +243,7 @@ struct OmiLatestWidget: Widget {
                 .widgetBackground(OmiWidgetPalette.background)
         }
         .configurationDisplayName("Latest")
-        .description("Your latest conversation in Hollamuse.")
+        .description("Your latest conversation in VocMuse.")
         .supportedFamilies([.systemSmall])
     }
 }
@@ -287,7 +287,7 @@ struct LatestSmallView: View {
                     .foregroundStyle(OmiWidgetPalette.secondary)
                     .lineLimit(1)
             } else {
-                Text(entry.known ? "No conversations yet" : "Open Hollamuse to continue")
+                Text(entry.known ? "No conversations yet" : "Open VocMuse to continue")
                     .font(.system(size: 15))
                     .foregroundStyle(OmiWidgetPalette.secondary)
                 Spacer(minLength: 0)

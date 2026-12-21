@@ -436,7 +436,7 @@ class _HollaMuseLoginState extends State<HollaMuseLogin> {
       card: OnboardingCard(
         content: [
           Text(
-            isBindingPhone ? (isZh ? '绑定手机号' : 'Bind Phone Number') : l10n.signInToBrand(AppBrand.name),
+            isBindingPhone ? (isZh ? '绑定手机号' : 'Bind Phone Number') : l10n.signInToBrand(l10n.appTitle),
             style: OmiType.title1,
           ),
           if (pending)

@@ -1087,7 +1087,7 @@ class _HealthHero extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(summary.isEmpty ? (chinese ? '问问 Hollamuse' : 'Ask Hollamuse') : summary.join(' · '),
+                        Text(summary.isEmpty ? context.l10n.askOmi : summary.join(' · '),
                             style: HmType.secondary.copyWith(color: HmColors.text, fontWeight: FontWeight.w600)),
                       ],
                     ),

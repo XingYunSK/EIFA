@@ -12,7 +12,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sessionExpiredSignInAgain => '会话已过期，请重新登录。';
 
   @override
-  String get appTitle => 'Hollamuse';
+  String get appTitle => '声沐';
 
   @override
   String get conversationTab => '对话';
@@ -131,7 +131,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editPerson => '编辑人员';
 
   @override
-  String get createPersonHint => '创建一个新人员并训练 Hollamuse 识别他们的声音！';
+  String get createPersonHint => '创建一个新人员并训练声沐识别他们的声音！';
 
   @override
   String get speechProfile => '语音档案';
@@ -169,7 +169,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get couldNotAccessFile => '无法打开所选文件';
 
   @override
-  String get askOmi => '询问Hollamuse';
+  String get askOmi => '问问声沐';
 
   @override
   String get done => '完成';
@@ -269,7 +269,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noMessagesYet => '还没有消息！\n为什么不开始一段对话呢？';
 
   @override
-  String get deletingMessages => '正在从 Hollamuse 的内存中删除您的消息…';
+  String get deletingMessages => '正在从声沐的内存中删除您的消息…';
 
   @override
   String get messageCopied => '✨ 消息已复制到剪贴板';
@@ -299,7 +299,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get maxFilesLimit => '您一次只能上传 4 个文件';
 
   @override
-  String get chatWithOmi => '与 Hollamuse 聊天';
+  String get chatWithOmi => '与声沐聊天';
 
   @override
   String get apps => '应用';
@@ -326,7 +326,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unableToFetchApps => '无法加载应用 :(\n\n请检查您的网络连接。';
 
   @override
-  String get aboutOmi => '关于 Hollamuse';
+  String get aboutOmi => '关于声沐（VocMuse）';
 
   @override
   String get privacyPolicy => '隐私政策';
@@ -425,7 +425,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoSyncDescription => '设备连接时自动同步离线录音';
 
   @override
-  String get omiButtonActions => 'Hollamuse 按钮操作';
+  String get omiButtonActions => '声沐按钮操作';
 
   @override
   String get deviceSettings => '设备设置';
@@ -443,7 +443,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get developerSettings => '开发者设置';
 
   @override
-  String get getOmiForMac => '获取 Hollamuse Mac 版';
+  String get getOmiForMac => '获取声沐 Mac 版';
 
   @override
   String get referralProgram => '推荐计划';
@@ -524,7 +524,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unpairAndForget => '取消配对并遗忘设备';
 
   @override
-  String get deviceDisconnectedMessage => '您的 Hollamuse 已断开连接 😔';
+  String get deviceDisconnectedMessage => '您的声沐已断开连接 😔';
 
   @override
   String get deviceUnpairedMessage => '设备已取消配对。转到设置 > 蓝牙并忘记设备以完成取消配对。';
@@ -539,7 +539,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deviceNotConnected => '设备未连接';
 
   @override
-  String get connectDeviceMessage => '连接您的 Hollamuse 设备以访问设置和自定义。';
+  String get connectDeviceMessage => '连接您的声沐设备以访问设置和自定义。';
 
   @override
   String get deviceInfoSection => '设备信息';
@@ -638,7 +638,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get conversationTimeout => '对话超时';
 
   @override
-  String get conversationTimeoutConfig => 'Hollamuse 在静音多久后结束对话';
+  String get conversationTimeoutConfig => '声沐在静音多久后结束对话';
 
   @override
   String get importData => '导入数据';
@@ -662,7 +662,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get docs => '文档';
 
   @override
-  String get yourOmiInsights => '您的 Hollamuse 见解';
+  String get yourOmiInsights => '您的声沐见解';
 
   @override
   String get today => '今天';
@@ -680,13 +680,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noActivityYet => '暂无活动';
 
   @override
-  String get startConversationToSeeInsights => '与 Hollamuse 开始一段对话\n以在此查看您的见解。';
+  String get startConversationToSeeInsights => '与声沐开始一段对话\n以在此查看您的见解。';
 
   @override
   String get listening => '聆听';
 
   @override
-  String get listeningSubtitle => 'Hollamuse 主动聆听的总时长。';
+  String get listeningSubtitle => '声沐主动聆听的总时长。';
 
   @override
   String get understanding => '理解';
@@ -701,7 +701,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get remembering => '记忆';
 
   @override
-  String get unlimitedPlan => 'Hollamuse Pro';
+  String get unlimitedPlan => '声沐 Pro';
 
   @override
   String get managePlan => '管理套餐';
@@ -723,7 +723,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get upgrade => '升级';
 
   @override
-  String get upgradeToUnlimited => '升级至Hollamuse Pro';
+  String get upgradeToUnlimited => '升级至声沐 Pro';
 
   @override
   String basicPlanDesc(int limit) {
@@ -731,19 +731,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get shareStatsMessage => '我的 Hollamuse 录音统计 · hollamuse.com';
+  String get shareStatsMessage => '我的声沐录音统计 · hollamuse.com';
 
   @override
-  String get sharePeriodToday => '今天 Hollamuse：';
+  String get sharePeriodToday => '今天声沐：';
 
   @override
-  String get sharePeriodMonth => '本月 Hollamuse：';
+  String get sharePeriodMonth => '本月声沐：';
 
   @override
-  String get sharePeriodYear => '今年 Hollamuse：';
+  String get sharePeriodYear => '今年声沐：';
 
   @override
-  String get sharePeriodAllTime => '迄今为止 Hollamuse：';
+  String get sharePeriodAllTime => '迄今为止声沐：';
 
   @override
   String shareStatsListened(String minutes) {
@@ -775,7 +775,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noLogFilesFound => '未找到日志文件。';
 
   @override
-  String get omiDebugLog => 'Hollamuse 调试日志';
+  String get omiDebugLog => '声沐调试日志';
 
   @override
   String get logShared => '日志已分享';
@@ -799,7 +799,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exportDataDesc => '将对话导出为 JSON 文件';
 
   @override
-  String get exportedConversations => 'Hollamuse 导出的对话';
+  String get exportedConversations => '声沐导出的对话';
 
   @override
   String get exportShared => '导出已分享';
@@ -965,7 +965,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get addWordsDesc => '姓名、术语或不常见的词';
 
   @override
-  String get vocabularyHint => 'Hollamuse, Callie, OpenAI';
+  String get vocabularyHint => '声沐, Callie, OpenAI';
 
   @override
   String get connect => '连接';
@@ -1009,7 +1009,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String authAccessMessage(String appName) {
-    return '您需要授权 Hollamuse 访问您的 $appName 数据。';
+    return '您需要授权声沐访问您的 $appName 数据。';
   }
 
   @override
@@ -1097,7 +1097,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editName => '编辑姓名';
 
   @override
-  String get howShouldOmiCallYou => 'Hollamuse 应该怎么称呼您？';
+  String get howShouldOmiCallYou => '声沐应该怎么称呼您？';
 
   @override
   String get enterYourName => '输入您的姓名';
@@ -1365,7 +1365,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String authorizeOmiForTasks(String appName) {
-    return '您需要授权 Hollamuse 在您的 $appName 帐户中创建任务。这将打开您的浏览器进行身份验证。';
+    return '您需要授权声沐在您的 $appName 帐户中创建任务。这将打开您的浏览器进行身份验证。';
   }
 
   @override
@@ -1400,13 +1400,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bringYourOwn => '自带';
 
   @override
-  String get payYourSttProvider => '在 Hollamuse 中免费。你直接向转录服务商付费。';
+  String get payYourSttProvider => '在声沐中免费。你直接向转录服务商付费。';
 
   @override
   String get freeMinutesMonth => '包含 300 免费分钟/月。';
 
   @override
-  String get omiUnlimited => 'Hollamuse 无限版';
+  String get omiUnlimited => '声沐无限版';
 
   @override
   String get hostRequired => '需要主机';
@@ -1524,11 +1524,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String deviceUsesCodec(String device, String reason) {
-    return '$device 使用此服务商无法读取的格式录制（$reason），因此将改用 Hollamuse 的转录。';
+    return '$device 使用此服务商无法读取的格式录制（$reason），因此将改用声沐的转录。';
   }
 
   @override
-  String get omiTranscription => 'Hollamuse 转录';
+  String get omiTranscription => '声沐转录';
 
   @override
   String get instantSpeakerLabels => '即时说话人标签';
@@ -1661,7 +1661,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enableBluetooth => '启用蓝牙';
 
   @override
-  String get bluetoothNeeded => 'Hollamuse 需要蓝牙来连接您的穿戴设备。';
+  String get bluetoothNeeded => '声沐需要蓝牙来连接您的穿戴设备。';
 
   @override
   String get contactSupport => '联系支持？';
@@ -1676,19 +1676,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backgroundActivity => '后台活动';
 
   @override
-  String get backgroundActivityDesc => '以便在屏幕关闭或切换应用时，Hollamuse 仍能继续录制。';
+  String get backgroundActivityDesc => '以便在屏幕关闭或切换应用时，声沐仍能继续录制。';
 
   @override
   String get locationAccess => '位置权限';
 
   @override
-  String get locationAccessDesc => '以便 Hollamuse 记录你的对话发生在哪里。';
+  String get locationAccessDesc => '以便声沐记录你的对话发生在哪里。';
 
   @override
   String get notifications => '通知';
 
   @override
-  String get notificationsDesc => '以便 Hollamuse 向你发送对话摘要、任务提醒和应用回复。';
+  String get notificationsDesc => '以便声沐向你发送对话摘要、任务提醒和应用回复。';
 
   @override
   String get locationServiceDisabled => '位置服务已禁用';
@@ -1703,13 +1703,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backgroundLocationDeniedDesc => '请在设置中允许“始终”';
 
   @override
-  String get lovingOmi => '喜欢 Hollamuse 吗？';
+  String get lovingOmi => '喜欢声沐吗？';
 
   @override
   String get maybeLater => '以后再说';
 
   @override
-  String get speechProfileIntro => 'Hollamuse需要学习您的目标和声音。您稍后可以修改它。';
+  String get speechProfileIntro => '声沐需要学习您的目标和声音。您稍后可以修改它。';
 
   @override
   String get getStarted => '开始';
@@ -1760,7 +1760,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tryAgain => '重试';
 
   @override
-  String get connectOmiOmiGlass => '连接 Hollamuse / OpenGlass';
+  String get connectOmiOmiGlass => '连接声沐 / OpenGlass';
 
   @override
   String get continueWithoutDevice => '无设备继续';
@@ -1793,7 +1793,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get termsOfUse => '使用条款';
 
   @override
-  String get omiYourAiCompanion => 'Hollamuse · 随身录音与灵感整理';
+  String get omiYourAiCompanion => '声沐 · 随身录音与灵感整理';
 
   @override
   String get captureEveryMoment => '记录语音，查看转录文字，整理总结与待办。';
@@ -1973,7 +1973,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get addFirstMemory => '添加您的第一条记忆';
 
   @override
-  String get clearMemoryTitle => '清除 Hollamuse 记忆？';
+  String get clearMemoryTitle => '清除声沐记忆？';
 
   @override
   String get clearMemoryMessage => '您的所有记忆都将被删除。此操作无法撤销。';
@@ -2137,7 +2137,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get translationNotice => '翻译通知';
 
   @override
-  String get translationNoticeMessage => 'Hollamuse 将对话翻译成您的主要语言。您可以随时在设置→个人资料中更新。';
+  String get translationNoticeMessage => '声沐将对话翻译成您的主要语言。您可以随时在设置→个人资料中更新。';
 
   @override
   String get pleaseCheckInternetConnection => '请检查您的互联网连接并重试';
@@ -2319,7 +2319,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get privacyPolicyTitle => '隐私政策';
 
   @override
-  String get omiSttProvider => 'Hollamuse';
+  String get omiSttProvider => '声沐';
 
   @override
   String labelCopied(String label) {
@@ -2333,7 +2333,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createKeyToGetStarted => '创建密钥以开始';
 
   @override
-  String get setWhenConversationsAutoEnd => 'Hollamuse 在静音多久后结束对话';
+  String get setWhenConversationsAutoEnd => '声沐在静音多久后结束对话';
 
   @override
   String get importDataFromOtherSources => '从其他来源导入数据';
@@ -2446,7 +2446,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checksForAudioFiles => '检查SD卡上的音频文件';
 
   @override
-  String get omiSyncsAudioFiles => 'Hollamuse然后将音频文件与服务器同步';
+  String get omiSyncsAudioFiles => '声沐然后将音频文件与服务器同步';
 
   @override
   String get serverProcessesAudio => '服务器处理音频文件并创建回忆';
@@ -2455,7 +2455,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get youreAllSet => '一切就绪！';
 
   @override
-  String get startUsingOmi => '开始使用Hollamuse';
+  String get startUsingOmi => '开始使用声沐';
 
   @override
   String get back => '返回';
@@ -2537,7 +2537,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get showAll => '显示全部 →';
 
   @override
-  String get noTasksForToday => '今天没有任务。\n向Hollamuse询问更多任务或手动创建。';
+  String get noTasksForToday => '今天没有任务。\n向声沐询问更多任务或手动创建。';
 
   @override
   String get dailyScore => '每日评分';
@@ -2681,7 +2681,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createNewApp => '创建新应用';
 
   @override
-  String get buildSubmitCustomOmiApp => '构建并提交您的自定义 Hollamuse 应用';
+  String get buildSubmitCustomOmiApp => '构建并提交您的自定义声沐应用';
 
   @override
   String get submittingYourApp => '正在提交您的应用…';
@@ -2726,7 +2726,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get makeMyAppPublic => '公开我的应用';
 
   @override
-  String get submitAppTermsAgreement => '提交此应用即表示我同意 Hollamuse AI 的服务条款和隐私政策';
+  String get submitAppTermsAgreement => '提交此应用即表示我同意声沐 AI 的服务条款和隐私政策';
 
   @override
   String get submitApp => '提交应用';
@@ -2768,7 +2768,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataAccessNotice => '数据访问通知';
 
   @override
-  String get dataAccessWarning => '此应用将访问您的数据。Hollamuse AI 不对此应用如何使用、修改或删除您的数据负责';
+  String get dataAccessWarning => '此应用将访问您的数据。声沐 AI 不对此应用如何使用、修改或删除您的数据负责';
 
   @override
   String get installApp => '安装应用';
@@ -3102,7 +3102,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pro => '专业版';
 
   @override
-  String get upgradeToPro => '升级至Hollamuse Pro';
+  String get upgradeToPro => '升级至声沐 Pro';
 
   @override
   String get getOmiDevice => '购买录音设备';
@@ -3159,7 +3159,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get makeAllMemoriesPublic => '将所有记忆设为公开';
 
   @override
-  String get permanentlyRemoveAllMemories => '从 Hollamuse 永久删除所有记忆';
+  String get permanentlyRemoveAllMemories => '从声沐永久删除所有记忆';
 
   @override
   String get allMemoriesAreNowPrivate => '所有记忆现已私密';
@@ -3168,7 +3168,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get allMemoriesAreNowPublic => '所有记忆现已公开';
 
   @override
-  String get clearOmisMemory => '清除 Hollamuse 的记忆';
+  String get clearOmisMemory => '清除声沐的记忆';
 
   @override
   String clearMemoryConfirmation(int count) {
@@ -3176,10 +3176,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get omisMemoryCleared => 'Hollamuse 关于您的记忆已被清除';
+  String get omisMemoryCleared => '声沐关于您的记忆已被清除';
 
   @override
-  String get welcomeToOmi => '欢迎来到 Hollamuse';
+  String get welcomeToOmi => '欢迎来到声沐';
 
   @override
   String get continueWithApple => '使用 Apple 继续';
@@ -3239,7 +3239,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nameMustBeAtLeast2Characters => '姓名必须至少包含2个字符';
 
   @override
-  String get tellUsHowYouWouldLikeToBeAddressed => '告诉我们您希望如何称呼您。这有助于个性化您的 Hollamuse 体验。';
+  String get tellUsHowYouWouldLikeToBeAddressed => '告诉我们您希望如何称呼您。这有助于个性化您的声沐体验。';
 
   @override
   String charactersCount(int count) {
@@ -3253,7 +3253,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recordAudioConversations => '录制音频对话';
 
   @override
-  String get microphoneAccessDescription => 'Hollamuse 需要麦克风访问权限来录制您的对话并提供转录。';
+  String get microphoneAccessDescription => '声沐需要麦克风访问权限来录制您的对话并提供转录。';
 
   @override
   String get screenRecording => '屏幕录制';
@@ -3262,7 +3262,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get captureSystemAudioFromMeetings => '从会议中捕获系统音频';
 
   @override
-  String get screenRecordingDescription => 'Hollamuse 需要屏幕录制权限来从基于浏览器的会议中捕获系统音频。';
+  String get screenRecordingDescription => '声沐需要屏幕录制权限来从基于浏览器的会议中捕获系统音频。';
 
   @override
   String get accessibility => '辅助功能';
@@ -3271,7 +3271,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get detectBrowserBasedMeetings => '检测基于浏览器的会议';
 
   @override
-  String get accessibilityDescription => 'Hollamuse 需要辅助功能权限来检测您何时在浏览器中加入 Zoom、Meet 或 Teams 会议。';
+  String get accessibilityDescription => '声沐需要辅助功能权限来检测您何时在浏览器中加入 Zoom、Meet 或 Teams 会议。';
 
   @override
   String get pleaseWait => '请稍候…';
@@ -3304,10 +3304,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get voiceAndPeople => '语音与人物';
 
   @override
-  String get teachOmiYourVoice => '教 Hollamuse 您的声音';
+  String get teachOmiYourVoice => '教声沐您的声音';
 
   @override
-  String get tellOmiWhoSaidIt => '告诉 Hollamuse 谁说的 🗣️';
+  String get tellOmiWhoSaidIt => '告诉声沐谁说的 🗣️';
 
   @override
   String get payment => '付款';
@@ -3319,7 +3319,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get preferences => '偏好设置';
 
   @override
-  String get helpImproveOmiBySharing => '通过分享匿名分析数据帮助改进 Hollamuse';
+  String get helpImproveOmiBySharing => '通过分享匿名分析数据帮助改进声沐';
 
   @override
   String get deleteAccount => '删除账户';
@@ -3343,7 +3343,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get conversationsExportStarted => '对话导出已开始。这可能需要几秒钟，请稍候。';
 
   @override
-  String get mcpDescription => '将Hollamuse与其他应用程序连接以读取、搜索和管理您的记忆和对话。创建密钥以开始。';
+  String get mcpDescription => '将声沐与其他应用程序连接以读取、搜索和管理您的记忆和对话。创建密钥以开始。';
 
   @override
   String get apiKeys => 'API密钥';
@@ -3378,7 +3378,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get triggersWhenDaySummaryGenerated => '生成每日摘要时触发。';
 
   @override
-  String get tryLatestExperimentalFeatures => '尝试Hollamuse团队的最新实验性功能。';
+  String get tryLatestExperimentalFeatures => '尝试声沐团队的最新实验性功能。';
 
   @override
   String get transcriptionServiceDiagnosticStatus => '转录服务诊断状态';
@@ -3448,7 +3448,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get letOmiChooseAutomatically => '让 Hollamuse 自动选择最佳应用';
+  String get letOmiChooseAutomatically => '让声沐自动选择最佳应用';
 
   @override
   String get deleteConversationConfirmation => '删除此对话？此操作无法撤销。';
@@ -3575,7 +3575,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get translatedByOmi => '由 Hollamuse 翻译';
+  String get translatedByOmi => '由声沐翻译';
 
   @override
   String get backToConversations => '返回对话';
@@ -3636,7 +3636,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customVocabularyHeader => '自定义词汇';
 
   @override
-  String get addWordsDescription => '添加 Hollamuse 在转录期间应识别的词汇。';
+  String get addWordsDescription => '添加声沐在转录期间应识别的词汇。';
 
   @override
   String get enterWordsHint => '输入词汇（逗号分隔）';
@@ -3705,7 +3705,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteKnowledgeGraphQuestion => '删除知识图谱？';
 
   @override
-  String get connectOmiWithAI => '将 Hollamuse 连接到 AI 助手';
+  String get connectOmiWithAI => '将声沐连接到 AI 助手';
 
   @override
   String get noAPIKeys => '没有 API 密钥。创建一个以开始使用。';
@@ -3738,7 +3738,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get holdOnPreparingForm => '请稍候，我们正在为您准备表单';
 
   @override
-  String get bySubmittingYouAgreeToOmi => '提交即表示您同意Hollamuse ';
+  String get bySubmittingYouAgreeToOmi => '提交即表示您同意声沐 ';
 
   @override
   String get termsAndPrivacyPolicy => '条款与隐私政策';
@@ -3891,7 +3891,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get issueActivatingApp => '激活此应用时出现问题。请重试。';
 
   @override
-  String get dataAccessNoticeDescription => '此应用将访问您的数据。Hollamuse AI不对此应用如何使用、修改或删除您的数据负责';
+  String get dataAccessNoticeDescription => '此应用将访问您的数据。声沐 AI不对此应用如何使用、修改或删除您的数据负责';
 
   @override
   String get copyUrl => '复制链接';
@@ -3976,13 +3976,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get omiApiKeys => 'Hollamuse API密钥';
+  String get omiApiKeys => '声沐 API密钥';
 
   @override
-  String get apiKeysDescription => 'API密钥用于在您的应用程序与Hollamuse服务器通信时进行身份验证。它们允许您的应用程序创建记忆并安全地访问其他Hollamuse服务。';
+  String get apiKeysDescription => 'API密钥用于在您的应用程序与声沐服务器通信时进行身份验证。它们允许您的应用程序创建记忆并安全地访问其他声沐服务。';
 
   @override
-  String get aboutOmiApiKeys => '关于Hollamuse API密钥';
+  String get aboutOmiApiKeys => '关于声沐 API密钥';
 
   @override
   String get yourNewKey => '您的新密钥:';
@@ -4200,13 +4200,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get omiTraining => 'Hollamuse 培训';
+  String get omiTraining => '声沐培训';
 
   @override
   String get trainingDataProgram => '训练数据计划';
 
   @override
-  String get getOmiUnlimitedFree => '通过贡献数据来训练AI模型，免费获得Hollamuse Pro。';
+  String get getOmiUnlimitedFree => '通过贡献数据来训练AI模型，免费获得声沐 Pro。';
 
   @override
   String get trainingDataBullets => '• 你的数据有助于改进 AI 模型\n• 仅共享非敏感数据';
@@ -4325,7 +4325,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unlimitedConversations => '无限对话';
 
   @override
-  String get askOmiAnything => '向Hollamuse询问关于您生活的任何事情';
+  String get askOmiAnything => '向声沐询问关于您生活的任何事情';
 
   @override
   String get unlockOmiInfiniteMemory => '无限回忆';
@@ -4475,7 +4475,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get minutes => '分钟';
 
   @override
-  String get omiHas => 'Hollamuse 拥有：';
+  String get omiHas => '声沐拥有：';
 
   @override
   String get premiumMinutesUsed => '高级分钟已用完。';
@@ -4833,7 +4833,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enableApps => '启用应用';
 
   @override
-  String get omiAppName => 'Hollamuse';
+  String get omiAppName => '声沐';
 
   @override
   String get showMore => '显示更多 ↓';
@@ -4857,16 +4857,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checkingAppleWatch => '正在检查 Apple Watch…';
 
   @override
-  String get installOmiOnAppleWatch => '在您的 Apple Watch 上\n安装 Hollamuse';
+  String get installOmiOnAppleWatch => '在您的 Apple Watch 上\n安装声沐';
 
   @override
-  String get installOmiOnAppleWatchDescription => '要将 Apple Watch 与 Hollamuse 配合使用，您需要先在手表上安装 Hollamuse 应用。';
+  String get installOmiOnAppleWatchDescription => '要将 Apple Watch 与声沐配合使用，您需要先在手表上安装声沐应用。';
 
   @override
-  String get openOmiOnAppleWatch => '在您的 Apple Watch 上\n打开 Hollamuse';
+  String get openOmiOnAppleWatch => '在您的 Apple Watch 上\n打开声沐';
 
   @override
-  String get openOmiOnAppleWatchDescription => 'Hollamuse 应用已安装在您的 Apple Watch 上。打开它并点击开始。';
+  String get openOmiOnAppleWatchDescription => '声沐应用已安装在您的 Apple Watch 上。打开它并点击开始。';
 
   @override
   String get openWatchApp => '打开 Watch 应用';
@@ -4875,13 +4875,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get iveInstalledAndOpenedTheApp => '我已安装并打开应用';
 
   @override
-  String get unableToOpenWatchApp => '无法打开 Apple Watch 应用。请在 Apple Watch 上手动打开 Watch 应用，并从「可用应用」部分安装 Hollamuse。';
+  String get unableToOpenWatchApp => '无法打开 Apple Watch 应用。请在 Apple Watch 上手动打开 Watch 应用，并从「可用应用」部分安装声沐。';
 
   @override
   String get appleWatchConnectedSuccessfully => 'Apple Watch 连接成功！';
 
   @override
-  String get appleWatchNotReachable => '仍无法连接 Apple Watch。请确保 Hollamuse 应用在手表上处于打开状态。';
+  String get appleWatchNotReachable => '仍无法连接 Apple Watch。请确保声沐应用在手表上处于打开状态。';
 
   @override
   String errorCheckingConnection(String error) {
@@ -4956,7 +4956,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noSummary => '无摘要';
 
   @override
-  String get updateOmiFirmware => '更新Hollamuse固件';
+  String get updateOmiFirmware => '更新声沐固件';
 
   @override
   String get anErrorOccurredTryAgain => '发生错误，请重试。';
@@ -4965,7 +4965,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get welcomeBackSimple => '欢迎回来';
 
   @override
-  String get addVocabularyDescription => '添加Hollamuse在转录时应识别的词语。';
+  String get addVocabularyDescription => '添加声沐在转录时应识别的词语。';
 
   @override
   String get enterWordsCommaSeparated => '输入词语（逗号分隔）';
@@ -5126,13 +5126,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wrappedNoDataAvailable => '暂无数据';
 
   @override
-  String get wrappedOmiLifeRecap => 'Hollamuse 生活回顾';
+  String get wrappedOmiLifeRecap => '声沐生活回顾';
 
   @override
   String get wrappedSwipeUpToBegin => '向上滑动开始';
 
   @override
-  String get wrappedShareText => '我的2025，由 Hollamuse 记录';
+  String get wrappedShareText => '我的2025，由声沐记录';
 
   @override
   String get wrappedFailedToShare => '分享失败，请重试。';
@@ -5153,7 +5153,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get wrappedMy2025 => '我的2025';
 
   @override
-  String get wrappedRememberedByOmi => '由Hollamuse记录';
+  String get wrappedRememberedByOmi => '由声沐记录';
 
   @override
   String get wrappedMostFunDay => '最开心';
@@ -5366,7 +5366,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notificationFrequency => '通知频率';
 
   @override
-  String get controlNotificationFrequency => '控制Hollamuse向您发送主动通知的频率。';
+  String get controlNotificationFrequency => '控制声沐向您发送主动通知的频率。';
 
   @override
   String get yourScore => '您的评分';
@@ -5390,7 +5390,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dailyScoreExplanation => '您的每日评分基于任务完成情况。完成任务以提高评分！';
 
   @override
-  String get notificationFrequencyDescription => '控制 Hollamuse 向您发送主动通知和提醒的频率。';
+  String get notificationFrequencyDescription => '控制声沐向您发送主动通知和提醒的频率。';
 
   @override
   String get sliderOff => '关闭';
@@ -5582,7 +5582,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noRecordings => '没有录音';
 
   @override
-  String get audioFromOmiWillAppearHere => '来自 Hollamuse 设备的音频将显示在这里';
+  String get audioFromOmiWillAppearHere => '来自声沐设备的音频将显示在这里';
 
   @override
   String get deleteProcessed => '删除已处理的';
@@ -5702,7 +5702,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get batteryUsageHigher => '电池使用量将高于云端转录。';
 
   @override
-  String get considerOmiCloud => '考虑使用 Hollamuse Cloud 以获得更好的性能。';
+  String get considerOmiCloud => '考虑使用声沐 Cloud 以获得更好的性能。';
 
   @override
   String get highResourceUsage => '高资源使用';
@@ -5852,7 +5852,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get omiTranscriptionOptimized => 'Hollamuse 的实时转录专为实时对话打造，并标注谁说了什么。';
+  String get omiTranscriptionOptimized => '声沐的实时转录专为实时对话打造，并标注谁说了什么。';
 
   @override
   String get reset => '重置';
@@ -5940,13 +5940,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get writeReviewOptional => '撰写评论（可选）';
 
   @override
-  String get setupQuestionsIntro => '告诉我们关于您自己的信息。这将帮助 Hollamuse 更好地支持您。';
+  String get setupQuestionsIntro => '告诉我们关于您自己的信息。这将帮助声沐更好地支持您。';
 
   @override
   String get setupQuestionProfession => '1. 你的职业是什么？';
 
   @override
-  String get setupQuestionUsage => '2. 你计划在哪里使用 Hollamuse？';
+  String get setupQuestionUsage => '2. 你计划在哪里使用声沐？';
 
   @override
   String get setupQuestionAge => '3. 你的年龄段是？';
@@ -6457,23 +6457,23 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get batteryFullyChargedTitle => 'Hollamuse已充满电';
+  String get batteryFullyChargedTitle => '声沐已充满电';
 
   @override
-  String get batteryFullyChargedBody => '您的Hollamuse设备已充满电，可以拔掉充电线了！';
+  String get batteryFullyChargedBody => '您的声沐设备已充满电，可以拔掉充电线了！';
 
   @override
-  String get deviceDisconnectedNotificationTitle => '您的 Hollamuse 设备已断开连接';
+  String get deviceDisconnectedNotificationTitle => '您的声沐设备已断开连接';
 
   @override
-  String get deviceDisconnectedNotificationBody => '请重新连接以继续使用 Hollamuse。';
+  String get deviceDisconnectedNotificationBody => '请重新连接以继续使用声沐。';
 
   @override
   String get firmwareUpdateAvailable => '固件更新可用';
 
   @override
   String firmwareUpdateAvailableDescription(String version) {
-    return '您的 Hollamuse 设备有新的固件更新（$version）可用。您想现在更新吗？';
+    return '您的声沐设备有新的固件更新（$version）可用。您想现在更新吗？';
   }
 
   @override
@@ -6509,7 +6509,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get almostDone => '即将完成…';
 
   @override
-  String get omiSays => 'Hollamuse 说';
+  String get omiSays => '声沐说';
 
   @override
   String get analyzingYourData => '正在分析您的数据…';
@@ -6748,7 +6748,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nextButton => '下一步';
 
   @override
-  String get connectOmiDevice => '连接 Hollamuse 设备';
+  String get connectOmiDevice => '连接声沐设备';
 
   @override
   String planSwitchingDescriptionWithTitle(String title) {
@@ -6777,7 +6777,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transcriptionJsonPlaceholder => '在此粘贴您的 JSON 配置…';
 
   @override
-  String get transcriptionSourceOmi => 'Hollamuse';
+  String get transcriptionSourceOmi => '声沐';
 
   @override
   String get pricePlaceholder => '0.00';
@@ -6801,7 +6801,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get actionItemReminderTitle => 'Hollamuse 提醒';
+  String get actionItemReminderTitle => '声沐提醒';
 
   @override
   String deviceDisconnectedTitle(String deviceName) {
@@ -6829,7 +6829,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingComplete => '完成';
 
   @override
-  String get onboardingWelcomeToOmi => '欢迎使用 Hollamuse';
+  String get onboardingWelcomeToOmi => '欢迎使用声沐';
 
   @override
   String get onboardingTellUsAboutYourself => '介绍一下您自己';
@@ -7553,13 +7553,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reportAnIssue => '报告问题';
 
   @override
-  String get pairingTitleOmi => '开启Hollamuse';
+  String get pairingTitleOmi => '开启声沐';
 
   @override
   String get pairingDescOmi => '按住设备直到振动以开机。';
 
   @override
-  String get pairingTitleOmiDevkit => '将Hollamuse DevKit设置为配对模式';
+  String get pairingTitleOmiDevkit => '将声沐 DevKit设置为配对模式';
 
   @override
   String get pairingDescOmiDevkit => '按一次按钮开机。配对模式下LED将闪烁紫色。';
@@ -7604,7 +7604,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pairingTitleAppleWatch => '连接Apple Watch';
 
   @override
-  String get pairingDescAppleWatch => '在Apple Watch上安装并打开Hollamuse应用，然后在应用中点击连接。';
+  String get pairingDescAppleWatch => '在Apple Watch上安装并打开声沐应用，然后在应用中点击连接。';
 
   @override
   String get pairingTitleNeoOne => '将Neo One设置为配对模式';
@@ -7698,7 +7698,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingWhatIKnowAboutYouTitle => '这是我了解到的关于你的信息';
 
   @override
-  String get onboardingWhatIKnowAboutYouDescription => '这张地图会随着 Hollamuse 从你的对话中学习而更新。';
+  String get onboardingWhatIKnowAboutYouDescription => '这张地图会随着声沐从你的对话中学习而更新。';
 
   @override
   String get apiEnvironment => 'API 环境';
@@ -7748,7 +7748,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tasksOverdue => '逾期';
 
   @override
-  String get phoneCallsWithOmi => '使用 Hollamuse 通话';
+  String get phoneCallsWithOmi => '使用声沐通话';
 
   @override
   String get phoneCallsSubtitle => '实时转录通话';
@@ -7950,10 +7950,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get showTasksOnHomepage => '在首页显示任务';
 
   @override
-  String get phoneCallsUnlimitedOnly => '通过 Hollamuse 拨打电话';
+  String get phoneCallsUnlimitedOnly => '通过声沐拨打电话';
 
   @override
-  String get phoneCallsUpsellSubtitle => '通过 Hollamuse 拨打电话，获取实时转录、自动摘要等功能。';
+  String get phoneCallsUpsellSubtitle => '通过声沐拨打电话，获取实时转录、自动摘要等功能。';
 
   @override
   String get phoneCallsUpsellFeature1 => '每次通话的实时转录';
@@ -8066,8 +8066,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fairUseAboutTitle => '关于公平使用';
 
   @override
-  String get fairUseAboutBody =>
-      'Hollamuse 专为个人对话、会议和实时互动而设计。用量按实际说话时长计算，而非连接时长。如果你的用量远高于正常个人使用，你会先收到提醒。持续的高强度使用可能会减慢或限制转录。';
+  String get fairUseAboutBody => '声沐专为个人对话、会议和实时互动而设计。用量按实际说话时长计算，而非连接时长。如果你的用量远高于正常个人使用，你会先收到提醒。持续的高强度使用可能会减慢或限制转录。';
 
   @override
   String fairUseCaseRefCopied(String caseRef) {
@@ -8105,7 +8104,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get improveConnectionTitle => '改善连接';
 
   @override
-  String get improveConnectionContent => '我们改进了 Hollamuse 与您设备保持连接的方式。要激活此功能，请前往设备信息页面，点击\"断开设备\"，然后重新配对您的设备。';
+  String get improveConnectionContent => '我们改进了声沐与您设备保持连接的方式。要激活此功能，请前往设备信息页面，点击\"断开设备\"，然后重新配对您的设备。';
 
   @override
   String get improveConnectionAction => '知道了';
@@ -8116,7 +8115,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get omisStorage => 'Hollamuse 存储';
+  String get omisStorage => '声沐存储';
 
   @override
   String get phoneStorage => '手机存储';
@@ -8160,7 +8159,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cancelSyncQuestion => '取消同步？';
 
   @override
-  String get phoneStorageDesc => '当 Hollamuse 重新连接时，录音会自动传输到手机，然后再上传。';
+  String get phoneStorageDesc => '当声沐重新连接时，录音会自动传输到手机，然后再上传。';
 
   @override
   String get cloudStorageDesc => '上传后，您的录音将被处理和转录。对话将在一分钟内可用。';
@@ -8187,10 +8186,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get permissionEnable => '启用';
 
   @override
-  String get permissionsPageDescription => 'Hollamuse 使用这些权限来连接你的设备、录制音频、在后台持续工作、发送提醒，并记录对话发生的地点。';
+  String get permissionsPageDescription => '声沐使用这些权限来连接你的设备、录制音频、在后台持续工作、发送提醒，并记录对话发生的地点。';
 
   @override
-  String get permissionsRequiredDescription => 'Hollamuse 需要一些权限才能正常工作。请授予权限以继续。';
+  String get permissionsRequiredDescription => '声沐需要一些权限才能正常工作。请授予权限以继续。';
 
   @override
   String get permissionsSetupTitle => '获得最佳体验';
@@ -8288,7 +8287,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get feedbackTitleFoundAlternative => '您要换成什么？';
 
   @override
-  String get feedbackTitleNotUsing => '什么会让您更多地使用 Hollamuse？';
+  String get feedbackTitleNotUsing => '什么会让您更多地使用声沐？';
 
   @override
   String get feedbackSubtitleTooExpensive => '您的反馈帮助我们找到正确的平衡。';
@@ -8306,7 +8305,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get feedbackSubtitleFoundAlternative => '我们想了解什么吸引了您。';
 
   @override
-  String get feedbackSubtitleNotUsing => '我们想让 Hollamuse 对您更有用。';
+  String get feedbackSubtitleNotUsing => '我们想让声沐对您更有用。';
 
   @override
   String get deviceDiagnostics => '设备诊断';
@@ -8523,7 +8522,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tasksMarkComplete => '已标记为完成';
 
   @override
-  String get appleHealthManageNote => 'Hollamuse 通过 Apple 的 HealthKit 框架访问 Apple Health。您可以随时在 iOS 设置中撤销访问权限。';
+  String get appleHealthManageNote => '声沐通过 Apple 的 HealthKit 框架访问 Apple Health。您可以随时在 iOS 设置中撤销访问权限。';
 
   @override
   String get appleHealthConnectCta => '连接 Apple Health';
@@ -8538,31 +8537,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appleHealthFeatureChatTitle => '聊聊你的健康';
 
   @override
-  String get appleHealthFeatureChatDesc => '向 Hollamuse 询问你的步数、睡眠、心率和锻炼。';
+  String get appleHealthFeatureChatDesc => '向声沐询问你的步数、睡眠、心率和锻炼。';
 
   @override
   String get appleHealthFeatureReadOnlyTitle => '仅限读取访问';
 
   @override
-  String get appleHealthFeatureReadOnlyDesc => 'Hollamuse 永远不会写入 Apple Health 或修改您的数据。';
+  String get appleHealthFeatureReadOnlyDesc => '声沐永远不会写入 Apple Health 或修改您的数据。';
 
   @override
   String get appleHealthFeatureSecureTitle => '安全同步';
 
   @override
-  String get appleHealthFeatureSecureDesc => '您的 Apple Health 数据私密同步到您的 Hollamuse 账户。';
+  String get appleHealthFeatureSecureDesc => '您的 Apple Health 数据私密同步到您的声沐账户。';
 
   @override
   String get appleHealthDeniedTitle => 'Apple Health 访问被拒绝';
 
   @override
-  String get appleHealthDeniedBody => 'Hollamuse 没有读取您的 Apple Health 数据的权限。请在 iOS 设置 → 隐私与安全性 → 健康 → Hollamuse 中启用。';
+  String get appleHealthDeniedBody => '声沐没有读取您的 Apple Health 数据的权限。请在 iOS 设置 → 隐私与安全性 → 健康 → 声沐中启用。';
 
   @override
   String get deleteFlowReasonTitle => '您为何离开?';
 
   @override
-  String get deleteFlowReasonSubtitle => '您的反馈有助于我们为所有人改进 Hollamuse。';
+  String get deleteFlowReasonSubtitle => '您的反馈有助于我们为所有人改进声沐。';
 
   @override
   String get deleteReasonPrivacy => '隐私方面的顾虑';
@@ -8586,7 +8585,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteReasonOther => '其他';
 
   @override
-  String get deletePauseInsteadTitle => '改为暂停 Hollamuse？';
+  String get deletePauseInsteadTitle => '改为暂停声沐？';
 
   @override
   String get deletePauseInsteadSubtitle => '停止录音并保留所有内容。随时回来。';
@@ -8601,7 +8600,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deletePauseReturnLine => '您仍会保持登录。随时恢复录音。您的订阅不会改变。';
 
   @override
-  String get pauseOmiButton => '暂停 Hollamuse';
+  String get pauseOmiButton => '暂停声沐';
 
   @override
   String get continueDeletingButton => '继续删除';
@@ -8610,7 +8609,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteFlowFeedbackTitle => '告诉我们更多';
 
   @override
-  String get deleteFlowFeedbackSubtitle => '怎样才能让 Hollamuse 对您有用?';
+  String get deleteFlowFeedbackSubtitle => '怎样才能让声沐对您有用?';
 
   @override
   String get deleteFlowFeedbackHint => '可选 — 您的想法有助于我们打造更好的产品。';
@@ -8775,10 +8774,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatQuotaSubtitle => '本月已使用的 AI 聊天消息数。';
 
   @override
-  String get chatQuotaExceededReply => '您已达到每月限额。升级以无限制地继续与Hollamuse聊天。';
+  String get chatQuotaExceededReply => '您已达到每月限额。升级以无限制地继续与声沐聊天。';
 
   @override
-  String get voiceResponseAudio => '朗读 Hollamuse 的回复';
+  String get voiceResponseAudio => '朗读声沐的回复';
 
   @override
   String get voiceResponseMode => '语音回复';
@@ -8811,7 +8810,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get voiceMode => '语音模式';
 
   @override
-  String get quickActionAskOmi => '向Hollamuse询问任何事';
+  String get quickActionAskOmi => '向声沐询问任何事';
 
   @override
   String get record => '录音';
@@ -8922,13 +8921,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncInProgress => '正在同步';
 
   @override
-  String get syncStatusUploaded => '已上传 · 正在 Hollamuse 上处理';
+  String get syncStatusUploaded => '已上传 · 正在声沐上处理';
 
   @override
   String get deleteWhileProcessingTitle => '仍在处理';
 
   @override
-  String get deleteWhileProcessingMessage => '此录音已上传，但 Hollamuse 仍在创建对话。如果现在删除且处理失败，将无法恢复。仍要删除吗？';
+  String get deleteWhileProcessingMessage => '此录音已上传，但声沐仍在创建对话。如果现在删除且处理失败，将无法恢复。仍要删除吗？';
 
   @override
   String get syncCardAllBackedUp => '所有录音已同步';
@@ -8944,7 +8943,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get syncCardProcessing => 'Hollamuse 处理中…';
+  String get syncCardProcessing => '声沐处理中…';
 
   @override
   String get syncCardWaitingInternet => '等待网络连接';
@@ -8960,19 +8959,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get syncFlowIntro => '录音从你的设备传输到这部手机并存储在本地，然后上传到 Hollamuse 的服务器，在那里被转录并转化为对话。';
+  String get syncFlowIntro => '录音从你的设备传输到这部手机并存储在本地，然后上传到声沐的服务器，在那里被转录并转化为对话。';
 
   @override
   String get syncStepUpload => '同步';
 
   @override
-  String get syncStepUploadDesc => '你的录音会发送到 Hollamuse 的服务器';
+  String get syncStepUploadDesc => '你的录音会发送到声沐的服务器';
 
   @override
   String get syncStepProcess => '转写';
 
   @override
-  String get syncStepProcessDesc => 'Hollamuse 将音频转为对话';
+  String get syncStepProcessDesc => '声沐将音频转为对话';
 
   @override
   String get syncStepBackedUp => '对话已就绪';
@@ -8987,7 +8986,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncStatusConversationCreated => '对话已创建';
 
   @override
-  String get syncCardUploadingTitle => '正在上传到 Hollamuse';
+  String get syncCardUploadingTitle => '正在上传到声沐';
 
   @override
   String get syncCardDownloadingTitle => '正在从你的设备下载';
@@ -9024,7 +9023,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncCardThrottlePaused => '同步暂时暂停 — 将自动恢复';
 
   @override
-  String get syncCardBackendBusy => 'Hollamuse 服务器繁忙 — 容量恢复后将自动同步你的录音';
+  String get syncCardBackendBusy => '声沐服务器繁忙 — 容量恢复后将自动同步你的录音';
 
   @override
   String get unableToDetermineFirmwareVersion => '无法确定当前固件版本';
@@ -9042,10 +9041,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backgroundModeTitle => '后台模式';
 
   @override
-  String get backgroundModeDescription => '即使完全关闭应用，也能让你的 Hollamuse 继续录音。';
+  String get backgroundModeDescription => '即使完全关闭应用，也能让你的声沐继续录音。';
 
   @override
-  String get backgroundModeUnavailable => '后台模式不可用，因为未连接兼容设备。请连接 Hollamuse、OpenGlass 或 Friend Pendant 设备以使用此功能。';
+  String get backgroundModeUnavailable => '后台模式不可用，因为未连接兼容设备。请连接声沐、OpenGlass 或 Friend Pendant 设备以使用此功能。';
 
   @override
   String get regenerateRecap => '重新生成回顾';
@@ -9063,10 +9062,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recapRegenerateNoConversations => '这一天没有可以总结的对话。';
 
   @override
-  String get syncCustomSttWarningTitle => '同步会使用 Hollamuse 转录';
+  String get syncCustomSttWarningTitle => '同步会使用声沐转录';
 
   @override
-  String get syncCustomSttWarningMessage => '您使用的是自己的转录服务。同步这些录音会改为在 Hollamuse 的服务器上转录，并计入您套餐的转录额度。';
+  String get syncCustomSttWarningMessage => '您使用的是自己的转录服务。同步这些录音会改为在声沐的服务器上转录，并计入您套餐的转录额度。';
 
   @override
   String get transcribeLaterTitle => '稍后转写';
@@ -9075,7 +9074,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transcribeLaterDescription => '现在录音，想转录时再转录。在此之前，音频保存在你的手机上。';
 
   @override
-  String get transcribeLaterNote => '支持手机麦克风以及 Hollamuse 和 Limitless 设备。在你主动上传之前，音频会一直保留在手机上。';
+  String get transcribeLaterNote => '支持手机麦克风以及声沐和 Limitless 设备。在你主动上传之前，音频会一直保留在手机上。';
 
   @override
   String get transcribeLaterStorageFull => '手机存储空间不足，录音已暂停。请清理空间或上传录音，之后会自动恢复。';
@@ -9120,10 +9119,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryProvenanceAndroid => 'Android';
 
   @override
-  String get deviceTutorial => '如何使用 Hollamuse';
+  String get deviceTutorial => '如何使用声沐';
 
   @override
-  String get deviceOnboardingTranscriptionTitle => '对着 Hollamuse 说话';
+  String get deviceOnboardingTranscriptionTitle => '对着声沐说话';
 
   @override
   String get deviceOnboardingTranscriptionSubtitle => '说几句话，看它们实时显示出来';
@@ -9135,7 +9134,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deviceOnboardingStartSpeaking => '开始说话…';
 
   @override
-  String get deviceOnboardingAskQuestionTitle => '向 Hollamuse 提问';
+  String get deviceOnboardingAskQuestionTitle => '向声沐提问';
 
   @override
   String get deviceOnboardingAskQuestionSubtitle => '按一下按钮，说出你的问题，说完后再按一下';
@@ -9198,7 +9197,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deviceOnboardingSingleTapHint => '那是单击——试着快速点击两次！';
 
   @override
-  String get deviceOnboardingTryDoubleTap => '现在就试试！双击你的 Hollamuse';
+  String get deviceOnboardingTryDoubleTap => '现在就试试！双击你的声沐';
 
   @override
   String get deviceOnboardingContinue => '继续';
@@ -9207,7 +9206,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deviceOnboardingFinish => '完成';
 
   @override
-  String get deviceOnboardingIntroTitle => '了解你的 Hollamuse';
+  String get deviceOnboardingIntroTitle => '了解你的声沐';
 
   @override
   String get deviceOnboardingIntroSubtitle => '试试实时转录、提问和双击快捷方式。';
@@ -9253,8 +9252,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connectRayBanMeta => '连接 Ray-Ban Meta';
 
   @override
-  String get raybanMetaSetupDescription =>
-      '将您的 Ray-Ban Meta 眼镜用作 Hollamuse 采集设备，用于对话和视觉情境。Hollamuse 将打开 Meta AI 应用以关联您的眼镜。';
+  String get raybanMetaSetupDescription => '将您的 Ray-Ban Meta 眼镜用作声沐采集设备，用于对话和视觉情境。声沐将打开 Meta AI 应用以关联您的眼镜。';
 
   @override
   String get raybanMetaOpenMetaAI => '通过 Meta AI 连接';
@@ -9269,7 +9267,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get raybanMetaAllowCamera => '允许在眼镜上使用摄像头';
 
   @override
-  String get raybanMetaCameraExplanation => 'Hollamuse 使用您眼镜的摄像头将照片添加到您的对话中。您可以跳过此步骤，仅使用音频。';
+  String get raybanMetaCameraExplanation => '声沐使用您眼镜的摄像头将照片添加到您的对话中。您可以跳过此步骤，仅使用音频。';
 
   @override
   String get raybanMetaSkipForNow => '暂时跳过';
@@ -9278,7 +9276,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get raybanMetaAudioOnlyTitle => 'Ray-Ban Meta 纯音频模式';
 
   @override
-  String get raybanMetaAudioOnlyExplanation => '此版本的 Hollamuse 可以通过蓝牙使用您眼镜的麦克风。拍摄照片需要 Hollamuse 的 Meta 开发者版本。';
+  String get raybanMetaAudioOnlyExplanation => '此版本的声沐可以通过蓝牙使用您眼镜的麦克风。拍摄照片需要声沐的 Meta 开发者版本。';
 
   @override
   String get raybanMetaMusicPauseNote => '使用眼镜麦克风时，您手机上的音乐将暂停。';
@@ -9489,7 +9487,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rayBanMetaMicPickerTitle => '选择您的 Ray-Ban Meta 麦克风';
 
   @override
-  String get rayBanMetaMicPickerDescription => '选择眼镜的 Bluetooth 麦克风。Hollamuse 使用麦克风时，音乐会暂停。';
+  String get rayBanMetaMicPickerDescription => '选择眼镜的 Bluetooth 麦克风。声沐使用麦克风时，音乐会暂停。';
 
   @override
   String get rayBanMetaMicPickerEmpty => '未找到 Bluetooth 麦克风。请在 iPhone 设置中连接眼镜，然后重试。';
@@ -9501,7 +9499,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rayBanMetaMicPickerConnectError => '无法连接到该麦克风。请确保它已在 iPhone 设置中连接。';
 
   @override
-  String get syncStatusTooOld => '太旧，无法同步 — Hollamuse 无法接收';
+  String get syncStatusTooOld => '太旧，无法同步 — 声沐无法接收';
 
   @override
   String get planSheetChooseYourPlan => '选择适合你的方案。';
@@ -9535,7 +9533,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get freemiumLimitsIntro => 'Hollamuse 是免费的，但免费版存在一些会影响体验的限制：';
+  String get freemiumLimitsIntro => '声沐是免费的，但免费版存在一些会影响体验的限制：';
 
   @override
   String get downgradeLimitDelayNotRealTime => '5-7 秒延迟（非实时）';
@@ -9544,7 +9542,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get downgradeToFreemiumAction => '降级到免费版';
 
   @override
-  String get getFreeUnlimitedAccess => '免费获取 Hollamuse Pro';
+  String get getFreeUnlimitedAccess => '免费获取声沐 Pro';
 
   @override
   String get shareDataForTraining => '共享数据用于训练';
@@ -9556,7 +9554,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accountCutoverUpdateRequiredTitle => '需要更新';
 
   @override
-  String get accountCutoverUpdateRequiredMessage => '请安装最新的 Hollamuse 应用，以便在账户迁移后继续使用。';
+  String get accountCutoverUpdateRequiredMessage => '请安装最新的声沐应用，以便在账户迁移后继续使用。';
 
   @override
   String get accountCutoverMigrationInProgressTitle => '正在迁移';
@@ -9579,10 +9577,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get askAboutThisConversation => '询问此内容';
 
   @override
-  String get sendRawAudioToOmi => '向 Hollamuse 发送原始音频';
+  String get sendRawAudioToOmi => '向声沐发送原始音频';
 
   @override
-  String get sendRawAudioToOmiDescription => '关闭后不会向 Hollamuse 发送原始音频；转写文本及云端功能所需数据仍可能发送至 Hollamuse。';
+  String get sendRawAudioToOmiDescription => '关闭后不会向声沐发送原始音频；转写文本及云端功能所需数据仍可能发送至声沐。';
 
   @override
   String get findDevice => '查找';
@@ -9597,7 +9595,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appDisabledWebhookFailures => '其端点连续 72 小时失败，因此已停止推送。';
 
   @override
-  String get appDisabledGeneric => '它已被 Hollamuse 停用。';
+  String get appDisabledGeneric => '它已被声沐停用。';
 
   @override
   String get appDisabledOwnerHint => '请先修复端点——重新启用时会重新检查每个已配置的 URL。';
@@ -9708,7 +9706,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speechToTextUnavailableDesc => '目前无法将语音转换为文字。请检查网络连接和设备的语音识别设置，然后重试。';
 
   @override
-  String get speechProfileEnrollmentPrompt => '让 Hollamuse 知道哪个声音是你的——随便聊点什么，说大约 5 秒就好。';
+  String get speechProfileEnrollmentPrompt => '让声沐知道哪个声音是你的——随便聊点什么，说大约 5 秒就好。';
 
   @override
   String get home => '首页';
@@ -9760,7 +9758,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       part,
       {
-        'title': '让 Hollamuse 了解你',
+        'title': '让声沐了解你',
         'intro': '试着说完四个简短句子，帮助识别你的声音，并记住你在意的事。只分享你愿意分享的内容。',
         'hint': '请说出完整句子，再用自己的话补充。',
         'name': '我叫___，我平时主要在做___。',
@@ -10172,7 +10170,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get phoneNoVerifiedNumbersTitle => '没有已验证的号码';
 
   @override
-  String get phoneNoVerifiedNumbersMessage => '验证你的号码即可通过 Hollamuse 拨打电话。';
+  String get phoneNoVerifiedNumbersMessage => '验证你的号码即可通过声沐拨打电话。';
 
   @override
   String get phoneDeleteNumberFailed => '无法删除此号码';
@@ -10181,7 +10179,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get forgetDeviceConfirmTitle => '要忘记设备吗?';
 
   @override
-  String get forgetDeviceConfirmMessage => 'Hollamuse 将不再连接此设备。';
+  String get forgetDeviceConfirmMessage => '声沐将不再连接此设备。';
 
   @override
   String get deviceForgottenMessage => '已忘记设备';
@@ -10198,7 +10196,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get diagnosticsExportTitle => 'Hollamuse 设备诊断';
+  String get diagnosticsExportTitle => '声沐设备诊断';
 
   @override
   String get diagnosticsFailBadge => '失败';
@@ -10311,7 +10309,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get selectFirmwareZip => '选择固件 ZIP 文件';
 
   @override
-  String get customFirmwareWarning => '刷写自定义固件可能导致设备无法使用。请确认这是有效的 Hollamuse 固件版本，并且更新期间不要断开连接。';
+  String get customFirmwareWarning => '刷写自定义固件可能导致设备无法使用。请确认这是有效的声沐固件版本，并且更新期间不要断开连接。';
 
   @override
   String get firmwareFlashed => '固件已刷写';
@@ -10362,7 +10360,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get onboardingCompleteMessage => '让 Hollamuse 运行几天。你的对话、回忆和待办事项将开始逐渐填充。';
+  String get onboardingCompleteMessage => '让声沐运行几天。你的对话、回忆和待办事项将开始逐渐填充。';
 
   @override
   String get cantFindDeviceHint => '找不到设备？请确认设备已开启并靠近手机，然后重新扫描。';
@@ -10473,13 +10471,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appNotFoundOrRemoved => '此应用已不可用';
 
   @override
-  String get startupFailedTitle => 'Hollamuse 无法启动';
+  String get startupFailedTitle => '声沐无法启动';
 
   @override
-  String get startupFailedMessage => 'Hollamuse 启动时出了点问题。请检查您的网络连接，然后重试。';
+  String get startupFailedMessage => '声沐启动时出了点问题。请检查您的网络连接，然后重试。';
 
   @override
-  String get startupFailedConfigMessage => '此版本的 Hollamuse 存在配置问题，这与您的设备无关。请联系支持团队并附上以下详细信息。';
+  String get startupFailedConfigMessage => '此版本的声沐存在配置问题，这与您的设备无关。请联系支持团队并附上以下详细信息。';
 
   @override
   String get discardRecordingTitle => '放弃录音？';
@@ -10500,7 +10498,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String appDataAccessMessage(String appName) {
-    return '$appName 将在其开发者的服务器上接收你的对话、记忆和录音。Hollamuse 不对这些数据在那里如何被使用负责。';
+    return '$appName 将在其开发者的服务器上接收你的对话、记忆和录音。声沐不对这些数据在那里如何被使用负责。';
   }
 
   @override
@@ -10556,7 +10554,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatOfflineHint => '你已离线。请重新连接以发送消息。';
 
   @override
-  String get chatReplyFailed => 'Hollamuse 无法回复。请检查网络连接后重试。';
+  String get chatReplyFailed => '声沐无法回复。请检查网络连接后重试。';
 
   @override
   String disableAppNamed(String appName) {
@@ -10792,7 +10790,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get helpAndAbout => '帮助与关于';
 
   @override
-  String get speakerTagPromptTitle => '帮助 Hollamuse 识别声音';
+  String get speakerTagPromptTitle => '帮助声沐识别声音';
 
   @override
   String get speakerTagPromptIsThisYou => '刚才是你吗？';
@@ -10832,10 +10830,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speakerTagPromptSaveVoicesTitle => '记住你命名的人的声音';
 
   @override
-  String get speakerTagPromptSaveVoicesBody => 'Hollamuse 会保留一小段声音样本，以便下次认出对方。你可以随时在设置中更改。';
+  String get speakerTagPromptSaveVoicesBody => '声沐会保留一小段声音样本，以便下次认出对方。你可以随时在设置中更改。';
 
   @override
-  String get speakerTagPromptThanks => '谢谢！Hollamuse 识别声音会越来越准。';
+  String get speakerTagPromptThanks => '谢谢！声沐识别声音会越来越准。';
 
   @override
   String get speakerTagPromptNameHint => '对方的名字';
@@ -10853,10 +10851,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get voiceSettingsAskToTag => '请我标记声音';
 
   @override
-  String get voiceSettingsAskToTagSubtitle => 'Hollamuse 偶尔会问你最近的对话中是谁在说话';
+  String get voiceSettingsAskToTagSubtitle => '声沐偶尔会问你最近的对话中是谁在说话';
 
   @override
-  String get voiceSettingsSaveOthersSubtitle => '当你为某人命名时，Hollamuse 会保留一小段声音样本，以便下次认出对方';
+  String get voiceSettingsSaveOthersSubtitle => '当你为某人命名时，声沐会保留一小段声音样本，以便下次认出对方';
 
   @override
   String get leaveBlank => '留空';
@@ -10907,7 +10905,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pendantIsListeningTitle => '你的吊坠正在聆听';
 
   @override
-  String get oneSourceAtATime => 'Hollamuse 一次只能从一个来源录音。';
+  String get oneSourceAtATime => '声沐一次只能从一个来源录音。';
 
   @override
   String get recordWithPhoneInstead => '改用手机录音';
@@ -10931,7 +10929,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get openCall => '打开通话';
 
   @override
-  String get captureRecoveryBannerTitle => 'Hollamuse 未发送音频';
+  String get captureRecoveryBannerTitle => '声沐未发送音频';
 
   @override
   String get phoneRecordingBlockedByPendantBatch => '在用手机录音之前，请先停止吊坠上的“稍后转录”。';
@@ -10950,7 +10948,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get captureWedgeBleExplanation =>
-      '与 Hollamuse 的蓝牙连接已中断，因此音频无法传输到应用。Hollamuse 会继续在设备上录音，并在连接恢复后同步。重试会重新建立连接；如果仍然失败，请在“设置 > 设备”中检查你的设备。';
+      '与声沐的蓝牙连接已中断，因此音频无法传输到应用。声沐会继续在设备上录音，并在连接恢复后同步。重试会重新建立连接；如果仍然失败，请在“设置 > 设备”中检查你的设备。';
 
   @override
   String get captureConnecting => '正在连接…';
@@ -10959,11 +10957,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get captureNoAudioDetail => '挂件已连接，但没有音频传输到您的手机';
 
   @override
-  String get captureIngressNeedsReconnect => '音频未送达应用 — 请重新连接您的 Hollamuse';
+  String get captureIngressNeedsReconnect => '音频未送达应用 — 请重新连接您的声沐';
 
   @override
   String get captureIngressNeedsReconnectExplanation =>
-      '应用已无法再从 Hollamuse 设备接收音频，且未能自动恢复连接。请断开并重新连接设备 — 在设备设置中操作，或将设备关机后重启。设备上已保存的音频稍后会同步。';
+      '应用已无法再从声沐设备接收音频，且未能自动恢复连接。请断开并重新连接设备 — 在设备设置中操作，或将设备关机后重启。设备上已保存的音频稍后会同步。';
 
   @override
   String get captureStillRecording => '仍在录音';
@@ -10972,10 +10970,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get captureMicInUseElsewhere => '麦克风被其他应用占用';
 
   @override
-  String get captureMicInterruptedDetail => '通话或其他应用占用了麦克风，因此 Hollamuse 现在无法收音。麦克风空闲后 Hollamuse 会自动继续。此前录下的内容都已保存。';
+  String get captureMicInterruptedDetail => '通话或其他应用占用了麦克风，因此声沐现在无法收音。麦克风空闲后声沐会自动继续。此前录下的内容都已保存。';
 
   @override
-  String get captureCustomSttUnreachableDetail => '无法连接到你的自定义语音转文字服务。Hollamuse 会把音频保存在这部手机上，服务恢复后再发送。不会丢失任何内容。';
+  String get captureCustomSttUnreachableDetail => '无法连接到你的自定义语音转文字服务。声沐会把音频保存在这部手机上，服务恢复后再发送。不会丢失任何内容。';
 
   @override
   String get captureStarting => '正在启动…';
@@ -10992,7 +10990,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get deviceOnboardingVoiceReplyTitle => '聆听 Hollamuse 的回答';
+  String get deviceOnboardingVoiceReplyTitle => '聆听声沐的回答';
 
   @override
   String get deviceOnboardingVoiceReplySample => '明白了。你的下一场会议将在二十分钟后开始。';
@@ -11010,7 +11008,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deviceOnboardingAllSetDoublePressBadge => '2×';
 
   @override
-  String get deviceOnboardingVoiceReplySubtitle => '当您使用按钮询问时，Hollamuse 可以大声读出答案。';
+  String get deviceOnboardingVoiceReplySubtitle => '当您使用按钮询问时，声沐可以大声读出答案。';
 
   @override
   String get deviceOnboardingVoiceReplyPreviewIdle => '听听你最后的回答';
@@ -11039,15 +11037,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deviceOnboardingVoiceReplyAlwaysDescription => '未连接耳机时使用手机扬声器。';
 
   @override
-  String get deviceOnboardingVoiceReplyStatusOff => 'Hollamuse将保持沉默。答案仍然出现在应用程序中。';
+  String get deviceOnboardingVoiceReplyStatusOff => '声沐将保持沉默。答案仍然出现在应用程序中。';
 
   @override
   String deviceOnboardingVoiceReplyStatusHeadphonesConnected(String device) {
-    return '$device已连接。 Hollamuse 在此发言。';
+    return '$device已连接。 声沐在此发言。';
   }
 
   @override
-  String get deviceOnboardingVoiceReplyStatusHeadphonesDisconnected => '未连接耳机。 Hollamuse 保持沉默，直到您接通一些。';
+  String get deviceOnboardingVoiceReplyStatusHeadphonesDisconnected => '未连接耳机。 声沐保持沉默，直到您接通一些。';
 
   @override
   String deviceOnboardingVoiceReplyStatusAlwaysHeadphones(String device) {
@@ -11134,7 +11132,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get voiceQuestionNoSpeech => '没听清楚 — 请再试一次';
 
   @override
-  String get siriIndexSetting => '通过 Siri 与 Apple 智能使用 Hollamuse';
+  String get siriIndexSetting => '通过 Siri 与 Apple 智能使用声沐';
 
   @override
   String get siriIndexSettingDescription => '允许 Siri 在本机查找你的对话、记忆和任务。关闭后，将从 Apple 搜索中移除这些内容。';
@@ -11302,7 +11300,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get askSuggestOwe => '我还欠别人什么？';
 
   @override
-  String get askSuggestNotice => 'Hollamuse 注意到了什么？';
+  String get askSuggestNotice => '声沐注意到了什么？';
 
   @override
   String get pastChats => '过往聊天';
@@ -11314,7 +11312,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get startFresh => '重新开始';
 
   @override
-  String get noPastChats => '你和 Hollamuse 的聊天会显示在这里。';
+  String get noPastChats => '你和声沐的聊天会显示在这里。';
 
   @override
   String get deleteChatQuestion => '删除这个聊天？';
@@ -11326,7 +11324,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteChat => '删除聊天';
 
   @override
-  String get appsAskWith => '用这些向 Hollamuse 提问';
+  String get appsAskWith => '用这些向声沐提问';
 
   @override
   String conversationsTodayCount(int count) {
@@ -11456,17 +11454,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String confidenceSummaryConfirmed(String name) {
-    return 'Hollamuse 能识别 $name 的声音，而且你已确认。';
+    return '声沐能识别 $name 的声音，而且你已确认。';
   }
 
   @override
   String confidenceSummaryLikely(String name) {
-    return 'Hollamuse 通常能识别 $name 的声音，但你只确认过几次。';
+    return '声沐通常能识别 $name 的声音，但你只确认过几次。';
   }
 
   @override
   String confidenceSummaryUnverified(String name) {
-    return '你还没有为 $name 添加标签或确认，因此 Hollamuse 不确定它是否认识他们的声音。';
+    return '你还没有为 $name 添加标签或确认，因此声沐不确定它是否认识他们的声音。';
   }
 
   @override
@@ -11573,7 +11571,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String confidenceNextVoice(String name) {
-    return 'Hollamuse 还需要 $name 的声音样本。请在开启“记住声音”的情况下进行标记。';
+    return '声沐还需要 $name 的声音样本。请在开启“记住声音”的情况下进行标记。';
   }
 
   @override
@@ -11620,7 +11618,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String deletePinnedPersonMessage(String name) {
-    return '$name 已置顶。其声音样本将被删除，Hollamuse 将不再识别此人，过往转录中也会显示为未命名的说话人。此操作无法撤销。';
+    return '$name 已置顶。其声音样本将被删除，声沐将不再识别此人，过往转录中也会显示为未命名的说话人。此操作无法撤销。';
   }
 
   @override
@@ -11639,8 +11637,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 位 Hollamuse 不确定的人',
-      one: '1 位 Hollamuse 不确定的人',
+      other: '$count 位声沐不确定的人',
+      one: '1 位声沐不确定的人',
     );
     return '$_temp0';
   }
@@ -11659,8 +11657,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Hollamuse 不确定这 $count 个人。多数是从转录中听错的名字。取消勾选你想保留的人。',
-      one: 'Hollamuse 不确定这个人。取消勾选即可保留。',
+      other: '声沐不确定这 $count 个人。多数是从转录中听错的名字。取消勾选你想保留的人。',
+      one: '声沐不确定这个人。取消勾选即可保留。',
     );
     return '$_temp0';
   }
@@ -11694,7 +11692,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cleanUpNothingTitle => '无需清理';
 
   @override
-  String get cleanUpNothingMessage => 'Hollamuse 目前没有不确定的人。';
+  String get cleanUpNothingMessage => '声沐目前没有不确定的人。';
 
   @override
   String get selectAllSkipsPinned => '“全选”会跳过已置顶的人物。请在其个人页面中逐个删除。';
@@ -11715,7 +11713,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get restoreAction => '恢复';
 
   @override
-  String get voiceRestoredToast => 'Hollamuse 可能会再次询问这个声音';
+  String get voiceRestoredToast => '声沐可能会再次询问这个声音';
 
   @override
   String get speakerTagPromptSomeoneElse => '其他人…';
@@ -11750,7 +11748,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get speakerTagPromptHintIdentify => '你的回答会帮助 Hollamuse 下次识别这个声音。';
+  String get speakerTagPromptHintIdentify => '你的回答会帮助声沐下次识别这个声音。';
 
   @override
   String get speakerTagPromptHintOwner => '你的回答仅标记播放的片段。';
@@ -11764,7 +11762,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speakerTagPromptSavedAsYou => '已保存为你';
 
   @override
-  String get speakerTagPromptIgnoredNote => 'Hollamuse 不会再询问这个声音';
+  String get speakerTagPromptIgnoredNote => '声沐不会再询问这个声音';
 
   @override
   String speakerTagPromptLabeledToast(String name) {
@@ -11821,7 +11819,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String siriShortcutsSetupHint(String askPhrase, String questionPhrase) {
-    return '在快捷指令 → Siri 中开启 Hollamuse。说“$askPhrase”或“$questionPhrase”，然后提出你的问题。';
+    return '在快捷指令 → Siri 中开启声沐。说“$askPhrase”或“$questionPhrase”，然后提出你的问题。';
   }
 
   @override
@@ -11833,16 +11831,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateAvailableTitle => '有可用更新';
 
   @override
-  String get updateAvailableMessage => 'Hollamuse 新版本已就绪，包含问题修复和改进。';
+  String get updateAvailableMessage => '声沐新版本已就绪，包含问题修复和改进。';
 
   @override
   String get updateRequiredTitle => '需要更新';
 
   @override
-  String get updateRequiredMessage => '此版本的 Hollamuse 已不再受支持。请更新以继续录音和同步。';
+  String get updateRequiredMessage => '此版本的声沐已不再受支持。请更新以继续录音和同步。';
 
   @override
-  String get exportingAllData => '正在导出您的数据… 请保持 Hollamuse 打开；大型账户可能需要几分钟。';
+  String get exportingAllData => '正在导出您的数据… 请保持声沐打开；大型账户可能需要几分钟。';
 
   @override
   String transcriptSpeakerCount(int count) {
@@ -11898,10 +11896,10 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       state,
       {
-        'learned': '下次 Hollamuse 就能认出 $name。',
+        'learned': '下次声沐就能认出 $name。',
         'pending': '这需要几秒钟。',
-        'disabled': '请在设置中开启声音保存，以便 Hollamuse 能认出 $name。',
-        'other': 'Hollamuse 需要 $name 更清晰的语音，并会继续尝试。',
+        'disabled': '请在设置中开启声音保存，以便声沐能认出 $name。',
+        'other': '声沐需要 $name 更清晰的语音，并会继续尝试。',
       },
     );
     return '$_temp0';
@@ -11927,7 +11925,7 @@ class AppLocalizationsZh extends AppLocalizations {
         'soundsLike': '听起来像 $name',
         'notPerson': '不是 $name',
         'alsoTitle': '这也是 $name 吗？',
-        'alsoBody': 'Hollamuse 在之前的对话中发现了相同的声音。',
+        'alsoBody': '声沐在之前的对话中发现了相同的声音。',
         'confirmed': '你已确认此标签',
         'other': '查看',
       },
@@ -12035,7 +12033,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readChatRepliesAloudDescription => '仅在“语音回复”允许时才会朗读。';
 
   @override
-  String get voicePreviewSample => '嗨，我是 Hollamuse。这是我的声音。';
+  String get voicePreviewSample => '嗨，我是声沐。这是我的声音。';
 
   @override
   String get peopleStatsIncomplete => '统计可能不完整。';
@@ -12082,7 +12080,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unresolvedSpeakersTitle => '关于说话人标签';
 
   @override
-  String get unresolvedSpeakersMessage => 'Hollamuse 无法区分录音中的其他声音。请轻点说话人标签，为正在说话的人命名。';
+  String get unresolvedSpeakersMessage => '声沐无法区分录音中的其他声音。请轻点说话人标签，为正在说话的人命名。';
 
   @override
   String get nameSpeakerTitle => '命名说话者';
@@ -12112,10 +12110,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accountDeletionInProgressSignInAgain => '此账号正在删除中。请使用其他账号登录，或等待几分钟后重试。';
 
   @override
-  String get onboardingSetupTitle => '正在设置你的 Hollamuse';
+  String get onboardingSetupTitle => '正在设置你的声沐';
 
   @override
-  String get onboardingSetupSubtitle => '请稍等片刻，Hollamuse 正在为你个性化设置';
+  String get onboardingSetupSubtitle => '请稍等片刻，声沐正在为你个性化设置';
 
   @override
   String get onboardingSetupStepWorkspace => '正在准备你的工作区';
@@ -12133,7 +12131,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingSetupStepPersonalize => '正在个性化你的体验';
 
   @override
-  String get onboardingRatingPromptTitle => '你喜欢 Hollamuse 吗？';
+  String get onboardingRatingPromptTitle => '你喜欢声沐吗？';
 
   @override
   String get onboardingRatingPromptYes => '是';
@@ -12272,7 +12270,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reviewCaughtUpTitle => '没有需要回答的问题';
 
   @override
-  String get reviewCaughtUpBody => '只有需要你时，Hollamuse 才会在这里提问。';
+  String get reviewCaughtUpBody => '只有需要你时，声沐才会在这里提问。';
 
   @override
   String get reviewRecentChanges => '最近更改';
@@ -12287,10 +12285,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reviewChangeRemoved => '已从活动列表中移除';
 
   @override
-  String get reviewChangesIntro => '过去 30 天内 Hollamuse 自行做出的更改。看起来不对的都可以撤销。';
+  String get reviewChangesIntro => '过去 30 天内声沐自行做出的更改。看起来不对的都可以撤销。';
 
   @override
-  String get reviewChangeUndone => '已撤销。Hollamuse 不会自行再次这样做。';
+  String get reviewChangeUndone => '已撤销。声沐不会自行再次这样做。';
 
   @override
   String get reviewChangeFailed => '无法更新此更改，请重试。';
@@ -12302,7 +12300,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reviewNoChangesTitle => '暂无更改';
 
   @override
-  String get reviewNoChangesBody => 'Hollamuse 整理你的笔记后，更改会显示在这里。';
+  String get reviewNoChangesBody => '声沐整理你的笔记后，更改会显示在这里。';
 
   @override
   String get reviewChangesSectionTerms => '名称和术语';
@@ -12361,7 +12359,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reviewShowMore => '显示更多';
 
   @override
-  String get entityKeptCurrent => '由 Hollamuse 保持最新';
+  String get entityKeptCurrent => '由声沐保持最新';
 
   @override
   String get entityNotRight => '不对？';
@@ -12370,10 +12368,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get entityCorrectionTitle => '哪里不对？';
 
   @override
-  String get entityCorrectionHint => '告诉 Hollamuse 需要修正什么';
+  String get entityCorrectionHint => '告诉声沐需要修正什么';
 
   @override
-  String get entityCorrectionSaved => '谢谢，Hollamuse 会修正。';
+  String get entityCorrectionSaved => '谢谢，声沐会修正。';
 
   @override
   String get entityCorrectionFailed => '无法发送你的更正，请重试。';
@@ -12407,7 +12405,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get entityWhatOmiKnows => 'Hollamuse 知道的内容';
+  String get entityWhatOmiKnows => '声沐知道的内容';
 
   @override
   String get entityRecentConversations => '最近的对话';
@@ -12492,7 +12490,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dreamReportLearnedWords => '学到的词语';
 
   @override
-  String get dreamReportFeedback => '已报告给 Hollamuse 团队';
+  String get dreamReportFeedback => '已报告给声沐团队';
 
   @override
   String get dreamReportDeletedItem => '已删除的项目';
@@ -12583,7 +12581,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String chatAppsReadOnlyBanner(String app) {
-    return '只读。请在 $app 中回复 Hollamuse。';
+    return '只读。请在 $app 中回复声沐。';
   }
 
   @override
@@ -12615,7 +12613,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get chatAppsConnectTelegramMessage => 'Hollamuse 会通过只属于你的私密链接打开 Telegram。';
+  String get chatAppsConnectTelegramMessage => '声沐会通过只属于你的私密链接打开 Telegram。';
 
   @override
   String get chatAppsOpenMessages => '打开“信息”';
@@ -12629,14 +12627,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsPrivateMemoriesSubtitle => '健康、财务以及你标记为私密的任何内容都不会进入聊天应用。';
 
   @override
-  String get chatAppsConnectIMessageMessage => '用你想使用的号码给 Hollamuse 发一条消息。消息中的验证码会把该号码与你的账户关联。';
+  String get chatAppsConnectIMessageMessage => '用你想使用的号码给声沐发一条消息。消息中的验证码会把该号码与你的账户关联。';
 
   @override
-  String get chatAppsWhatsAppMessage => '我们正在努力把 Hollamuse 带到 WhatsApp。准备就绪后会显示在这里。';
+  String get chatAppsWhatsAppMessage => '我们正在努力把声沐带到 WhatsApp。准备就绪后会显示在这里。';
 
   @override
   String chatAppsNoChatsMessage(String app) {
-    return '你在 $app 中与 Hollamuse 的聊天会显示在这里。';
+    return '你在 $app 中与声沐的聊天会显示在这里。';
   }
 
   @override
@@ -12644,7 +12642,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String chatAppsDisconnectMessage(String app) {
-    return 'Hollamuse 将停止在 $app 中回复，并删除为其保存的聊天历史记录。$app 中已有的消息会保留在那里。';
+    return '声沐将停止在 $app 中回复，并删除为其保存的聊天历史记录。$app 中已有的消息会保留在那里。';
   }
 
   @override
@@ -12653,10 +12651,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get chatAppsAddToContacts => '将 Hollamuse 添加到通讯录';
+  String get chatAppsAddToContacts => '将声沐添加到通讯录';
 
   @override
-  String get chatAppsProPerkContext => 'Hollamuse 会在每个应用中记住上下文';
+  String get chatAppsProPerkContext => '声沐会在每个应用中记住上下文';
 
   @override
   String get chatAppsWhatsAppMeantime => 'Telegram 和 iMessage 现在就能用，记忆和任务都与此相同。';
@@ -12682,7 +12680,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsLoadFailedTitle => '无法加载聊天应用';
 
   @override
-  String get chatAppsInsights => '来自 Hollamuse 的洞察';
+  String get chatAppsInsights => '来自声沐的洞察';
 
   @override
   String chatAppsShowInAppOff(String app) {
@@ -12690,13 +12688,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get chatAppsProPerkText => '在 Telegram 和 iMessage 里给 Hollamuse 发消息';
+  String get chatAppsProPerkText => '在 Telegram 和 iMessage 里给声沐发消息';
 
   @override
-  String get chatAppsVoiceNotesSubtitle => '发送语音备忘，Hollamuse 会回复。';
+  String get chatAppsVoiceNotesSubtitle => '发送语音备忘，声沐会回复。';
 
   @override
-  String get chatAppsPartOfPro => '聊天应用是 Hollamuse Pro 的一部分';
+  String get chatAppsPartOfPro => '聊天应用是声沐 Pro 的一部分';
 
   @override
   String get chatAppsMessagesApp => '信息';
@@ -12705,8 +12703,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsTelegramOtherDevice => '在另一台设备上使用 Telegram？';
 
   @override
-  String get chatAppsHeroMessage =>
-      '在 Telegram 或 iMessage 里询问你的一天、保存记忆、管理任务。你的聊天仍留在你使用的应用中，而 Hollamuse 会在所有地方记住你们聊过的内容。';
+  String get chatAppsHeroMessage => '在 Telegram 或 iMessage 里询问你的一天、保存记忆、管理任务。你的聊天仍留在你使用的应用中，而声沐会在所有地方记住你们聊过的内容。';
 
   @override
   String get chatAppsTryRemind => '提醒我周日给妈妈打电话';
@@ -12723,7 +12720,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get chatAppsIncludedWithPro => 'Hollamuse Pro 已包含';
+  String get chatAppsIncludedWithPro => '声沐 Pro 已包含';
 
   @override
   String get chatAppsLink => '链接';
@@ -12735,13 +12732,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsNotConnectedTitle => '未连接';
 
   @override
-  String get chatAppsTelegramPrivacyNote => '你与 Hollamuse 的聊天也会存储在 Telegram 中。Hollamuse 只会回复你，绝不会回复其他人，你也可以随时断开连接。';
+  String get chatAppsTelegramPrivacyNote => '你与声沐的聊天也会存储在 Telegram 中。声沐只会回复你，绝不会回复其他人，你也可以随时断开连接。';
 
   @override
   String get chatAppsProblemOffline => '你已离线。请检查网络连接后重试。';
 
   @override
-  String get chatAppsIMessageSubtitle => '用你的手机号给 Hollamuse 发短信';
+  String get chatAppsIMessageSubtitle => '用你的手机号给声沐发短信';
 
   @override
   String get chatAppsPrivateMemories => '将私密记忆保留在应用内';
@@ -12750,13 +12747,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsConnectTelegramTitle => '连接 Telegram';
 
   @override
-  String get chatAppsInsightsSubtitle => '允许 Hollamuse 在这里向你发送回顾或洞察。';
+  String get chatAppsInsightsSubtitle => '允许声沐在这里向你发送回顾或洞察。';
 
   @override
   String get chatAppsTelegramWaiting => '正在等待你在 Telegram 中点按“开始”…';
 
   @override
-  String get chatAppsEntrySubtitle => '在你每天都在用的应用里和 Hollamuse 聊天。';
+  String get chatAppsEntrySubtitle => '在你每天都在用的应用里和声沐聊天。';
 
   @override
   String chatAppsConnectedAs(String handle) {
@@ -12767,13 +12764,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsProPerkSave => '直接在聊天中保存记忆、管理任务';
 
   @override
-  String get chatAppsConnectIMessageTitle => '给 Hollamuse 发短信以完成连接';
+  String get chatAppsConnectIMessageTitle => '给声沐发短信以完成连接';
 
   @override
-  String get chatAppsWaitingMessage => '在“信息”中发送这条消息。Hollamuse 一收到，此屏幕就会更新。';
+  String get chatAppsWaitingMessage => '在“信息”中发送这条消息。声沐一收到，此屏幕就会更新。';
 
   @override
-  String get chatAppsShowInApp => '在 Hollamuse 应用中显示这些聊天';
+  String get chatAppsShowInApp => '在声沐应用中显示这些聊天';
 
   @override
   String get chatAppsCodeExpiredMessage => '获取新验证码，并从“信息”中发送。';
@@ -12782,7 +12779,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsNoMessages => '没有消息';
 
   @override
-  String get chatAppsHeroTitle => '在你常聊天的地方和 Hollamuse 聊天';
+  String get chatAppsHeroTitle => '在你常聊天的地方和声沐聊天';
 
   @override
   String get chatAppsEntryRowSubtitle => 'Telegram、iMessage 等';
@@ -12796,16 +12793,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsNotConnectedMessage => '此聊天应用已断开连接。';
 
   @override
-  String get chatAppsRepliesOnlyNote => 'Hollamuse 只会回复你，绝不会先发短信。';
+  String get chatAppsRepliesOnlyNote => '声沐只会回复你，绝不会先发短信。';
 
   @override
   String chatAppsDisconnectFooter(String app) {
-    return '断开连接会删除 Hollamuse 为 $app 保存的历史记录。';
+    return '断开连接会删除声沐为 $app 保存的历史记录。';
   }
 
   @override
   String chatAppsReplyThereAnytime(String app) {
-    return '随时在 $app 中给 Hollamuse 发消息。';
+    return '随时在 $app 中给声沐发消息。';
   }
 
   @override
@@ -12822,7 +12819,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String chatAppsChannelFooter(String app) {
-    return '你的 $app 聊天会保留在 $app 中。Hollamuse 仍然知道你在应用内以及其他聊天应用中聊过什么。';
+    return '你的 $app 聊天会保留在 $app 中。声沐仍然知道你在应用内以及其他聊天应用中聊过什么。';
   }
 
   @override
@@ -12835,7 +12832,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsProblemUnavailable => '你的账户暂时还不能使用聊天应用。';
 
   @override
-  String get chatAppsWhatOmiDoes => 'Hollamuse 在聊天应用中能做什么';
+  String get chatAppsWhatOmiDoes => '声沐在聊天应用中能做什么';
 
   @override
   String get chatAppsVoiceNotes => '语音备忘';
@@ -12855,13 +12852,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatAppsWaitingTitle => '正在等待你的短信';
 
   @override
-  String get chatAppsEntryTitle => '和 Hollamuse 聊天';
+  String get chatAppsEntryTitle => '和声沐聊天';
 
   @override
   String get chatAppsTelegramStepOpen => '点按下方的“打开 Telegram”';
 
   @override
-  String get chatAppsShowInAppOn => '开启：它们会在 Hollamuse 应用中以只读聊天的形式显示。';
+  String get chatAppsShowInAppOn => '开启：它们会在声沐应用中以只读聊天的形式显示。';
 
   @override
   String chatAppsDisconnectChannel(String app) {
@@ -12869,14 +12866,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get chatAppsTelegramStepStart => '在与 Hollamuse 的聊天中点按“开始”';
+  String get chatAppsTelegramStepStart => '在与声沐的聊天中点按“开始”';
 
   @override
-  String get chatAppsLocked => '需要 Hollamuse Pro';
+  String get chatAppsLocked => '需要声沐 Pro';
 
   @override
   String chatAppsIMessageBody(String code) {
-    return '你好 Hollamuse，关联码 $code';
+    return '你好声沐，关联码 $code';
   }
 
   @override
@@ -12915,11 +12912,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String chatAppsIMessageTo(String address) {
-    return '收件人：Hollamuse · $address';
+    return '收件人：声沐 · $address';
   }
 
   @override
-  String get chatAppsOmiPro => 'Hollamuse Pro';
+  String get chatAppsOmiPro => '声沐 Pro';
 
   @override
   String reviewProposalCloseTask(String task) {
@@ -13065,25 +13062,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get watchCaptureTitle => '使用 Apple Watch 录音';
 
   @override
-  String get watchCaptureOpen => '在 Apple Watch 上打开 Hollamuse 应用。';
+  String get watchCaptureOpen => '在 Apple Watch 上打开声沐应用。';
 
   @override
   String get watchCaptureRecord => '点按录音；出现提示时，请允许使用麦克风。';
 
   @override
-  String get watchCaptureSync => '录音会同步到这台手机上的 Hollamuse。';
+  String get watchCaptureSync => '录音会同步到这台手机上的声沐。';
 
   @override
   String get pairingBluetoothOff => '请开启手机蓝牙，然后重试。';
 
   @override
-  String get pairingBluetoothPermission => '请在系统设置中允许 Hollamuse 使用蓝牙，然后重试。';
+  String get pairingBluetoothPermission => '请在系统设置中允许声沐使用蓝牙，然后重试。';
 
   @override
-  String get pairingNearbyPermission => '请在系统设置中允许 Hollamuse 访问附近设备，然后重试。';
+  String get pairingNearbyPermission => '请在系统设置中允许声沐访问附近设备，然后重试。';
 
   @override
-  String get pairingLocationPermission => '请在系统设置中允许 Hollamuse 获取位置，以便搜索设备，然后重试。';
+  String get pairingLocationPermission => '请在系统设置中允许声沐获取位置，以便搜索设备，然后重试。';
 
   @override
   String get pairingNotFoundOrDropped => '无法连接录音设备，请确认设备有电、靠近手机并处于配对状态，然后重试。';
@@ -13095,14 +13092,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pairingHowTo => '如何配对';
 
   @override
-  String get firstCaptureWatchInstructions =>
-      '在 Apple Watch 上打开 Hollamuse 并点按录音。出现提示时，请允许使用麦克风。录音会同步到这台手机上的 Hollamuse。';
+  String get firstCaptureWatchInstructions => '在 Apple Watch 上打开声沐并点按录音。出现提示时，请允许使用麦克风。录音会同步到这台手机上的声沐。';
 
   @override
-  String get firstCaptureWatchInstall => '在 iPhone 的 Watch 应用中，将 Hollamuse 安装到 Apple Watch，然后在手表上打开并点按录音。';
+  String get firstCaptureWatchInstall => '在 iPhone 的 Watch 应用中，将声沐安装到 Apple Watch，然后在手表上打开并点按录音。';
 
   @override
-  String get firstCaptureWatchPair => '先通过 Watch 应用将 Apple Watch 与这台 iPhone 配对，再在手表上安装并打开 Hollamuse。';
+  String get firstCaptureWatchPair => '先通过 Watch 应用将 Apple Watch 与这台 iPhone 配对，再在手表上安装并打开声沐。';
 
   @override
   String get firstCaptureUnavailable => '无法开始录音，请检查麦克风权限和连接状态后重试。';
@@ -13126,7 +13122,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get firstCaptureCancelWarning => '返回将停止这段录音。你也可以继续说几句话。';
 
   @override
-  String get firstCaptureSiriTip => '提示：可以在“快捷指令 → Siri”中启用 Hollamuse。';
+  String get firstCaptureSiriTip => '提示：可以在“快捷指令 → Siri”中启用声沐。';
 
   @override
   String get paywallOutlineHeadline => '再也不错过任何一句话。';
@@ -13156,7 +13152,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get paywallTrialBrand => 'Hollamuse Pro';
+  String get paywallTrialBrand => '声沐 Pro';
 
   @override
   String get paywallTrialHeadline => '您的免费试用这样运作。';
@@ -13216,7 +13212,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String paywallTrialFreeDaysBody(int days) {
-    return '我们为您提供 $days 天 Hollamuse Pro 免费试用。';
+    return '我们为您提供 $days 天声沐 Pro 免费试用。';
   }
 
   @override
@@ -13231,7 +13227,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paywallTrialFeatureModels => '最新 AI 模型';
 
   @override
-  String get paywallTrialFeatureAsk => '无限 Ask Hollamuse';
+  String get paywallTrialFeatureAsk => '无限 Ask 声沐';
 
   @override
   String get paywallTrialBilledMonthly => '按月计费';
@@ -13254,7 +13250,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String paywallTrialStarted(int days) {
-    return '您的 Hollamuse Pro $days 天免费试用已开始。';
+    return '您的声沐 Pro $days 天免费试用已开始。';
   }
 
   @override
@@ -13276,7 +13272,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String syncStepDownloadingAmount(String done, String total) {
-    return '正在从 Hollamuse 下载 · $done / $total';
+    return '正在从声沐下载 · $done / $total';
   }
 
   @override
@@ -13300,7 +13296,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get syncStepLabelDownload => 'Hollamuse → 手机';
+  String get syncStepLabelDownload => '声沐 → 手机';
 
   @override
   String get syncStepLabelUpload => '上传';
@@ -13315,19 +13311,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncDetailsRightNow => '当前状态';
 
   @override
-  String get syncDetailsYourOmi => '你的 Hollamuse';
+  String get syncDetailsYourOmi => '你的声沐';
 
   @override
   String get syncDetailsTransferSpeed => '传输速度';
 
   @override
-  String get syncDetailsWaitingOnOmi => '等待 Hollamuse 传输';
+  String get syncDetailsWaitingOnOmi => '等待声沐传输';
 
   @override
   String get syncDetailsWaitingOnPhone => '等待此手机上传';
 
   @override
-  String get syncDetailsTranscribing => 'Hollamuse 正在转录';
+  String get syncDetailsTranscribing => '声沐正在转录';
 
   @override
   String get syncDetailsForSupport => '供支持团队使用';
@@ -13342,7 +13338,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncDetailsCopy => '复制详情以供支持团队使用';
 
   @override
-  String get chatAppsChannelPlanRequired => 'Hollamuse Pro 套餐可用';
+  String get chatAppsChannelPlanRequired => '声沐 Pro 套餐可用';
 
   @override
   String chatAppsAtCapacity(String app) {
@@ -13376,10 +13372,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingActDemoTitle => '和 Sam 吃午饭';
 
   @override
-  String get onboardingActDictateBody => '随便说，剩下的交给 Hollamuse。';
+  String get onboardingActDictateBody => '随便说，剩下的交给声沐。';
 
   @override
-  String get onboardingActDictateBodyOmi => '直接说就好，你的 Hollamuse 正在听。';
+  String get onboardingActDictateBodyOmi => '直接说就好，你的声沐正在听。';
 
   @override
   String get onboardingActDictateExample => '刚和 Sam 吃完午饭，她六月要搬去里斯本！提醒我周五前把演示文稿发给团队，回家路上顺便买牛奶。';
@@ -13388,10 +13384,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingActDictateHint => '说完后点对勾';
 
   @override
-  String get onboardingActDictateTitle => '跟 Hollamuse 说说你的一天';
+  String get onboardingActDictateTitle => '跟声沐说说你的一天';
 
   @override
-  String get onboardingActIntro => '来试试 Hollamuse 吧。';
+  String get onboardingActIntro => '来试试声沐吧。';
 
   @override
   String get onboardingActJustNow => '刚刚';
@@ -13400,16 +13396,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingActMicAllow => '允许使用麦克风';
 
   @override
-  String get onboardingActMicBody => '这样你说话时 Hollamuse 才能听到。';
+  String get onboardingActMicBody => '这样你说话时声沐才能听到。';
 
   @override
-  String get onboardingActMicFallbackBody => '你的 Hollamuse 还没有传来声音，先用手机吧。';
+  String get onboardingActMicFallbackBody => '你的声沐还没有传来声音，先用手机吧。';
 
   @override
-  String get onboardingActMicTitle => 'Hollamuse 需要使用麦克风';
+  String get onboardingActMicTitle => '声沐需要使用麦克风';
 
   @override
-  String get onboardingActNoAudioOmi => '听不到你的 Hollamuse。请确认它已开启并在附近。';
+  String get onboardingActNoAudioOmi => '听不到你的声沐。请确认它已开启并在附近。';
 
   @override
   String get onboardingActNoAudioPhone => '还听不到你的声音，试着大声一点。';
@@ -13421,16 +13417,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingActPhoneMic => '手机麦克风';
 
   @override
-  String get onboardingActRateTitle => '目前喜欢 Hollamuse 吗？';
+  String get onboardingActRateTitle => '目前喜欢声沐吗？';
 
   @override
-  String get onboardingActRemembers => 'Hollamuse 帮你记住，你无需费心';
+  String get onboardingActRemembers => '声沐帮你记住，你无需费心';
 
   @override
   String get onboardingActSavedToTasks => '已保存到你的任务';
 
   @override
-  String get onboardingActTasksLabel => 'Hollamuse 记下了你的待办';
+  String get onboardingActTasksLabel => '声沐记下了你的待办';
 
   @override
   String get onboardingActWriting => '正在总结…';
@@ -13442,7 +13438,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingConnectOmi => '连接你的录音设备';
 
   @override
-  String get onboardingConnectTapToConnect => '轻点你的 Hollamuse 进行连接。';
+  String get onboardingConnectTapToConnect => '轻点你的声沐进行连接。';
 
   @override
   String get onboardingNoOmiYet => '还没有录音设备？';
@@ -13524,7 +13520,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityAttentionSemantics => '活动，需要关注';
 
   @override
-  String get connectAgentHeadline => '在 ChatGPT 和你的 AI 智能体中使用 Hollamuse 记忆';
+  String get connectAgentHeadline => '在 ChatGPT 和你的 AI 智能体中使用声沐记忆';
 
   @override
   String get connectAgentIntro => '只需连接一次，之后就能向它们询问你的对话、回忆和任务。';
@@ -13536,7 +13532,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connectAgentComputerAgents => '拥有自己电脑的智能体';
 
   @override
-  String get connectAgentComputerAgentsSubtitle => '复制一条提示词。Hollamuse 会为该智能体单独生成密钥并安全发送。';
+  String get connectAgentComputerAgentsSubtitle => '复制一条提示词。声沐会为该智能体单独生成密钥并安全发送。';
 
   @override
   String get connectAgentOtherAgent => '其他智能体';
@@ -13565,19 +13561,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connectChatGptSubtitle => '大约需要 30 秒。你在 ChatGPT 中批准后，手机和电脑上都能使用。';
 
   @override
-  String get connectChatGptStepOpen => '我们会在 ChatGPT 中打开 Hollamuse';
+  String get connectChatGptStepOpen => '我们会在 ChatGPT 中打开声沐';
 
   @override
-  String get connectChatGptStepOpenBody => 'ChatGPT 会直接打开 Hollamuse 应用页面。';
+  String get connectChatGptStepOpenBody => 'ChatGPT 会直接打开声沐应用页面。';
 
   @override
-  String get connectChatGptStepApprove => '点按“连接”，然后登录 Hollamuse';
+  String get connectChatGptStepApprove => '点按“连接”，然后登录声沐';
 
   @override
   String get connectChatGptStepApproveBody => '请使用与此处相同的账号。';
 
   @override
-  String get connectChatGptStepReturn => '返回 Hollamuse';
+  String get connectChatGptStepReturn => '返回声沐';
 
   @override
   String get connectChatGptStepReturnBody => '我们会自动检查连接。';
@@ -13598,10 +13594,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatGptExampleMeetings => '我在昨天的会议上答应了什么？';
 
   @override
-  String get chatGptExampleTasks => '把我在 Hollamuse 里未完成的任务整理成本周计划。';
+  String get chatGptExampleTasks => '把我在声沐里未完成的任务整理成本周计划。';
 
   @override
-  String get chatGptExampleGoals => 'Hollamuse 对我的目标了解多少？';
+  String get chatGptExampleGoals => '声沐对我的目标了解多少？';
 
   @override
   String get disconnectChatGpt => '断开 ChatGPT';
@@ -13610,7 +13606,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get disconnectChatGptQuestion => '要断开 ChatGPT 吗？';
 
   @override
-  String get disconnectChatGptMessage => 'ChatGPT 将无法再读取你在 Hollamuse 中的回忆、对话和任务。';
+  String get disconnectChatGptMessage => 'ChatGPT 将无法再读取你在声沐中的回忆、对话和任务。';
 
   @override
   String connectAgentNamed(String name) {
@@ -13619,11 +13615,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String connectAgentPromptSubtitle(String name) {
-    return '粘贴一条提示词，$name 会在自己的电脑上设置好 Hollamuse。';
+    return '粘贴一条提示词，$name 会在自己的电脑上设置好声沐。';
   }
 
   @override
-  String get connectAgentGenericPromptSubtitle => '粘贴一条提示词，你的智能体会在自己的电脑上设置好 Hollamuse。';
+  String get connectAgentGenericPromptSubtitle => '粘贴一条提示词，你的智能体会在自己的电脑上设置好声沐。';
 
   @override
   String connectAgentKeyCreated(String name) {
@@ -13652,7 +13648,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String connectAgentActiveBody(String name) {
-    return '$name 持有一个 Hollamuse 密钥。撤销它即可切断访问，之后随时可以重新连接。';
+    return '$name 持有一个声沐密钥。撤销它即可切断访问，之后随时可以重新连接。';
   }
 
   @override
@@ -13662,14 +13658,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String revokeAgentKeyMessage(String name) {
-    return '$name 将立即失去对你 Hollamuse 记忆的访问权限。';
+    return '$name 将立即失去对你声沐记忆的访问权限。';
   }
 
   @override
   String get askAboutConversation => '询问这段对话';
 
   @override
-  String get askAboutConversationSubtitle => '打开 ChatGPT 并填好你的问题。它会通过 Hollamuse 查找这段对话，无需粘贴转录内容。';
+  String get askAboutConversationSubtitle => '打开 ChatGPT 并填好你的问题。它会通过声沐查找这段对话，无需粘贴转录内容。';
 
   @override
   String get askYourQuestion => '你的问题';
@@ -13710,10 +13706,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get summaryNotSummarizedYet => '尚未生成摘要';
 
   @override
-  String get summaryEmptyStateBody => 'Hollamuse 可以将这段对话整理为概览、要点和待办事项。';
+  String get summaryEmptyStateBody => '声沐可以将这段对话整理为概览、要点和待办事项。';
 
   @override
-  String get summaryWithOmi => '用 Hollamuse 总结';
+  String get summaryWithOmi => '用声沐总结';
 
   @override
   String summaryWithTemplate(String name) {
@@ -13751,7 +13747,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get summaryUseForNewConversations => '设为我的默认';
 
   @override
-  String get summaryTemplatesLoadFailed => '无法加载你的模板。Hollamuse 仍可正常使用。';
+  String get summaryTemplatesLoadFailed => '无法加载你的模板。声沐仍可正常使用。';
 
   @override
   String get summaryNoTemplatesYet => '你还没有添加任何模板。浏览一些模板，或自己创建一个。';
@@ -13770,13 +13766,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get summaryTemplateFailedBody => '该模板未为此对话返回摘要。';
 
   @override
-  String get summaryWithOmiInstead => '改用 Hollamuse 总结';
+  String get summaryWithOmiInstead => '改用声沐总结';
 
   @override
   String get summaryBusyTitle => '仍在处理中';
 
   @override
-  String get summaryBusyBody => 'Hollamuse 已在处理此对话。完成后，摘要将显示在这里。';
+  String get summaryBusyBody => '声沐已在处理此对话。完成后，摘要将显示在这里。';
 
   @override
   String get summaryCheckAgain => '再次检查';
@@ -13803,7 +13799,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onDeviceAtCapTitle => '你已达到本月的用量上限';
 
   @override
-  String get onDeviceAtCapBody => 'Hollamuse 仍在录音。请选择本月剩余时间的转录方式。';
+  String get onDeviceAtCapBody => '声沐仍在录音。请选择本月剩余时间的转录方式。';
 
   @override
   String onDeviceLiveHoursReturn(String date) {
@@ -13820,7 +13816,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onDeviceOptionChargingBody => '在手机充电时运行。';
 
   @override
-  String get onDeviceUpgradeBody => '升级到 Hollamuse Pro，获得说话人分离和更高准确度';
+  String get onDeviceUpgradeBody => '升级到声沐 Pro，获得说话人分离和更高准确度';
 
   @override
   String get onDeviceAtCapFooter => '无论选哪种都不会丢失内容。你可以在 设置 › 转录 中更改。';
@@ -13831,7 +13827,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get onDeviceSetupBody => 'Hollamuse 只需下载一次语音模型。之后，你的录音会直接在本机转为文字，不计入用量。';
+  String get onDeviceSetupBody => '声沐只需下载一次语音模型。之后，你的录音会直接在本机转为文字，不计入用量。';
 
   @override
   String get onDeviceSpeechModel => '语音模型';
@@ -13889,7 +13885,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onDeviceScheduleTitle => '转录时间';
 
   @override
-  String get onDeviceScheduleHeadline => 'Hollamuse 应在何时转录？';
+  String get onDeviceScheduleHeadline => '声沐应在何时转录？';
 
   @override
   String get onDeviceScheduleBody => '你可以随时更改。';
@@ -13918,7 +13914,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onDeviceScheduleLive => '边说边转';
 
   @override
-  String get onDeviceScheduleLiveBody => 'Hollamuse打开时定期转录。';
+  String get onDeviceScheduleLiveBody => '声沐打开时定期转录。';
 
   @override
   String onDeviceBatteryPerHour(int percent) {
@@ -13934,7 +13930,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onDeviceQueueChargingBody => '手机接上充电器后即可完成。录音照常进行。';
 
   @override
-  String get onDeviceQueueHoursBody => 'Hollamuse 每隔几小时补齐一次。录音照常进行。';
+  String get onDeviceQueueHoursBody => '声沐每隔几小时补齐一次。录音照常进行。';
 
   @override
   String get onDeviceQueueLowBatteryBody => '电量不足，正在等待充电。录音照常进行。';
@@ -13967,13 +13963,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onDeviceTranscribedSummarizedOnIphone => '已在本 iPhone 上转录并生成摘要';
 
   @override
-  String get onDeviceSummarizedByCloud => '由 Hollamuse Cloud 生成摘要';
+  String get onDeviceSummarizedByCloud => '由声沐 Cloud 生成摘要';
 
   @override
   String get onDeviceWhyPhoneTitle => '为什么在你的手机上处理';
 
   @override
-  String get onDeviceWhyLiveHoursUsed => '你已达到本月上限，所以 Hollamuse 在你的手机上转录了这段内容。';
+  String get onDeviceWhyLiveHoursUsed => '你已达到本月上限，所以声沐在你的手机上转录了这段内容。';
 
   @override
   String get onDeviceWhySavingLiveHours => '你选择在本机转录以节省用量。';
@@ -13985,20 +13981,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onDeviceWhyNoSummary => '你选择将所有内容保留在本机，因此没有摘要。';
 
   @override
-  String get onDeviceWhyCloudTitle => '为什么由 Hollamuse Cloud 生成此摘要';
+  String get onDeviceWhyCloudTitle => '为什么由声沐 Cloud 生成此摘要';
 
   @override
   String get onDeviceWhyCloudIphone =>
-      '这台 iPhone 无法自行生成摘要（需要 iPhone 15 Pro 或更新机型）。文字记录在你的手机上生成，仅将其文本发送给 Hollamuse 生成摘要。不计入你的用量。';
+      '这台 iPhone 无法自行生成摘要（需要 iPhone 15 Pro 或更新机型）。文字记录在你的手机上生成，仅将其文本发送给声沐生成摘要。不计入你的用量。';
 
   @override
-  String get onDeviceWhyCloudPhone => '这部手机无法自行生成摘要。文字记录在你的手机上生成，仅将其文本发送给 Hollamuse 生成摘要。不计入你的用量。';
+  String get onDeviceWhyCloudPhone => '这部手机无法自行生成摘要。文字记录在你的手机上生成，仅将其文本发送给声沐生成摘要。不计入你的用量。';
 
   @override
-  String get onDeviceRedoWithCloud => '用 Hollamuse Cloud 重新处理';
+  String get onDeviceRedoWithCloud => '用声沐 Cloud 重新处理';
 
   @override
-  String get onDeviceRedoHint => '升级到 Hollamuse Pro，获得说话人分离和更高准确度';
+  String get onDeviceRedoHint => '升级到声沐 Pro，获得说话人分离和更高准确度';
 
   @override
   String get onDeviceKeepEverything => '所有内容保留在本机';
@@ -14019,7 +14015,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onDeviceSummariesOnIphone => '在本 iPhone 上';
 
   @override
-  String get onDeviceSummariesCloud => '由 Hollamuse Cloud 生成';
+  String get onDeviceSummariesCloud => '由声沐 Cloud 生成';
 
   @override
   String get onDeviceSaveLiveHours => '始终在本机转录';
@@ -14049,7 +14045,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onDeviceFinishSetupTitle => '完成设置即可查看文字记录';
 
   @override
-  String get onDeviceFinishSetupBody => '你已达到本月上限。Hollamuse 仍在你的手机上录音并保存音频。下载语音模型后，它会补上之前的内容。';
+  String get onDeviceFinishSetupBody => '你已达到本月上限。声沐仍在你的手机上录音并保存音频。下载语音模型后，它会补上之前的内容。';
 
   @override
   String onDeviceDownloadSize(String size) {
@@ -14104,7 +14100,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get heldAudioLiveTitle => '云端转写已暂停';
 
   @override
-  String get heldAudioLiveBody => '你已达到本月的用量上限。Hollamuse 会继续录音。';
+  String get heldAudioLiveBody => '你已达到本月的用量上限。声沐会继续录音。';
 
   @override
   String heldAudioRecordedSinceLimit(int minutes) {
@@ -14190,7 +14186,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get activityAttentionLinkStalledSubtitle => 'Hollamuse 仍在录音';
+  String get activityAttentionLinkStalledSubtitle => '声沐仍在录音';
 
   @override
   String get episodeNow => '现在';
@@ -14254,7 +14250,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get episodeWrapUpNow => '立即结束';
 
   @override
-  String get episodeWrapsUpHint => '你转去做别的事时，Hollamuse 会自动结束';
+  String get episodeWrapsUpHint => '你转去做别的事时，声沐会自动结束';
 
   @override
   String episodeTaskCaptured(String text) {
@@ -14273,7 +14269,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String episodeAddingFromOmi(String duration) {
-    return '正在从 Hollamuse 添加 $duration';
+    return '正在从声沐添加 $duration';
   }
 
   @override
@@ -14318,7 +14314,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get deviceOnboardingPressButtonTitle => '按一下 Hollamuse 上的按钮';
+  String get deviceOnboardingPressButtonTitle => '按一下声沐上的按钮';
 
   @override
   String get deviceOnboardingPressButtonSubtitle => '短按一下，然后随便问。';
@@ -14327,7 +14323,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deviceOnboardingAskNowTitle => '说出你的问题';
 
   @override
-  String get deviceOnboardingAskNowSubtitle => '大声说出来，Hollamuse 正在听。';
+  String get deviceOnboardingAskNowSubtitle => '大声说出来，声沐正在听。';
 
   @override
   String get deviceOnboardingPressAgainHint => '说完了？再按一下按钮发送。';
@@ -14339,7 +14335,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String trialUpsellBody(int days) {
-    return 'Hollamuse Pro 免费 $days 天。扣费前会提醒你。随时可取消。';
+    return '声沐 Pro 免费 $days 天。扣费前会提醒你。随时可取消。';
   }
 
   @override
@@ -14353,13 +14349,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pairingPowerOnTitle => '打开 Hollamuse 电源';
+  String get pairingPowerOnTitle => '打开声沐电源';
 
   @override
   String get pairingPowerOnSubtitle => '按一下按钮，并放在手机附近。';
 
   @override
-  String get walkthroughBackgroundRecordingNote => '就这样。Hollamuse 会在后台继续记录你的对话。';
+  String get walkthroughBackgroundRecordingNote => '就这样。声沐会在后台继续记录你的对话。';
 
   @override
   String get noThanks => '不用了，谢谢';
@@ -14537,7 +14533,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deleteConfirmGraceSubtitle => '离开前，请查看您的数据会如何处理。';
 
   @override
-  String get deletePauseConfirmation => 'Hollamuse 已暂停。随时恢复录音。';
+  String get deletePauseConfirmation => '声沐已暂停。随时恢复录音。';
 
   @override
   String deleteProcessingKept(int count, int days) {
@@ -14618,18 +14614,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncHealthAlerts => '同步状态提醒';
 
   @override
-  String get syncHealthAlertsDescription => '如果 Hollamuse 超过一天未同步录音，则发出提醒';
+  String get syncHealthAlertsDescription => '如果声沐超过一天未同步录音，则发出提醒';
 
   @override
-  String get syncStallAlertTitle => 'Hollamuse 未同步';
+  String get syncStallAlertTitle => '声沐未同步';
 
   @override
   String syncStallAlertBody(int hours) {
-    return '你的 Hollamuse 已超过 $hours 小时未同步任何录音。打开 Hollamuse 检查设备连接。';
+    return '你的声沐已超过 $hours 小时未同步任何录音。打开声沐检查设备连接。';
   }
 
   @override
-  String get activityAttentionSyncStalledTitle => 'Hollamuse 未同步';
+  String get activityAttentionSyncStalledTitle => '声沐未同步';
 
   @override
   String activityAttentionSyncStalledSubtitle(int hours) {
@@ -14712,7 +14708,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String chatAppsWaitingMessageIn(String app) {
-    return '在“$app”中发送这条消息。Hollamuse 一收到，此屏幕就会更新。';
+    return '在“$app”中发送这条消息。声沐一收到，此屏幕就会更新。';
   }
 
   @override

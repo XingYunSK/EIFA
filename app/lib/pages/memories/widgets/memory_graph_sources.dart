@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:omi/backend/http/api/conversations.dart';
 import 'package:omi/backend/http/api/knowledge_graph_api.dart';
 import 'package:omi/backend/http/api/messages.dart';
-import 'package:omi/branding/app_brand.dart';
 import 'package:omi/pages/chat/page.dart';
 import 'package:omi/pages/conversation_detail/page.dart';
 import 'package:omi/ui/hm/hm_style.dart';
@@ -297,33 +296,33 @@ class _RecordingGraphSourceCardState extends State<RecordingGraphSourceCard> {
                               style: HmType.secondary.copyWith(fontSize: 13, height: 1.5),
                             ),
                           ),
-                        if (isLong)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            child: GestureDetector(
-                              onTap: () => setState(() {
-                                if (isExpanded) {
-                                  _expandedSegments.remove(row.id);
-                                } else {
-                                  _expandedSegments.add(row.id);
-                                }
-                              }),
-                              child: Text(
-                                isExpanded
-                                    ? (zh ? '收起转写 ▲' : 'Show less ▲')
-                                    : (zh ? '展开完整转写 ▼' : 'Expand transcript ▼'),
-                                style: HmType.caption.copyWith(
-                                  color: HmColors.accent,
-                                  fontWeight: FontWeight.w600,
+                          if (isLong)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: GestureDetector(
+                                onTap: () => setState(() {
+                                  if (isExpanded) {
+                                    _expandedSegments.remove(row.id);
+                                  } else {
+                                    _expandedSegments.add(row.id);
+                                  }
+                                }),
+                                child: Text(
+                                  isExpanded
+                                      ? (zh ? '收起转写 ▲' : 'Show less ▲')
+                                      : (zh ? '展开完整转写 ▼' : 'Expand transcript ▼'),
+                                  style: HmType.caption.copyWith(
+                                    color: HmColors.accent,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
           ],
         );
       },
@@ -413,7 +412,7 @@ class _SourceCardState extends State<MemoryGraphSourceCard> {
                         context,
                         ChatPage(
                           standalone: true,
-                          standaloneTitle: AppBrand.name,
+                          standaloneTitle: context.l10n.appTitle,
                           initialDraft: zh ? '结合这个记忆：$content' : 'About this memory: $content',
                           initialChatContext: ChatPageContext(
                             type: 'conversation',
@@ -422,7 +421,7 @@ class _SourceCardState extends State<MemoryGraphSourceCard> {
                           ),
                         ),
                       ),
-                      child: Text(zh ? '问问 Hollamuse' : 'Ask Hollamuse'),
+                      child: Text(context.l10n.askOmi),
                     ),
                 ]),
                 for (final (index, item) in evidence.indexed)

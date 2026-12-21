@@ -368,9 +368,7 @@ class _FoundDevicesState extends State<FoundDevices> {
                   ),
               if (provider.isConnected)
                 Text(
-                  () {
-                    return 'Hollamuse';
-                  }(),
+                  context.l10n.appTitle,
                   textAlign: TextAlign.center,
                   style: OmiType.body.copyWith(fontWeight: FontWeight.w500),
                 ),
@@ -409,7 +407,7 @@ class _FoundDevicesState extends State<FoundDevices> {
       bool isConnecting = provider.connectingToDeviceId == device.id;
       final isOfflineSavedDevice = provider.isSavedDevice(device) && !provider.isDeviceOnline(device);
 
-      const label = 'Hollamuse';
+      final label = context.l10n.appTitle;
       final onTap = !provider.isClicked
           ? () async {
               OmiHaptics.selection();

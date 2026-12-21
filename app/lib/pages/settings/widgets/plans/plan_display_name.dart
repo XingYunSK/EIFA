@@ -15,7 +15,7 @@ String? planTitleForTier(String tierId, List<SubscriptionPlan> availablePlans) {
     'architect': 'Architect',
     'pro': 'Architect',
     'unlimited': 'Neo',
-    'unlimited_v2': 'Hollamuse Pro'
+    'unlimited_v2': 'VocMuse Pro'
   };
   final knownName = names[tierId];
   if (knownName != null) return knownName;

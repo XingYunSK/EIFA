@@ -57,11 +57,11 @@ struct SiriSpokenError: LocalizedError {
     }
     var errorDescription: String? {
         switch failure {
-        case .auth, .invalidConfiguration: "Open Hollamuse and sign in first."
-        case .network: "I couldn't reach Hollamuse, so \(action)."
-        case .quota: "Your Hollamuse limit has been reached, so \(action)."
-        case .rateLimited: "Hollamuse is receiving too many requests. Try again shortly."
-        case .server: "Hollamuse couldn't \(serverAction) right now."
+        case .auth, .invalidConfiguration: "Open VocMuse and sign in first."
+        case .network: "I couldn't reach VocMuse, so \(action)."
+        case .quota: "Your VocMuse limit has been reached, so \(action)."
+        case .rateLimited: "VocMuse is receiving too many requests. Try again shortly."
+        case .server: "VocMuse couldn't \(serverAction) right now."
         }
     }
 }
@@ -71,38 +71,38 @@ private struct SiriUnsupportedInput: LocalizedError {
     let kind: Kind
     var errorDescription: String? {
         switch kind {
-        case .note: "Hollamuse can only save note text to Memories."
-        case .createTask: "Hollamuse can only create tasks with a title, due date, and its task list."
-        case .completeTask: "Hollamuse can only change task completion through Siri."
-        case .open: "That item is no longer available in Hollamuse."
+        case .note: "VocMuse can only save note text to Memories."
+        case .createTask: "VocMuse can only create tasks with a title, due date, and its task list."
+        case .completeTask: "VocMuse can only change task completion through Siri."
+        case .open: "That item is no longer available in VocMuse."
         }
     }
 }
 
 @available(iOS 16.0, *)
 struct RememberIntent: AppIntent {
-    static var title: LocalizedStringResource = "Remember in Hollamuse"
-    static var description = IntentDescription("Save a private memory in Hollamuse.")
+    static var title: LocalizedStringResource = "Remember in VocMuse"
+    static var description = IntentDescription("Save a private memory in VocMuse.")
     static var authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
     static var openAppWhenRun: Bool = false
-    @Parameter(title: "What should Hollamuse remember?") var content: String
+    @Parameter(title: "What should VocMuse remember?") var content: String
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let started = Date()
         var outcome = "server"
         defer { SiriTelemetry.intent("remember", outcome: outcome, started: started) }
         let value = cleanedMemory(content)
-        guard !value.isEmpty else { outcome = "cancelled"; return .result(dialog: "What should Hollamuse remember?") }
+        guard !value.isEmpty else { outcome = "cancelled"; return .result(dialog: "What should VocMuse remember?") }
         do {
             guard let owner = SiriSession.shared.currentConfig() else { throw SiriSession.Failure.auth }
             try await saveSiriMemory(value, owner: owner)
             outcome = "ok"
-            return .result(dialog: "Saved to Hollamuse")
-        } catch SiriSession.Failure.auth { outcome = "auth"; return .result(dialog: "Open Hollamuse and sign in first.") }
-        catch SiriSession.Failure.network { outcome = "network"; return .result(dialog: "I couldn't reach Hollamuse, so nothing was saved.") }
-        catch SiriSession.Failure.quota { outcome = "quota"; return .result(dialog: "Your Hollamuse limit has been reached, so nothing was saved.") }
-        catch SiriSession.Failure.rateLimited { outcome = "rateLimited"; return .result(dialog: "Hollamuse is receiving too many requests. Try again shortly.") }
-        catch { return .result(dialog: "Hollamuse couldn't save that right now.") }
+            return .result(dialog: "Saved to VocMuse")
+        } catch SiriSession.Failure.auth { outcome = "auth"; return .result(dialog: "Open VocMuse and sign in first.") }
+        catch SiriSession.Failure.network { outcome = "network"; return .result(dialog: "I couldn't reach VocMuse, so nothing was saved.") }
+        catch SiriSession.Failure.quota { outcome = "quota"; return .result(dialog: "Your VocMuse limit has been reached, so nothing was saved.") }
+        catch SiriSession.Failure.rateLimited { outcome = "rateLimited"; return .result(dialog: "VocMuse is receiving too many requests. Try again shortly.") }
+        catch { return .result(dialog: "VocMuse couldn't save that right now.") }
     }
 }
 
@@ -111,8 +111,8 @@ struct RememberIntent: AppIntent {
 /// optional draft as the primary one-breath question surface.
 @available(iOS 16.0, *)
 struct OpenOmiChatIntent: AppIntent {
-    static var title: LocalizedStringResource = "Open Hollamuse chat"
-    static var description = IntentDescription("Open Hollamuse's chat without asking a new question.")
+    static var title: LocalizedStringResource = "Open VocMuse chat"
+    static var description = IntentDescription("Open VocMuse's chat without asking a new question.")
     static var isDiscoverable = false
     static var openAppWhenRun = true
     @Parameter(title: "Draft") var draft: String?
@@ -182,8 +182,8 @@ struct OpenOmiChatIntent: AppIntent {
 /// above keeps its draft parameter out of Siri's question matching surface.
 @available(iOS 16.0, *)
 struct OpenOmiChatActionIntent: AppIntent {
-    static var title: LocalizedStringResource = "Open Hollamuse chat"
-    static var description = IntentDescription("Open Hollamuse chat to view or continue a conversation.")
+    static var title: LocalizedStringResource = "Open VocMuse chat"
+    static var description = IntentDescription("Open VocMuse chat to view or continue a conversation.")
     static var openAppWhenRun = true
 
     func perform() async throws -> some IntentResult {
@@ -193,20 +193,20 @@ struct OpenOmiChatActionIntent: AppIntent {
 
 @available(iOS 16.0, *)
 struct AskOmiIntent: AppIntent {
-    static var title: LocalizedStringResource = "Ask Hollamuse"
+    static var title: LocalizedStringResource = "Ask VocMuse"
     static var description = IntentDescription(
-        "Ask Hollamuse a question about your conversations, memories, and tasks and get a spoken answer."
+        "Ask VocMuse a question about your conversations, memories, and tasks and get a spoken answer."
     )
     // Personal answers require an authenticated invoking device, including on lock screen.
     static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static var openAppWhenRun = false
     static var parameterSummary: some ParameterSummary {
-        Summary("Ask Hollamuse \(\.$question)")
+        Summary("Ask VocMuse \(\.$question)")
     }
     @Parameter(
         title: "Question",
-        description: "A question for Hollamuse to answer from your conversations, memories, and tasks.",
-        requestValueDialog: "What would you like to ask Hollamuse?"
+        description: "A question for VocMuse to answer from your conversations, memories, and tasks.",
+        requestValueDialog: "What would you like to ask VocMuse?"
     )
     var question: String
 
@@ -244,10 +244,10 @@ struct AskOmiIntent: AppIntent {
         let value = cleanedSiriQuestion(question)
         let openChat = OpenOmiChatIntent()
         guard !value.isEmpty else {
-            return (.result(dialog: "What would you like to ask Hollamuse?"), "cancelled")
+            return (.result(dialog: "What would you like to ask VocMuse?"), "cancelled")
         }
         if Self.rememberRedirectDialog(for: value) != nil {
-            return (.result(dialog: "To save that, say 'Remember something in Hollamuse' instead."), "cancelled")
+            return (.result(dialog: "To save that, say 'Remember something in VocMuse' instead."), "cancelled")
         }
         var didAttemptChatPost = false
         do {
@@ -261,16 +261,16 @@ struct AskOmiIntent: AppIntent {
             // rest lives so the user keeps a route to the full text in chat.
             return (.result(dialog: IntentDialog("\(Self.spokenAnswer(answer))")), "ok")
         } catch SiriSession.Failure.auth {
-            return (await Self.offerChat(openChat, dialog: "Open Hollamuse and sign in first."), "auth")
+            return (await Self.offerChat(openChat, dialog: "Open VocMuse and sign in first."), "auth")
         } catch SiriSession.Failure.network {
             return (await Self.offerChat(Self.fallbackOpenChat(openChat, question: value,
                                                                didAttemptChatPost: didAttemptChatPost),
-                                        dialog: "Hollamuse couldn't confirm the answer. Open Hollamuse chat to check before trying again."),
+                                        dialog: "VocMuse couldn't confirm the answer. Open VocMuse chat to check before trying again."),
                     "network")
         } catch {
             return (await Self.offerChat(Self.fallbackOpenChat(openChat, question: value,
                                                                didAttemptChatPost: didAttemptChatPost),
-                                        dialog: "Hollamuse couldn't confirm the answer. Open Hollamuse chat to check before trying again."),
+                                        dialog: "VocMuse couldn't confirm the answer. Open VocMuse chat to check before trying again."),
                     SiriTelemetry.outcome(error))
         }
     }
@@ -284,7 +284,7 @@ struct AskOmiIntent: AppIntent {
     static func rememberRedirectDialog(for question: String) -> String? {
         let lower = question.lowercased()
         guard lower.hasPrefix("remember ") || lower.hasPrefix("to remember ") else { return nil }
-        return "To save that, say 'Remember something in Hollamuse' instead."
+        return "To save that, say 'Remember something in VocMuse' instead."
     }
 
     /// The answer is also persisted to the owner's chat, so a truncated spoken
@@ -292,14 +292,14 @@ struct AskOmiIntent: AppIntent {
     static func spokenAnswer(_ answer: String) -> String {
         let trimmed = answer.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.count > 450 else { return trimmed }
-        return String(trimmed.prefix(447)) + "… Open Hollamuse chat for the rest."
+        return String(trimmed.prefix(447)) + "… Open VocMuse chat for the rest."
     }
 }
 
 @available(iOS 27.0, *)
 @AppIntent(schema: .notes.createNote)
 struct OmiCreateNoteIntent {
-    static var title: LocalizedStringResource = "Save a memory in Hollamuse"
+    static var title: LocalizedStringResource = "Save a memory in VocMuse"
     static var authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
     var name: String
     var content: AttributedString?
@@ -335,7 +335,7 @@ struct OmiCreateNoteIntent {
         }
         SiriBridge.shared.memoryCreated(id)
         SiriTelemetry.intent("createNote", outcome: "ok", started: started)
-        return .result(value: ConversationEntity(memoryId: id, content: value, creationDate: Date()), dialog: "Saved to Hollamuse")
+        return .result(value: ConversationEntity(memoryId: id, content: value, creationDate: Date()), dialog: "Saved to VocMuse")
         } catch {
             SiriTelemetry.intent("createNote", outcome: SiriTelemetry.outcome(error), started: started)
             if let unsupported = error as? SiriUnsupportedInput { throw unsupported }
@@ -347,7 +347,7 @@ struct OmiCreateNoteIntent {
 @available(iOS 27.0, *)
 @AppIntent(schema: .system.open)
 struct OpenOmiIntent: OpenIntent {
-    static var title: LocalizedStringResource = "Open in Hollamuse"
+    static var title: LocalizedStringResource = "Open in VocMuse"
     @Parameter(title: "Conversation") var target: ConversationEntity
     func perform() async throws -> some IntentResult {
         let started = Date()
@@ -377,7 +377,7 @@ struct OpenOmiIntent: OpenIntent {
 @available(iOS 27.0, *)
 @AppIntent(schema: .system.open)
 struct OpenOmiMemoryIntent: OpenIntent {
-    static var title: LocalizedStringResource = "Open Hollamuse memory"
+    static var title: LocalizedStringResource = "Open VocMuse memory"
     @Parameter(title: "Memory") var target: MemoryEntity
     func perform() async throws -> some IntentResult {
         let started = Date()
@@ -402,7 +402,7 @@ struct OpenOmiMemoryIntent: OpenIntent {
 @available(iOS 27.0, *)
 @AppIntent(schema: .system.open)
 struct OpenOmiTaskIntent: OpenIntent {
-    static var title: LocalizedStringResource = "Open Hollamuse task"
+    static var title: LocalizedStringResource = "Open VocMuse task"
     @Parameter(title: "Task") var target: TaskEntity
     func perform() async throws -> some IntentResult {
         let started = Date()
@@ -427,7 +427,7 @@ struct OpenOmiTaskIntent: OpenIntent {
 @available(iOS 27.0, *)
 @AppIntent(schema: .system.open)
 struct OpenOmiFolderIntent: OpenIntent {
-    static var title: LocalizedStringResource = "Open Hollamuse folder"
+    static var title: LocalizedStringResource = "Open VocMuse folder"
     @Parameter(title: "Folder") var target: OmiFolderEntity
     func perform() async throws -> some IntentResult {
         let started = Date()
@@ -450,7 +450,7 @@ struct OpenOmiFolderIntent: OpenIntent {
 @available(iOS 27.0, *)
 @AppIntent(schema: .system.open)
 struct OpenOmiListIntent: OpenIntent {
-    static var title: LocalizedStringResource = "Open Hollamuse task list"
+    static var title: LocalizedStringResource = "Open VocMuse task list"
     @Parameter(title: "List") var target: OmiListEntity
     func perform() async throws -> some IntentResult {
         let started = Date()
@@ -475,7 +475,7 @@ struct OpenOmiListIntent: OpenIntent {
 @AppIntent(schema: .system.searchInApp)
 struct SearchOmiIntent: ShowInAppSearchResultsIntent {
     static var searchScopes: [StringSearchScope] = [.general]
-    static var title: LocalizedStringResource = "Search Hollamuse and answer"
+    static var title: LocalizedStringResource = "Search VocMuse and answer"
     // The system search schema requires local device authentication.
     static var authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
     @Parameter(title: "Search") var criteria: StringSearchCriteria
@@ -502,7 +502,7 @@ struct SearchOmiIntent: ShowInAppSearchResultsIntent {
 @available(iOS 27.0, *)
 @AppIntent(schema: .reminders.updateReminder)
 struct CompleteOmiTaskIntent {
-    static var title: LocalizedStringResource = "Complete a Hollamuse task"
+    static var title: LocalizedStringResource = "Complete a VocMuse task"
     static var authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
     var target: TaskEntity
     var title: String?
@@ -544,7 +544,7 @@ struct CompleteOmiTaskIntent {
                                 dueDate: target.dueDate.flatMap { Calendar.current.date(from: $0) },
                                 completionDate: Date())
         SiriTelemetry.intent("completeTask", outcome: "ok", started: started)
-        return .result(value: entity, dialog: "Marked the task done in Hollamuse.")
+        return .result(value: entity, dialog: "Marked the task done in VocMuse.")
         } catch {
             SiriTelemetry.intent("completeTask", outcome: SiriTelemetry.outcome(error), started: started)
             if let unsupported = error as? SiriUnsupportedInput { throw unsupported }
@@ -556,7 +556,7 @@ struct CompleteOmiTaskIntent {
 @available(iOS 27.0, *)
 @AppIntent(schema: .reminders.createReminder)
 struct CreateOmiTaskIntent {
-    static var title: LocalizedStringResource = "Create a Hollamuse task"
+    static var title: LocalizedStringResource = "Create a VocMuse task"
     static var authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
     var title: String
     var list: OmiListEntity?
@@ -603,7 +603,7 @@ struct CreateOmiTaskIntent {
         let entity = TaskEntity(id: id, title: value, isCompleted: false, creationDate: Date(),
                                 dueDate: due, completionDate: nil)
         SiriTelemetry.intent("createTask", outcome: "ok", started: started)
-        return .result(value: entity, dialog: "Added the task to Hollamuse.")
+        return .result(value: entity, dialog: "Added the task to VocMuse.")
         } catch {
             SiriTelemetry.intent("createTask", outcome: SiriTelemetry.outcome(error), started: started)
             if let unsupported = error as? SiriUnsupportedInput { throw unsupported }
@@ -614,7 +614,7 @@ struct CreateOmiTaskIntent {
 
 @available(iOS 16.0, *)
 struct StartOmiListeningIntent: AppIntent {
-    static var title: LocalizedStringResource = "Start listening with Hollamuse"
+    static var title: LocalizedStringResource = "Start listening with VocMuse"
     static var openAppWhenRun: Bool = true
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let started = Date()
@@ -622,26 +622,26 @@ struct StartOmiListeningIntent: AppIntent {
             try requireSignedInSiriSession()
             try await SiriBridge.shared.setListening(true)
             SiriTelemetry.intent("startListening", outcome: "ok", started: started)
-            return .result(dialog: "Hollamuse is listening.")
+            return .result(dialog: "VocMuse is listening.")
         } catch SiriListeningFailure.deviceAlreadyListening {
             SiriTelemetry.intent("startListening", outcome: "ok", started: started)
-            return .result(dialog: "Hollamuse is already listening from your device.")
+            return .result(dialog: "VocMuse is already listening from your device.")
         } catch let failure as SiriListeningFailure {
             SiriTelemetry.intent("startListening", outcome: SiriTelemetry.outcome(failure), started: started)
             return .result(dialog: IntentDialog("\(failure.spokenDialog(starting: true))"))
         } catch SiriSession.Failure.auth {
             SiriTelemetry.intent("startListening", outcome: "auth", started: started)
-            return .result(dialog: "Open Hollamuse and sign in first.")
+            return .result(dialog: "Open VocMuse and sign in first.")
         } catch {
             SiriTelemetry.intent("startListening", outcome: SiriTelemetry.outcome(error), started: started)
-            return .result(dialog: "Open Hollamuse to start listening.")
+            return .result(dialog: "Open VocMuse to start listening.")
         }
     }
 }
 
 @available(iOS 16.0, *)
 struct StopOmiListeningIntent: AppIntent {
-    static var title: LocalizedStringResource = "Stop listening with Hollamuse"
+    static var title: LocalizedStringResource = "Stop listening with VocMuse"
     static var openAppWhenRun: Bool = true
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let started = Date()
@@ -649,16 +649,16 @@ struct StopOmiListeningIntent: AppIntent {
             try requireSignedInSiriSession()
             try await SiriBridge.shared.setListening(false)
             SiriTelemetry.intent("stopListening", outcome: "ok", started: started)
-            return .result(dialog: "Hollamuse stopped listening.")
+            return .result(dialog: "VocMuse stopped listening.")
         } catch let failure as SiriListeningFailure {
             SiriTelemetry.intent("stopListening", outcome: SiriTelemetry.outcome(failure), started: started)
             return .result(dialog: IntentDialog("\(failure.spokenDialog(starting: false))"))
         } catch SiriSession.Failure.auth {
             SiriTelemetry.intent("stopListening", outcome: "auth", started: started)
-            return .result(dialog: "Open Hollamuse and sign in first.")
+            return .result(dialog: "Open VocMuse and sign in first.")
         } catch {
             SiriTelemetry.intent("stopListening", outcome: SiriTelemetry.outcome(error), started: started)
-            return .result(dialog: "Open Hollamuse to stop listening.")
+            return .result(dialog: "Open VocMuse to stop listening.")
         }
     }
 }
@@ -666,7 +666,7 @@ struct StopOmiListeningIntent: AppIntent {
 /// UI donations carry only an opaque ID; no memory text, task title or transcript.
 @available(iOS 26.0, *)
 struct OmiUiActivityIntent: AppIntent {
-    static var title: LocalizedStringResource = "Continue in Hollamuse"
+    static var title: LocalizedStringResource = "Continue in VocMuse"
     static var supportedModes: IntentModes = .foreground(.immediate)
     @Parameter(title: "Item type") var kind: String
     @Parameter(title: "Item ID") var id: String
@@ -707,11 +707,11 @@ struct OmiAppShortcuts: AppShortcutsProvider {
             "Ask a question in \(.applicationName)",
             "Ask \(.applicationName) something",
             "I have a question for \(.applicationName)"
-        ], shortTitle: "Ask Hollamuse", systemImageName: "bubble.left.and.text.bubble.right")
+        ], shortTitle: "Ask VocMuse", systemImageName: "bubble.left.and.text.bubble.right")
         AppShortcut(intent: OpenOmiChatActionIntent(), phrases: [
             "Open \(.applicationName) chat",
             "Open chat in \(.applicationName)"
-        ], shortTitle: "Open Hollamuse chat", systemImageName: "bubble.left.and.bubble.right")
+        ], shortTitle: "Open VocMuse chat", systemImageName: "bubble.left.and.bubble.right")
         AppShortcut(intent: RememberIntent(), phrases: [
             "Remember something in \(.applicationName)",
             "Tell \(.applicationName) to remember",

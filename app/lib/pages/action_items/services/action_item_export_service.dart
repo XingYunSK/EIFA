@@ -45,8 +45,7 @@ class ActionItemExportService {
     if (!service.isAuthenticated) return ExportResult.failed;
 
     try {
-      final ok =
-          await service.createTask(content: item.description, description: 'From Hollamuse', dueDate: item.dueAt);
+      final ok = await service.createTask(content: item.description, description: 'From VocMuse', dueDate: item.dueAt);
       if (!ok) return ExportResult.failed;
 
       final exportTime = DateTime.now();
@@ -68,7 +67,7 @@ class ActionItemExportService {
     if (!service.isAuthenticated) return ExportResult.failed;
 
     try {
-      final ok = await service.createTask(name: item.description, notes: 'From Hollamuse', dueDate: item.dueAt);
+      final ok = await service.createTask(name: item.description, notes: 'From VocMuse', dueDate: item.dueAt);
       if (!ok) return ExportResult.failed;
 
       final exportTime = DateTime.now();
@@ -90,7 +89,7 @@ class ActionItemExportService {
     if (!service.isAuthenticated) return ExportResult.failed;
 
     try {
-      final ok = await service.createTask(title: item.description, notes: 'From Hollamuse', dueDate: item.dueAt);
+      final ok = await service.createTask(title: item.description, notes: 'From VocMuse', dueDate: item.dueAt);
       if (!ok) return ExportResult.failed;
 
       final exportTime = DateTime.now();
@@ -112,7 +111,7 @@ class ActionItemExportService {
     if (!service.isAuthenticated) return ExportResult.failed;
 
     try {
-      final ok = await service.createTask(name: item.description, description: 'From Hollamuse', dueDate: item.dueAt);
+      final ok = await service.createTask(name: item.description, description: 'From VocMuse', dueDate: item.dueAt);
       if (!ok) return ExportResult.failed;
 
       final exportTime = DateTime.now();
@@ -138,7 +137,7 @@ class ActionItemExportService {
       if (!hasPermission) return ExportResult.failed;
 
       final calendarItemId =
-          await service.addReminder(title: item.description, notes: 'From Hollamuse', dueDate: item.dueAt);
+          await service.addReminder(title: item.description, notes: 'From VocMuse', dueDate: item.dueAt);
       if (calendarItemId == null) return ExportResult.failed;
 
       final exportTime = DateTime.now();

@@ -1057,7 +1057,7 @@ class SiriIntegration extends SiriEventsApi {
     final capture = _testListeningCapture ??
         (() {
           final context = globalNavigatorKey.currentContext;
-          if (context == null) throw StateError('Hollamuse is not ready');
+          if (context == null) throw StateError('VocMuse is not ready');
           final provider = context.read<CaptureProvider>();
           final device = context.read<DeviceProvider>();
           return (
@@ -1078,11 +1078,11 @@ class SiriIntegration extends SiriEventsApi {
           (capture.deviceBatchRecording() || (capture.source() != null && capture.source() != 'phone'))) {
         throw PlatformException(
           code: 'device_already_listening',
-          message: 'Hollamuse is already listening from your device.',
+          message: 'VocMuse is already listening from your device.',
         );
       }
       if ((capture.source() == 'phone' || capture.phoneBatchRecording()) && capture.phonePaused()) {
-        throw PlatformException(code: 'capture_paused', message: 'Hollamuse is paused. Open Hollamuse to resume.');
+        throw PlatformException(code: 'capture_paused', message: 'VocMuse is paused. Open VocMuse to resume.');
       }
       if (capture.source() == 'phone' || capture.phoneBatchRecording()) return;
       try {
@@ -1092,14 +1092,14 @@ class SiriIntegration extends SiriEventsApi {
           final status = await Permission.microphone.status;
           if (status.isDenied || status.isPermanentlyDenied || status.isRestricted) {
             throw PlatformException(
-                code: 'mic_permission_denied', message: 'Allow microphone access in Hollamuse first.');
+                code: 'mic_permission_denied', message: 'Allow microphone access in VocMuse first.');
           }
         }
         rethrow;
       }
     } else {
       if (capture.source() != 'phone' && !capture.phoneBatchRecording()) {
-        throw PlatformException(code: 'nothing_to_stop', message: "Hollamuse isn't listening right now.");
+        throw PlatformException(code: 'nothing_to_stop', message: "VocMuse isn't listening right now.");
       }
       if (!await capture.stop()) throw StateError('Phone conversation capture did not stop');
     }

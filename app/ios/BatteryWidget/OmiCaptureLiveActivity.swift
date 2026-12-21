@@ -300,8 +300,8 @@ private struct CaptureStatus: View {
     private var state: OmiCaptureAttributes.ContentState { snapshot.state }
 
     private var title: LocalizedStringKey {
-        if snapshot.isStale { return "Open Hollamuse to reconnect" }
-        if state.actionFailed { return "Open Hollamuse to continue" }
+        if snapshot.isStale { return "Open VocMuse to reconnect" }
+        if state.actionFailed { return "Open VocMuse to continue" }
         switch state.status {
         case "ended": return "Finished"
         case "paused": return "Paused"
@@ -749,8 +749,8 @@ private struct CaptureNoticeTitle: View {
     let notice: CaptureNotice
 
     private var title: LocalizedStringKey {
-        if snapshot.isStale { return "Open Hollamuse to reconnect" }
-        if snapshot.state.actionFailed { return "Open Hollamuse to continue" }
+        if snapshot.isStale { return "Open VocMuse to reconnect" }
+        if snapshot.state.actionFailed { return "Open VocMuse to continue" }
         switch notice {
         case .muted: return "Paused"
         case .unheard: return "No audio from pendant"
