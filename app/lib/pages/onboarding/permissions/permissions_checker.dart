@@ -55,7 +55,7 @@ class _PermissionsInterstitialPageState extends State<PermissionsInterstitialPag
             child: Align(
               alignment: const Alignment(0, 0.4),
               child: ExcludeSemantics(
-                // The asset is white; tint it so it shows on the light page too.
+                // Tint the transparent brand mark so it stays visible on the light page.
                 child: Image.asset(
                   'assets/images/hollamuse-logo.png',
                   width: 120,

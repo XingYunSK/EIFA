@@ -197,7 +197,7 @@ class _BatteryInfoWidgetState extends State<BatteryInfoWidget> {
                   }
                 },
                 children: [
-                  // The asset is white; tint it so it shows on the light pill too.
+                  // Tint the transparent brand mark so it stays visible on the light pill.
                   Image.asset(Assets.images.hollamuseLogo.path, width: 16, height: 16, color: OmiColors.textPrimary),
                   // Home has room for the word; the other tabs keep the logo alone (it still has a
                   // spoken label).
