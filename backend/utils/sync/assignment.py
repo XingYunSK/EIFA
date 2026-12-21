@@ -860,16 +860,14 @@ def assign_in_transaction(
         )
         if es100_recording_id(incoming):
             external = dict(result.get('external_data') or {})
-            external.update(
-                {
-                    key: incoming['external_data'][key]
-                    for key in (
-                        'es100_recording_id',
-                        'es100_recording_started_at',
-                    )
-                    if key in incoming.get('external_data', {})
-                }
-            )
+            incoming_ext = incoming.get('external_data') or {}
+            if 'es100_recording_id' in incoming_ext:
+                external['es100_recording_id'] = incoming_ext['es100_recording_id']
+            if 'es100_recording_started_at' in incoming_ext:
+                existing_start = external.get('es100_recording_started_at')
+                incoming_start = incoming_ext['es100_recording_started_at']
+                if existing_start is None or incoming_start < existing_start:
+                    external['es100_recording_started_at'] = incoming_start
             result['external_data'] = external
         if late_audio_intake_enabled():
             merged_span = recorded_span(capture_start, segments)
