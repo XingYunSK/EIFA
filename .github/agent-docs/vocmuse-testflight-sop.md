@@ -2,6 +2,36 @@
 
 本文记录声沐 iOS 国区版本从代码准备到 TestFlight 上传的实际流程。目标是上传到 App Store Connect 的 TestFlight，暂不提交正式 App Store 审核。
 
+## 0. 新手快速流程
+
+第一次操作时，按下面顺序执行。每一步都先确认上一行的结果，再继续。
+
+1. 确认 Apple Developer 账号已经加入付费开发者计划。
+2. 确认 App Store Connect 中已经创建“声沐”，并且 Bundle ID 是 `com.vocmuse.ios`。
+3. 在 Xcode 打开 `app/ios/Runner.xcworkspace`，不要打开 `.xcodeproj`。
+4. 选择发布 Scheme `prod`，确认运行目标不是普通真机运行目标。
+5. 运行项目规定的构建配置验证。
+6. 选择 **Product → Archive**。归档成功后，Xcode 会打开 Organizer。
+7. 在 Organizer 选择最新的 `VocMuse` 归档，点击 **Distribute App → App Store Connect → Distribute**。
+8. 等待出现 **Upload completed**，再点击 **Done**。
+9. 打开 [App Store Connect TestFlight](https://appstoreconnect.apple.com/apps/6850195935/testflight/ios)，等待构建处理完成。
+10. 构建状态变为可测试后，再添加测试员。
+
+新手不应直接点击 **Product → Run** 代替 Archive。Run 只用于本机调试，不能产生 TestFlight 构建。
+
+## 0.1 操作前需要准备的内容
+
+开始前需要用户本人准备或确认：
+
+- Apple 账号已登录 Xcode，并能看到付费开发者团队。
+- App Store Connect 已登录同一团队。
+- 应用名称、Bundle ID、版本号和构建号已经确定。
+- 后端生产地址、隐私政策、服务条款和支持页面已经可用。
+- AI 服务商、数据流向和隐私告知已经确认。
+- 如果 Apple 弹出双重认证、协议确认或验证码，必须由账号持有人本人完成。
+
+本 SOP 不包含 Apple 账号注册、付款、协议签署、APP 备案或正式 App Store 审核提交。
+
 ## 1. 发布信息
 
 - 应用名称：声沐
@@ -82,7 +112,25 @@ bash app/scripts/validate_mobile_build_config.sh --flavor prod --profile mobile_
 
 如果项目提供更具体的国区验证脚本，优先使用该脚本。
 
-### 3.3 归档和导出
+### 3.3 选择正确的 Scheme 和目标
+
+在 Xcode 顶部工具栏检查：
+
+- Scheme 选择 `prod`。
+- 归档动作使用 iOS 真机或 **Any iOS Device ( arm64 )** 目标。
+- 不要使用 `dev` Scheme 归档国区 TestFlight 包。
+
+如果顶部没有 `prod` Scheme，先检查项目配置和当前分支，不要临时猜一个 Scheme 继续上传。
+
+### 3.4 版本号和构建号
+
+在归档前确认 `Marketing Version` 和 `Current Project Version`。同一个版本号不能重复上传相同构建号。
+
+- 版本号示例：`1.0.0`
+- 构建号示例：`1`
+- 如果 App Store Connect 已存在 `1.0.0 (1)`，下一次上传至少要把构建号改成 `2`。
+
+### 3.5 归档和导出
 
 使用 Xcode 打开 `app/ios/Runner.xcworkspace`，选择发布 scheme，执行：
 
@@ -131,6 +179,19 @@ bash app/scripts/validate_mobile_build_config.sh --flavor prod --profile mobile_
 
 ## 6. App Store Connect 检查
 
+### 6.1 处理中的正常状态
+
+上传完成后，构建可能依次显示以下状态：
+
+- `Processing` 或“正在处理”：Apple 正在检查包内容。
+- “缺少出口合规信息”：需要在 TestFlight 构建详情中回答加密问题。
+- “可测试”或 `Ready to Test`：可以添加测试员。
+- `Invalid Binary` 或“无效二进制”：需要打开构建详情查看具体错误，不能只看 Xcode 的上传成功提示。
+
+处理期间不要重复上传同一个构建号，也不要删除当前归档。
+
+### 6.2 处理完成后的页面操作
+
 上传完成后打开：
 
 [App Store Connect TestFlight](https://appstoreconnect.apple.com/apps/6850195935/testflight/ios)
@@ -146,7 +207,15 @@ bash app/scripts/validate_mobile_build_config.sh --flavor prod --profile mobile_
 
 Xcode Organizer 只能确认归档、签名和上传结果。构建是否处理完成、是否能添加测试员，必须以 App Store Connect TestFlight 页面为准。
 
-## 7. 本次遇到的问题和处理方式
+## 7. App Store Connect 处理完成后的测试流程
+
+1. 在 TestFlight 的构建详情中完成出口合规问卷。
+2. 如果只给团队成员测试，进入内部测试组并添加已有 App Store Connect 用户。
+3. 如果邀请外部人员，创建外部测试组，填写测试说明，并等待 Apple 对外部测试的必要审核。
+4. 测试员通过 TestFlight 邀请安装。
+5. 首次测试先验证登录、录音、转写、聊天、分享链接和通知等国区核心路径。
+
+## 8. 本次遇到的问题和处理方式
 
 ### 7.1 Xcode 显示 Personal Team 能力错误
 
@@ -195,7 +264,7 @@ Xcode 的 Signing & Capabilities 页面一度显示 `XUEZHI HUANG (Personal Team
 
 如果实际路由或告知文案发生变化，需要先更新隐私告知和应用文案，再重新归档上传。
 
-## 8. 完成标准
+## 9. 完成标准
 
 一次 TestFlight 上传完成后，满足以下条件才算结束：
 
@@ -210,7 +279,7 @@ Xcode 的 Signing & Capabilities 页面一度显示 `XUEZHI HUANG (Personal Team
 - [ ] 已记录剩余警告，例如缺少第三方 dSYM
 - [ ] AI 服务商、数据流和隐私告知已经核实
 
-## 9. 失败时的排查顺序
+## 10. 失败时的排查顺序
 
 1. 先确认使用的是正确分支和最新归档。
 2. 检查 IPA 的 Bundle ID、Team ID 和 entitlements。
