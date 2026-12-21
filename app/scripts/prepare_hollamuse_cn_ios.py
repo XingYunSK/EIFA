@@ -87,6 +87,7 @@ def prepare(app_dir):
     config.mkdir(parents=True, exist_ok=True)
     (app_dir / 'ios' / 'Flutter' / 'HollamuseRelease.xcconfig').write_text(
         'HOLLAMUSE_RELEASE_IDENTITY = hollamuse\n'
+        'OMI_RELEASE_ENTITLEMENTS = Runner/HollamuseRelease.entitlements\n'
         f'APP_BUNDLE_IDENTIFIER = {bundle}\n'
         f'HOLLAMUSE_DEVELOPMENT_TEAM_hollamuse = {team}\n'
         f'AUTH_CALLBACK_SCHEME = hollamuse\n'
