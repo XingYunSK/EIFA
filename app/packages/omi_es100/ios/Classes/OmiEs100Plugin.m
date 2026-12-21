@@ -425,7 +425,11 @@ static void completeDeviceCommand(FlutterResult result, NSString *command, NSInt
                         @"oxygen":@(c.bloodOxygen), @"systolic":@(c.systolicPressure), @"diastolic":@(c.diastolicPressure),
                         @"mood":@(c.mood), @"hrv":@(c.heartRateVariability), @"steps":@(c.step)}];
                 }
-                completeDeviceCommand(result, method, code, frame && frame.index == index ? samples : nil);
+                BOOL emptyFrame = code == UTEDeviceErrorDataEmpty ||
+                    (code == UTEDeviceErrorNil && (!frame || (frame.startTime <= 0 && frame.frameItemList.count == 0)));
+                NSInteger effectiveCode = code == UTEDeviceErrorDataEmpty ? UTEDeviceErrorNil : code;
+                id payload = emptyFrame ? @[] : (frame && frame.index == index ? samples : nil);
+                completeDeviceCommand(result, method, effectiveCode, payload);
             }];
         } else if ([method isEqualToString:@"healthStress"]) {
             [manager downloadStressDataFileModel:start endTime:end filePath:nil block:^(CGFloat progress, BOOL success,
