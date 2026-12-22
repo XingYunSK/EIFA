@@ -8,19 +8,26 @@ import 'package:provider/provider.dart';
 import 'package:omi/widgets/shimmer_with_timeout.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
+import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/conversation.dart';
 import 'package:omi/pages/capture/widgets/widgets.dart';
 import 'package:omi/pages/held_audio/held_audio_views.dart';
 import 'package:omi/pages/on_device/on_device_queue_banner.dart';
 import 'package:omi/pages/conversations/widgets/processing_capture.dart';
 import 'package:omi/pages/conversations/on_the_way_page.dart';
+import 'package:omi/pages/conversations/sync_pending_work.dart';
 import 'package:omi/pages/conversations/widgets/capture_continuity_dogfood_banner.dart';
 import 'package:omi/pages/review/widgets/review_entry_card.dart';
 import 'package:omi/pages/episodes/episode_presentation.dart';
+import 'package:omi/pages/es100/device_page.dart';
 import 'package:omi/pages/es100/health_page.dart';
 import 'package:omi/pages/home/widgets/today_health.dart';
 import 'package:omi/pages/memories/widgets/memory_graph_page.dart';
 import 'package:omi/pages/memories/widgets/wiki_pages.dart';
+import 'package:omi/providers/sync_provider.dart';
+import 'package:omi/services/es100/bridge.dart';
+import 'package:omi/services/es100/recording_sync.dart';
+import 'package:omi/services/wals/wal.dart';
 import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/utils/other/temp.dart';
 import 'live_episode_visibility.dart';
@@ -496,7 +503,7 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                   ),
                 ],
               ),
-              onPressed: () => routeToPage(context, OnTheWayPage(pendingWork: _pendingWork)),
+              onPressed: () => _openPendingSync(context),
             ),
           ),
           if (health != null)
@@ -519,6 +526,30 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
         ],
       ),
     );
+  }
+
+  void _openPendingSync(BuildContext context) {
+    final sync = context.read<SyncProvider?>();
+    final hasLocalPending =
+        sync != null && sync.allWals.any((w) => w.syncDisplayState != WalSyncDisplayState.synced);
+    if (hasLocalPending) {
+      openOfflineSyncDetails(
+        context,
+        sync,
+        multiFileSync: pairedEs100.value != null ? true : null,
+        phoneLocal: true,
+      );
+      return;
+    }
+    final directory = es100Downloads.value;
+    if (directory != null &&
+        directory.owner == SharedPreferencesUtil().uid &&
+        directory.device == pairedEs100.value &&
+        directory.files.isNotEmpty) {
+      routeToPage(context, Es100DevicePage(deviceId: directory.device));
+      return;
+    }
+    routeToPage(context, OnTheWayPage(pendingWork: _pendingWork));
   }
 
   Future<void> _selectTimelineDay(Es100HealthController health, DateTime day) async {

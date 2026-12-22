@@ -3,13 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/bt_device/bt_device.dart' show BleAudioCodec;
 import 'package:omi/l10n/app_localizations.dart';
 import 'package:omi/models/sync_state.dart';
 import 'package:omi/pages/conversations/on_the_way_page.dart';
 import 'package:omi/providers/connectivity_provider.dart';
+import 'package:omi/providers/device_provider.dart';
 import 'package:omi/providers/sync_provider.dart';
+import 'package:omi/providers/user_provider.dart';
 import 'package:omi/services/wals/wal.dart';
 
 /// On the Way, option B: a headline with how much is catching up and a thin bar, one row per
@@ -32,7 +36,33 @@ class _FakeSync extends ChangeNotifier with WalDerivedSyncViews implements SyncP
   @override
   List<Wal> get displaySortedWals => [...wals]..sort((a, b) => b.timerStart.compareTo(a.timerStart));
   @override
+  List<Wal> walsForDisplayFilter(WalDisplayFilter filter) => wals;
+  @override
+  Future<void> discoverDeviceWals({String? firmwareVersion}) async {}
+  @override
+  Future<void> refreshWals() async {}
+  @override
+  int get clearableWalsCount => 0;
+  @override
+  bool get syncCompleted => false;
+  @override
+  List<Wal> get uploadedWals => wals.where((w) => w.status == WalStatus.uploaded).toList();
+  @override
+  ({int doneSeconds, int totalSeconds, bool tracked}) get offlineServerProcessingSeconds =>
+      (doneSeconds: 0, totalSeconds: 0, tracked: false);
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeDevice extends ChangeNotifier implements DeviceProvider {
+  @override
+  bool get isDeviceStorageSupport => true;
+  @override
+  String get currentFirmwareVersion => 'Unknown';
+  @override
+  Future<void> refreshRingStorageStatus() async {}
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
 }
 
 /// 9:00 AM local on a Sunday; every fixture is local time, so the day split does not depend on the
@@ -274,5 +304,38 @@ void main() {
     expect(find.text('15s catching up'), findsOneWidget);
     expect(_dayTexts(tester, '2026-10-18')[1], '1 recording · 15s');
     expect(find.textContaining('2m 5s'), findsNothing);
+  });
+
+  testWidgets('tapping a day row opens Offline Sync directly without Details for support', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await SharedPreferencesUtil.init();
+    final sync = _FakeSync([_wal(DateTime(2026, 10, 18, 8), 4 * 60, WalStatus.uploaded)]);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<SyncProvider>.value(value: sync),
+          ChangeNotifierProvider<ConnectivityProvider>.value(value: _Connectivity(true)),
+          ChangeNotifierProvider<UserProvider>(create: (_) => UserProvider()),
+          ChangeNotifierProvider<DeviceProvider>(create: (_) => _FakeDevice()),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: OnTheWayPage(multiFileSync: true, clock: () => _now),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(_day('2026-10-18'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Offline Sync'), findsWidgets);
+    expect(find.byKey(const Key('on_the_way_sync_details')), findsNothing);
+    expect(find.text('Details for support'), findsNothing);
   });
 }

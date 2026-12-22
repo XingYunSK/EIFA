@@ -220,11 +220,20 @@ class _TodayHealthOverviewState extends State<TodayHealthOverview> {
         return total + (seconds > 0 ? seconds : 0);
       },
     );
+    final timeAxis = HmCompressedTimeAxis.fromTimestamps(
+      start: window.start,
+      end: chartEnd,
+      timestamps: [
+        for (final sample in heart) sample.timestamp,
+        for (final marker in markers) marker.timestamp,
+      ],
+    );
     final chart = HmTrendPainter(
       samples: heart,
       color: HmColors.primaryFill,
       start: window.start,
       end: chartEnd,
+      timeAxis: timeAxis,
       showMidline: true,
       lineGradient: const LinearGradient(
         colors: [
@@ -468,15 +477,18 @@ class _TodayHealthOverviewState extends State<TodayHealthOverview> {
             HmChart(
               height: 76,
               painter: chart,
-              labels: [tick(window.start), tick((window.start + chartEnd) ~/ 2), tick(chartEnd)],
+              labels: [
+                tick(timeAxis.start),
+                timeAxis.isInCollapsedGap(0.5) ? '···' : tick(timeAxis.timestampAt(0.5)),
+                tick(timeAxis.end),
+              ],
               overlay: LayoutBuilder(builder: (context, constraints) {
                 const target = 44.0;
                 final size = constraints.biggest;
                 if (size.width < target || size.height < target) return const SizedBox.shrink();
                 Offset point(_RecordingMarker item) {
                   if (item.heart case final sample?) return chart.pointFor(sample, size);
-                  return Offset(size.width * (item.timestamp - window.start) / (chartEnd - window.start),
-                      size.height - OmiSpacing.xs);
+                  return Offset(chart.xForTimestamp(item.timestamp, size), size.height - OmiSpacing.xs);
                 }
 
                 double markerLeft(_RecordingMarker item) =>

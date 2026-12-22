@@ -176,6 +176,180 @@ class HmSleepPainter extends CustomPainter {
 
 enum HmTrendStyle { line, bars, range }
 
+typedef HmTimeAxisPiece = ({int start, int end, double startFraction, double endFraction, bool collapsed});
+typedef HmCollapsedGap = ({int start, int end, double startFraction, double endFraction});
+
+/// Piecewise-linear time axis that trims long empty leading/trailing edges and
+/// collapses long empty interior gaps into compact visual break bands.
+class HmCompressedTimeAxis {
+  const HmCompressedTimeAxis._({
+    required this.start,
+    required this.end,
+    required this.collapsedGaps,
+    required List<HmTimeAxisPiece> pieces,
+  }) : _pieces = pieces;
+
+  factory HmCompressedTimeAxis.fromTimestamps({
+    required int start,
+    required int end,
+    required Iterable<int> timestamps,
+    int gapThresholdSeconds = 2 * Duration.secondsPerHour,
+    double collapsedGapFraction = 0.08,
+    double maxTotalCollapsedFraction = 0.24,
+    int edgeTrimPadSeconds = 10 * Duration.secondsPerMinute,
+  }) {
+    if (end <= start) {
+      return HmCompressedTimeAxis._(
+        start: start,
+        end: end,
+        collapsedGaps: const [],
+        pieces: [(start: start, end: end, startFraction: 0.0, endFraction: 1.0, collapsed: false)],
+      );
+    }
+    final sorted = timestamps.where((t) => t >= start && t <= end).toSet().toList()..sort();
+    if (sorted.isEmpty) {
+      return HmCompressedTimeAxis._(
+        start: start,
+        end: end,
+        collapsedGaps: const [],
+        pieces: [(start: start, end: end, startFraction: 0.0, endFraction: 1.0, collapsed: false)],
+      );
+    }
+
+    var axisStart = sorted.first - start > gapThresholdSeconds ? math.max(start, sorted.first - edgeTrimPadSeconds) : start;
+    var axisEnd = end - sorted.last > gapThresholdSeconds ? math.min(end, sorted.last + edgeTrimPadSeconds) : end;
+    if (axisEnd <= axisStart) {
+      axisStart = start;
+      axisEnd = end;
+    }
+
+    final rawGaps = <({int start, int end})>[];
+    for (var i = 1; i < sorted.length; i++) {
+      if (sorted[i] - sorted[i - 1] > gapThresholdSeconds) {
+        rawGaps.add((start: sorted[i - 1], end: sorted[i]));
+      }
+    }
+
+    if (rawGaps.isEmpty) {
+      return HmCompressedTimeAxis._(
+        start: axisStart,
+        end: axisEnd,
+        collapsedGaps: const [],
+        pieces: [(start: axisStart, end: axisEnd, startFraction: 0.0, endFraction: 1.0, collapsed: false)],
+      );
+    }
+
+    final k = rawGaps.length;
+    final perGap = math.min(collapsedGapFraction, maxTotalCollapsedFraction / k);
+    final activeBudget = 1.0 - k * perGap;
+
+    final activeRanges = <({int start, int end})>[
+      (start: axisStart, end: rawGaps.first.start),
+      for (var i = 1; i < k; i++) (start: rawGaps[i - 1].end, end: rawGaps[i].start),
+      (start: rawGaps.last.end, end: axisEnd),
+    ];
+
+    final rawSum = activeRanges.fold<int>(0, (sum, seg) => sum + math.max(0, seg.end - seg.start));
+    final minWeight = rawSum > 0 ? math.max(60.0, rawSum * 0.04) : 1.0;
+    final weights = [for (final seg in activeRanges) math.max((seg.end - seg.start).toDouble(), minWeight)];
+    final weightSum = weights.fold<double>(0.0, (sum, w) => sum + w);
+
+    final pieces = <HmTimeAxisPiece>[];
+    final collapsedGaps = <HmCollapsedGap>[];
+    var cursor = 0.0;
+    for (var i = 0; i < activeRanges.length; i++) {
+      final seg = activeRanges[i];
+      final isLastPiece = i == k;
+      final segEndFraction = isLastPiece ? 1.0 : cursor + activeBudget * weights[i] / weightSum;
+      pieces.add((
+        start: seg.start,
+        end: seg.end,
+        startFraction: cursor,
+        endFraction: segEndFraction,
+        collapsed: false,
+      ));
+      cursor = segEndFraction;
+
+      if (i < k) {
+        final gap = rawGaps[i];
+        final gapEndFraction = cursor + perGap;
+        pieces.add((
+          start: gap.start,
+          end: gap.end,
+          startFraction: cursor,
+          endFraction: gapEndFraction,
+          collapsed: true,
+        ));
+        collapsedGaps.add((
+          start: gap.start,
+          end: gap.end,
+          startFraction: cursor,
+          endFraction: gapEndFraction,
+        ));
+        cursor = gapEndFraction;
+      }
+    }
+
+    return HmCompressedTimeAxis._(
+      start: axisStart,
+      end: axisEnd,
+      collapsedGaps: List.unmodifiable(collapsedGaps),
+      pieces: List.unmodifiable(pieces),
+    );
+  }
+
+  final int start;
+  final int end;
+  final List<HmCollapsedGap> collapsedGaps;
+  final List<HmTimeAxisPiece> _pieces;
+
+  double fractionOf(int timestamp) {
+    if (timestamp <= start) return 0.0;
+    if (timestamp >= end) return 1.0;
+    for (final piece in _pieces) {
+      if (timestamp <= piece.end) {
+        if (piece.end <= piece.start) return (piece.startFraction + piece.endFraction) / 2;
+        return piece.startFraction +
+            (piece.endFraction - piece.startFraction) * (timestamp - piece.start) / (piece.end - piece.start);
+      }
+    }
+    return 1.0;
+  }
+
+  int timestampAt(double fraction) {
+    final f = fraction.clamp(0.0, 1.0).toDouble();
+    for (final piece in _pieces) {
+      if (f <= piece.endFraction) {
+        final span = piece.endFraction - piece.startFraction;
+        if (span <= 0) return piece.start;
+        return (piece.start + (piece.end - piece.start) * (f - piece.startFraction) / span).round();
+      }
+    }
+    return end;
+  }
+
+  bool isInCollapsedGap(double fraction) {
+    for (final gap in collapsedGaps) {
+      if (fraction > gap.startFraction && fraction < gap.endFraction) return true;
+    }
+    return false;
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! HmCompressedTimeAxis) return false;
+    if (start != other.start || end != other.end || _pieces.length != other._pieces.length) return false;
+    for (var i = 0; i < _pieces.length; i++) {
+      if (_pieces[i] != other._pieces[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hash(start, end, Object.hashAll(_pieces));
+}
+
 /// Samples placed on a fixed time window ([start]–[end], epoch seconds) so charts of the same day
 /// line up. With [markers], the line shows its average, highest and lowest readings.
 class HmTrendPainter extends CustomPainter {
@@ -184,6 +358,7 @@ class HmTrendPainter extends CustomPainter {
     required this.color,
     required this.start,
     required this.end,
+    this.timeAxis,
     this.style = HmTrendStyle.line,
     this.markers = false,
     this.gridLines = 0,
@@ -200,6 +375,7 @@ class HmTrendPainter extends CustomPainter {
   final Color color;
   final int start;
   final int end;
+  final HmCompressedTimeAxis? timeAxis;
   final HmTrendStyle style;
   final bool markers;
   final int gridLines;
@@ -211,7 +387,10 @@ class HmTrendPainter extends CustomPainter {
   final bool fillArea;
   final LinearGradient? lineGradient;
 
-  late final _visible = samples.where((sample) => sample.timestamp >= start && sample.timestamp <= end).toList();
+  late final _effectiveStart = timeAxis?.start ?? start;
+  late final _effectiveEnd = timeAxis?.end ?? end;
+  late final _visible =
+      samples.where((sample) => sample.timestamp >= _effectiveStart && sample.timestamp <= _effectiveEnd).toList();
 
   late final _bounds = () {
     final values = _visible.expand((sample) => [sample.value, if (sample.secondary case final value?) value]);
@@ -221,7 +400,10 @@ class HmTrendPainter extends CustomPainter {
     return (low: low - pad, high: high + pad);
   }();
 
-  double _x(int timestamp, Size size) => size.width * (timestamp - start) / (end - start);
+  double _x(int timestamp, Size size) =>
+      timeAxis != null ? size.width * timeAxis!.fractionOf(timestamp) : size.width * (timestamp - start) / (end - start);
+
+  double xForTimestamp(int timestamp, Size size) => _x(timestamp, size);
 
   double _y(int value, Size size) {
     const top = 6.0;
@@ -245,6 +427,28 @@ class HmTrendPainter extends CustomPainter {
       _dashedLine(canvas, Offset(0, size.height / 2), Offset(size.width, size.height / 2), grid);
     }
     if (drawBaseline) canvas.drawLine(Offset(0, size.height - .5), Offset(size.width, size.height - .5), grid);
+
+    if (timeAxis != null && timeAxis!.collapsedGaps.isNotEmpty && size.width > 0) {
+      final breakLine = Paint()
+        ..color = HmColors.divider.withValues(alpha: 0.8)
+        ..strokeWidth = 1;
+      final tickPaint = Paint()
+        ..color = HmColors.textTertiary.withValues(alpha: 0.7)
+        ..strokeWidth = 1.2
+        ..strokeCap = StrokeCap.round;
+      for (final gap in timeAxis!.collapsedGaps) {
+        final gx0 = size.width * gap.startFraction;
+        final gx1 = size.width * gap.endFraction;
+        final cx = (gx0 + gx1) / 2;
+        if (size.height > 10) {
+          _dashedLine(canvas, Offset(cx, 4.0), Offset(cx, size.height - 6.0), breakLine, vertical: true);
+        }
+        final cy = size.height - 4.0;
+        for (final dx in const [-2.5, 2.5]) {
+          canvas.drawLine(Offset(cx + dx - 1.0, cy + 3.5), Offset(cx + dx + 1.0, cy - 3.5), tickPaint);
+        }
+      }
+    }
 
     final visible = _visible;
     if (visible.isEmpty || size.width <= 8 || end <= start) return;
@@ -395,6 +599,7 @@ class HmTrendPainter extends CustomPainter {
       oldDelegate.color != color ||
       oldDelegate.start != start ||
       oldDelegate.end != end ||
+      oldDelegate.timeAxis != timeAxis ||
       oldDelegate.gapSeconds != gapSeconds ||
       oldDelegate.showMidline != showMidline ||
       oldDelegate.drawBaseline != drawBaseline ||

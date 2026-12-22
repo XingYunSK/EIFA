@@ -213,6 +213,11 @@ class _OnTheWayPageState extends State<OnTheWayPage> with _PendingWorkListener {
                           title: dates.dayHeader(day.day),
                           subtitle: _totals(day.items, l),
                           status: statuses[day.day] ?? '',
+                          onTap: () => openOfflineSyncDetails(
+                            context,
+                            p,
+                            multiFileSync: widget.multiFileSync ?? (pairedEs100.value != null ? true : null),
+                          ),
                         ),
                       if (work.undatedRecordings.isNotEmpty)
                         _DayRow(
@@ -220,6 +225,11 @@ class _OnTheWayPageState extends State<OnTheWayPage> with _PendingWorkListener {
                           title: l.onTheWayNoDate,
                           subtitle: _totals(work.undatedRecordings, l),
                           status: statuses[null] ?? '',
+                          onTap: () => openOfflineSyncDetails(
+                            context,
+                            p,
+                            multiFileSync: widget.multiFileSync ?? (pairedEs100.value != null ? true : null),
+                          ),
                         ),
                   ],
                 ),
@@ -398,7 +408,7 @@ class _SupportDetailsPageState extends State<_SupportDetailsPage> with _PendingW
               if (work.undated.isNotEmpty)
                 Padding(
                   padding: gutter,
-                  child: _Group(items: work.undated, dates: dates),
+                  child: _Group(items: work.undated, dates: dates, multiFileSync: widget.multiFileSync),
                 ),
               for (final day in days)
                 Padding(
@@ -417,7 +427,7 @@ class _SupportDetailsPageState extends State<_SupportDetailsPage> with _PendingW
                           ),
                         ),
                       ),
-                      _Group(items: day.items, dates: dates),
+                      _Group(items: day.items, dates: dates, multiFileSync: widget.multiFileSync),
                     ],
                   ),
                 ),
@@ -683,11 +693,12 @@ String _totals(List<_PendingItem> items, AppLocalizations l) {
 /// One day: its name, its totals underneath, and a quiet status. Sized like a settings row; at
 /// large text the status moves under the totals so neither the day nor the status is cut.
 class _DayRow extends StatelessWidget {
-  const _DayRow({super.key, required this.title, required this.subtitle, required this.status});
+  const _DayRow({super.key, required this.title, required this.subtitle, required this.status, this.onTap});
 
   final String title;
   final String subtitle;
   final String status;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -703,30 +714,36 @@ class _DayRow extends StatelessWidget {
         if (stacked) ...[const SizedBox(height: 2), statusText],
       ],
     );
-    return MergeSemantics(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Padding(
-          padding: const EdgeInsets.all(OmiSpacing.md),
-          child: stacked
-              ? Align(alignment: AlignmentDirectional.centerStart, child: texts)
-              : Row(children: [
-                  Expanded(child: texts),
-                  const SizedBox(width: OmiSpacing.xs),
-                  statusText,
-                ]),
-        ),
+    final content = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Padding(
+        padding: const EdgeInsets.all(OmiSpacing.md),
+        child: stacked
+            ? Align(alignment: AlignmentDirectional.centerStart, child: texts)
+            : Row(children: [
+                Expanded(child: texts),
+                const SizedBox(width: OmiSpacing.xs),
+                statusText,
+                if (onTap != null) ...[
+                  const SizedBox(width: OmiSpacing.xxs),
+                  Icon(Icons.chevron_right_rounded, size: 18, color: OmiColors.textTertiary),
+                ],
+              ]),
       ),
+    );
+    return MergeSemantics(
+      child: onTap == null ? content : InkWell(onTap: onTap, child: content),
     );
   }
 }
 
 class _Group extends StatelessWidget {
-  const _Group({required this.items, required this.dates, this.home = false});
+  const _Group({required this.items, required this.dates, this.home = false, this.multiFileSync});
 
   final List<_PendingItem> items;
   final OmiDateFormat dates;
   final bool home;
+  final bool? multiFileSync;
 
   @override
   Widget build(BuildContext context) {
@@ -738,7 +755,7 @@ class _Group extends StatelessWidget {
         children: [
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0) Divider(height: 1, thickness: 1, indent: OmiSpacing.md, color: OmiColors.surface2),
-            _Row(item: items[i], dates: dates, home: home),
+            _Row(item: items[i], dates: dates, home: home, multiFileSync: multiFileSync),
           ],
         ],
       ),
@@ -750,18 +767,23 @@ class _Group extends StatelessWidget {
 /// clock exists) and how long it is; the second names its stage or the short reason it failed;
 /// a failed or refused recording adds its tokens on a third line.
 class _Row extends StatelessWidget {
-  const _Row({required this.item, required this.dates, required this.home});
+  const _Row({required this.item, required this.dates, required this.home, this.multiFileSync});
 
   final _PendingItem item;
   final OmiDateFormat dates;
   final bool home;
+  final bool? multiFileSync;
 
   void _openDetails(BuildContext context, String headline) {
     final sync = context.read<SyncProvider>();
     final l10n = context.l10n;
     final recording = item;
     if (recording is! _Es100PendingItem) {
-      openOfflineSyncDetails(context, sync);
+      openOfflineSyncDetails(
+        context,
+        sync,
+        multiFileSync: multiFileSync ?? (pairedEs100.value != null ? true : null),
+      );
       return;
     }
     showOmiSurfaceSheet<void>(
@@ -833,7 +855,6 @@ class _Row extends StatelessWidget {
         ),
       ),
     );
-    if (!home) return row;
     return InkWell(onTap: () => _openDetails(context, headline), child: row);
   }
 }
