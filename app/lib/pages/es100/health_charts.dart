@@ -350,6 +350,8 @@ class HmCompressedTimeAxis {
   int get hashCode => Object.hash(start, end, Object.hashAll(_pieces));
 }
 
+typedef HmHighlightBand = ({int start, int end, bool focused});
+
 /// Samples placed on a fixed time window ([start]–[end], epoch seconds) so charts of the same day
 /// line up. With [markers], the line shows its average, highest and lowest readings.
 class HmTrendPainter extends CustomPainter {
@@ -369,6 +371,7 @@ class HmTrendPainter extends CustomPainter {
     this.showPeakDot = false,
     this.fillArea = true,
     this.lineGradient,
+    this.highlightBands = const [],
   });
 
   final List<Es100HealthSample> samples;
@@ -386,6 +389,7 @@ class HmTrendPainter extends CustomPainter {
   final bool showPeakDot;
   final bool fillArea;
   final LinearGradient? lineGradient;
+  final List<HmHighlightBand> highlightBands;
 
   late final _effectiveStart = timeAxis?.start ?? start;
   late final _effectiveEnd = timeAxis?.end ?? end;
@@ -425,6 +429,20 @@ class HmTrendPainter extends CustomPainter {
     }
     if (showMidline && size.width > 0) {
       _dashedLine(canvas, Offset(0, size.height / 2), Offset(size.width, size.height / 2), grid);
+    }
+    if (highlightBands.isNotEmpty && size.width > 8 && end > start) {
+      for (final band in highlightBands) {
+        final rawStart = _x(band.start, size).clamp(0.0, size.width).toDouble();
+        final rawEnd = _x(band.end, size).clamp(0.0, size.width).toDouble();
+        final bandLeft = math.min(rawStart, rawEnd);
+        final bandRight = math.max(rawStart, rawEnd);
+        final width = math.max(2.0, bandRight - bandLeft);
+        final rect = Rect.fromLTWH(bandLeft, 2.0, math.min(width, size.width - bandLeft), math.max(0.0, size.height - 4.0));
+        canvas.drawRect(
+          rect,
+          Paint()..color = HmColors.primaryFill.withValues(alpha: band.focused ? 0.16 : 0.07),
+        );
+      }
     }
     if (drawBaseline) canvas.drawLine(Offset(0, size.height - .5), Offset(size.width, size.height - .5), grid);
 
@@ -606,6 +624,7 @@ class HmTrendPainter extends CustomPainter {
       oldDelegate.showPeakDot != showPeakDot ||
       oldDelegate.fillArea != fillArea ||
       oldDelegate.lineGradient != lineGradient ||
+      oldDelegate.highlightBands != highlightBands ||
       oldDelegate.style != style ||
       oldDelegate.markers != markers;
 }
