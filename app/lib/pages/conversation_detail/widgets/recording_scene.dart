@@ -1,19 +1,23 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
 import 'package:omi/backend/http/api/conversations.dart';
 import 'package:omi/backend/schema/conversation.dart';
+import 'package:omi/pages/conversation_detail/maps_util.dart';
 import 'package:omi/pages/memories/widgets/memory_graph_sources.dart';
+import 'package:omi/services/ios_map_snapshot.dart';
 import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/other/temp.dart';
 
 class RecordingScene extends StatefulWidget {
-  const RecordingScene({super.key, required this.conversation});
+  const RecordingScene({super.key, required this.conversation, this.onOpenMap});
 
   final ServerConversation conversation;
+  final void Function(double latitude, double longitude)? onOpenMap;
 
   @override
   State<RecordingScene> createState() => _RecordingSceneState();
@@ -22,13 +26,41 @@ class RecordingScene extends StatefulWidget {
 class _RecordingSceneState extends State<RecordingScene> {
   late var _scene = getConversationScene(widget.conversation.id);
   bool _saving = false;
+  String? _resolvedAddress;
+  String? _requestedGeocodeKey;
 
   @override
   void didUpdateWidget(covariant RecordingScene oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final oldGeo = oldWidget.conversation.geolocation;
+    final newGeo = widget.conversation.geolocation;
+    final coordsChanged = oldGeo?.latitude != newGeo?.latitude || oldGeo?.longitude != newGeo?.longitude;
     if (oldWidget.conversation.id != widget.conversation.id) {
       _scene = getConversationScene(widget.conversation.id);
+      _resolvedAddress = null;
+      _requestedGeocodeKey = null;
+    } else if (coordsChanged) {
+      _resolvedAddress = null;
+      _requestedGeocodeKey = null;
     }
+  }
+
+  void _maybeReverseGeocode({
+    required double latitude,
+    required double longitude,
+    required String languageCode,
+  }) {
+    final key = '${widget.conversation.id}:${latitude.toStringAsFixed(4)},${longitude.toStringAsFixed(4)}:$languageCode';
+    if (_requestedGeocodeKey == key) return;
+    _requestedGeocodeKey = key;
+    IosMapSnapshotService.reverseGeocode(
+      latitude: latitude,
+      longitude: longitude,
+      languageCode: languageCode,
+    ).then((address) {
+      if (!mounted || _requestedGeocodeKey != key || address == null || address.isEmpty) return;
+      setState(() => _resolvedAddress = address);
+    });
   }
 
   Future<void> _edit(String? label, String fieldLabel) async {
@@ -60,10 +92,20 @@ class _RecordingSceneState extends State<RecordingScene> {
         future: _scene,
         builder: (context, snapshot) {
           final scene = snapshot.data;
-          final rawLabel = scene?.label ?? widget.conversation.geolocation?.address;
-          final label = rawLabel != null && rawLabel.trim().isNotEmpty ? rawLabel.trim() : null;
+          final rawBackendLabel = scene?.label ?? widget.conversation.geolocation?.address;
+          final backendLabel =
+              rawBackendLabel != null && rawBackendLabel.trim().isNotEmpty ? rawBackendLabel.trim() : null;
           final geolocation = widget.conversation.geolocation;
           final hasCoordinates = geolocation?.latitude != null && geolocation?.longitude != null;
+          final languageCode = Localizations.localeOf(context).languageCode;
+          if (hasCoordinates && backendLabel == null && snapshot.connectionState == ConnectionState.done) {
+            _maybeReverseGeocode(
+              latitude: geolocation!.latitude!,
+              longitude: geolocation.longitude!,
+              languageCode: languageCode,
+            );
+          }
+          final label = backendLabel ?? _resolvedAddress;
           final memories = scene?.memories ?? const [];
           if (!hasCoordinates && label == null && memories.isEmpty) {
             return const SizedBox.shrink();
@@ -83,6 +125,10 @@ class _RecordingSceneState extends State<RecordingScene> {
                     latitude: geolocation!.latitude!,
                     longitude: geolocation.longitude!,
                     locationType: geolocation.locationType,
+                    onOpenMap: () {
+                      final opener = widget.onOpenMap ?? MapsUtil.launchMap;
+                      opener(geolocation.latitude!, geolocation.longitude!);
+                    },
                   ),
                 ] else if (label != null) ...[
                   const SizedBox(height: OmiSpacing.sm),
@@ -250,21 +296,65 @@ class _EditSceneSheetState extends State<_EditSceneSheet> {
   }
 }
 
-class _LocationSceneCanvas extends StatelessWidget {
+class _LocationSceneCanvas extends StatefulWidget {
   const _LocationSceneCanvas({
     required this.latitude,
     required this.longitude,
     this.locationType,
+    this.onOpenMap,
   });
 
   final double latitude;
   final double longitude;
   final String? locationType;
+  final VoidCallback? onOpenMap;
+
+  @override
+  State<_LocationSceneCanvas> createState() => _LocationSceneCanvasState();
+}
+
+class _LocationSceneCanvasState extends State<_LocationSceneCanvas> {
+  Uint8List? _snapshotBytes;
+  String? _requestedKey;
+
+  void _maybeFetchSnapshot({
+    required double width,
+    required double height,
+    required double scale,
+    required bool dark,
+  }) {
+    final key =
+        '${widget.latitude.toStringAsFixed(4)},${widget.longitude.toStringAsFixed(4)}:${width.round()}x${height.round()}:${dark ? 'd' : 'l'}';
+    if (_requestedKey == key) return;
+    _requestedKey = key;
+    IosMapSnapshotService.renderSnapshot(
+      latitude: widget.latitude,
+      longitude: widget.longitude,
+      width: width,
+      height: height,
+      scale: scale,
+      dark: dark,
+    ).then((bytes) {
+      if (!mounted || _requestedKey != key) return;
+      if (bytes != null) {
+        setState(() => _snapshotBytes = bytes);
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant _LocationSceneCanvas oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.latitude != widget.latitude || oldWidget.longitude != widget.longitude) {
+      _snapshotBytes = null;
+      _requestedKey = null;
+    }
+  }
 
   String _formatCoordinates() {
-    final latHem = latitude >= 0 ? 'N' : 'S';
-    final lonHem = longitude >= 0 ? 'E' : 'W';
-    return '${latitude.abs().toStringAsFixed(4)}° $latHem, ${longitude.abs().toStringAsFixed(4)}° $lonHem';
+    final latHem = widget.latitude >= 0 ? 'N' : 'S';
+    final lonHem = widget.longitude >= 0 ? 'E' : 'W';
+    return '${widget.latitude.abs().toStringAsFixed(4)}° $latHem, ${widget.longitude.abs().toStringAsFixed(4)}° $lonHem';
   }
 
   IconData _glyphForType(String? rawType) {
@@ -280,93 +370,156 @@ class _LocationSceneCanvas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final chinese = Localizations.localeOf(context).languageCode == 'zh';
     final coordsLabel = _formatCoordinates();
-    final typeLabel = locationType?.trim();
-    return ClipRRect(
-      borderRadius: OmiRadius.mdAll,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 124),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: HmColors.primarySoft,
-            borderRadius: OmiRadius.mdAll,
-            border: Border.all(color: HmColors.divider, width: 0.5),
-          ),
-          child: Stack(
-            fit: StackFit.passthrough,
-            children: [
-              Positioned.fill(
-                child: ExcludeSemantics(
-                  child: CustomPaint(
-                    painter: _TopographicScenePainter(
-                      latitude: latitude,
-                      longitude: longitude,
-                      gridColor: HmColors.recordingLink.withValues(alpha: 0.16),
-                      contourColor: HmColors.recordingLink.withValues(alpha: 0.28),
-                      markerColor: HmColors.recordingLink,
-                    ),
+    final typeLabel = widget.locationType?.trim();
+    final isDark = HmColors.isDark;
+    final scale = MediaQuery.devicePixelRatioOf(context);
+    final hasSnapshot = _snapshotBytes != null;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth.isFinite && constraints.maxWidth > 0 ? constraints.maxWidth : 340.0;
+        const height = 156.0;
+        _maybeFetchSnapshot(width: width, height: height, scale: scale, dark: isDark);
+
+        return ClipRRect(
+          borderRadius: OmiRadius.mdAll,
+          child: GestureDetector(
+            onTap: widget.onOpenMap,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: hasSnapshot ? height : 124),
+              child: SizedBox(
+                height: hasSnapshot ? height : null,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: HmColors.primarySoft,
+                    borderRadius: OmiRadius.mdAll,
+                    border: Border.all(color: HmColors.divider, width: 0.5),
                   ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(OmiSpacing.sm),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: HmColors.card.withValues(alpha: 0.9),
-                        borderRadius: OmiRadius.pillAll,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.xs, vertical: OmiSpacing.xxs),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            ExcludeSemantics(
-                              child: Icon(_glyphForType(typeLabel), size: 14, color: HmColors.primary),
+                  child: Stack(
+                    fit: StackFit.passthrough,
+                    children: [
+                      if (hasSnapshot)
+                        Positioned.fill(
+                          child: Image.memory(
+                            _snapshotBytes!,
+                            fit: BoxFit.cover,
+                            gaplessPlayback: true,
+                          ),
+                        )
+                      else
+                        Positioned.fill(
+                          child: ExcludeSemantics(
+                            child: CustomPaint(
+                              painter: _TopographicScenePainter(
+                                latitude: widget.latitude,
+                                longitude: widget.longitude,
+                                gridColor: HmColors.recordingLink.withValues(alpha: 0.16),
+                                contourColor: HmColors.recordingLink.withValues(alpha: 0.28),
+                                markerColor: HmColors.recordingLink,
+                              ),
                             ),
-                            if (typeLabel != null && typeLabel.isNotEmpty) ...[
-                              const SizedBox(width: OmiSpacing.xxs),
-                              Flexible(
+                          ),
+                        ),
+                      Padding(
+                        padding: const EdgeInsets.all(OmiSpacing.sm),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Flexible(
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: HmColors.card.withValues(alpha: 0.9),
+                                      borderRadius: OmiRadius.pillAll,
+                                    ),
+                                    child: Padding(
+                                      padding:
+                                          const EdgeInsets.symmetric(horizontal: OmiSpacing.xs, vertical: OmiSpacing.xxs),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          ExcludeSemantics(
+                                            child: Icon(_glyphForType(typeLabel), size: 14, color: HmColors.primary),
+                                          ),
+                                          if (typeLabel != null && typeLabel.isNotEmpty) ...[
+                                            const SizedBox(width: OmiSpacing.xxs),
+                                            Flexible(
+                                              child: Text(
+                                                typeLabel,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: HmType.caption
+                                                    .copyWith(color: HmColors.text, fontWeight: FontWeight.w500),
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                if (hasSnapshot && widget.onOpenMap != null) ...[
+                                  const SizedBox(width: OmiSpacing.xs),
+                                  DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: HmColors.card.withValues(alpha: 0.92),
+                                      borderRadius: OmiRadius.pillAll,
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            chinese ? '打开地图' : 'Open Map',
+                                            style: HmType.caption.copyWith(
+                                              color: HmColors.text,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 3),
+                                          Icon(Icons.open_in_new_rounded, size: 12, color: HmColors.textSecondary),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            const SizedBox(height: OmiSpacing.xs),
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: HmColors.card.withValues(alpha: 0.92),
+                                borderRadius: OmiRadius.pillAll,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.sm, vertical: OmiSpacing.xxs),
                                 child: Text(
-                                  typeLabel,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: HmType.caption.copyWith(color: HmColors.text, fontWeight: FontWeight.w500),
+                                  coordsLabel,
+                                  style: HmType.caption.copyWith(
+                                    color: HmColors.text,
+                                    fontWeight: FontWeight.w600,
+                                    fontFeatures: HmType.recordingDigits,
+                                  ),
                                 ),
                               ),
-                            ],
+                            ),
                           ],
                         ),
                       ),
-                    ),
-                    const SizedBox(height: OmiSpacing.xs),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: HmColors.card.withValues(alpha: 0.92),
-                        borderRadius: OmiRadius.pillAll,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.sm, vertical: OmiSpacing.xxs),
-                        child: Text(
-                          coordsLabel,
-                          style: HmType.caption.copyWith(
-                            color: HmColors.text,
-                            fontWeight: FontWeight.w600,
-                            fontFeatures: HmType.recordingDigits,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

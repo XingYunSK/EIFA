@@ -56,6 +56,7 @@ import 'capture_group_separation.dart';
 import 'widgets/calendar_event_sheets.dart';
 import 'widgets/capture_recordings.dart';
 import 'widgets/conversation_actions_sheet.dart';
+import 'widgets/conversation_share_sheet.dart';
 import 'widgets/conversation_activity_strip.dart';
 import 'widgets/conversation_detail_header.dart';
 import 'widgets/conversation_detail_tabs.dart';
@@ -989,71 +990,65 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     final conversation = provider.conversation;
     final summary = provider.getDisplayedSummarySelection().content.trim();
     final hasAudio = conversation.hasAudio();
-    await showOmiSheet<void>(
+    final metadataText = OmiDateFormat.of(context).dateTime(conversation.occurredAt.toLocal());
+    final visibilityLabel = conversation.visibility == ConversationVisibility.private_ ? l10n.private : l10n.shared;
+
+    final primaryTiles = <ConversationShareTile>[
+      ConversationShareTile(
+        title: zh ? '分享链接' : 'Share link',
+        subtitle: zh ? '公开访问' : 'Public link',
+        icon: Icons.link_rounded,
+        accentColor: HmColors.primary,
+        onTap: () {
+          trackConversationAction(ConversationActionAction.share, ConversationActionSurface.topBar);
+          unawaited(_shareConversation(provider));
+        },
+      ),
+      if (summary.isNotEmpty)
+        ConversationShareTile(
+          title: zh ? '纪要卡片' : 'Summary card',
+          subtitle: zh ? '生成长图' : 'Image card',
+          icon: Icons.auto_awesome_mosaic_outlined,
+          accentColor: HmColors.methodologyInk,
+          onTap: () => _handleMenuSelection(context, 'share_summary_card', provider),
+        ),
+      if (hasAudio)
+        ConversationShareTile(
+          title: l10n.shareAudio,
+          subtitle: zh ? '原始录音' : 'Audio file',
+          icon: Icons.graphic_eq_rounded,
+          accentColor: HmColors.recordingPeak,
+          onTap: _isDownloadingAudio ? null : () => _handleMenuSelection(context, 'download_audio', provider),
+        ),
+    ];
+
+    final secondaryRows = <ConversationShareRow>[
+      if (summary.isNotEmpty)
+        ConversationShareRow(
+          title: l10n.copySummary,
+          icon: Icons.content_copy_rounded,
+          onTap: () => _handleMenuSelection(context, 'copy_summary', provider),
+        ),
+      if (conversation.transcriptSegments.isNotEmpty)
+        ConversationShareRow(
+          title: l10n.copyTranscript,
+          icon: Icons.subject_rounded,
+          onTap: () => _handleMenuSelection(context, 'copy_transcript', provider),
+        ),
+    ];
+
+    final selected = await showConversationShareSheet(
       context: context,
       title: l10n.share,
-      padding: EdgeInsets.zero,
-      builder: (sheetContext) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xs, OmiSpacing.md, OmiSpacing.md),
-          child: HmGroup(children: [
-            HmRow(
-              title: zh ? '分享对话链接' : 'Share conversation link',
-              icon: Icons.link_rounded,
-              color: HmColors.text,
-              onTap: () {
-                Navigator.pop(sheetContext);
-                trackConversationAction(ConversationActionAction.share, ConversationActionSurface.topBar);
-                unawaited(_shareConversation(provider));
-              },
-            ),
-            if (summary.isNotEmpty)
-              HmRow(
-                title: zh ? '生成纪要分享卡片' : 'Share summary card',
-                icon: Icons.image_outlined,
-                color: HmColors.text,
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _handleMenuSelection(context, 'share_summary_card', provider);
-                },
-              ),
-            if (hasAudio)
-              HmRow(
-                title: l10n.shareAudio,
-                icon: Icons.graphic_eq_rounded,
-                color: HmColors.text,
-                onTap: _isDownloadingAudio
-                    ? null
-                    : () {
-                        Navigator.pop(sheetContext);
-                        _handleMenuSelection(context, 'download_audio', provider);
-                      },
-              ),
-            if (summary.isNotEmpty)
-              HmRow(
-                title: l10n.copySummary,
-                icon: Icons.content_copy_rounded,
-                color: HmColors.textSecondary,
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _handleMenuSelection(context, 'copy_summary', provider);
-                },
-              ),
-            if (conversation.transcriptSegments.isNotEmpty)
-              HmRow(
-                title: l10n.copyTranscript,
-                icon: Icons.subject_rounded,
-                color: HmColors.textSecondary,
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _handleMenuSelection(context, 'copy_transcript', provider);
-                },
-              ),
-          ]),
-        ),
-      ),
+      conversationTitle: conversation.structured.title,
+      metadataText: metadataText,
+      visibilityLabel: visibilityLabel,
+      primaryTiles: primaryTiles,
+      secondaryRows: secondaryRows,
     );
+    if (mounted && selected != null) {
+      selected();
+    }
   }
 
   Future<void> _showConversationActionsSheet(BuildContext context, ConversationDetailProvider provider) async {
@@ -1083,13 +1078,15 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
       HapticFeedback.mediumImpact();
     }
 
-    final quickActions = <ConversationQuickAction>[
-      if (ios) ...[
-        ConversationQuickAction(
-          label: starred ? (zh ? '已收藏' : l10n.unstarConversation) : (zh ? '收藏' : l10n.starConversation),
-          icon: starred ? Icons.star_rounded : Icons.star_outline_rounded,
-          iconColor: starred ? HmColors.recordingHeartTrace : null,
-          active: starred,
+    final primaryActions = <ConversationActionItem>[
+      if (ios)
+        ConversationActionItem(
+          title: starred ? (zh ? '取消收藏' : l10n.unstarConversation) : (zh ? '收藏对话' : l10n.starConversation),
+          icon: Icon(
+            starred ? Icons.star_rounded : Icons.star_outline_rounded,
+            size: 19,
+            color: starred ? HmColors.recordingHeartTrace : HmColors.text,
+          ),
           onTap: _isTogglingStarred
               ? null
               : () {
@@ -1100,223 +1097,172 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
                   _toggleStarred(provider);
                 },
         ),
-        ConversationQuickAction(
-          label: l10n.search,
-          icon: Icons.search_rounded,
+      if (!ios && !conversation.discarded)
+        ConversationActionItem(
+          title: l10n.summaryTemplate,
+          subtitle: summarySelection.isApp ? (summaryApp?.name ?? l10n.unknownApp) : null,
+          icon: const FaIcon(FontAwesomeIcons.wandMagicSparkles, size: 15),
+          onTap: () {
+            PlatformManager.instance.analytics.conversationThreeDotsMenuActionSelected(
+              conversationId: conversation.id,
+              action: 'summary_template',
+            );
+            showSummarizedAppsSheet(context);
+          },
+        ),
+      if (ios)
+        ConversationActionItem(
+          title: l10n.search,
+          icon: const Icon(Icons.search_rounded, size: 19),
           onTap: handleSearch,
         ),
-        ConversationQuickAction(
-          label: l10n.copySummary,
-          icon: Icons.copy_all_rounded,
-          onTap: () => _handleMenuSelection(context, 'copy_summary', provider),
+      if (!conversation.discarded)
+        ConversationActionItem(
+          title: l10n.reprocessConversation,
+          icon: const FaIcon(FontAwesomeIcons.arrowsRotate, size: 15),
+          onTap:
+              provider.loadingReprocessConversation ? null : () => _handleMenuSelection(context, 'reprocess', provider),
         ),
-        ConversationQuickAction(
-          label: zh ? '分享' : l10n.share,
-          icon: Icons.ios_share_rounded,
-          onTap: () => unawaited(_showUnifiedShareSheet(context, provider)),
-        ),
-      ] else ...[
-        ConversationQuickAction(
-          label: l10n.search,
-          icon: Icons.search_rounded,
+      if (!ios)
+        ConversationActionItem(
+          title: l10n.search,
+          icon: const FaIcon(FontAwesomeIcons.magnifyingGlass, size: 15),
           onTap: handleSearch,
         ),
-        ConversationQuickAction(
-          label: l10n.copySummary,
-          icon: Icons.copy_all_rounded,
+      if (!conversation.discarded)
+        ConversationActionItem(
+          title: l10n.renameConversation,
+          icon: const FaIcon(FontAwesomeIcons.pen, size: 15),
+          onTap: () => _handleMenuSelection(context, 'rename', provider),
+        ),
+      ConversationActionItem(
+        title: l10n.moveToFolder,
+        icon: const FaIcon(FontAwesomeIcons.folder, size: 15),
+        onTap: () => _handleMenuSelection(context, 'move_to_folder', provider),
+      ),
+      ConversationActionItem(
+        title: l10n.visibility,
+        trailingText: conversation.visibility == ConversationVisibility.private_ ? l10n.private : l10n.shared,
+        icon: FaIcon(
+          conversation.visibility == ConversationVisibility.private_ ? FontAwesomeIcons.lock : FontAwesomeIcons.globe,
+          size: 15,
+        ),
+        onTap: () => _handleMenuSelection(context, 'visibility', provider),
+      ),
+    ];
+
+    final moreActions = <ConversationActionItem>[
+      if (!ios) ...[
+        ConversationActionItem(
+          title: l10n.copySummary,
+          icon: const FaIcon(FontAwesomeIcons.clone, size: 15),
           onTap: () => _handleMenuSelection(context, 'copy_summary', provider),
         ),
-        ConversationQuickAction(
-          label: l10n.copyTranscript,
-          icon: Icons.subject_rounded,
+        ConversationActionItem(
+          title: l10n.copyTranscript,
+          icon: const FaIcon(FontAwesomeIcons.copy, size: 15),
           onTap: () => _handleMenuSelection(context, 'copy_transcript', provider),
+        ),
+        if (conversation.hasAudio())
+          ConversationActionItem(
+            title: l10n.shareAudio,
+            icon: const FaIcon(FontAwesomeIcons.share, size: 15),
+            onTap: _isDownloadingAudio ? null : () => _handleMenuSelection(context, 'download_audio', provider),
+          ),
+      ],
+      if (conversation.calendarEvent == null)
+        ConversationActionItem(
+          title: l10n.linkEvent,
+          icon: ClipRRect(
+            borderRadius: const BorderRadius.all(Radius.circular(4)),
+            child: Image.asset('assets/integration_app_logos/google-calendar.png', width: 17, height: 17),
+          ),
+          onTap: () => _handleMenuSelection(context, 'link_event', provider),
+        ),
+      if (ios &&
+          !conversation.discarded &&
+          !conversation.isLocked &&
+          conversation.status == ConversationStatus.completed &&
+          !provider.isReprocessingOpenConversation &&
+          summarySelection.content.trim().isNotEmpty)
+        ConversationActionItem(
+          title: zh ? '用此模版去工坊创作' : 'Create in Workshop',
+          icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+          onTap: () {
+            final selection = provider.getDisplayedSummarySelection();
+            openWorkshopAnalysis(context, conversation.id, selection.sourceKey, selection.content);
+          },
+        ),
+      if (ios &&
+          !conversation.discarded &&
+          !conversation.isLocked &&
+          conversation.status == ConversationStatus.completed &&
+          conversation.structured.title.trim().isNotEmpty)
+        ConversationActionItem(
+          title: zh ? '同步到 Wiki' : 'Sync to Wiki',
+          icon: const Icon(Icons.menu_book_outlined, size: 18),
+          onTap: _isWritingWiki
+              ? null
+              : () {
+                  final wikiTopic = String.fromCharCodes(conversation.structured.title.trim().runes.take(160));
+                  unawaited(_writeWiki(conversation, wikiTopic));
+                },
+        ),
+      if (!conversation.discarded &&
+          KnowledgeGraphApi.usesRecordingGraph &&
+          conversation.status == ConversationStatus.completed &&
+          !conversation.isLocked &&
+          conversation.transcriptSegments.any((segment) => segment.text.trim().isNotEmpty))
+        ConversationActionItem(
+          title: zh ? '本条录音图谱' : 'Recording graph',
+          icon: const Icon(Icons.hub_outlined, size: 18),
+          onTap: () => showConversationGraphStatus(context, conversation.id),
+        ),
+      // A locked conversation is refused to connectors until it is unlocked, so it is not offered.
+      if (!conversation.discarded && !conversation.isLocked)
+        ConversationActionItem(
+          title: l10n.askAboutConversation,
+          icon: const FaIcon(FontAwesomeIcons.message, size: 15),
+          onTap: () {
+            PlatformManager.instance.analytics.conversationThreeDotsMenuActionSelected(
+              conversationId: conversation.id,
+              action: 'ask_agent',
+            );
+            showAskAgentSheet(context, conversation);
+          },
+        ),
+      if (ios && !conversation.isLocked && !conversation.discarded && conversation.transcriptSegments.isNotEmpty)
+        ConversationActionItem(
+          title: l10n.selectOption,
+          icon: const Icon(Icons.checklist_rounded, size: 18),
+          onTap: () {
+            if (selectedTab != ConversationTab.transcript) {
+              _openTranscriptTab();
+            }
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _transcriptSelectTrigger.value++;
+            });
+          },
+        ),
+      if (hasRecordings)
+        ConversationActionItem(
+          title: l10n.recordings,
+          icon: const FaIcon(FontAwesomeIcons.layerGroup, size: 15),
+          onTap: () => _handleMenuSelection(context, 'recordings', provider),
+        ),
+      if (showDeveloperTools) ...[
+        ConversationActionItem(
+          title: l10n.copyConversationId,
+          icon: const FaIcon(FontAwesomeIcons.clipboard, size: 15),
+          onTap: () => _handleMenuSelection(context, 'copy_conversation_id', provider),
+        ),
+        ConversationActionItem(
+          title: l10n.testPrompt,
+          icon: const FaIcon(FontAwesomeIcons.commentDots, size: 15),
+          onTap: () => _handleMenuSelection(context, 'test_prompt', provider),
         ),
       ],
     ];
-
-    final sections = <ConversationActionSection>[
-      if (!conversation.discarded)
-        ConversationActionSection(
-          id: 'summary',
-          title: zh ? '摘要与处理' : 'Summary & AI',
-          icon: Icons.auto_awesome_outlined,
-          initiallyExpanded: true,
-          items: [
-            ConversationActionItem(
-              title: l10n.summaryTemplate,
-              subtitle: summarySelection.isApp ? (summaryApp?.name ?? l10n.unknownApp) : null,
-              icon: const FaIcon(FontAwesomeIcons.wandMagicSparkles, size: 15),
-              onTap: () {
-                PlatformManager.instance.analytics.conversationThreeDotsMenuActionSelected(
-                  conversationId: conversation.id,
-                  action: 'summary_template',
-                );
-                showSummarizedAppsSheet(context);
-              },
-            ),
-            ConversationActionItem(
-              title: l10n.reprocessConversation,
-              icon: const FaIcon(FontAwesomeIcons.arrowsRotate, size: 15),
-              onTap: provider.loadingReprocessConversation
-                  ? null
-                  : () => _handleMenuSelection(context, 'reprocess', provider),
-            ),
-          ],
-        ),
-      ConversationActionSection(
-        id: 'organize',
-        title: zh ? '整理与属性' : 'Organize',
-        icon: Icons.tune_rounded,
-        initiallyExpanded: true,
-        items: [
-          if (!conversation.discarded)
-            ConversationActionItem(
-              title: l10n.renameConversation,
-              icon: const FaIcon(FontAwesomeIcons.pen, size: 15),
-              onTap: () => _handleMenuSelection(context, 'rename', provider),
-            ),
-          ConversationActionItem(
-            title: l10n.moveToFolder,
-            icon: const FaIcon(FontAwesomeIcons.folder, size: 15),
-            onTap: () => _handleMenuSelection(context, 'move_to_folder', provider),
-          ),
-          ConversationActionItem(
-            title: l10n.visibility,
-            trailingText: conversation.visibility == ConversationVisibility.private_ ? l10n.private : l10n.shared,
-            icon: FaIcon(
-              conversation.visibility == ConversationVisibility.private_ ? FontAwesomeIcons.lock : FontAwesomeIcons.globe,
-              size: 15,
-            ),
-            onTap: () => _handleMenuSelection(context, 'visibility', provider),
-          ),
-          if (conversation.calendarEvent == null)
-            ConversationActionItem(
-              title: l10n.linkEvent,
-              icon: ClipRRect(
-                borderRadius: const BorderRadius.all(Radius.circular(4)),
-                child: Image.asset('assets/integration_app_logos/google-calendar.png', width: 17, height: 17),
-              ),
-              onTap: () => _handleMenuSelection(context, 'link_event', provider),
-            ),
-          if (hasRecordings)
-            ConversationActionItem(
-              title: l10n.recordings,
-              icon: const FaIcon(FontAwesomeIcons.layerGroup, size: 15),
-              onTap: () => _handleMenuSelection(context, 'recordings', provider),
-            ),
-        ],
-      ),
-      if (!conversation.discarded)
-        ConversationActionSection(
-          id: 'knowledge',
-          title: zh ? '创作与知识' : 'Create & Knowledge',
-          icon: Icons.hub_outlined,
-          initiallyExpanded: false,
-          items: [
-            if (ios &&
-                !conversation.isLocked &&
-                conversation.status == ConversationStatus.completed &&
-                !provider.isReprocessingOpenConversation &&
-                summarySelection.content.trim().isNotEmpty)
-              ConversationActionItem(
-                title: zh ? '用此模版去工坊创作' : 'Create in Workshop',
-                icon: const Icon(Icons.auto_awesome_outlined, size: 17),
-                onTap: () {
-                  final selection = provider.getDisplayedSummarySelection();
-                  openWorkshopAnalysis(context, conversation.id, selection.sourceKey, selection.content);
-                },
-              ),
-            if (ios &&
-                !conversation.isLocked &&
-                conversation.status == ConversationStatus.completed &&
-                conversation.structured.title.trim().isNotEmpty)
-              ConversationActionItem(
-                title: zh ? '同步到 Wiki' : 'Sync to Wiki',
-                icon: const Icon(Icons.menu_book_outlined, size: 17),
-                onTap: _isWritingWiki
-                    ? null
-                    : () {
-                        final wikiTopic = String.fromCharCodes(conversation.structured.title.trim().runes.take(160));
-                        unawaited(_writeWiki(conversation, wikiTopic));
-                      },
-              ),
-            if (KnowledgeGraphApi.usesRecordingGraph &&
-                conversation.status == ConversationStatus.completed &&
-                !conversation.isLocked &&
-                conversation.transcriptSegments.any((segment) => segment.text.trim().isNotEmpty))
-              ConversationActionItem(
-                title: zh ? '本条录音图谱' : 'Recording graph',
-                icon: const Icon(Icons.hub_outlined, size: 17),
-                onTap: () => showConversationGraphStatus(context, conversation.id),
-              ),
-            // A locked conversation is refused to connectors until it is unlocked, so it is not offered.
-            if (!conversation.isLocked)
-              ConversationActionItem(
-                title: l10n.askAboutConversation,
-                icon: const FaIcon(FontAwesomeIcons.message, size: 15),
-                onTap: () {
-                  PlatformManager.instance.analytics.conversationThreeDotsMenuActionSelected(
-                    conversationId: conversation.id,
-                    action: 'ask_agent',
-                  );
-                  showAskAgentSheet(context, conversation);
-                },
-              ),
-          ],
-        ),
-      ConversationActionSection(
-        id: 'text_export',
-        title: zh ? '文本与导出' : 'Text & Export',
-        icon: Icons.description_outlined,
-        initiallyExpanded: false,
-        items: [
-          if (ios)
-            ConversationActionItem(
-              title: l10n.copyTranscript,
-              icon: const FaIcon(FontAwesomeIcons.copy, size: 15),
-              onTap: () => _handleMenuSelection(context, 'copy_transcript', provider),
-            ),
-          if (ios && !conversation.isLocked && !conversation.discarded && conversation.transcriptSegments.isNotEmpty)
-            ConversationActionItem(
-              title: l10n.selectOption,
-              icon: const Icon(Icons.checklist_rounded, size: 17),
-              onTap: () {
-                if (selectedTab != ConversationTab.transcript) {
-                  _openTranscriptTab();
-                }
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted) _transcriptSelectTrigger.value++;
-                });
-              },
-            ),
-          if (!ios && conversation.hasAudio())
-            ConversationActionItem(
-              title: l10n.shareAudio,
-              icon: const FaIcon(FontAwesomeIcons.share, size: 15),
-              onTap: _isDownloadingAudio ? null : () => _handleMenuSelection(context, 'download_audio', provider),
-            ),
-        ],
-      ),
-      if (showDeveloperTools)
-        ConversationActionSection(
-          id: 'developer',
-          title: zh ? '开发者工具' : 'Developer Tools',
-          icon: Icons.code_rounded,
-          initiallyExpanded: false,
-          items: [
-            ConversationActionItem(
-              title: l10n.copyConversationId,
-              icon: const FaIcon(FontAwesomeIcons.clipboard, size: 15),
-              onTap: () => _handleMenuSelection(context, 'copy_conversation_id', provider),
-            ),
-            ConversationActionItem(
-              title: l10n.testPrompt,
-              icon: const FaIcon(FontAwesomeIcons.commentDots, size: 15),
-              onTap: () => _handleMenuSelection(context, 'test_prompt', provider),
-            ),
-          ],
-        ),
-    ].where((section) => section.items.isNotEmpty).toList();
 
     final destructiveAction = ConversationActionItem(
       title: l10n.delete,
@@ -1327,9 +1273,9 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
 
     final selected = await showConversationDetailActionsSheet(
       context: context,
-      title: l10n.moreOptions,
-      quickActions: quickActions,
-      sections: sections,
+      primaryActions: primaryActions,
+      moreActions: moreActions,
+      moreLabel: zh ? '更多功能' : 'More',
       destructiveAction: destructiveAction,
     );
     if (mounted && selected != null) {

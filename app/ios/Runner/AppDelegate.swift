@@ -7,6 +7,8 @@ import AVFoundation
 import Speech
 import WidgetKit
 import BackgroundTasks
+import MapKit
+import CoreLocation
 
 extension FlutterError: Error {}
 // MARK: - Quick Actions Icon Patcher
@@ -597,12 +599,154 @@ final class QuickActionsIconPatcher: NSObject {
       result(nil)
     }
 
+    // Native MapKit static snapshot & CLGeocoder reverse geocoding (works in Mainland China).
+    let mapSnapshotChannel = FlutterMethodChannel(name: "com.omi.ios/map_snapshot", binaryMessenger: messenger)
+    mapSnapshotChannel.setMethodCallHandler { (call, result) in
+      guard let args = call.arguments as? [String: Any],
+            let latitude = (args["latitude"] as? NSNumber)?.doubleValue,
+            let longitude = (args["longitude"] as? NSNumber)?.doubleValue else {
+        result(nil)
+        return
+      }
+      switch call.method {
+      case "renderSnapshot":
+        let rawWidth = (args["width"] as? NSNumber)?.doubleValue ?? 340.0
+        let rawHeight = (args["height"] as? NSNumber)?.doubleValue ?? 156.0
+        let rawScale = (args["scale"] as? NSNumber)?.doubleValue ?? Double(UIScreen.main.scale)
+        let isDark = (args["dark"] as? Bool) ?? false
+        let width = min(max(rawWidth, 120.0), 640.0)
+        let height = min(max(rawHeight, 80.0), 400.0)
+        let scale = min(max(rawScale, 1.0), 3.0)
+
+        let coord = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+        let options = MKMapSnapshotter.Options()
+        options.region = MKCoordinateRegion(center: coord, latitudinalMeters: 650, longitudinalMeters: 650)
+        options.size = CGSize(width: width, height: height)
+        options.scale = CGFloat(scale)
+        options.mapType = .standard
+        options.showsBuildings = true
+        options.traitCollection = UITraitCollection(userInterfaceStyle: isDark ? .dark : .light)
+
+        let snapshotter = MKMapSnapshotter(options: options)
+        snapshotter.start(with: DispatchQueue.global(qos: .userInitiated)) { snapshot, error in
+          _ = snapshotter
+          guard let snapshot = snapshot, error == nil else {
+            DispatchQueue.main.async { result(nil) }
+            return
+          }
+          let format = UIGraphicsImageRendererFormat()
+          format.scale = options.scale
+          format.opaque = true
+          let renderer = UIGraphicsImageRenderer(size: options.size, format: format)
+          let image = renderer.image { ctx in
+            snapshot.image.draw(at: .zero)
+            let point = snapshot.point(for: coord)
+            let cg = ctx.cgContext
+            let pinColor = isDark
+              ? UIColor(red: 0x82 / 255.0, green: 0xB8 / 255.0, blue: 0xFF / 255.0, alpha: 1.0)
+              : UIColor(red: 0x2B / 255.0, green: 0x63 / 255.0, blue: 0xD9 / 255.0, alpha: 1.0)
+
+            // Outer translucent halo.
+            cg.setFillColor(pinColor.withAlphaComponent(0.22).cgColor)
+            cg.fillEllipse(in: CGRect(x: point.x - 14, y: point.y - 14, width: 28, height: 28))
+
+            // White ring with subtle drop shadow.
+            cg.saveGState()
+            cg.setShadow(offset: CGSize(width: 0, height: 2), blur: 5, color: UIColor.black.withAlphaComponent(0.25).cgColor)
+            cg.setFillColor(UIColor.white.cgColor)
+            cg.fillEllipse(in: CGRect(x: point.x - 8, y: point.y - 8, width: 16, height: 16))
+            cg.restoreGState()
+
+            // Inner blue pin dot.
+            cg.setFillColor(pinColor.cgColor)
+            cg.fillEllipse(in: CGRect(x: point.x - 5.5, y: point.y - 5.5, width: 11, height: 11))
+          }
+          let data = image.pngData()
+          DispatchQueue.main.async {
+            if let data = data {
+              result(FlutterStandardTypedData(bytes: data))
+            } else {
+              result(nil)
+            }
+          }
+        }
+      case "reverseGeocode":
+        let languageCode = (args["languageCode"] as? String) ?? "zh"
+        let geocoder = CLGeocoder()
+        let location = CLLocation(latitude: latitude, longitude: longitude)
+        let locale = languageCode.lowercased().hasPrefix("zh") ? Locale(identifier: "zh_CN") : Locale(identifier: languageCode)
+        geocoder.reverseGeocodeLocation(location, preferredLocale: locale) { placemarks, error in
+          _ = geocoder
+          guard error == nil, let placemark = placemarks?.first else {
+            DispatchQueue.main.async { result(nil) }
+            return
+          }
+          let formatted = AppDelegate.formatPlacemark(placemark, isChinese: languageCode.lowercased().hasPrefix("zh"))
+          DispatchQueue.main.async { result(formatted) }
+        }
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+
     // Register Phone Calls plugin
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "OmiPhoneCallsPlugin") {
       OmiPhoneCallsPlugin.register(with: registrar)
     } else {
       NSLog("[AppDelegate] Phone calls plugin registrar unavailable")
     }
+  }
+
+  private static func formatPlacemark(_ placemark: CLPlacemark, isChinese: Bool) -> String? {
+    func clean(_ value: String?) -> String? {
+      guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else {
+        return nil
+      }
+      return trimmed
+    }
+
+    if isChinese {
+      var areaParts: [String] = []
+      if let admin = clean(placemark.administrativeArea) {
+        areaParts.append(admin)
+      }
+      if let locality = clean(placemark.locality), !areaParts.contains(locality) {
+        areaParts.append(locality)
+      }
+      if let subLocality = clean(placemark.subLocality), !areaParts.contains(subLocality) {
+        areaParts.append(subLocality)
+      }
+      let area = areaParts.joined()
+
+      let thoroughfare = clean(placemark.thoroughfare) ?? ""
+      let subThoroughfare = clean(placemark.subThoroughfare) ?? ""
+      let street = (thoroughfare + subThoroughfare).trimmingCharacters(in: .whitespacesAndNewlines)
+      let name = clean(placemark.name)
+
+      var detail: String?
+      if !street.isEmpty {
+        detail = street
+      } else if let name = name, !area.contains(name) && name != area {
+        detail = name
+      }
+
+      if !area.isEmpty, let detail = detail {
+        return "\(area) · \(detail)"
+      } else if !area.isEmpty {
+        return area
+      } else if let detail = detail {
+        return detail
+      }
+      return name
+    }
+
+    var parts: [String] = []
+    for raw in [placemark.name, placemark.locality, placemark.administrativeArea] {
+      if let part = clean(raw), !parts.contains(part) {
+        parts.append(part)
+      }
+    }
+    return parts.isEmpty ? nil : parts.joined(separator: ", ")
   }
 
   private func endNativeSyncTransferBackgroundTask() {
