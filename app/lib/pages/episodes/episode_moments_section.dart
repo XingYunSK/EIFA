@@ -84,7 +84,8 @@ class EpisodeMomentsList extends StatelessWidget {
     final l10n = context.l10n;
     final dates = OmiDateFormat.of(context);
     final first = episode.moments.first;
-    final summary = '${dates.time(first.startedAt)} · ${l10n.episodeMomentsCount(episode.moments.length)}';
+    final firstTiming = _resolveMomentTiming(first);
+    final summary = '${dates.time(firstTiming.startedAt)} · ${l10n.episodeMomentsCount(episode.moments.length)}';
     final rows = <Widget>[
       Semantics(
         button: true,
@@ -133,9 +134,33 @@ class EpisodeMomentsList extends StatelessWidget {
     );
   }
 
+  ({DateTime startedAt, Duration duration}) _resolveMomentTiming(EpisodeMoment moment) {
+    if (moment.duration > Duration.zero) {
+      return (startedAt: moment.startedAt, duration: moment.duration);
+    }
+    final sameConversationCount = episode.moments.where((m) => m.conversationId == moment.conversationId).length;
+    if (sameConversationCount == 1) {
+      final member = episode.members.where((m) => m.id == moment.conversationId).firstOrNull;
+      if (member != null) {
+        final memberStart = (member.startedAt ?? member.occurredAt).toLocal();
+        final finished = member.finishedAt?.toLocal();
+        final span = finished != null && !finished.isBefore(memberStart)
+            ? finished.difference(memberStart)
+            : Duration(seconds: member.getDurationInSeconds());
+        if (span > Duration.zero) {
+          return (startedAt: memberStart, duration: span);
+        }
+      }
+    }
+    return (startedAt: moment.startedAt, duration: Duration.zero);
+  }
+
   Widget _row(BuildContext context, EpisodeMoment moment) {
     final elsewhere = moment.conversationId != conversationId && onOpenConversation != null;
     final heading = moment.heading.isEmpty ? episode.title : moment.heading;
+    final timing = _resolveMomentTiming(moment);
+    final lengthLabel =
+        timing.duration > Duration.zero ? EpisodePresentation.runningLength(timing.duration, context.l10n) : '';
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 44),
       child: Row(
@@ -143,15 +168,16 @@ class EpisodeMomentsList extends StatelessWidget {
           SizedBox(
             width: 64,
             child: Text(
-              OmiDateFormat.of(context).time(moment.startedAt),
+              OmiDateFormat.of(context).time(timing.startedAt),
               style: OmiType.footnote.copyWith(color: OmiColors.textTertiary),
             ),
           ),
           Expanded(child: Text(heading, style: OmiType.callout, maxLines: 2, overflow: TextOverflow.ellipsis)),
-          Text(
-            EpisodePresentation.runningLength(moment.duration, context.l10n),
-            style: OmiType.footnote.copyWith(color: OmiColors.textTertiary),
-          ),
+          if (lengthLabel.isNotEmpty)
+            Text(
+              lengthLabel,
+              style: OmiType.footnote.copyWith(color: OmiColors.textTertiary),
+            ),
           // Every row keeps the chevron's slot, so the lengths line up whether or not a row opens.
           SizedBox(
             width: 22,

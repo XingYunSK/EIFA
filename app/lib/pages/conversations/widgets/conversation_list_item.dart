@@ -597,9 +597,12 @@ class _ConversationListItemState extends State<ConversationListItem> {
     final location = conversation.geolocation?.address?.decodeString.trim();
     final participants = notes.participants.map((person) => person.name).whereType<String>().toSet().join(' · ');
     final meeting = recordingMeetingType(context, notes.meetingType);
-    final start = conversation.es100RecordingStart ?? conversation.occurredAt;
-    final end = widget.es100Chapters.lastOrNull?.finishedAt ?? conversation.finishedAt;
-    final seconds = end?.difference(start).inSeconds ?? conversation.getDurationInSeconds();
+    final timing = conversation.displayTiming(
+      es100Chapters: widget.es100Chapters,
+      preferEs100Start: true,
+    );
+    final start = timing.start;
+    final seconds = timing.durationSeconds;
     final duration = seconds > 0 ? OmiDuration.compact(seconds, context.l10n) : '';
     final overview = notes.overview.trim();
     final missingSummary = conversation.status == ConversationStatus.completed &&

@@ -1579,6 +1579,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
 
     final title = ConversationDetailHeader(
       onOpenRecordings: _openRecordings,
+      es100Chapters: widget.es100Chapters,
     );
     Future<void> openSource(String id) async {
       final segments = detailProvider.conversation.transcriptSegments;

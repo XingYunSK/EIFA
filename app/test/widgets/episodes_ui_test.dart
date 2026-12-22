@@ -1188,6 +1188,63 @@ void main() {
       expect(opened, ['c2']);
     });
 
+    testWidgets('zero-duration moments fall back to member span or omit 0s', (tester) async {
+      final member2 = ServerConversation(
+        id: 'c2',
+        createdAt: _now.add(const Duration(minutes: 20)),
+        startedAt: _now.add(const Duration(minutes: 20)),
+        finishedAt: _now.add(const Duration(minutes: 39, seconds: 43)),
+        structured: Structured('M2', ''),
+      );
+      final episode = Episode(
+        id: 'e1',
+        live: false,
+        startedAt: _now,
+        lastActivityAt: _now.add(const Duration(minutes: 40)),
+        title: 'Session',
+        members: [member2],
+        moments: [
+          EpisodeMoment(
+            id: 'm1',
+            conversationId: 'c1',
+            startedAt: _now,
+            endedAt: _now.add(const Duration(minutes: 14, seconds: 44)),
+            heading: 'Part 1',
+          ),
+          EpisodeMoment(
+            id: 'm2',
+            conversationId: 'c2',
+            startedAt: _now.add(const Duration(minutes: 39, seconds: 43)),
+            endedAt: _now.add(const Duration(minutes: 39, seconds: 43)),
+            heading: 'Part 2',
+          ),
+          EpisodeMoment(
+            id: 'm3',
+            conversationId: 'c3',
+            startedAt: _now.add(const Duration(minutes: 40)),
+            endedAt: _now.add(const Duration(minutes: 40)),
+            heading: 'Part 3',
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: EpisodeMomentsList(
+              episode: episode,
+              conversationId: 'c1',
+              expanded: true,
+              onToggle: () {},
+            ),
+          ),
+        ),
+      );
+      expect(find.textContaining('19m'), findsOneWidget);
+      expect(find.text('0s'), findsNothing);
+    });
+
     testWidgets('a one-moment episode adds nothing to the conversation page', (tester) async {
       final episodes = _episodes(live: null)..debugSetLive(null, byConversation: {'c1': closed(1)});
       addTearDown(episodes.dispose);

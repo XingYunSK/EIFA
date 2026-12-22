@@ -225,6 +225,17 @@ def test_moment_boundaries_do_not_use_arrival_gaps():
     assert tracker._buffers['u'].last_arrival_at == 2000
 
 
+def test_single_batch_recorded_moment_preserves_recorded_start_and_duration():
+    from utils.episodes.live import MOMENT_MAX_WORDS, MomentTracker
+
+    tracker = MomentTracker()
+    segments = [{'id': 's1', 'text': 'word ' * MOMENT_MAX_WORDS, 'start': 0, 'end': 1183}]
+    moments = tracker.observe('u', segments, 'c', 'omi', arrival_at=5000, recorded_at=2183, recorded_start=1000)
+    assert len(moments) == 1
+    assert moments[0].started_at.timestamp() == 1000
+    assert moments[0].ended_at.timestamp() == 2183
+
+
 @pytest.mark.parametrize('order', [list(range(5)), list(reversed(range(5))), [2, 4, 0, 3, 1]])
 def test_four_hour_partition_is_independent_of_arrival_of_an_earlier_prefix(monkeypatch, order):
     monkeypatch.setenv('ENCRYPTION_SECRET', 'omi_ZwB2ZNqB2HHpMK6wStk7sTpavJiPTFg7gXUHnc4tFABPU6pZ2c2DKgehtfgi4RZv')

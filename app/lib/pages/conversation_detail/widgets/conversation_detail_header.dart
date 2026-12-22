@@ -34,11 +34,17 @@ import 'package:omi/utils/platform/platform_manager.dart';
 /// long it ran, and — when they apply — its folder, who spoke and the event's recordings. Visibility
 /// lives in the ⋯ menu ([ConversationVisibilitySheet]).
 class ConversationDetailHeader extends StatelessWidget {
-  const ConversationDetailHeader({super.key, required this.onOpenRecordings, this.actions});
+  const ConversationDetailHeader({
+    super.key,
+    required this.onOpenRecordings,
+    this.actions,
+    this.es100Chapters = const [],
+  });
 
   /// Opens the recordings sheet for an event several devices recorded.
   final void Function(List<CaptureRecording> recordings) onOpenRecordings;
   final Widget? actions;
+  final List<ServerConversation> es100Chapters;
 
   @override
   Widget build(BuildContext context) {
@@ -149,11 +155,12 @@ class ConversationDetailHeader extends StatelessWidget {
   Widget _whenChip(BuildContext context, ServerConversation conversation) {
     final dates = OmiDateFormat.of(context);
     final ios = Theme.of(context).platform == TargetPlatform.iOS;
-    final start = conversation.occurredAt;
-    final seconds = conversation.getDurationInSeconds();
+    final timing = conversation.displayTiming(es100Chapters: es100Chapters);
+    final start = timing.start;
+    final seconds = timing.durationSeconds;
     final duration = ios && seconds > 0
         ? OmiDuration.long(seconds, context.l10n)
-        : conversationDurationLabel(conversation, context.l10n);
+        : (seconds > 0 ? OmiDuration.compact(seconds, context.l10n) : '');
     final label = ['${dates.dayHeader(start)} ${dates.time(start)}', if (duration.isNotEmpty) duration].join(' · ');
     final calendarEvent = conversation.calendarEvent;
     final chip = ConversationDetailChip(

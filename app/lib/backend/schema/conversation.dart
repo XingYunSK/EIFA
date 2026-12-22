@@ -412,6 +412,24 @@ class ServerConversation {
     return seconds == null ? null : DateTime.fromMillisecondsSinceEpoch((seconds * 1000).round(), isUtc: true);
   }
 
+  /// Resolved start time and duration in seconds for a conversation or a grouped multi-part ES100
+  /// recording, keeping the timeline card and detail header consistent.
+  ({DateTime start, int durationSeconds}) displayTiming({
+    List<ServerConversation> es100Chapters = const [],
+    bool preferEs100Start = false,
+  }) {
+    final firstOccurred = es100Chapters.isNotEmpty ? es100Chapters.first.occurredAt : occurredAt;
+    final recordingStart = (preferEs100Start || es100Chapters.length > 1) ? es100RecordingStart : null;
+    final start = (recordingStart != null && !recordingStart.isAfter(firstOccurred)) ? recordingStart : firstOccurred;
+
+    final end = es100Chapters.length > 1
+        ? (es100Chapters.last.finishedAt ?? finishedAt)
+        : (preferEs100Start ? finishedAt : null);
+    final spanSeconds = end?.difference(start).inSeconds;
+    final durationSeconds = (spanSeconds != null && spanSeconds > 0) ? spanSeconds : getDurationInSeconds();
+    return (start: start, durationSeconds: durationSeconds);
+  }
+
   /// Calendar event link - set when conversation overlaps with a Google Calendar event
   final CalendarEventLink? calendarEvent;
 

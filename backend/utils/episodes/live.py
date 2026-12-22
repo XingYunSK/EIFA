@@ -152,11 +152,13 @@ class MomentTracker:
         *,
         arrival_at: float,
         recorded_at: float,
+        recorded_start: Optional[float] = None,
     ) -> list[MomentInput]:
         """Returns the moments that ended with this batch (usually none, at most two)."""
         if not conversation_id:
             return []
         wall = recorded_at
+        start_wall = recorded_start if recorded_start is not None and recorded_start <= wall else wall
         fresh = [dict(s) for s in segments if str(s.get('text') or '').strip()]
         if not fresh:
             return []
@@ -167,11 +169,13 @@ class MomentTracker:
             if buf is not None and buf.segments:
                 moved = buf.conversation_id != conversation_id
                 resumed = buf.session_ended and not moved
-                paused = not moved and not resumed and wall - buf.last_wall >= MOMENT_PAUSE_SECONDS
-                spaced = wall - buf.last_flush_wall >= MOMENT_MIN_INTERVAL_SECONDS
+                paused = not moved and not resumed and start_wall - buf.last_wall >= MOMENT_PAUSE_SECONDS
+                spaced = start_wall - buf.last_flush_wall >= MOMENT_MIN_INTERVAL_SECONDS
                 if paused and buf.words >= MOMENT_MIN_WORDS and spaced:
                     ended.append(self._moment(buf, 'pause'))
-                    buf = _Buffer(conversation_id, source, wall, wall, last_flush_wall=wall, last_arrival_at=arrival_at)
+                    buf = _Buffer(
+                        conversation_id, source, start_wall, start_wall, last_flush_wall=start_wall, last_arrival_at=arrival_at
+                    )
                     self._buffers[uid] = buf
                 elif moved:
                     buf.carried.append(
@@ -195,7 +199,7 @@ class MomentTracker:
                 else:
                     buf.session_ended = False
             if buf is None:
-                buf = _Buffer(conversation_id, source, wall, wall, last_arrival_at=arrival_at)
+                buf = _Buffer(conversation_id, source, start_wall, start_wall, last_arrival_at=arrival_at)
                 self._buffers[uid] = buf
             elif buf.conversation_id != conversation_id:
                 # A carried-only buffer can move again before the next moment ends.
@@ -205,9 +209,9 @@ class MomentTracker:
                 buf.session_ended = False
             if fresh:
                 if not buf.segments:
-                    buf.current_first_wall = wall
+                    buf.current_first_wall = start_wall
                     if not buf.carried:
-                        buf.first_wall = wall
+                        buf.first_wall = start_wall
                 buf.segments.extend(fresh)
                 buf.words += sum(len(str(s.get('text') or '').split()) for s in fresh)
                 buf.last_wall = max(buf.last_wall, wall)
@@ -486,6 +490,7 @@ async def on_realtime_segments(
             source,
             arrival_at=arrival_at,
             recorded_at=recorded[1].timestamp() if recorded else arrival_at,
+            recorded_start=recorded[0].timestamp() if recorded else None,
         )
         if not moments:
             return
