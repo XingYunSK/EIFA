@@ -7,13 +7,10 @@ import 'package:provider/provider.dart';
 
 import 'package:omi/backend/http/api/action_items.dart';
 import 'package:omi/backend/http/api/conversations.dart';
-import 'package:omi/backend/http/api/wiki_api.dart';
 import 'package:omi/backend/schema/action_item.dart';
 import 'package:omi/backend/schema/conversation.dart';
 import 'package:omi/pages/conversation_detail/page.dart';
 import 'package:omi/pages/episodes/episode_moments_section.dart';
-import 'package:omi/pages/memories/widgets/wiki_pages.dart';
-import 'package:omi/pages/workshop/workshop_page.dart';
 import 'package:omi/providers/conversation_provider.dart';
 import 'package:omi/providers/action_items_provider.dart';
 import 'package:omi/utils/other/temp.dart';
@@ -84,23 +81,8 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
   final _pendingSavedTasks = <String>{};
   String? _taskConversationId;
   Future<List<ActionItemWithMetadata>?>? _savedTasks;
-  bool _writingWiki = false;
   int? _expandedOutlineIndex;
   String? _expandedTaskSourceKey;
-
-  Future<void> _writeWiki(ServerConversation conversation, String topic) async {
-    if (_writingWiki) return;
-    setState(() => _writingWiki = true);
-    try {
-      final page = await WikiApi.compileTopic(topic: topic, conversationIds: [conversation.id]);
-      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-      await routeToPage(context, WikiPageDetailPage(pageId: page.id, initialPage: page));
-    } catch (_) {
-      if (mounted) OmiFeedback.error(context, context.l10n.failedTryAgain);
-    } finally {
-      if (mounted) setState(() => _writingWiki = false);
-    }
-  }
 
   @override
   void didUpdateWidget(covariant SummaryTab oldWidget) {
@@ -643,15 +625,7 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
           // Base the surrounding tab state on the summary the user is actually looking at
           // (the displayed source chip), not the canonical server selection.
           final summarySelection = provider.getDisplayedSummarySelection();
-          final wikiTopic = String.fromCharCodes((conversation?.structured.title ?? '').trim().runes.take(160));
           final ios = defaultTargetPlatform == TargetPlatform.iOS;
-          final showRecordingActions = ios &&
-              conversation != null &&
-              !discarded &&
-              !conversation.isLocked &&
-              conversation.status == ConversationStatus.completed &&
-              !_isEditing &&
-              widget.searchQuery.isEmpty;
           final showSections = ios &&
               conversation != null &&
               !discarded &&
@@ -744,49 +718,6 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
                                     newContent,
                                   );
                             },
-                          ),
-                        if (showRecordingActions && showMinutes && _section == 0)
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: 4, bottom: 8),
-                              child: HmCard(
-                                corners: HmCard.radiusSm,
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                                margin: EdgeInsets.zero,
-                                child: Wrap(
-                                  alignment: WrapAlignment.spaceBetween,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  spacing: 12,
-                                  runSpacing: 4,
-                                  children: [
-                                    if (wikiTopic.isNotEmpty)
-                                      OmiButton(
-                                        variant: OmiButtonVariant.tertiary,
-                                        label: Localizations.localeOf(context).languageCode == 'zh'
-                                            ? '同步到 Wiki ↗'
-                                            : 'Sync to Wiki ↗',
-                                        size: OmiButtonSize.compact,
-                                        colors: OmiButtonColors(background: Colors.transparent, foreground: HmColors.text),
-                                        isLoading: _writingWiki,
-                                        onPressed: _writingWiki ? null : () => _writeWiki(conversation, wikiTopic),
-                                      ),
-                                    if (!provider.isReprocessingOpenConversation &&
-                                        summarySelection.content.trim().isNotEmpty)
-                                      OmiButton(
-                                        variant: OmiButtonVariant.tertiary,
-                                        label: Localizations.localeOf(context).languageCode == 'zh'
-                                            ? '用此模版去工坊创作 →'
-                                            : 'Create in Workshop →',
-                                        size: OmiButtonSize.compact,
-                                        colors: OmiButtonColors(
-                                            background: Colors.transparent, foreground: HmColors.accent),
-                                        onPressed: () => openWorkshopAnalysis(
-                                            context, conversation.id, summarySelection.sourceKey, summarySelection.content),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            ),
                           ),
                         if (conversation != null &&
                             !_isEditing &&

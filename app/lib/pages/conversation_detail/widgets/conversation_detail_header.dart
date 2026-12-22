@@ -155,13 +155,28 @@ class ConversationDetailHeader extends StatelessWidget {
   Widget _whenChip(BuildContext context, ServerConversation conversation) {
     final dates = OmiDateFormat.of(context);
     final ios = Theme.of(context).platform == TargetPlatform.iOS;
-    final timing = conversation.displayTiming(es100Chapters: es100Chapters);
-    final start = timing.start;
-    final seconds = timing.durationSeconds;
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final start = conversation.occurredAt;
+    final seconds = conversation.getDurationInSeconds();
     final duration = ios && seconds > 0
         ? OmiDuration.long(seconds, context.l10n)
         : (seconds > 0 ? OmiDuration.compact(seconds, context.l10n) : '');
-    final label = ['${dates.dayHeader(start)} ${dates.time(start)}', if (duration.isNotEmpty) duration].join(' · ');
+    String? groupNote;
+    if (es100Chapters.length > 1) {
+      final totalSeconds = conversation.displayTiming(es100Chapters: es100Chapters).durationSeconds;
+      final totalDuration = totalSeconds > 0
+          ? (ios ? OmiDuration.long(totalSeconds, context.l10n) : OmiDuration.compact(totalSeconds, context.l10n))
+          : '';
+      final chapterIndex = es100Chapters.indexWhere((c) => c.id == conversation.id);
+      final partLabel = chapterIndex >= 0
+          ? (zh ? '第 ${chapterIndex + 1}/${es100Chapters.length} 部分' : 'Part ${chapterIndex + 1}/${es100Chapters.length}')
+          : context.l10n.episodePartsCount(es100Chapters.length);
+      groupNote = totalDuration.isNotEmpty
+          ? (zh ? '$partLabel · 共 $totalDuration' : '$partLabel · $totalDuration total')
+          : partLabel;
+    }
+    final durationText = [if (duration.isNotEmpty) duration, if (groupNote != null) '($groupNote)'].join(' ');
+    final label = ['${dates.dayHeader(start)} ${dates.time(start)}', if (durationText.isNotEmpty) durationText].join(' · ');
     final calendarEvent = conversation.calendarEvent;
     final chip = ConversationDetailChip(
       key: const Key('conversation_when'),

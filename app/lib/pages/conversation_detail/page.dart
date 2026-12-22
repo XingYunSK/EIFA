@@ -14,11 +14,13 @@ import 'package:share_plus/share_plus.dart';
 import 'package:omi/backend/http/api/conversations.dart';
 import 'package:omi/backend/http/api/knowledge_graph_api.dart';
 import 'package:omi/backend/http/api/messages.dart' show ChatPageContext;
+import 'package:omi/backend/http/api/wiki_api.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/conversation.dart';
 import 'package:omi/pages/chat/chat_route.dart';
 import 'package:omi/pages/chat/page.dart';
 import 'package:omi/pages/es100/health_page.dart';
+import 'package:omi/pages/memories/widgets/wiki_pages.dart';
 import 'package:omi/services/es100/health.dart';
 import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/pages/conversations/conversation_action_analytics.dart';
@@ -171,6 +173,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
   bool _reviewInterrupted = false;
   bool _isTogglingStarred = false;
   bool _isDownloadingAudio = false;
+  bool _isWritingWiki = false;
   bool _providerInitialized = false;
   bool _didInitialSeek = false;
   bool _hasExplicitTabSelection = false;
@@ -891,6 +894,20 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     }
   }
 
+  Future<void> _writeWiki(ServerConversation conversation, String topic) async {
+    if (_isWritingWiki) return;
+    setState(() => _isWritingWiki = true);
+    try {
+      final page = await WikiApi.compileTopic(topic: topic, conversationIds: [conversation.id]);
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      await routeToPage(context, WikiPageDetailPage(pageId: page.id, initialPage: page));
+    } catch (_) {
+      if (mounted) OmiFeedback.error(context, context.l10n.failedTryAgain);
+    } finally {
+      if (mounted) setState(() => _isWritingWiki = false);
+    }
+  }
+
   Future<void> _toggleStarred(ConversationDetailProvider provider) async {
     setState(() => _isTogglingStarred = true);
     HapticFeedback.mediumImpact();
@@ -1103,12 +1120,26 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
             !provider.isReprocessingOpenConversation &&
             summarySelection.content.trim().isNotEmpty)
           PullDownMenuItem(
-            title: Localizations.localeOf(context).languageCode == 'zh' ? '去工坊' : 'Workshop',
+            title: zh ? '用此模版去工坊创作' : 'Create in Workshop',
             iconWidget: const Icon(Icons.auto_awesome_outlined, size: 17),
             onTap: () {
               final selection = provider.getDisplayedSummarySelection();
               openWorkshopAnalysis(context, conversation.id, selection.sourceKey, selection.content);
             },
+          ),
+        if (defaultTargetPlatform == TargetPlatform.iOS &&
+            !conversation.isLocked &&
+            conversation.status == ConversationStatus.completed &&
+            conversation.structured.title.trim().isNotEmpty)
+          PullDownMenuItem(
+            title: zh ? '同步到 Wiki' : 'Sync to Wiki',
+            iconWidget: const Icon(Icons.menu_book_outlined, size: 17),
+            onTap: _isWritingWiki
+                ? null
+                : () {
+                    final wikiTopic = String.fromCharCodes(conversation.structured.title.trim().runes.take(160));
+                    unawaited(_writeWiki(conversation, wikiTopic));
+                  },
           ),
         if (KnowledgeGraphApi.usesRecordingGraph &&
             conversation.status == ConversationStatus.completed &&
