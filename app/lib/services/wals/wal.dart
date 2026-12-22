@@ -724,6 +724,15 @@ class Wal {
     _changed();
   }
 
+  /// Bounded token/message describing the last server job failure for diagnostics.
+  String? _lastSyncFailureReason;
+  String? get lastSyncFailureReason => _lastSyncFailureReason;
+  set lastSyncFailureReason(String? value) {
+    if (_lastSyncFailureReason == value) return;
+    _lastSyncFailureReason = value;
+    _changed();
+  }
+
   /// Daily recovery is independent of the transient network retry budget.
   /// Old indexes get a new seven-day window on their first recovery pass.
   bool refusalRetryDue(int nowSeconds) {
@@ -837,6 +846,7 @@ class Wal {
   void prepareManualRetry() {
     retryCount = 0;
     lastRetryAt = 0;
+    lastSyncFailureReason = null;
   }
 
   Wal({
@@ -887,6 +897,7 @@ class Wal {
     int uploadRejectionStatusCode = 400,
     int uploadRejectedAt = 0,
     int uploadRefusalLastAttemptAt = 0,
+    String? lastSyncFailureReason,
   })  : _timerStart = timerStart,
         _codec = codec,
         _seconds = seconds,
@@ -933,6 +944,7 @@ class Wal {
         _uploadRejectionStatusCode = uploadRejectionStatusCode,
         _uploadRejectedAt = uploadRejectedAt,
         _uploadRefusalLastAttemptAt = uploadRefusalLastAttemptAt,
+        _lastSyncFailureReason = lastSyncFailureReason,
         data = data ?? [] {
     frameSize = codec.getFrameSize();
   }
@@ -993,6 +1005,7 @@ class Wal {
       uploadRejectionStatusCode: json['upload_rejection_status_code'] ?? 400,
       uploadRejectedAt: json['upload_rejected_at'] ?? 0,
       uploadRefusalLastAttemptAt: json['upload_refusal_last_attempt_at'] ?? 0,
+      lastSyncFailureReason: json['last_sync_failure_reason'] as String?,
     )
       ..frameSize = json['frame_size'] ?? mapNameToCodec(json['codec']).getFrameSize()
       ..repairLegacyImportedCustody();
@@ -1047,6 +1060,7 @@ class Wal {
       'upload_rejection_status_code': uploadRejectionStatusCode,
       'upload_rejected_at': uploadRejectedAt,
       'upload_refusal_last_attempt_at': uploadRefusalLastAttemptAt,
+      if (lastSyncFailureReason != null) 'last_sync_failure_reason': lastSyncFailureReason,
     };
   }
 
@@ -1108,6 +1122,7 @@ class Wal {
     h = _mixFingerprint(h, uploadRejectionStatusCode);
     h = _mixFingerprint(h, uploadRejectedAt);
     h = _mixFingerprint(h, uploadRefusalLastAttemptAt);
+    h = _mixFingerprint(h, lastSyncFailureReason?.hashCode ?? 0);
     return h;
   }
 

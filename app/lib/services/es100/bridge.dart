@@ -20,8 +20,17 @@ enum Es100LinkState { unknown, disconnected, connecting, connected }
 
 final _linkState = ValueNotifier(Es100LinkState.unknown);
 ValueListenable<Es100LinkState> get es100LinkState => _linkState;
+final _firmwareVersion = ValueNotifier<String?>(null);
+ValueListenable<String?> get es100FirmwareVersion => _firmwareVersion;
 String? _connectingId;
 int _linkRevision = 0;
+
+@visibleForTesting
+void setEs100TestState({String? paired, Es100LinkState? linkState, String? firmware}) {
+  if (paired != null) _pairedEs100.value = paired;
+  if (linkState != null) _linkState.value = linkState;
+  _firmwareVersion.value = firmware;
+}
 
 typedef Es100BatteryReading = ({String owner, String device, int percent, DateTime readAt});
 final _batteryReading = ValueNotifier<Es100BatteryReading?>(null);
@@ -167,6 +176,7 @@ Future<void> loadPairedEs100() async {
 
 Future<void> _setPairedEs100(String? id) async {
   if (_pairedEs100.value != id) {
+    _firmwareVersion.value = null;
     _setLinkState(Es100LinkState.unknown);
     _pairedEs100.value = id;
   }
@@ -217,7 +227,12 @@ Future<void> _refreshBattery(String id) async {
 
 Future<bool> isEs100Connected(String id) async {
   final current = await es100Channel.invokeMapMethod<String, dynamic>('current');
-  return current?['connected'] == true && current?['id'] == id;
+  final connected = current?['connected'] == true && current?['id'] == id;
+  if (connected) {
+    final fw = (current?['firmware'] as String?)?.trim();
+    if (fw != null && fw.isNotEmpty) _firmwareVersion.value = fw;
+  }
+  return connected;
 }
 
 Future<List<Map>> readEs100Directory(String id, {required String owner}) async {

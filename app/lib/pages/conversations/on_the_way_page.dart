@@ -633,6 +633,8 @@ class _PendingItem {
     return [
       wal.syncDisplayState.name,
       if (wal.uploadRejectionReason case final reason? when reason.isNotEmpty) reason,
+      if (wal.lastSyncFailureReason case final reason? when reason.isNotEmpty && reason != wal.uploadRejectionReason)
+        reason,
       if (wal.status == WalStatus.uploadRejected) '${wal.uploadRejectionStatusCode}',
       if (wal.refusalReported(now)) 'reported',
     ].join(' · ');

@@ -96,3 +96,17 @@ def test_local_hollamuse_sync_requires_explicit_single_host_stack(monkeypatch, k
     assert not sync_stage.local_hollamuse_sync()
     monkeypatch.delenv(key)
     assert not sync_stage.local_hollamuse_sync()
+
+
+def test_local_hollamuse_sync_supports_cos_storage(monkeypatch):
+    monkeypatch.setenv('OMI_ENV_STAGE', 'local')
+    monkeypatch.setenv('HOLLAMUSE_LOCAL_SYNC', '1')
+    monkeypatch.setenv('HOLLAMUSE_AUTH_PROVIDER', 'postgres')
+    monkeypatch.setenv('HOLLAMUSE_DATABASE_DSN', 'host=accounts')
+    monkeypatch.setenv('HOLLAMUSE_STORAGE_PROVIDER', 'cos')
+    monkeypatch.setenv('HOLLAMUSE_COS_BUCKET', 'hollamuse-test')
+    monkeypatch.delenv('HOLLAMUSE_STORAGE_ROOT', raising=False)
+    assert sync_stage.local_hollamuse_sync()
+
+    monkeypatch.setenv('HOLLAMUSE_COS_BUCKET', '')
+    assert not sync_stage.local_hollamuse_sync()

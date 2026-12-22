@@ -182,6 +182,7 @@ extension _WalJobCompletion on LocalWalSyncImpl {
                 w.status = WalStatus.synced;
                 w.holdForUser = false;
                 w.jobId = null;
+                w.lastSyncFailureReason = null;
                 if (w.syncedAt == 0) w.syncedAt = _now().millisecondsSinceEpoch ~/ 1000;
                 if (_isCurrent(generation)) listener.onWalSynced(w);
               }
@@ -206,11 +207,16 @@ extension _WalJobCompletion on LocalWalSyncImpl {
               // clearing. Retire it to a terminal state instead, the way an
               // out-of-window rejection already does. The file stays on disk.
               final permanentInput = !admissionPaced && syncJobFailureIsPermanent(s);
+              final rawFailure = (s.reasonCode != null && s.reasonCode!.trim().isNotEmpty)
+                  ? s.reasonCode!.trim()
+                  : (s.error != null && s.error!.trim().isNotEmpty ? s.error!.trim() : s.status);
+              final boundedFailure = rawFailure.length > 80 ? rawFailure.substring(0, 80) : rawFailure;
               for (final w in members) {
                 if (!_stillUploadedUnder(w, jobId)) continue;
                 changed = true;
                 heldChanged |= w.holdForUser;
                 final hadJob = w.jobId;
+                w.lastSyncFailureReason = boundedFailure;
                 if (permanentInput) {
                   w.markUnsupportedAudio();
                   w.lastRetryAt = nowSecs;

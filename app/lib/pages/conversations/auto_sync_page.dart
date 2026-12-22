@@ -816,6 +816,10 @@ class _AutoSyncPageState extends State<AutoSyncPage> {
       label = phase == SyncPhase.downloadingFromDevice
           ? context.l10n.syncStatusDownloadingFromDevice
           : context.l10n.syncStatusOnDevice;
+    } else if (state == WalSyncDisplayState.failed &&
+        wal.lastSyncFailureReason != null &&
+        wal.lastSyncFailureReason!.isNotEmpty) {
+      label = '$label · ${wal.lastSyncFailureReason}';
     }
     return (color, label);
   }

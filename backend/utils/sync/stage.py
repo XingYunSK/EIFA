@@ -51,11 +51,14 @@ def require_http_stage() -> None:
 
 def local_hollamuse_sync() -> bool:
     """Opt in only on a single-host test stack with local persistence."""
+    storage_provider = os.getenv('HOLLAMUSE_STORAGE_PROVIDER', '').strip().lower()
+    has_storage = (storage_provider == 'disk' and bool(os.getenv('HOLLAMUSE_STORAGE_ROOT'))) or (
+        storage_provider == 'cos' and bool(os.getenv('HOLLAMUSE_COS_BUCKET'))
+    )
     return (
         os.getenv('OMI_ENV_STAGE') == 'local'
         and os.getenv('HOLLAMUSE_LOCAL_SYNC') == '1'
         and os.getenv('HOLLAMUSE_AUTH_PROVIDER') == 'postgres'
         and bool(os.getenv('HOLLAMUSE_DATABASE_DSN'))
-        and os.getenv('HOLLAMUSE_STORAGE_PROVIDER') == 'disk'
-        and bool(os.getenv('HOLLAMUSE_STORAGE_ROOT'))
+        and has_storage
     )

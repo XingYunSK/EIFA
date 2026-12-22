@@ -1797,6 +1797,7 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
                 # Explicit request-boundary signal survives later cap denial,
                 # parse/ingest errors, and the bounded empty-result retry.
                 deferred_outcome['provider_called'] = True
+            qwen_empty = False
             try:
                 words, detected_language = cap_recovery_provider.transcribe(
                     uid,
@@ -1811,20 +1812,23 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
                     **recovery_dispatch,
                 )
             except TranscriptionFailure as error:
-                # Local Qwen reports an empty response as an exception, so it
-                # needs to enter the confirmation retry here.
+                # Qwen reports an empty response as an exception, so route it
+                # through the standard confirmation retry and empty-success
+                # guard rather than failing healthy non-speech audio forever.
                 if (
-                    not local_qwen
+                    provider != 'qwen'
                     or error.outcome != TranscriptionOutcome.EMPTY_UNEXPECTED
                     or not error.retryable
-                    or empty_retried
                     or cap_recovery_checkpoint is not None
                 ):
                     raise
-                empty_retried = True
-                _log_empty_retry('started', raw_empty=True)
-                continue
-            if cap_enforced():
+                if not empty_retried:
+                    empty_retried = True
+                    _log_empty_retry('started', raw_empty=True)
+                    continue
+                qwen_empty = True
+                words, detected_language = [], (user_language or req_language or 'und')
+            if cap_enforced() and not qwen_empty:
                 allowance = funded_allowance(uid, lane=cap_dispatch_lane)
                 record_cap_audio(
                     'sync', 'accepted', provider, get_wav_duration(path), allowance.reason == 'plan_allowance_exhausted'
