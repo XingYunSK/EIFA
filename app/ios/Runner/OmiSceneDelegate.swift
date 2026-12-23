@@ -12,7 +12,7 @@ import AppIntents
 final class OmiSceneDelegate: FlutterSceneDelegate {
     private var hadShareOverlayBeforeForeground = false
     private static let shareLogMaxBytes = 24 * 1024
-    private static let shareKeywords = ["Activity", "Share", "Extension", "SHSheet", "Remote"]
+    private static let shareKeywords = ["Activity", "Share", "Extension", "SHSheet", "Remote", "SLCompose"]
 
     override func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
                         options connectionOptions: UIScene.ConnectionOptions) {
@@ -125,12 +125,26 @@ final class OmiSceneDelegate: FlutterSceneDelegate {
         return Self.shareKeywords.contains { name.contains($0) }
     }
 
+    private func isOrphanedModalTransitionView(_ subview: UIView, in win: UIWindow, flutterView: UIView) -> Bool {
+        guard subview !== flutterView, !flutterView.isDescendant(of: subview) else { return false }
+        let name = String(describing: type(of: subview))
+        guard name.contains("TransitionView") else { return false }
+        return subview.subviews.contains { String(describing: type(of: $0)).contains("DimmingView") }
+    }
+
     private func hasShareOverlay(in scene: UIScene) -> Bool {
         for win in allWindows(in: scene) {
             var current = win.rootViewController
             while let vc = current {
                 if isShareRelatedViewController(vc) { return true }
                 current = vc.presentedViewController
+            }
+            if let flutterRoot = win.rootViewController as? FlutterViewController,
+               flutterRoot.presentedViewController == nil,
+               let flutterView = flutterRoot.view,
+               win.subviews.contains(where: { $0 === flutterView || flutterView.isDescendant(of: $0) }),
+               win.subviews.contains(where: { isOrphanedModalTransitionView($0, in: win, flutterView: flutterView) }) {
+                return true
             }
         }
         return false
@@ -139,8 +153,7 @@ final class OmiSceneDelegate: FlutterSceneDelegate {
     private func recoverFromStaleShareOverlay(in scene: UIScene, pass: String) {
         let windows = allWindows(in: scene)
         for (index, win) in windows.enumerated() {
-            // Dismiss any share-related presented view controller chain (nested child first).
-            // Never remove subviews from UIWindow directly (UITransitionView hosts FlutterView on modern iOS).
+            // 1. Dismiss any share-related presented view controller chain (nested child first).
             var current = win.rootViewController
             while let presenter = current, let presented = presenter.presentedViewController {
                 if isShareRelatedViewController(presented) {
@@ -153,6 +166,19 @@ final class OmiSceneDelegate: FlutterSceneDelegate {
                     break
                 }
                 current = presented
+            }
+
+            // 2. Surgically remove orphaned non-Flutter UITransitionView containing UIDimmingView.
+            // Strictly guarded so the UITransitionView hosting FlutterView can never be touched.
+            if let flutterRoot = win.rootViewController as? FlutterViewController,
+               flutterRoot.presentedViewController == nil,
+               let flutterView = flutterRoot.view,
+               win.subviews.contains(where: { $0 === flutterView || flutterView.isDescendant(of: $0) }) {
+                for subview in win.subviews where isOrphanedModalTransitionView(subview, in: win, flutterView: flutterView) {
+                    appendShareLifecycleLog("[\(pass)] w\(index) removing orphaned non-Flutter \(type(of: subview)) frame=\(NSCoder.string(for: subview.frame)) alpha=\(subview.alpha)")
+                    subview.removeFromSuperview()
+                }
+                flutterView.isUserInteractionEnabled = true
             }
 
             if win !== self.window,
