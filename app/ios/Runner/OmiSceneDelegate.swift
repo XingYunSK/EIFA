@@ -10,6 +10,8 @@ import AppIntents
 
 /// Flutter owns the scene's implicit engine; process services remain in AppDelegate.
 final class OmiSceneDelegate: FlutterSceneDelegate {
+    private var hadActivityControllerOnBackground = false
+
     override func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
                         options connectionOptions: UIScene.ConnectionOptions) {
         #if OMI_SIRI_PROBE && compiler(>=6.4)
@@ -60,6 +62,7 @@ final class OmiSceneDelegate: FlutterSceneDelegate {
     }
 
     override func sceneDidEnterBackground(_ scene: UIScene) {
+        hadActivityControllerOnBackground = activityControllerPresenter(from: activeRootViewController(in: scene)) != nil
         super.sceneDidEnterBackground(scene)
         OmiBleManager.shared.markBackgroundTelemetryStart()
         BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: "com.pravera.flutter_foreground_task.refresh")
@@ -68,6 +71,43 @@ final class OmiSceneDelegate: FlutterSceneDelegate {
     override func sceneDidBecomeActive(_ scene: UIScene) {
         OmiBleManager.shared.markBackgroundTelemetryEnd()
         super.sceneDidBecomeActive(scene)
+        if hadActivityControllerOnBackground {
+            hadActivityControllerOnBackground = false
+            DispatchQueue.main.async { [weak self] in
+                self?.dismissStaleActivityControllerIfNeeded(in: scene, force: false)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+                self?.dismissStaleActivityControllerIfNeeded(in: scene, force: true)
+            }
+        }
+    }
+
+    private func activeRootViewController(in scene: UIScene) -> UIViewController? {
+        if let root = window?.rootViewController { return root }
+        guard let windowScene = scene as? UIWindowScene else { return nil }
+        return windowScene.windows.first(where: \.isKeyWindow)?.rootViewController
+            ?? windowScene.windows.first?.rootViewController
+    }
+
+    private func activityControllerPresenter(from root: UIViewController?) -> UIViewController? {
+        var current = root
+        while let presenter = current, let presented = presenter.presentedViewController {
+            if presented is UIActivityViewController {
+                return presenter
+            }
+            current = presented
+        }
+        return nil
+    }
+
+    private func dismissStaleActivityControllerIfNeeded(in scene: UIScene, force: Bool) {
+        guard let presenter = activityControllerPresenter(from: activeRootViewController(in: scene)),
+              let activityVC = presenter.presentedViewController as? UIActivityViewController else {
+            return
+        }
+        guard force || !activityVC.isBeingDismissed else { return }
+        NSLog("[OmiSceneDelegate] Dismissing stale UIActivityViewController after returning from background")
+        presenter.dismiss(animated: false)
     }
 
     override func sceneWillEnterForeground(_ scene: UIScene) {

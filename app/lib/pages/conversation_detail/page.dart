@@ -993,16 +993,22 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     final metadataText = OmiDateFormat.of(context).dateTime(conversation.occurredAt.toLocal());
     final visibilityLabel = conversation.visibility == ConversationVisibility.private_ ? l10n.private : l10n.shared;
 
+    void runAfterSheetDismiss(VoidCallback action) {
+      unawaited(Future<void>.delayed(const Duration(milliseconds: 240)).then((_) {
+        if (mounted) action();
+      }));
+    }
+
     final primaryTiles = <ConversationShareTile>[
       ConversationShareTile(
         title: zh ? '分享链接' : 'Share link',
         subtitle: zh ? '公开访问' : 'Public link',
         icon: Icons.link_rounded,
         accentColor: HmColors.primary,
-        onTap: () {
+        onTap: () => runAfterSheetDismiss(() {
           trackConversationAction(ConversationActionAction.share, ConversationActionSurface.topBar);
           unawaited(_shareConversation(provider));
-        },
+        }),
       ),
       if (summary.isNotEmpty)
         ConversationShareTile(
@@ -1010,7 +1016,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
           subtitle: zh ? '生成长图' : 'Image card',
           icon: Icons.auto_awesome_mosaic_outlined,
           accentColor: HmColors.methodologyInk,
-          onTap: () => _handleMenuSelection(context, 'share_summary_card', provider),
+          onTap: () => runAfterSheetDismiss(() => _handleMenuSelection(context, 'share_summary_card', provider)),
         ),
       if (hasAudio)
         ConversationShareTile(
@@ -1018,7 +1024,9 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
           subtitle: zh ? '原始录音' : 'Audio file',
           icon: Icons.graphic_eq_rounded,
           accentColor: HmColors.recordingPeak,
-          onTap: _isDownloadingAudio ? null : () => _handleMenuSelection(context, 'download_audio', provider),
+          onTap: _isDownloadingAudio
+              ? null
+              : () => runAfterSheetDismiss(() => _handleMenuSelection(context, 'download_audio', provider)),
         ),
     ];
 
