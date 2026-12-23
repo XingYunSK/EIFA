@@ -40,3 +40,63 @@ Route<T> omiPageRoute<T>({
       );
   }
 }
+
+/// An in-place replacement route with no horizontal enter slide, keeping the platform's own pop
+/// transition and iOS left-edge swipe-back gesture.
+Route<T> omiInPlacePageRoute<T>({
+  required WidgetBuilder builder,
+  RouteSettings? settings,
+  bool fullscreenDialog = false,
+  bool maintainState = true,
+}) {
+  switch (defaultTargetPlatform) {
+    case TargetPlatform.iOS:
+    case TargetPlatform.macOS:
+      return _NoEnterSlideCupertinoPageRoute<T>(
+        builder: builder,
+        settings: settings,
+        fullscreenDialog: fullscreenDialog,
+        maintainState: maintainState,
+      );
+    case TargetPlatform.android:
+    case TargetPlatform.fuchsia:
+    case TargetPlatform.linux:
+    case TargetPlatform.windows:
+      return _NoEnterSlideMaterialPageRoute<T>(
+        builder: builder,
+        settings: settings,
+        fullscreenDialog: fullscreenDialog,
+        maintainState: maintainState,
+      );
+  }
+}
+
+class _NoEnterSlideCupertinoPageRoute<T> extends CupertinoPageRoute<T> {
+  _NoEnterSlideCupertinoPageRoute({
+    required super.builder,
+    super.settings,
+    super.fullscreenDialog,
+    super.maintainState,
+  });
+
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Duration get reverseTransitionDuration => super.transitionDuration;
+}
+
+class _NoEnterSlideMaterialPageRoute<T> extends MaterialPageRoute<T> {
+  _NoEnterSlideMaterialPageRoute({
+    required super.builder,
+    super.settings,
+    super.fullscreenDialog,
+    super.maintainState,
+  });
+
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Duration get reverseTransitionDuration => super.transitionDuration;
+}

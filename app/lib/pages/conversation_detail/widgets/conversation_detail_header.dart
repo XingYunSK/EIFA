@@ -403,7 +403,11 @@ class _Es100ChaptersStripState extends State<_Es100ChaptersStrip> {
                 for (final (index, c) in pillChapters.indexed)
                   () {
                     final isCurrent = c.id == widget.conversation.id;
-                    final timeText = dates.time(c.occurredAt.toLocal());
+                    final rawTitle = cleanConversationAsrStutter(presentableConversationTitle(c)).trim();
+                    final fallbackTitle = cleanConversationAsrStutter(
+                      transcriptFallbackTitle(c) ?? dates.time(c.occurredAt.toLocal()),
+                    ).trim();
+                    final pillTitle = rawTitle.isNotEmpty ? rawTitle : fallbackTitle;
                     return Padding(
                       key: _pillKeys.putIfAbsent(c.id, GlobalKey.new),
                       padding: const EdgeInsetsDirectional.only(end: 6),
@@ -419,12 +423,17 @@ class _Es100ChaptersStripState extends State<_Es100ChaptersStrip> {
                               width: 1,
                             ),
                           ),
-                          child: Text(
-                            '${index + 1} · $timeText',
-                            style: HmType.caption.copyWith(
-                              color: isCurrent ? HmColors.primaryInk : HmColors.textSecondary,
-                              fontWeight: isCurrent ? FontWeight.w600 : FontWeight.w500,
-                              fontFeatures: HmType.recordingDigits,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 168),
+                            child: Text(
+                              '${index + 1} · $pillTitle',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: HmType.caption.copyWith(
+                                color: isCurrent ? HmColors.primaryInk : HmColors.textSecondary,
+                                fontWeight: isCurrent ? FontWeight.w600 : FontWeight.w500,
+                                fontFeatures: HmType.recordingDigits,
+                              ),
                             ),
                           ),
                         ),

@@ -1317,7 +1317,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     final members = widget.es100Chapters.isEmpty ? [current] : widget.es100Chapters;
     Navigator.pushReplacement(
       context,
-      omiPageRoute(
+      omiInPlacePageRoute(
         builder: (_) => ConversationDetailPage(
           conversation: target,
           initialTab: selectedTab,
@@ -1394,7 +1394,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     }
     Navigator.pushReplacement(
       context,
-      omiPageRoute(
+      omiInPlacePageRoute(
         builder: (_) => ConversationDetailPage(
           conversation: chapter.member,
           initialTab: ConversationTab.transcript,

@@ -741,7 +741,7 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
                       padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.md),
                       sliver: SliverMainAxisGroup(slivers: [
                         // The episode this conversation belonged to, when it had several moments.
-                        if (!discarded && conversation != null && conversation.status == ConversationStatus.completed)
+                        if (!ios && !discarded && conversation != null && conversation.status == ConversationStatus.completed)
                           SliverToBoxAdapter(
                             child: EpisodeMomentsSection(
                               key: ValueKey('episode-moments-${conversation.id}'),
