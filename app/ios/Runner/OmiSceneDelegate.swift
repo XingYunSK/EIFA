@@ -13,7 +13,6 @@ final class OmiSceneDelegate: FlutterSceneDelegate {
     private var hadShareOverlayBeforeForeground = false
     private static let shareLogMaxBytes = 24 * 1024
     private static let shareKeywords = ["Activity", "Share", "Extension", "SHSheet", "Remote"]
-    private static let overlayViewKeywords = ["TransitionView", "DimmingView"]
 
     override func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
                         options connectionOptions: UIScene.ConnectionOptions) {
@@ -126,21 +125,12 @@ final class OmiSceneDelegate: FlutterSceneDelegate {
         return Self.shareKeywords.contains { name.contains($0) }
     }
 
-    private func isOverlayView(_ view: UIView) -> Bool {
-        let name = String(describing: type(of: view))
-        return Self.overlayViewKeywords.contains { name.contains($0) }
-    }
-
     private func hasShareOverlay(in scene: UIScene) -> Bool {
         for win in allWindows(in: scene) {
             var current = win.rootViewController
             while let vc = current {
                 if isShareRelatedViewController(vc) { return true }
                 current = vc.presentedViewController
-            }
-            let rootView = win.rootViewController?.view
-            if win.subviews.contains(where: { $0 !== rootView && isOverlayView($0) }) {
-                return true
             }
         }
         return false
@@ -149,7 +139,8 @@ final class OmiSceneDelegate: FlutterSceneDelegate {
     private func recoverFromStaleShareOverlay(in scene: UIScene, pass: String) {
         let windows = allWindows(in: scene)
         for (index, win) in windows.enumerated() {
-            // 1. Dismiss any share-related presented view controller chain (child first).
+            // Dismiss any share-related presented view controller chain (nested child first).
+            // Never remove subviews from UIWindow directly (UITransitionView hosts FlutterView on modern iOS).
             var current = win.rootViewController
             while let presenter = current, let presented = presenter.presentedViewController {
                 if isShareRelatedViewController(presented) {
@@ -164,20 +155,9 @@ final class OmiSceneDelegate: FlutterSceneDelegate {
                 current = presented
             }
 
-            // 2. Clean orphaned TransitionView/DimmingView directly under Flutter's window.
-            if let flutterRoot = win.rootViewController as? FlutterViewController,
-               flutterRoot.presentedViewController == nil {
-                for subview in win.subviews where subview !== flutterRoot.view && isOverlayView(subview) {
-                    appendShareLifecycleLog("[\(pass)] w\(index) removing orphaned overlay \(type(of: subview)) frame=\(NSCoder.string(for: subview.frame)) alpha=\(subview.alpha)")
-                    subview.removeFromSuperview()
-                }
-                flutterRoot.view.isUserInteractionEnabled = true
-                if !win.isKeyWindow {
-                    win.makeKeyAndVisible()
-                }
-            } else if win !== self.window,
-                      !(win.rootViewController is FlutterViewController),
-                      let auxRoot = win.rootViewController {
+            if win !== self.window,
+               !(win.rootViewController is FlutterViewController),
+               let auxRoot = win.rootViewController {
                 let auxShare = isShareRelatedViewController(auxRoot)
                     || (auxRoot.presentedViewController.map(isShareRelatedViewController) ?? false)
                 if auxShare {
@@ -195,6 +175,7 @@ final class OmiSceneDelegate: FlutterSceneDelegate {
         var lines: [String] = []
         for (idx, win) in windows.enumerated() {
             let rootDesc = win.rootViewController.map { String(describing: type(of: $0)) } ?? "nil"
+            let flutterView = win.rootViewController?.view
             lines.append("  w\(idx): \(type(of: win)) key=\(win.isKeyWindow) hidden=\(win.isHidden) alpha=\(String(format: "%.2f", win.alpha)) level=\(win.windowLevel.rawValue) root=\(rootDesc)")
             var vc = win.rootViewController
             var depth = 0
@@ -205,9 +186,14 @@ final class OmiSceneDelegate: FlutterSceneDelegate {
                 depth += 1
             }
             for sub in win.subviews {
-                lines.append("    sub: \(type(of: sub)) hidden=\(sub.isHidden) alpha=\(String(format: "%.2f", sub.alpha)) uie=\(sub.isUserInteractionEnabled) frame=\(NSCoder.string(for: sub.frame))")
+                let hasFlutter = flutterView.map { sub === $0 || $0.isDescendant(of: sub) } ?? false
+                lines.append("    sub: \(type(of: sub)) hidden=\(sub.isHidden) alpha=\(String(format: "%.2f", sub.alpha)) uie=\(sub.isUserInteractionEnabled) containsFlutter=\(hasFlutter) frame=\(NSCoder.string(for: sub.frame))")
                 for child in sub.subviews.prefix(6) {
-                    lines.append("      child: \(type(of: child)) hidden=\(child.isHidden) alpha=\(String(format: "%.2f", child.alpha)) uie=\(child.isUserInteractionEnabled) frame=\(NSCoder.string(for: child.frame))")
+                    let childHasFlutter = flutterView.map { child === $0 || $0.isDescendant(of: child) } ?? false
+                    lines.append("      child: \(type(of: child)) hidden=\(child.isHidden) alpha=\(String(format: "%.2f", child.alpha)) uie=\(child.isUserInteractionEnabled) containsFlutter=\(childHasFlutter) frame=\(NSCoder.string(for: child.frame))")
+                    for grand in child.subviews.prefix(4) {
+                        lines.append("        grand: \(type(of: grand)) hidden=\(grand.isHidden) alpha=\(String(format: "%.2f", grand.alpha)) uie=\(grand.isUserInteractionEnabled) frame=\(NSCoder.string(for: grand.frame))")
+                    }
                 }
             }
         }
