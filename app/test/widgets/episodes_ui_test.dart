@@ -1183,6 +1183,7 @@ void main() {
       await tester.tap(find.byKey(const Key('episode_moments_toggle')));
       await tester.pump();
       expect(find.text('Part 0'), findsOneWidget);
+      expect(find.text('Current'), findsAtLeastNWidgets(1));
       expect(find.byKey(const ValueKey('episode_moment_m0')), findsNothing, reason: 'this conversation');
       await tester.tap(find.byKey(const ValueKey('episode_moment_m2')));
       expect(opened, ['c2']);

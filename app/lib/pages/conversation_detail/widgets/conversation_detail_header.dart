@@ -40,6 +40,7 @@ class ConversationDetailHeader extends StatelessWidget {
     this.actions,
     this.es100Chapters = const [],
     this.onOpenEs100Chapters,
+    this.onSelectEs100Chapter,
   });
 
   /// Opens the recordings sheet for an event several devices recorded.
@@ -47,6 +48,7 @@ class ConversationDetailHeader extends StatelessWidget {
   final Widget? actions;
   final List<ServerConversation> es100Chapters;
   final VoidCallback? onOpenEs100Chapters;
+  final ValueChanged<ServerConversation>? onSelectEs100Chapter;
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +101,6 @@ class ConversationDetailHeader extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   _whenChip(context, conversation),
-                  if (es100Chapters.length > 1) _es100PartsChip(context, conversation),
                   if (conversation.captureCoverage == 'incomplete')
                     ConversationDetailChip(
                       key: const Key('conversation_partial_recording'),
@@ -131,6 +132,13 @@ class ConversationDetailHeader extends StatelessWidget {
             },
           ),
           ConversationEntityChips(conversationId: conversation.id),
+          if (es100Chapters.length > 1)
+            _Es100ChaptersStrip(
+              conversation: conversation,
+              chapters: es100Chapters,
+              onSelectChapter: onSelectEs100Chapter,
+              onOpenAll: onOpenEs100Chapters,
+            ),
         ],
       ),
     );
@@ -186,35 +194,6 @@ class ConversationDetailHeader extends StatelessWidget {
     );
   }
 
-  Widget _es100PartsChip(BuildContext context, ServerConversation conversation) {
-    final ios = Theme.of(context).platform == TargetPlatform.iOS;
-    final zh = Localizations.localeOf(context).languageCode == 'zh';
-    final totalSeconds = conversation.displayTiming(es100Chapters: es100Chapters).durationSeconds;
-    final totalDuration = totalSeconds > 0 ? OmiDuration.compact(totalSeconds, context.l10n) : '';
-    final chapterIndex = es100Chapters.indexWhere((c) => c.id == conversation.id);
-    final partLabel = chapterIndex >= 0
-        ? (zh ? '第 ${chapterIndex + 1}/${es100Chapters.length} 部分' : 'Part ${chapterIndex + 1}/${es100Chapters.length}')
-        : context.l10n.episodePartsCount(es100Chapters.length);
-    final label = [
-      partLabel,
-      if (totalDuration.isNotEmpty) (zh ? '共 $totalDuration' : '$totalDuration total'),
-    ].join(' · ');
-    final chip = ConversationDetailChip(
-      key: const Key('conversation_es100_parts'),
-      icon: const Icon(Icons.layers_outlined),
-      label: onOpenEs100Chapters != null ? '$label ▾' : label,
-      outlined: !ios,
-      color: ios ? HmColors.recordingLink : null,
-    );
-    if (onOpenEs100Chapters == null) return Semantics(label: label, excludeSemantics: true, child: chip);
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      child: GestureDetector(onTap: onOpenEs100Chapters, child: chip),
-    );
-  }
-
   /// Who spoke, by name only: the owner as "You" and named people, plus how many unnamed voices
   /// took part. When the transcript names nobody, a linked calendar event's attendees.
   static ({List<String> named, int unnamed, bool uncounted}) _people(
@@ -264,6 +243,215 @@ class ConversationDetailHeader extends StatelessWidget {
   static void _showCalendarEvent(BuildContext context, CalendarEventLink calendarEvent) {
     final provider = context.read<ConversationDetailProvider>();
     showCalendarEventDetailsSheet(context, calendarEvent, onUnlink: provider.unlinkCalendarEvent);
+  }
+}
+
+class _Es100ChaptersStrip extends StatefulWidget {
+  const _Es100ChaptersStrip({
+    required this.conversation,
+    required this.chapters,
+    this.onSelectChapter,
+    this.onOpenAll,
+  });
+
+  final ServerConversation conversation;
+  final List<ServerConversation> chapters;
+  final ValueChanged<ServerConversation>? onSelectChapter;
+  final VoidCallback? onOpenAll;
+
+  @override
+  State<_Es100ChaptersStrip> createState() => _Es100ChaptersStripState();
+}
+
+class _Es100ChaptersStripState extends State<_Es100ChaptersStrip> {
+  final Map<String, GlobalKey> _pillKeys = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollToCurrent();
+  }
+
+  @override
+  void didUpdateWidget(covariant _Es100ChaptersStrip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.conversation.id != widget.conversation.id) {
+      _scrollToCurrent();
+    }
+  }
+
+  void _scrollToCurrent() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _pillKeys[widget.conversation.id]?.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          alignment: 0.5,
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final dates = OmiDateFormat.of(context);
+    final chapters = widget.chapters;
+    final totalSeconds = widget.conversation.displayTiming(es100Chapters: chapters).durationSeconds;
+    final totalDuration = totalSeconds > 0 ? OmiDuration.compact(totalSeconds, context.l10n) : '';
+
+    // Timeline bounds across all chapters.
+    final earliestStart = chapters.first.occurredAt;
+    DateTime latestEnd = earliestStart.add(const Duration(seconds: 1));
+    for (final c in chapters) {
+      final end = c.finishedAt ?? c.occurredAt.add(Duration(seconds: c.getDurationInSeconds()));
+      if (end.isAfter(latestEnd)) latestEnd = end;
+    }
+    final spanMs = latestEnd.difference(earliestStart).inMilliseconds.clamp(1, 1 << 31);
+
+    // Filter <60s micro-fragments out of the numbered pill strip unless currently viewed.
+    final pillChapters = [
+      for (final c in chapters)
+        if (c.getDurationInSeconds() >= 60 || c.id == widget.conversation.id) c,
+    ];
+
+    Widget legendDot(Color color, String text) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+            const SizedBox(width: 4),
+            Text(text, style: HmType.caption.copyWith(fontSize: 10, color: HmColors.textTertiary)),
+          ],
+        );
+
+    return Padding(
+      key: const Key('conversation_es100_strip'),
+      padding: const EdgeInsets.only(top: OmiSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Text(
+                totalDuration.isNotEmpty
+                    ? (zh ? '整场 $totalDuration' : '$totalDuration total')
+                    : context.l10n.episodePartsCount(pillChapters.length),
+                style: HmType.caption.copyWith(color: HmColors.textSecondary, fontWeight: FontWeight.w600),
+              ),
+              const Spacer(),
+              legendDot(HmColors.primaryFill, zh ? '当前' : 'Current'),
+              const SizedBox(width: 8),
+              legendDot(HmColors.primaryFill.withValues(alpha: 0.35), zh ? '有录音' : 'Speech'),
+              const SizedBox(width: 8),
+              legendDot(HmColors.divider, zh ? '静音' : 'Gap'),
+            ],
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            key: const Key('conversation_es100_timeline_bar'),
+            height: 8,
+            child: LayoutBuilder(builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              if (width <= 0) return const SizedBox.shrink();
+              return Stack(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: HmColors.divider.withValues(alpha: 0.35),
+                      borderRadius: OmiRadius.pillAll,
+                    ),
+                  ),
+                  for (final c in chapters)
+                    () {
+                      final isCurrent = c.id == widget.conversation.id;
+                      final isShort = c.getDurationInSeconds() < 60;
+                      final cStart = c.occurredAt;
+                      final cEnd = c.finishedAt ?? cStart.add(Duration(seconds: c.getDurationInSeconds()));
+                      final left = ((cStart.difference(earliestStart).inMilliseconds / spanMs) * width)
+                          .clamp(0.0, width - 3.0);
+                      final rawW = ((cEnd.difference(cStart).inMilliseconds / spanMs) * width);
+                      final segW = rawW.clamp(3.0, width - left);
+                      final color = isCurrent
+                          ? HmColors.primaryFill
+                          : isShort
+                              ? HmColors.recordingHeartTrace.withValues(alpha: 0.7)
+                              : HmColors.primaryFill.withValues(alpha: 0.35);
+                      return Positioned(
+                        left: left,
+                        width: segW,
+                        top: 0,
+                        bottom: 0,
+                        child: GestureDetector(
+                          onTap: widget.onSelectChapter == null ? null : () => widget.onSelectChapter!(c),
+                          child: Container(
+                            decoration: BoxDecoration(color: color, borderRadius: OmiRadius.pillAll),
+                          ),
+                        ),
+                      );
+                    }(),
+                ],
+              );
+            }),
+          ),
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final (index, c) in pillChapters.indexed)
+                  () {
+                    final isCurrent = c.id == widget.conversation.id;
+                    final timeText = dates.time(c.occurredAt.toLocal());
+                    return Padding(
+                      key: _pillKeys.putIfAbsent(c.id, GlobalKey.new),
+                      padding: const EdgeInsetsDirectional.only(end: 6),
+                      child: GestureDetector(
+                        onTap: widget.onSelectChapter == null ? null : () => widget.onSelectChapter!(c),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: isCurrent ? HmColors.primaryFill : HmColors.card,
+                            borderRadius: OmiRadius.pillAll,
+                            border: Border.all(
+                              color: isCurrent ? HmColors.primaryFill : HmColors.divider,
+                              width: 1,
+                            ),
+                          ),
+                          child: Text(
+                            '${index + 1} · $timeText',
+                            style: HmType.caption.copyWith(
+                              color: isCurrent ? HmColors.primaryInk : HmColors.textSecondary,
+                              fontWeight: isCurrent ? FontWeight.w600 : FontWeight.w500,
+                              fontFeatures: HmType.recordingDigits,
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }(),
+                if (widget.onOpenAll != null)
+                  GestureDetector(
+                    onTap: widget.onOpenAll,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: HmColors.page,
+                        borderRadius: OmiRadius.pillAll,
+                      ),
+                      child: Text(
+                        zh ? '全部' : 'All',
+                        style: HmType.caption.copyWith(color: HmColors.recordingLink, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

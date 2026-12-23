@@ -1312,6 +1312,22 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     );
   }
 
+  void _switchEs100Chapter(ServerConversation current, ServerConversation target) {
+    if (target.id == current.id) return;
+    final members = widget.es100Chapters.isEmpty ? [current] : widget.es100Chapters;
+    Navigator.pushReplacement(
+      context,
+      omiPageRoute(
+        builder: (_) => ConversationDetailPage(
+          conversation: target,
+          initialTab: selectedTab,
+          health: widget.health,
+          es100Chapters: members,
+        ),
+      ),
+    );
+  }
+
   Future<void> _openEs100Chapters(ServerConversation conversation) async {
     final members = widget.es100Chapters.isEmpty ? [conversation] : widget.es100Chapters;
     final chapters = <({ServerConversation member, double start, String title, bool isMemberLead})>[];
@@ -1629,6 +1645,9 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
       es100Chapters: widget.es100Chapters,
       onOpenEs100Chapters: widget.es100Chapters.length > 1
           ? () => _openEs100Chapters(detailProvider.conversation)
+          : null,
+      onSelectEs100Chapter: widget.es100Chapters.length > 1
+          ? (chapter) => _switchEs100Chapter(detailProvider.conversation, chapter)
           : null,
     );
     Future<void> openSource(String id) async {

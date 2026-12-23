@@ -156,7 +156,9 @@ class EpisodeMomentsList extends StatelessWidget {
   }
 
   Widget _row(BuildContext context, EpisodeMoment moment) {
-    final elsewhere = moment.conversationId != conversationId && onOpenConversation != null;
+    final isCurrent = moment.conversationId == conversationId;
+    final elsewhere = !isCurrent && onOpenConversation != null;
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
     final heading = moment.heading.isEmpty ? episode.title : moment.heading;
     final timing = _resolveMomentTiming(moment);
     final lengthLabel =
@@ -167,16 +169,64 @@ class EpisodeMomentsList extends StatelessWidget {
         children: [
           SizedBox(
             width: 64,
-            child: Text(
-              OmiDateFormat.of(context).time(timing.startedAt),
-              style: OmiType.footnote.copyWith(color: OmiColors.textTertiary),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (isCurrent) ...[
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(color: OmiColors.accent, shape: BoxShape.circle),
+                  ),
+                  const SizedBox(width: 5),
+                ],
+                Flexible(
+                  child: Text(
+                    OmiDateFormat.of(context).time(timing.startedAt),
+                    style: OmiType.footnote.copyWith(
+                      color: isCurrent ? OmiColors.accent : OmiColors.textTertiary,
+                      fontWeight: isCurrent ? FontWeight.w600 : null,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
             ),
           ),
-          Expanded(child: Text(heading, style: OmiType.callout, maxLines: 2, overflow: TextOverflow.ellipsis)),
+          Expanded(
+            child: Text(
+              heading,
+              style: OmiType.callout.copyWith(
+                fontWeight: isCurrent ? FontWeight.w600 : null,
+                color: isCurrent ? OmiColors.textPrimary : null,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (isCurrent)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: OmiColors.accent.withValues(alpha: 0.14),
+                  borderRadius: OmiRadius.pillAll,
+                ),
+                child: Text(
+                  zh ? '当前' : 'Current',
+                  style: OmiType.caption.copyWith(
+                    color: OmiColors.accent,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
           if (lengthLabel.isNotEmpty)
             Text(
               lengthLabel,
-              style: OmiType.footnote.copyWith(color: OmiColors.textTertiary),
+              style: OmiType.footnote.copyWith(color: isCurrent ? OmiColors.accent : OmiColors.textTertiary),
             ),
           // Every row keeps the chevron's slot, so the lengths line up whether or not a row opens.
           SizedBox(
@@ -189,7 +239,10 @@ class EpisodeMomentsList extends StatelessWidget {
       ),
     );
     final divided = DecoratedBox(
-      decoration: BoxDecoration(border: Border(top: BorderSide(color: OmiColors.surface2))),
+      decoration: BoxDecoration(
+        color: isCurrent ? OmiColors.accent.withValues(alpha: 0.06) : null,
+        border: Border(top: BorderSide(color: OmiColors.surface2)),
+      ),
       child: row,
     );
     if (!elsewhere) return divided;
