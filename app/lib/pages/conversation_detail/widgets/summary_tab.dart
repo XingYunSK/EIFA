@@ -55,6 +55,7 @@ class SummaryTab extends StatefulWidget {
   final bool active;
   final int initialSection;
   final WidgetBuilder? headerBuilder;
+  final List<ServerConversation> es100Chapters;
 
   const SummaryTab(
       {super.key,
@@ -68,7 +69,8 @@ class SummaryTab extends StatefulWidget {
       this.tasksOnly = false,
       this.active = true,
       this.initialSection = 0,
-      this.headerBuilder});
+      this.headerBuilder,
+      this.es100Chapters = const []});
 
   @override
   State<SummaryTab> createState() => _SummaryTabState();
@@ -581,7 +583,8 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
     final known = context.read<ConversationProvider?>()?.conversations.where((c) => c.id == id).firstOrNull;
     final conversation = known ?? await getConversationById(id);
     if (conversation == null || !context.mounted) return;
-    routeToPage(context, ConversationDetailPage(conversation: conversation));
+    final chapters = widget.es100Chapters.any((c) => c.id == id) ? widget.es100Chapters : const <ServerConversation>[];
+    routeToPage(context, ConversationDetailPage(conversation: conversation, es100Chapters: chapters));
   }
 
   @override

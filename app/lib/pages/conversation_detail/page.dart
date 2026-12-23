@@ -1314,24 +1314,30 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
 
   Future<void> _openEs100Chapters(ServerConversation conversation) async {
     final members = widget.es100Chapters.isEmpty ? [conversation] : widget.es100Chapters;
-    final chapters = <({ServerConversation member, double start, String title})>[];
+    final chapters = <({ServerConversation member, double start, String title, bool isMemberLead})>[];
     for (final original in members) {
       final member = original.id == conversation.id ? conversation : original;
+      final memberTitle = member.structured.title.trim();
       final segments = member.transcriptSegments;
       if (segments.isEmpty) {
-        chapters.add((member: member, start: 0, title: member.structured.title));
+        chapters.add((member: member, start: 0, title: memberTitle, isMemberLead: true));
         continue;
       }
       final ordered = [...segments]..sort((a, b) => a.start.compareTo(b.start));
       double? lastEnd;
+      var addedForMember = false;
       for (final segment in ordered) {
         if (segment.text.trim().isEmpty || segment.start < 0 || segment.end < segment.start) continue;
         if (lastEnd == null || segment.start - lastEnd >= 120) {
-          chapters.add((member: member, start: segment.start, title: segment.text.trim()));
+          final title = !addedForMember && memberTitle.isNotEmpty ? memberTitle : segment.text.trim();
+          chapters.add((member: member, start: segment.start, title: title, isMemberLead: !addedForMember));
+          addedForMember = true;
         }
         if (lastEnd == null || segment.end > lastEnd) lastEnd = segment.end;
       }
-      if (lastEnd == null) chapters.add((member: member, start: 0, title: member.structured.title));
+      if (lastEnd == null) {
+        chapters.add((member: member, start: 0, title: memberTitle, isMemberLead: true));
+      }
     }
     final selection = await showOmiSheet<int>(
       context: context,
@@ -1343,9 +1349,16 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
           final chapter = chapters[index];
           final origin = chapter.member.startedAt ?? chapter.member.occurredAt;
           final time = origin.add(Duration(milliseconds: (chapter.start * 1000).round()));
+          final timeText = OmiDateFormat.of(sheetContext).time(time.toLocal());
+          final seconds = chapter.isMemberLead ? chapter.member.getDurationInSeconds() : 0;
+          final durationText = seconds > 0 ? OmiDuration.compact(seconds, sheetContext.l10n) : '';
+          final subtitle = durationText.isNotEmpty ? '$timeText · $durationText' : timeText;
+          final isCurrent = chapter.isMemberLead && chapter.member.id == conversation.id;
           return HmRow(
             title: chapter.title,
-            subtitle: OmiDateFormat.of(sheetContext).time(time.toLocal()),
+            subtitle: subtitle,
+            icon: isCurrent ? Icons.check_circle_rounded : null,
+            color: isCurrent ? HmColors.accent : null,
             onTap: () => Navigator.pop(sheetContext, index),
           );
         },
@@ -1614,6 +1627,9 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     final title = ConversationDetailHeader(
       onOpenRecordings: _openRecordings,
       es100Chapters: widget.es100Chapters,
+      onOpenEs100Chapters: widget.es100Chapters.length > 1
+          ? () => _openEs100Chapters(detailProvider.conversation)
+          : null,
     );
     Future<void> openSource(String id) async {
       final segments = detailProvider.conversation.transcriptSegments;
@@ -1769,6 +1785,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
                             currentResultIndex: getCurrentResultIndexForHighlighting(),
                             onTapWhenSearchEmpty: _closeSearchIfEmpty,
                             onOpenTranscript: _openTranscriptTab,
+                            es100Chapters: widget.es100Chapters,
                           ),
                           Column(
                             children: [
