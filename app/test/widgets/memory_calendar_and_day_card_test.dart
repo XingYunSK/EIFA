@@ -10,7 +10,6 @@ import 'package:omi/env/env.dart';
 import 'package:omi/l10n/app_localizations.dart';
 import 'package:omi/pages/conversations/widgets/conversation_list_item.dart';
 import 'package:omi/pages/conversations/widgets/memory_calendar_sheet.dart';
-import 'package:omi/pages/es100/health_charts.dart';
 import 'package:omi/pages/es100/health_page.dart';
 import 'package:omi/pages/home/widgets/today_health.dart';
 import 'package:omi/providers/conversation_provider.dart';
@@ -135,10 +134,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('记忆日历'), findsOneWidget);
-    expect(find.text('近 16 周点亮 3 天'), findsOneWidget);
+    expect(find.text('近 20 周点亮 3 天'), findsOneWidget);
     expect(find.text('连续 2 天'), findsOneWidget);
     expect(find.text('2026年12月'), findsOneWidget);
     expect(find.text('基于已加载的记录'), findsOneWidget);
+
+    // Heatmap grid should span across the card width with no large right-side gap.
+    final gridRect = tester.getRect(find.byKey(const Key('memory_calendar_heatmap_grid')));
+    expect(gridRect.right, greaterThan(340));
 
     await tester.tap(find.byKey(const Key('memory_calendar_day_2026_12_22')));
     await tester.pumpAndSettle();
@@ -158,10 +161,13 @@ void main() {
   });
 
   testWidgets(
-    'ConversationListItem groupedInDayCard renders two-column layout and restored heart sparkline',
+    'es100HeartRateState maps ranges and groupedInDayCard shows text status without star, BPM, or mood',
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     (tester) async {
       final start = DateTime(2026, 12, 22, 18, 18);
+      Es100HealthSample sample(int bpm, int offsetSec) =>
+          (timestamp: start.millisecondsSinceEpoch ~/ 1000 + offsetSec, value: bpm, secondary: null);
+
       final conv = ServerConversation(
         id: 'conv_grouped_1',
         createdAt: start,
@@ -173,10 +179,16 @@ void main() {
         ),
       );
       final heartSamples = <Es100HealthSample>[
-        (timestamp: start.millisecondsSinceEpoch ~/ 1000, value: 78, secondary: null),
-        (timestamp: start.add(const Duration(minutes: 3)).millisecondsSinceEpoch ~/ 1000, value: 88, secondary: null),
+        sample(78, 0),
+        sample(88, 180),
       ];
-      final health = _FakeHealth(samples: {Es100HealthMetric.heart: heartSamples});
+      final moodSamples = <Es100HealthSample>[
+        (timestamp: start.millisecondsSinceEpoch ~/ 1000 + 60, value: 0, secondary: null),
+      ];
+      final health = _FakeHealth(samples: {
+        Es100HealthMetric.heart: heartSamples,
+        Es100HealthMetric.mood: moodSamples,
+      });
       addTearDown(health.dispose);
       final provider = ConversationProvider();
       addTearDown(provider.dispose);
@@ -185,14 +197,22 @@ void main() {
         ChangeNotifierProvider<ConversationProvider>.value(
           value: provider,
           child: _wrap(
-            child: ConversationListItem(
-              conversation: conv,
-              date: DateUtils.dateOnly(start),
-              conversationIdx: 0,
-              showSummary: true,
-              groupedInDayCard: true,
-              health: health,
-            ),
+            child: Builder(builder: (context) {
+              expect(es100HeartRateState(context, const []), isNull);
+              expect(es100HeartRateState(context, [sample(108, 0)])!.label, '高能');
+              expect(es100HeartRateState(context, [sample(95, 0)])!.label, '投入');
+              expect(es100HeartRateState(context, [sample(83, 0)])!.label, '专注');
+              expect(es100HeartRateState(context, [sample(70, 0)])!.label, '从容');
+              expect(es100HeartRateState(context, [sample(60, 0)])!.label, '放松');
+              return ConversationListItem(
+                conversation: conv,
+                date: DateUtils.dateOnly(start),
+                conversationIdx: 0,
+                showSummary: true,
+                groupedInDayCard: true,
+                health: health,
+              );
+            }),
           ),
         ),
       );
@@ -200,11 +220,11 @@ void main() {
 
       expect(find.text('唯心与唯物讨论'), findsOneWidget);
       expect(find.text('谈话涉及王阳明思想与日常例子。'), findsOneWidget);
-      expect(find.text('88'), findsOneWidget);
-      final sparklines = find.byWidgetPredicate(
-        (w) => w is CustomPaint && w.painter is HmTrendPainter,
-      );
-      expect(sparklines, findsOneWidget);
+      expect(find.text('专注'), findsOneWidget);
+      expect(find.byIcon(Icons.star_outline_rounded), findsNothing);
+      expect(find.byIcon(Icons.star_rounded), findsNothing);
+      expect(find.text('88'), findsNothing);
+      expect(find.text('平和'), findsNothing);
     },
   );
 

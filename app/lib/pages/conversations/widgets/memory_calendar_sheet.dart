@@ -39,7 +39,7 @@ int memoryCalendarStreak(Map<DateTime, int> dailyCounts, DateTime today) {
 int memoryCalendarLitDaysInWindow(
   Map<DateTime, int> dailyCounts, {
   required DateTime endDay,
-  int weeks = 16,
+  int weeks = 20,
 }) {
   final endOnly = DateUtils.dateOnly(endDay);
   final endWeekMonday = DateTime(endOnly.year, endOnly.month, endOnly.day - (endOnly.weekday - 1));
@@ -106,8 +106,7 @@ class MemoryCalendarSheet extends StatefulWidget {
 }
 
 class _MemoryCalendarSheetState extends State<MemoryCalendarSheet> {
-  static const int _heatmapWeeks = 16;
-  static const double _cellSize = 11.0;
+  static const int _heatmapWeeks = 20;
   static const double _cellGap = 3.0;
 
   late final DateTime _maxDay;
@@ -352,7 +351,7 @@ class _MemoryCalendarSheetState extends State<MemoryCalendarSheet> {
             children: [
               Expanded(
                 child: Text(
-                  zh ? '近 16 周点亮 $litDays 天' : '$litDays lit days · last 16 weeks',
+                  zh ? '近 $_heatmapWeeks 周点亮 $litDays 天' : '$litDays lit days · last $_heatmapWeeks weeks',
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
@@ -381,44 +380,38 @@ class _MemoryCalendarSheetState extends State<MemoryCalendarSheet> {
             ],
           ),
           const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 16, right: 6),
-                child: Column(
-                  children: List.generate(7, (row) {
-                    final show = row == 0 || row == 2 || row == 4;
-                    return SizedBox(
-                      height: _cellSize + (row < 6 ? _cellGap : 0),
-                      child: Align(
-                        alignment: Alignment.topRight,
-                        child: Text(
-                          show ? _weekdayShort(row + 1, zh: zh) : '',
-                          style: const TextStyle(fontSize: 9, height: 1.1, color: HmColors.textTertiary),
-                        ),
-                      ),
-                    );
-                  }),
-                ),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  controller: _heatmapScrollController,
-                  scrollDirection: Axis.horizontal,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: List.generate(weeks.length, (w) {
-                          final weekStart = weeks[w];
-                          final prevMonth = w == 0 ? -1 : weeks[w - 1].month;
-                          final showLabel = weekStart.month != prevMonth;
-                          return SizedBox(
-                            width: _cellSize + _cellGap,
-                            height: 14,
-                            child: showLabel
-                                ? OverflowBox(
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const labelColWidth = 18.0;
+              final gridAvailWidth = (constraints.maxWidth - labelColWidth).clamp(120.0, double.infinity);
+              final cellSize = ((gridAvailWidth - (_heatmapWeeks - 1) * _cellGap) / _heatmapWeeks).clamp(10.0, 14.5);
+              final gridWidth = _heatmapWeeks * cellSize + (_heatmapWeeks - 1) * _cellGap;
+              final needsScroll = gridWidth > gridAvailWidth + 0.5;
+
+              final gridContent = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: List.generate(weeks.length, (w) {
+                      final weekStart = weeks[w];
+                      final prevMonth = w == 0 ? -1 : weeks[w - 1].month;
+                      final showLabel = weekStart.month != prevMonth;
+                      final isLast = w == weeks.length - 1;
+                      return SizedBox(
+                        width: cellSize + (isLast ? 0 : _cellGap),
+                        height: 14,
+                        child: showLabel
+                            ? (isLast
+                                ? Align(
+                                    alignment: Alignment.centerRight,
+                                    child: Text(
+                                      _monthShort(weekStart.month, zh: zh),
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      style: const TextStyle(fontSize: 9, color: HmColors.textTertiary),
+                                    ),
+                                  )
+                                : OverflowBox(
                                     alignment: Alignment.centerLeft,
                                     maxWidth: 34,
                                     child: Text(
@@ -427,53 +420,91 @@ class _MemoryCalendarSheetState extends State<MemoryCalendarSheet> {
                                       softWrap: false,
                                       style: const TextStyle(fontSize: 9, color: HmColors.textTertiary),
                                     ),
-                                  )
-                                : null,
-                          );
-                        }),
-                      ),
-                      const SizedBox(height: 2),
-                      Row(
-                        children: List.generate(weeks.length, (w) {
-                          final weekStart = weeks[w];
-                          return Padding(
-                            padding: EdgeInsets.only(right: w < weeks.length - 1 ? _cellGap : 0),
-                            child: Column(
-                              children: List.generate(7, (d) {
-                                final cellDay = DateTime(weekStart.year, weekStart.month, weekStart.day + d);
-                                final isFuture = cellDay.isAfter(_maxDay);
-                                final count = _counts[cellDay] ?? 0;
-                                final level = memoryCalendarLevel(count);
-                                final isSelected = DateUtils.isSameDay(cellDay, _selectedDay);
-                                return Padding(
-                                  padding: EdgeInsets.only(bottom: d < 6 ? _cellGap : 0),
-                                  child: isFuture
-                                      ? const SizedBox(width: _cellSize, height: _cellSize)
-                                      : GestureDetector(
-                                          onTap: () => _selectDay(cellDay),
-                                          child: Container(
-                                            width: _cellSize,
-                                            height: _cellSize,
-                                            decoration: BoxDecoration(
-                                              color: _levelColor(level, dark: dark),
-                                              borderRadius: BorderRadius.circular(2.5),
-                                              border: isSelected
-                                                  ? Border.all(color: HmColors.text, width: 1.5)
-                                                  : null,
-                                            ),
-                                          ),
+                                  ))
+                            : null,
+                      );
+                    }),
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    key: const Key('memory_calendar_heatmap_grid'),
+                    children: List.generate(weeks.length, (w) {
+                      final weekStart = weeks[w];
+                      return Padding(
+                        padding: EdgeInsets.only(right: w < weeks.length - 1 ? _cellGap : 0),
+                        child: Column(
+                          children: List.generate(7, (d) {
+                            final cellDay = DateTime(weekStart.year, weekStart.month, weekStart.day + d);
+                            final isFuture = cellDay.isAfter(_maxDay);
+                            final count = _counts[cellDay] ?? 0;
+                            final level = memoryCalendarLevel(count);
+                            final isSelected = DateUtils.isSameDay(cellDay, _selectedDay);
+                            return Padding(
+                              padding: EdgeInsets.only(bottom: d < 6 ? _cellGap : 0),
+                              child: isFuture
+                                  ? SizedBox(width: cellSize, height: cellSize)
+                                  : GestureDetector(
+                                      onTap: () => _selectDay(cellDay),
+                                      child: Container(
+                                        width: cellSize,
+                                        height: cellSize,
+                                        decoration: BoxDecoration(
+                                          color: _levelColor(level, dark: dark),
+                                          borderRadius: BorderRadius.circular(2.5),
+                                          border: isSelected
+                                              ? Border.all(color: HmColors.text, width: 1.5)
+                                              : null,
                                         ),
-                                );
-                              }),
+                                      ),
+                                    ),
+                            );
+                          }),
+                        ),
+                      );
+                    }),
+                  ),
+                ],
+              );
+
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: labelColWidth,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 16, right: 5),
+                      child: Column(
+                        children: List.generate(7, (row) {
+                          final show = row == 0 || row == 2 || row == 4;
+                          return SizedBox(
+                            height: cellSize + (row < 6 ? _cellGap : 0),
+                            child: Align(
+                              alignment: Alignment.topRight,
+                              child: Text(
+                                show ? _weekdayShort(row + 1, zh: zh) : '',
+                                style: const TextStyle(fontSize: 9, height: 1.1, color: HmColors.textTertiary),
+                              ),
                             ),
                           );
                         }),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            ],
+                  Expanded(
+                    child: needsScroll
+                        ? SingleChildScrollView(
+                            controller: _heatmapScrollController,
+                            scrollDirection: Axis.horizontal,
+                            child: gridContent,
+                          )
+                        : Align(
+                            alignment: Alignment.centerLeft,
+                            child: gridContent,
+                          ),
+                  ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 7),
           Row(

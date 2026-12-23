@@ -565,11 +565,20 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       final dailyCounts = <DateTime, int>{};
       final dailySeconds = <DateTime, int>{};
+      final seenEs100Recordings = <String>{};
       for (final c in provider.conversations) {
-        if (c.discarded) continue;
+        if (c.discarded || c.isHiddenFromDefaultList) continue;
         final timing = c.displayTiming(preferEs100Start: true);
-        final d = DateUtils.dateOnly(timing.start.toLocal());
-        dailyCounts[d] = (dailyCounts[d] ?? 0) + 1;
+        final start = c.es100RecordingStart ?? timing.start;
+        final d = DateUtils.dateOnly(start.toLocal());
+        final recId = c.es100RecordingId;
+        if (recId != null) {
+          if (seenEs100Recordings.add(recId)) {
+            dailyCounts[d] = (dailyCounts[d] ?? 0) + 1;
+          }
+        } else {
+          dailyCounts[d] = (dailyCounts[d] ?? 0) + 1;
+        }
         if (timing.durationSeconds > 0) {
           dailySeconds[d] = (dailySeconds[d] ?? 0) + timing.durationSeconds;
         }

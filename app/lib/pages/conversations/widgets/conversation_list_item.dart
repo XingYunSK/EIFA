@@ -66,6 +66,51 @@ String conversationRowTitle(BuildContext context, ServerConversation conversatio
   return cleanConversationAsrStutter(display);
 }
 
+/// Maps a recording's ES100 heart-rate samples to a concise human-readable state label and pill style.
+({String label, Color color, Color background})? es100HeartRateState(
+  BuildContext context,
+  List<Es100HealthSample> samples,
+) {
+  if (samples.isEmpty) return null;
+  final zh = Localizations.localeOf(context).languageCode == 'zh';
+  final dark = HmColors.isDark;
+  final avg = samples.map((s) => s.value).reduce((a, b) => a + b) / samples.length;
+  final peak = samples.map((s) => s.value).reduce((a, b) => a >= b ? a : b);
+  if (peak >= 105 || avg >= 100) {
+    return (
+      label: zh ? '高能' : 'High energy',
+      color: HmColors.recordingPeak,
+      background: HmColors.recordingHeartTrace.withValues(alpha: dark ? 0.20 : 0.16),
+    );
+  }
+  if (peak >= 94 || avg >= 90) {
+    return (
+      label: zh ? '投入' : 'Engaged',
+      color: HmColors.recordingLink,
+      background: HmColors.primarySoft,
+    );
+  }
+  if (avg >= 78) {
+    return (
+      label: zh ? '专注' : 'Focused',
+      color: HmColors.methodologyInk,
+      background: HmColors.mint.withValues(alpha: dark ? 0.18 : 0.22),
+    );
+  }
+  if (avg >= 66) {
+    return (
+      label: zh ? '从容' : 'Steady',
+      color: HmColors.steps,
+      background: HmColors.steps.withValues(alpha: dark ? 0.20 : 0.12),
+    );
+  }
+  return (
+    label: zh ? '放松' : 'Relaxed',
+    color: HmColors.oxygen,
+    background: HmColors.oxygen.withValues(alpha: dark ? 0.20 : 0.12),
+  );
+}
+
 /// Extracts a concise plain-text preview for compact timeline cards, skipping leading Markdown
 /// headings when body content follows so the preview starts straight with the substance.
 String compactTimelineSummaryPreview(String overview) {
@@ -673,14 +718,15 @@ class _ConversationListItemState extends State<ConversationListItem> {
             .text
             .trim()
         : null;
-    if (compact && widget.groupedInDayCard) {
+    if (widget.groupedInDayCard) {
+      final hrState = es100HeartRateState(context, heart);
       final extraMeta = [
         if (meeting != null) meeting,
         if (location != null && location.isNotEmpty) location,
         if (participants.isNotEmpty) participants,
         if (widget.es100Chapters.length > 1) context.l10n.episodePartsCount(widget.es100Chapters.length),
       ].join(' · ');
-      final hasBottomMeta = latestHeart != null || mood != null || extraMeta.isNotEmpty || widget.isFocused;
+      final hasBottomMeta = extraMeta.isNotEmpty || widget.isFocused;
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -740,23 +786,29 @@ class _ConversationListItemState extends State<ConversationListItem> {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    Semantics(
-                      button: true,
-                      label: conversation.starred ? context.l10n.unstarConversation : context.l10n.starConversation,
-                      excludeSemantics: true,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => toggleConversationStarred(context, conversation),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(8, 1, 0, 2),
-                          child: Icon(
-                            conversation.starred ? Icons.star_rounded : Icons.star_outline_rounded,
-                            color: conversation.starred ? HmColors.recordingPeak : HmColors.textTertiary,
-                            size: 17,
+                    if (hrState != null) ...[
+                      const SizedBox(width: 8),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 1),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: hrState.background,
+                            borderRadius: OmiRadius.pillAll,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            child: Text(
+                              hrState.label,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: hrState.color,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
                 if (overview.isNotEmpty)
@@ -774,62 +826,7 @@ class _ConversationListItemState extends State<ConversationListItem> {
                     padding: const EdgeInsets.only(top: 6),
                     child: Row(
                       children: [
-                        if (latestHeart != null)
-                          Semantics(
-                            label: context.l10n.es100LatestHeartRate,
-                            value: '${latestHeart.value}',
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.favorite_rounded, size: 12.5, color: bioInk),
-                                const SizedBox(width: 3),
-                                Text(
-                                  '${latestHeart.value}',
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: bioInk,
-                                    fontFeatures: HmType.recordingDigits,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        if (heart.length > 1) ...[
-                          const SizedBox(width: 6),
-                          ExcludeSemantics(
-                            child: CustomPaint(
-                              size: const Size(48, 16),
-                              painter: HmTrendPainter(
-                                samples: heart,
-                                color: bioLine,
-                                start: heart.first.timestamp,
-                                end: heart.last.timestamp,
-                                gapSeconds: heart.last.timestamp - heart.first.timestamp,
-                                drawBaseline: false,
-                              ),
-                            ),
-                          ),
-                        ],
-                        if (mood != null) ...[
-                          if (latestHeart != null || heart.length > 1) const SizedBox(width: 6),
-                          DecoratedBox(
-                            decoration: BoxDecoration(color: HmColors.chipBg, borderRadius: OmiRadius.pillAll),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              child: Text(
-                                es100MoodLabel(context, mood.value),
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w500,
-                                  color: HmColors.textSecondary,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                        if (extraMeta.isNotEmpty) ...[
-                          if (latestHeart != null || heart.length > 1 || mood != null) const SizedBox(width: 6),
+                        if (extraMeta.isNotEmpty)
                           Flexible(
                             child: Text(
                               extraMeta,
@@ -841,9 +838,8 @@ class _ConversationListItemState extends State<ConversationListItem> {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                        ],
                         if (widget.isFocused) ...[
-                          const SizedBox(width: 6),
+                          if (extraMeta.isNotEmpty) const SizedBox(width: 6),
                           Text(
                             Localizations.localeOf(context).languageCode == 'zh' ? '已定位' : 'Focused',
                             style: TextStyle(
