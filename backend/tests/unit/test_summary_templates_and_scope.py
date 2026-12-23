@@ -1,9 +1,12 @@
+from concurrent.futures import Future
+from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 from config.summary_templates import builtin_summary_template, builtin_summary_template_records
 from models.app import App
 from models.conversation import Conversation, ConversationSource
+from models.other import Person
 from models.structured import Structured
 from models.transcript_segment import TranscriptSegment
 from utils.conversations import transcript_for_llm
@@ -43,6 +46,7 @@ def test_format_timestamped_transcript_single_and_multi_chapter(monkeypatch):
     monkeypatch.setattr(transcript_for_llm, 'get_user_name', lambda uid, use_default=False: 'Alice')
 
     t0 = datetime(2026, 12, 23, 14, 0, tzinfo=timezone.utc)
+    people = [Person(id='p1', name='Alice')]
     c1 = Conversation(
         id='ch-1',
         created_at=t0,
@@ -51,15 +55,32 @@ def test_format_timestamped_transcript_single_and_multi_chapter(monkeypatch):
         source=ConversationSource.es100,
         structured=Structured(title='渠道讨论', overview=''),
         transcript_segments=[
-            TranscriptSegment(id='s1', text='先看抖音渠道表现', speaker='SPEAKER_00', start=12.0, end=20.0, is_user=True),
+            TranscriptSegment(
+                id='s1', text='先看抖音渠道表现', speaker='SPEAKER_00', start=12.0, end=20.0, is_user=False, person_id='p1'
+            ),
             TranscriptSegment(id='s2', text='播放量几十万', speaker='SPEAKER_01', start=75.0, end=85.0, is_user=False),
         ],
     )
-    single_text, single_speakers = transcript_for_llm.format_timestamped_transcript_for_app('u1', c1)
+    single_text, single_speakers = transcript_for_llm.format_timestamped_transcript_for_app('u1', c1, people=people)
     assert '[00:12 Alice] 先看抖音渠道表现' in single_text
-    assert '[01:15 ' in single_text
-    assert '播放量几十万' in single_text
-    assert single_speakers
+    assert '[01:15 spk_c1] 播放量几十万' in single_text
+    assert single_speakers.get('c0') == 'Alice'
+
+    # Unverified is_user=True without voiceprint/person_id must stay spk_* instead of guessing owner name.
+    unverified_conv = Conversation(
+        id='ch-u',
+        created_at=t0,
+        started_at=t0,
+        finished_at=t0 + timedelta(minutes=5),
+        source=ConversationSource.es100,
+        structured=Structured(title='未验证', overview=''),
+        transcript_segments=[
+            TranscriptSegment(id='su', text='测试句子', speaker='SPEAKER_00', start=5.0, end=10.0, is_user=True),
+        ],
+    )
+    unverified_text, _ = transcript_for_llm.format_timestamped_transcript_for_app('u1', unverified_conv)
+    assert '[00:05 spk_' in unverified_text
+    assert 'Alice' not in unverified_text
 
     c2 = Conversation(
         id='ch-2',
@@ -73,13 +94,88 @@ def test_format_timestamped_transcript_single_and_multi_chapter(monkeypatch):
         ],
     )
     multi_text, _ = transcript_for_llm.format_timestamped_transcript_for_app(
-        'u1', c1, sibling_conversations=[c2, c1]
+        'u1', c1, people=people, sibling_conversations=[c2, c1]
     )
     assert '=== 章节 1/2 · 渠道讨论 (00:00:00–00:01:25) ===' in multi_text
     assert '=== 章节 2/2 · 商务条款 (00:50:00–01:01:00) ===' in multi_text
     assert '[00:00:12 Alice] 先看抖音渠道表现' in multi_text
     assert '[01:00:00 ' in multi_text
     assert '合作佣金待定' in multi_text
+
+
+def test_trigger_conversation_apps_passes_timestamped_multi_chapter_context(monkeypatch):
+    from utils.conversations import process_conversation as pc
+
+    t0 = datetime(2026, 12, 23, 14, 0, tzinfo=timezone.utc)
+    c1 = Conversation(
+        id='ch-1',
+        created_at=t0,
+        started_at=t0,
+        finished_at=t0 + timedelta(minutes=15),
+        source=ConversationSource.es100,
+        language='zh',
+        structured=Structured(title='渠道讨论', overview=''),
+        transcript_segments=[
+            TranscriptSegment(id='s1', text='先看抖音渠道表现', speaker='SPEAKER_00', start=12.0, end=20.0, is_user=False),
+        ],
+    )
+    c2 = Conversation(
+        id='ch-2',
+        created_at=t0 + timedelta(minutes=50),
+        started_at=t0 + timedelta(minutes=50),
+        finished_at=t0 + timedelta(minutes=70),
+        source=ConversationSource.es100,
+        language='zh',
+        structured=Structured(title='商务条款', overview=''),
+        transcript_segments=[
+            TranscriptSegment(id='s3', text='合作佣金待定', speaker='SPEAKER_01', start=600.0, end=660.0, is_user=False),
+        ],
+    )
+    meeting_record = builtin_summary_template('omi-summary-meeting-notes')
+    assert meeting_record is not None
+    app = App(**meeting_record)
+
+    captured_prefixes = []
+    monkeypatch.setattr(transcript_for_llm, 'get_user_name', lambda uid, use_default=False: 'Alice')
+    monkeypatch.setattr(pc, 'get_available_apps', lambda *_args: [app])
+    monkeypatch.setattr(pc, 'track_usage', lambda *_args: nullcontext())
+    monkeypatch.setattr(pc.notification_db, 'get_user_time_zone', lambda *_args: 'Asia/Shanghai')
+    monkeypatch.setattr(pc, 'conversation_known_spellings', lambda *_args: '')
+    monkeypatch.setattr(pc, 'rich_roster_inputs', lambda *_args: (None, False))
+
+    def fake_get_app_result(*_args, **kwargs):
+        captured_prefixes.append(kwargs.get('prompt_prefix'))
+        return '## 会议结论\n\n测试纪要'
+
+    monkeypatch.setattr(pc, 'get_app_result', fake_get_app_result)
+
+    def inline(_executor, fn, *args):
+        future = Future()
+        try:
+            future.set_result(fn(*args))
+        except Exception as error:
+            future.set_exception(error)
+        return future
+
+    monkeypatch.setattr(pc, 'submit_with_context', inline)
+
+    ok = pc.trigger_conversation_apps(
+        'u1',
+        c1,
+        is_reprocess=True,
+        app_id=app.id,
+        explicit_app=app,
+        language_code='zh',
+        app_context_conversations=[c2, c1],
+    )
+    assert ok is True
+    assert len(captured_prefixes) == 1
+    prefix = captured_prefixes[0]
+    assert prefix is not None
+    assert '=== 章节 1/2 · 渠道讨论' in prefix.context
+    assert '=== 章节 2/2 · 商务条款' in prefix.context
+    assert '[00:00:12' in prefix.context
+    assert '[01:00:00' in prefix.context
 
 
 def test_load_es100_recording_chapters_filters_and_sorts(monkeypatch):
