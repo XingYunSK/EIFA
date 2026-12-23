@@ -3,25 +3,57 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:markdown/markdown.dart' as md;
 
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 
-/// Normalizes Markdown bold delimiters around CJK text and punctuation so
-/// `flutter_markdown` (CommonMark flanking rules) renders `**结论：**讨论` and
-/// `**结论: **讨论` as actual bold instead of raw asterisks.
+final RegExp _emptySpeakerMetadataLinePattern = RegExp(
+  r'^\s*>?\s*(?:[-*]\s*)?\*{0,2}(?:参与人|参会人|Participants?)\*{0,2}\s*[：:]\s*(?:(?:spk|speaker)[ _]?[a-z0-9_]+|[、,，;；/·\s])*$',
+  caseSensitive: false,
+);
+
+/// Normalizes Markdown bold delimiters around CJK text and punctuation, drops
+/// empty/placeholder speaker metadata lines, and keeps consecutive blockquote
+/// metadata lines on separate rows.
 String normalizeMarkdownForCjk(String content) {
-  if (!content.contains('**')) return content;
+  if (content.isEmpty) return content;
+
+  // 1. Line-level hygiene: drop anonymous/empty speaker metadata rows and keep
+  //    consecutive blockquote fields separated by Markdown hard line breaks.
+  final rawLines = content.split('\n');
+  final filteredLines = <String>[];
+  for (final line in rawLines) {
+    if (_emptySpeakerMetadataLinePattern.hasMatch(line)) {
+      continue;
+    }
+    filteredLines.add(line);
+  }
+  for (var i = 0; i < filteredLines.length - 1; i++) {
+    final current = filteredLines[i];
+    final next = filteredLines[i + 1];
+    final currentIsQuote = current.trimLeft().startsWith('>');
+    final nextIsQuote = next.trimLeft().startsWith('>');
+    if (currentIsQuote && nextIsQuote) {
+      final afterMarker = current.trimLeft().substring(1).trim();
+      if (afterMarker.isNotEmpty && !current.endsWith('  ')) {
+        filteredLines[i] = '$current  ';
+      }
+    }
+  }
+  final normalizedLines = filteredLines.join('\n');
+
+  if (!normalizedLines.contains('**')) return normalizedLines;
   final codePattern = RegExp(r'(```[\s\S]*?```|`[^`\n]+`)');
   final buffer = StringBuffer();
   var cursor = 0;
-  for (final match in codePattern.allMatches(content)) {
+  for (final match in codePattern.allMatches(normalizedLines)) {
     if (match.start > cursor) {
-      buffer.write(_normalizeCjkBoldSegment(content.substring(cursor, match.start)));
+      buffer.write(_normalizeCjkBoldSegment(normalizedLines.substring(cursor, match.start)));
     }
     buffer.write(match.group(0));
     cursor = match.end;
   }
-  if (cursor < content.length) {
-    buffer.write(_normalizeCjkBoldSegment(content.substring(cursor)));
+  if (cursor < normalizedLines.length) {
+    buffer.write(_normalizeCjkBoldSegment(normalizedLines.substring(cursor)));
   }
   return buffer.toString();
 }
@@ -60,40 +92,145 @@ String _normalizeCjkBoldSegment(String segment) {
 /// spacing unchanged — only headers get this breathing room.
 const EdgeInsets conversationMarkdownHeaderPadding = EdgeInsets.only(top: 26, bottom: 6);
 
-/// Omi v8 `.sum`: 17/600 section headings in the primary ink over 17 pt words at a 1.5 line in 80 %
-/// ink, bullets 20 pt in.
+/// Distinct heading hierarchy, comfortable CJK body rhythm, clean tinted
+/// metadata blockquote, and nested bullet spacing.
 MarkdownStyleSheet _conversationMarkdownStyle(BuildContext context) {
-  final style = OmiType.body.copyWith(height: 1.5, color: OmiColors.textPrimary.withValues(alpha: 0.8));
-  final heading = OmiType.headline.copyWith(height: 1.3);
+  final style = OmiType.body.copyWith(
+    fontSize: 15,
+    height: 1.62,
+    color: OmiColors.textPrimary.withValues(alpha: 0.88),
+  );
+  final headingColor = OmiColors.textPrimary;
+  final isDark = HmColors.isDark;
 
   return MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
-    a: style,
-    p: style.copyWith(height: 1.5),
-    pPadding: const EdgeInsets.only(bottom: 12),
-    h1: heading,
-    h2: heading,
-    h3: heading,
-    h4: heading,
-    h5: heading,
-    h6: heading,
+    a: style.copyWith(color: HmColors.accent),
+    p: style,
+    pPadding: const EdgeInsets.only(bottom: 10),
+    h1: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, height: 1.35, color: headingColor),
+    h2: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, height: 1.35, color: headingColor),
+    h3: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, height: 1.4, color: headingColor),
+    h4: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.4, color: headingColor),
+    h5: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.4, color: headingColor),
+    h6: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.4, color: headingColor),
+    h1Padding: const EdgeInsets.only(top: 22, bottom: 10),
+    h2Padding: const EdgeInsets.only(top: 24, bottom: 8),
+    h3Padding: const EdgeInsets.only(top: 18, bottom: 6),
+    h4Padding: const EdgeInsets.only(top: 14, bottom: 4),
+    h5Padding: const EdgeInsets.only(top: 14, bottom: 4),
+    h6Padding: const EdgeInsets.only(top: 14, bottom: 4),
     listBullet: style,
-    listIndent: 20,
-    h1Padding: conversationMarkdownHeaderPadding,
-    h2Padding: conversationMarkdownHeaderPadding,
-    h3Padding: conversationMarkdownHeaderPadding,
-    h4Padding: conversationMarkdownHeaderPadding,
-    h5Padding: conversationMarkdownHeaderPadding,
-    h6Padding: conversationMarkdownHeaderPadding,
-    blockquote: style.copyWith(backgroundColor: Colors.transparent, color: OmiColors.textPrimary),
-    blockquoteDecoration:
-        BoxDecoration(color: OmiColors.surface3, borderRadius: const BorderRadius.all(Radius.circular(4))),
-    code: style.copyWith(
+    listIndent: 22,
+    listBulletPadding: const EdgeInsets.only(right: 6),
+    blockSpacing: 8,
+    blockquote: style.copyWith(
+      fontSize: 13.5,
+      height: 1.55,
+      color: OmiColors.textSecondary,
       backgroundColor: Colors.transparent,
+    ),
+    blockquotePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    blockquoteDecoration: BoxDecoration(
+      color: isDark ? OmiColors.surface2 : const Color(0xFFF3F6FB),
+      borderRadius: const BorderRadius.only(
+        topRight: Radius.circular(10),
+        bottomRight: Radius.circular(10),
+        topLeft: Radius.circular(4),
+        bottomLeft: Radius.circular(4),
+      ),
+      border: Border(
+        left: BorderSide(color: HmColors.accent, width: 3),
+      ),
+    ),
+    code: style.copyWith(
+      fontSize: 13.5,
+      backgroundColor: isDark ? OmiColors.surface2 : const Color(0xFFF1F3F8),
       decoration: TextDecoration.none,
       color: OmiColors.textPrimary,
       fontWeight: FontWeight.w500,
     ),
-    strong: style.copyWith(fontWeight: FontWeight.bold),
+    strong: style.copyWith(fontWeight: FontWeight.w600, color: headingColor),
+  );
+}
+
+Widget _buildMarkdownBullet(MarkdownBulletParameters parameters) {
+  if (parameters.style == BulletStyle.orderedList) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Text(
+        '${parameters.index + 1}.',
+        textAlign: TextAlign.right,
+        style: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          height: 1.45,
+          color: OmiColors.textSecondary,
+        ),
+      ),
+    );
+  }
+  final level = parameters.nestLevel;
+  if (level == 0) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 1),
+      child: Text(
+        '•',
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          height: 1.45,
+          color: OmiColors.textPrimary.withValues(alpha: 0.72),
+        ),
+      ),
+    );
+  }
+  if (level == 1) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 1),
+      child: Text(
+        '◦',
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          height: 1.45,
+          color: OmiColors.textSecondary,
+        ),
+      ),
+    );
+  }
+  return Padding(
+    padding: const EdgeInsets.only(top: 3),
+    child: Text(
+      '▪',
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontSize: 11,
+        height: 1.6,
+        color: OmiColors.textTertiary,
+      ),
+    ),
+  );
+}
+
+Widget _buildMarkdownCheckbox(bool checked) {
+  return Padding(
+    padding: const EdgeInsets.only(top: 3, right: 6),
+    child: Container(
+      width: 16,
+      height: 16,
+      decoration: BoxDecoration(
+        color: checked ? HmColors.accent : Colors.transparent,
+        borderRadius: BorderRadius.circular(4.5),
+        border: Border.all(
+          color: checked ? HmColors.accent : OmiColors.textTertiary.withValues(alpha: 0.6),
+          width: 1.4,
+        ),
+      ),
+      alignment: Alignment.center,
+      child: checked ? const Icon(Icons.check_rounded, size: 11.5, color: Colors.white) : null,
+    ),
   );
 }
 
@@ -298,7 +435,7 @@ class _ConversationMarkdownWidgetState extends State<ConversationMarkdownWidget>
 
     // If there's a search query, inject highlight tags
     if (searchQuery.isNotEmpty) {
-      processedContent = _highlightSearchInMarkdown(content, searchQuery, currentResultIndex);
+      processedContent = _highlightSearchInMarkdown(processedContent, searchQuery, currentResultIndex);
     }
 
     return MarkdownBody(
@@ -306,6 +443,8 @@ class _ConversationMarkdownWidgetState extends State<ConversationMarkdownWidget>
       shrinkWrap: true,
       builders: searchQuery.isNotEmpty ? {'highlight': _SearchHighlightBuilder()} : {},
       inlineSyntaxes: searchQuery.isNotEmpty ? [_SearchHighlightSyntax()] : [],
+      bulletBuilder: _buildMarkdownBullet,
+      checkboxBuilder: _buildMarkdownCheckbox,
       styleSheet: _conversationMarkdownStyle(context),
       data: processedContent,
     );
@@ -437,6 +576,8 @@ class _ConversationMarkdownSliverState extends State<ConversationMarkdownSliver>
     return _LazyConversationMarkdown(
       data: normalizeMarkdownForCjk(widget.content),
       styleSheet: _conversationMarkdownStyle(context),
+      bulletBuilder: _buildMarkdownBullet,
+      checkboxBuilder: _buildMarkdownCheckbox,
       onDoubleTap: widget.onDoubleTap,
     );
   }
@@ -447,6 +588,8 @@ class _ConversationMarkdownSliverState extends State<ConversationMarkdownSliver>
       shrinkWrap: true,
       builders: searchEnabled ? {'highlight': _SearchHighlightBuilder()} : {},
       inlineSyntaxes: searchEnabled ? [_SearchHighlightSyntax()] : [],
+      bulletBuilder: _buildMarkdownBullet,
+      checkboxBuilder: _buildMarkdownCheckbox,
       styleSheet: _conversationMarkdownStyle(context),
       data: content,
     );
@@ -537,7 +680,13 @@ class _ConversationMarkdownSliverState extends State<ConversationMarkdownSliver>
 class _LazyConversationMarkdown extends Markdown {
   final VoidCallback? onDoubleTap;
 
-  const _LazyConversationMarkdown({required super.data, required super.styleSheet, this.onDoubleTap});
+  const _LazyConversationMarkdown({
+    required super.data,
+    required super.styleSheet,
+    super.bulletBuilder,
+    super.checkboxBuilder,
+    this.onDoubleTap,
+  });
 
   @override
   Widget build(BuildContext context, List<Widget>? children) {

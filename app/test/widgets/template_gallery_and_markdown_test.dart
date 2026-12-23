@@ -10,11 +10,14 @@ import 'package:omi/backend/schema/conversation.dart';
 import 'package:omi/backend/schema/structured.dart';
 import 'package:omi/env/env.dart';
 import 'package:omi/l10n/app_localizations.dart';
+import 'package:omi/pages/apps/app_detail/app_detail.dart';
 import 'package:omi/pages/conversation_detail/conversation_detail_provider.dart';
 import 'package:omi/pages/conversation_detail/widgets/conversation_markdown_widget.dart';
 import 'package:omi/pages/conversation_detail/widgets/summary_generation.dart';
+import 'package:omi/pages/conversation_detail/widgets/summary_mind_map_card.dart';
 import 'package:omi/pages/conversation_detail/widgets/summary_template_catalog.dart';
 import 'package:omi/pages/conversation_detail/widgets/template_gallery_sheet.dart';
+import 'package:omi/providers/app_provider.dart';
 import 'package:omi/ui/omi_tokens.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
 
@@ -122,6 +125,20 @@ void main() {
     expect(normalizeMarkdownForCjk('```\n**结论：**代码块\n```'), '```\n**结论：**代码块\n```');
   });
 
+  test('normalizeMarkdownForCjk drops empty speaker metadata and keeps blockquote lines separate', () {
+    const raw = '> **采集时间**：2026-12-22 14:43\n'
+        '> **参与人**：、、、、spk_others\n'
+        '> **场景**：业务讨论\n\n'
+        '## 核心结论\n'
+        '- 一级\n'
+        '  - 二级';
+    final normalized = normalizeMarkdownForCjk(raw);
+    expect(normalized.contains('参与人'), isFalse);
+    expect(normalized.contains('spk_others'), isFalse);
+    expect(normalized.contains('> **采集时间**：2026-12-22 14:43  \n> **场景**：业务讨论'), isTrue);
+    expect(normalized.contains('  - 二级'), isTrue);
+  });
+
   test('reprocessQuery preserves legacy strings and appends scope when provided', () {
     expect(reprocessQuery(), '');
     expect(reprocessQuery(forceOmi: true), '?source=omi');
@@ -194,6 +211,7 @@ void main() {
         },
       );
       addTearDown(provider.dispose);
+      provider.selectedDate = DateTime(2026, 12, 23);
       provider.setCachedConversation(conv1);
 
       await tester.pumpWidget(
@@ -264,6 +282,7 @@ void main() {
         onScopedReprocess: (_, appId, scope) => calls.add((appId, scope)),
       );
       addTearDown(provider.dispose);
+      provider.selectedDate = DateTime(2026, 12, 23);
       provider.setCachedConversation(conv);
 
       final ok = await provider.reprocessConversation(
@@ -298,6 +317,106 @@ void main() {
         ('omi-summary-comprehensive', 'recording'),
         ('omi-summary-comprehensive', 'recording'),
       ]);
+    },
+  );
+
+  testWidgets(
+    'SummaryMindMapCard parses summary headings and opens fullscreen mind map',
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      const md = '''
+> **采集时间**：2026-12-22 14:43
+
+## 核心结论
+产品以硬件作为入口，软件提供持续分析能力。
+
+## 关键决策
+- 聚焦高频场景
+  - 门店导购分析
+  - 会议纪要沉淀
+- 先低成本测试再扩编
+
+## 后续行动项
+- [ ] 梳理达人置换报价
+''';
+      final root = parseSummaryMindMap(title: '短视频与产品讨论', markdown: md);
+      expect(root.children.length, 3);
+      expect(root.children[1].children.length, 2);
+      expect(root.children[1].children[0].children.length, 2);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('zh'),
+          theme: ThemeData(brightness: Brightness.light, platform: TargetPlatform.iOS),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
+            body: Padding(
+              padding: EdgeInsets.all(16),
+              child: SummaryMindMapCard(title: '短视频与产品讨论', markdown: md),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('summary_mind_map_card')), findsOneWidget);
+      expect(find.text('思维导图'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('summary_mind_map_expand')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SummaryMindMapFullScreenPage), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Official summary template AppDetailPage shows clean icon badge and preview without reviews',
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = _makeApp(
+        'omi-summary-comprehensive',
+        '全面深度总结',
+        '保留完整脉络、时间线分段、关键论据与行动项的高信息密度总结。',
+        popular: true,
+      );
+      final appProvider = AppProvider();
+      addTearDown(appProvider.dispose);
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AppProvider>.value(
+          value: appProvider,
+          child: MaterialApp(
+            locale: const Locale('zh'),
+            theme: ThemeData(brightness: Brightness.light, platform: TargetPlatform.iOS),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: AppDetailPage(
+              app: app,
+              preventAutoOpenHomePage: true,
+              detailReader: (_) async => app,
+              appDetailsLoader: (_) async => null,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('全面深度总结'), findsOneWidget);
+      expect(find.text('模版说明'), findsOneWidget);
+      expect(find.text('输出结构预览'), findsOneWidget);
+      expect(find.text('评分和评论'), findsNothing);
+      expect(find.byIcon(Icons.auto_awesome_rounded), findsOneWidget);
     },
   );
 }

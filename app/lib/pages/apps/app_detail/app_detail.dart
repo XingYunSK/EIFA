@@ -42,6 +42,9 @@ import 'package:omi/pages/apps/app_detail/widgets/app_permissions_card.dart';
 import 'package:omi/pages/apps/app_detail/widgets/app_preview_gallery.dart';
 import 'package:omi/pages/apps/app_detail/widgets/app_setup_steps.dart';
 import 'package:omi/pages/apps/widgets/app_actions.dart';
+import 'package:omi/pages/conversation_detail/widgets/conversation_markdown_widget.dart';
+import 'package:omi/pages/conversation_detail/widgets/summary_template_catalog.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
 
 part 'app_setup_owner.dart';
@@ -379,12 +382,94 @@ class _AppDetailPageState extends State<AppDetailPage> with WidgetsBindingObserv
         }
 
         final l10n = context.l10n;
+        final zh = Localizations.localeOf(context).languageCode == 'zh';
+        final dark = HmColors.isDark;
+        final isOfficialSummaryTemplate =
+            app.official && app.worksWithMemories() && app.id.startsWith('omi-summary-');
+        final templateMeta = summaryTemplateMetaFor(app);
+        final previewMarkdown = templateMeta.previewMarkdown(zh: zh);
+        final hasTemplatePreview =
+            (isOfficialSummaryTemplate || app.worksWithMemories()) && previewMarkdown.trim().isNotEmpty;
         bool isIntegration = app.worksExternally();
         bool hasSetupInstructions =
             isIntegration && app.externalIntegration?.setupInstructionsFilePath?.isNotEmpty == true;
         bool hasAuthSteps = isIntegration && app.externalIntegration?.authSteps.isNotEmpty == true;
+
+        Widget buildAppIconBadge({double size = 68}) {
+          final radius = BorderRadius.circular(size * 0.29);
+          final iconFallback = Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              color: templateMeta.color.withValues(alpha: dark ? 0.22 : 0.12),
+              borderRadius: radius,
+            ),
+            alignment: Alignment.center,
+            child: Icon(templateMeta.icon, size: size * 0.46, color: templateMeta.color),
+          );
+          if (app.image.trim().isEmpty) return iconFallback;
+          return CachedNetworkImage(
+            imageUrl: app.getImageUrl(),
+            imageBuilder: (context, imageProvider) => Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                shape: BoxShape.rectangle,
+                borderRadius: radius,
+                image: DecorationImage(image: imageProvider, fit: BoxFit.cover),
+              ),
+            ),
+            placeholder: (context, url) =>
+                SizedBox.square(dimension: size, child: const Center(child: OmiSpinner())),
+            errorWidget: (context, url, error) => iconFallback,
+          );
+        }
+
+        Widget buildCleanSectionCard({
+          required String title,
+          required Widget child,
+          Widget? trailing,
+          VoidCallback? onTap,
+        }) {
+          final card = Container(
+            width: double.infinity,
+            margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: HmColors.card,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: dark ? HmColors.cardBorder : const Color(0x0D0B0C0F),
+              ),
+              boxShadow: HmColors.cardShadowForTheme,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: HmColors.text),
+                    ),
+                    const Spacer(),
+                    if (trailing != null) trailing,
+                  ],
+                ),
+                const SizedBox(height: 10),
+                child,
+              ],
+            ),
+          );
+          if (onTap == null) return card;
+          return GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: card);
+        }
+
         return Scaffold(
+          backgroundColor: isOfficialSummaryTemplate ? HmColors.page : null,
           appBar: AppBar(
+            backgroundColor: isOfficialSummaryTemplate ? Colors.transparent : null,
+            surfaceTintColor: isOfficialSummaryTemplate ? Colors.transparent : null,
             elevation: 0,
             automaticallyImplyLeading: false,
             leading: const Center(child: OmiBackButton.circled()),
@@ -428,51 +513,111 @@ class _AppDetailPageState extends State<AppDetailPage> with WidgetsBindingObserv
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 20),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(width: 20),
-                      CachedNetworkImage(
-                        imageUrl: app.getImageUrl(),
-                        imageBuilder: (context, imageProvider) => Container(
-                          width: 108,
-                          height: 108,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.rectangle,
-                            borderRadius: OmiRadius.xlAll,
-                            image: DecorationImage(image: imageProvider, fit: BoxFit.cover),
+                  if (isOfficialSummaryTemplate)
+                    Container(
+                      margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: HmColors.card,
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(
+                          color: dark ? HmColors.cardBorder : const Color(0x0D0B0C0F),
+                        ),
+                        boxShadow: HmColors.cardShadowForTheme,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          buildAppIconBadge(size: 68),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  app.name.decodeString,
+                                  style: TextStyle(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w700,
+                                    color: HmColors.text,
+                                    height: 1.25,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 6,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          app.author.decodeString,
+                                          style: TextStyle(fontSize: 13, color: HmColors.textSecondary),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Icon(Icons.verified_rounded, size: 14, color: HmColors.accent),
+                                      ],
+                                    ),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: templateMeta.color.withValues(alpha: dark ? 0.22 : 0.12),
+                                        borderRadius: BorderRadius.circular(999),
+                                      ),
+                                      child: Text(
+                                        templateMeta.group.label(zh: zh),
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: templateMeta.color,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 14),
+                                _buildPrimaryAction(l10n),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else ...[
+                    const SizedBox(height: 20),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(width: 20),
+                        buildAppIconBadge(size: 108),
+                        const SizedBox(width: 20),
+                        Expanded(
+                          child: AppDetailSummary(
+                            name: app.name.decodeString,
+                            author: app.author.decodeString,
+                            official: app.official,
+                            ratingCount: app.ratingCount,
+                            rating: app.getRatingAvg(),
+                            installs: app.installs,
+                            onRatingTap: () {
+                              if (app.ratingCount > 0 && _reviewsSectionKey.currentContext != null) {
+                                Scrollable.ensureVisible(
+                                  _reviewsSectionKey.currentContext!,
+                                  duration: const Duration(milliseconds: 300),
+                                  curve: Curves.easeInOut,
+                                );
+                              }
+                            },
+                            action: _buildPrimaryAction(l10n),
                           ),
                         ),
-                        placeholder: (context, url) =>
-                            const SizedBox.square(dimension: 108, child: Center(child: OmiSpinner())),
-                        errorWidget: (context, url, error) => const FaIcon(FontAwesomeIcons.circleExclamation),
-                      ),
-                      const SizedBox(width: 20),
-                      Expanded(
-                        child: AppDetailSummary(
-                          name: app.name.decodeString,
-                          author: app.author.decodeString,
-                          official: app.official,
-                          ratingCount: app.ratingCount,
-                          rating: app.getRatingAvg(),
-                          installs: app.installs,
-                          onRatingTap: () {
-                            if (app.ratingCount > 0 && _reviewsSectionKey.currentContext != null) {
-                              Scrollable.ensureVisible(
-                                _reviewsSectionKey.currentContext!,
-                                duration: const Duration(milliseconds: 300),
-                                curve: Curves.easeInOut,
-                              );
-                            }
-                          },
-                          action: _buildPrimaryAction(l10n),
-                        ),
-                      ),
-                      const SizedBox(width: 20),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
+                        const SizedBox(width: 20),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   if (!isLoading && !app.private && app.isPaid && _hasActiveSubscription() && !appProvider.isAppOwner)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(OmiSpacing.lg, OmiSpacing.md, OmiSpacing.lg, 0),
@@ -538,125 +683,170 @@ class _AppDetailPageState extends State<AppDetailPage> with WidgetsBindingObserv
                         imageIndex: index,
                       ),
                     ),
-                  InfoCardWidget(
-                    onTap: () {
-                      if (app.description.decodeString.characters.length > 200) {
-                        routeToPage(
-                          context,
-                          MarkdownViewer(title: l10n.descriptionLabel, markdown: app.description.decodeString),
-                        );
-                      }
-                    },
-                    title: l10n.descriptionLabel,
-                    description: app.description,
-                    showChips: false,
-                  ),
-                  Builder(
-                    builder: (context) {
-                      final allCapabilities = context.read<AddAppProvider>().capabilities;
-                      var capabilitiesList = app.getCapabilitiesFromIds(allCapabilities);
+                  if (isOfficialSummaryTemplate) ...[
+                    buildCleanSectionCard(
+                      title: zh ? '模版说明' : l10n.descriptionLabel,
+                      child: Text(
+                        templateMeta.longDescription(zh: zh).isNotEmpty
+                            ? templateMeta.longDescription(zh: zh)
+                            : app.description.decodeString,
+                        style: TextStyle(fontSize: 14, height: 1.55, color: HmColors.textSecondary),
+                      ),
+                    ),
+                    if (hasTemplatePreview)
+                      buildCleanSectionCard(
+                        title: zh ? '输出结构预览' : 'Output preview',
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: dark ? OmiColors.surface1 : const Color(0xFFF6F7FB),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: ConversationMarkdownWidget(content: previewMarkdown),
+                        ),
+                      ),
+                    if (app.conversationPrompt != null)
+                      buildCleanSectionCard(
+                        title: context.l10n.summaryPrompt,
+                        trailing: Icon(Icons.chevron_right_rounded, size: 20, color: HmColors.textTertiary),
+                        onTap: () {
+                          routeToPage(
+                            context,
+                            MarkdownViewer(
+                              title: context.l10n.summaryPrompt,
+                              markdown: app.conversationPrompt!.decodeString,
+                            ),
+                          );
+                        },
+                        child: Text(
+                          app.conversationPrompt!.decodeString,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 13.5, height: 1.5, color: HmColors.textSecondary),
+                        ),
+                      ),
+                  ] else ...[
+                    InfoCardWidget(
+                      onTap: () {
+                        if (app.description.decodeString.characters.length > 200) {
+                          routeToPage(
+                            context,
+                            MarkdownViewer(title: l10n.descriptionLabel, markdown: app.description.decodeString),
+                          );
+                        }
+                      },
+                      title: l10n.descriptionLabel,
+                      description: app.description,
+                      showChips: false,
+                    ),
+                    Builder(
+                      builder: (context) {
+                        final allCapabilities = context.read<AddAppProvider>().capabilities;
+                        var capabilitiesList = app.getCapabilitiesFromIds(allCapabilities);
 
-                      // If app has chat tools, add chat capability if not already present
-                      if (app.chatTools != null && app.chatTools!.isNotEmpty) {
-                        final hasChatCapability = capabilitiesList.any((cap) => cap.id == 'chat');
-                        if (!hasChatCapability) {
-                          final chatCapability = allCapabilities.firstWhereOrNull((cap) => cap.id == 'chat');
-                          if (chatCapability != null) {
-                            capabilitiesList = [...capabilitiesList, chatCapability];
+                        // If app has chat tools, add chat capability if not already present
+                        if (app.chatTools != null && app.chatTools!.isNotEmpty) {
+                          final hasChatCapability = capabilitiesList.any((cap) => cap.id == 'chat');
+                          if (!hasChatCapability) {
+                            final chatCapability = allCapabilities.firstWhereOrNull((cap) => cap.id == 'chat');
+                            if (chatCapability != null) {
+                              capabilitiesList = [...capabilitiesList, chatCapability];
+                            }
+                          }
+
+                          // Add "Push to Talk" capability
+                          final hasPushToTalkCapability = capabilitiesList.any((cap) => cap.id == 'push_to_talk');
+                          if (!hasPushToTalkCapability) {
+                            capabilitiesList = [
+                              ...capabilitiesList,
+                              AppCapability(title: context.l10n.pushToTalk, id: 'push_to_talk'),
+                            ];
                           }
                         }
 
-                        // Add "Push to Talk" capability
-                        final hasPushToTalkCapability = capabilitiesList.any((cap) => cap.id == 'push_to_talk');
-                        if (!hasPushToTalkCapability) {
-                          capabilitiesList = [
-                            ...capabilitiesList,
-                            AppCapability(title: context.l10n.pushToTalk, id: 'push_to_talk'),
-                          ];
-                        }
-                      }
+                        // Filter out external_integration capability
+                        capabilitiesList = capabilitiesList.where((cap) => cap.id != 'external_integration').toList();
 
-                      // Filter out external_integration capability
-                      capabilitiesList = capabilitiesList.where((cap) => cap.id != 'external_integration').toList();
-
-                      return CapabilitiesCard(capabilities: capabilitiesList);
-                    },
-                  ),
-                  AppChatToolsCard(app: app),
-                  app.conversationPrompt != null
-                      ? InfoCardWidget(
-                          onTap: () {
-                            routeToPage(
-                              context,
-                              MarkdownViewer(
-                                title: context.l10n.summaryPrompt,
-                                markdown: app.conversationPrompt!.decodeString,
-                              ),
-                            );
-                          },
-                          title: context.l10n.summaryPrompt,
-                          description: app.conversationPrompt!,
-                          showChips: false,
-                          maxLines: 3,
-                        )
-                      : const SizedBox.shrink(),
-                  app.chatPrompt != null
-                      ? InfoCardWidget(
-                          onTap: () {
-                            routeToPage(
-                              context,
-                              MarkdownViewer(
-                                title: context.l10n.chatPersonality,
-                                markdown: app.chatPrompt!.decodeString,
-                              ),
-                            );
-                          },
-                          title: context.l10n.chatPersonality,
-                          description: app.chatPrompt!,
-                          showChips: false,
-                          maxLines: 3,
-                        )
-                      : const SizedBox.shrink(),
-                  AppPermissionsCard(app: app),
-                  Builder(
-                    builder: (context) {
-                      final canAddReview = !app.isOwner(SharedPreferencesUtil().uid) && app.enabled;
-                      // The header already shows the average and count, so this card holds only reviews.
-                      return (app.reviews.isNotEmpty || canAddReview)
-                          ? GestureDetector(
-                              key: _reviewsSectionKey,
-                              onTap: () {
-                                if (app.reviews.isNotEmpty) {
-                                  PlatformManager.instance.analytics.appDetailReviewsOpened(
-                                    appId: app.id,
-                                    reviewCount: app.reviews.length,
-                                  );
-                                  routeToPage(context, ReviewsListPage(app: app));
-                                }
-                              },
-                              child: AppDetailSectionCard(
-                                title: l10n.ratingsAndReviews,
-                                trailing: app.reviews.isNotEmpty
-                                    ? const ExcludeSemantics(child: Icon(Icons.arrow_forward, size: 20))
-                                    : null,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    RecentReviewsSection(
-                                      reviews:
-                                          app.reviews.sorted((a, b) => b.ratedAt.compareTo(a.ratedAt)).take(3).toList(),
-                                      userReview: app.userReview,
-                                      app: app,
-                                      onReviewUpdated: () => setState(() {}),
-                                    ),
-                                  ],
+                        return CapabilitiesCard(capabilities: capabilitiesList);
+                      },
+                    ),
+                    AppChatToolsCard(app: app),
+                    app.conversationPrompt != null
+                        ? InfoCardWidget(
+                            onTap: () {
+                              routeToPage(
+                                context,
+                                MarkdownViewer(
+                                  title: context.l10n.summaryPrompt,
+                                  markdown: app.conversationPrompt!.decodeString,
                                 ),
-                              ),
-                            )
-                          : const SizedBox.shrink();
-                    },
-                  ),
+                              );
+                            },
+                            title: context.l10n.summaryPrompt,
+                            description: app.conversationPrompt!,
+                            showChips: false,
+                            maxLines: 3,
+                          )
+                        : const SizedBox.shrink(),
+                    app.chatPrompt != null
+                        ? InfoCardWidget(
+                            onTap: () {
+                              routeToPage(
+                                context,
+                                MarkdownViewer(
+                                  title: context.l10n.chatPersonality,
+                                  markdown: app.chatPrompt!.decodeString,
+                                ),
+                              );
+                            },
+                            title: context.l10n.chatPersonality,
+                            description: app.chatPrompt!,
+                            showChips: false,
+                            maxLines: 3,
+                          )
+                        : const SizedBox.shrink(),
+                    AppPermissionsCard(app: app),
+                    Builder(
+                      builder: (context) {
+                        final canAddReview = !app.isOwner(SharedPreferencesUtil().uid) && app.enabled;
+                        // The header already shows the average and count, so this card holds only reviews.
+                        return (app.reviews.isNotEmpty || canAddReview)
+                            ? GestureDetector(
+                                key: _reviewsSectionKey,
+                                onTap: () {
+                                  if (app.reviews.isNotEmpty) {
+                                    PlatformManager.instance.analytics.appDetailReviewsOpened(
+                                      appId: app.id,
+                                      reviewCount: app.reviews.length,
+                                    );
+                                    routeToPage(context, ReviewsListPage(app: app));
+                                  }
+                                },
+                                child: AppDetailSectionCard(
+                                  title: l10n.ratingsAndReviews,
+                                  trailing: app.reviews.isNotEmpty
+                                      ? const ExcludeSemantics(child: Icon(Icons.arrow_forward, size: 20))
+                                      : null,
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      RecentReviewsSection(
+                                        reviews:
+                                            app.reviews.sorted((a, b) => b.ratedAt.compareTo(a.ratedAt)).take(3).toList(),
+                                        userReview: app.userReview,
+                                        app: app,
+                                        onReviewUpdated: () => setState(() {}),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            : const SizedBox.shrink();
+                      },
+                    ),
+                  ],
                   const SizedBox(height: 60),
                 ],
               ),

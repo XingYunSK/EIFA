@@ -423,3 +423,30 @@ def test_execute_reprocess_syncs_recording_scope_result_to_siblings(monkeypatch)
     assert uid == 'u1'
     assert cid == 'ch-2'
     assert patch['apps_results'] == [{'app_id': app_id, 'content': '整场新总结'}]
+
+
+def test_strip_speaker_placeholders_preserves_markdown_indentation_and_drops_empty_participants():
+    from utils.llm.meeting_notes_validation import strip_speaker_placeholders
+
+    raw = (
+        '> **采集时间**：2026-12-22 14:43  \n'
+        '> **参与人**：、、、、spk_others\n'
+        '> **场景**：业务讨论  \n'
+        '\n'
+        '## 分阶段详尽内容\n'
+        '\n'
+        '- **工具定位**\n'
+        '  - 目标用户为内容创作者\n'
+        '    - 包括账号定位\n'
+        '    - 对标分析\n'
+        '- spk_c0 提到先验证单元经济\n'
+    )
+    cleaned = strip_speaker_placeholders(raw)
+    assert 'spk_others' not in cleaned
+    assert 'spk_c0' not in cleaned
+    assert '参与人' not in cleaned
+    assert '> **采集时间**：2026-12-22 14:43  \n' in cleaned
+    assert '  - 目标用户为内容创作者\n' in cleaned
+    assert '    - 包括账号定位\n' in cleaned
+    assert '    - 对标分析\n' in cleaned
+    assert '- 提到先验证单元经济' in cleaned

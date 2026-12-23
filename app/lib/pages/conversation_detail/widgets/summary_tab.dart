@@ -40,6 +40,7 @@ import 'recording_scene.dart';
 import 'recording_task.dart';
 import 'feedback_prompt_policy.dart';
 import 'feedback_sheet.dart';
+import 'summary_mind_map_card.dart';
 import 'summary_task_recovery.dart';
 
 class SummaryTab extends StatefulWidget {
@@ -729,6 +730,22 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
                             !provider.isLoading &&
                             !provider.loadingReprocessConversation)
                           SliverToBoxAdapter(child: SummaryTaskRecovery(conversation: conversation)),
+                        if (conversation != null &&
+                            !_isEditing &&
+                            showMinutes &&
+                            !discarded &&
+                            !conversation.isLocked &&
+                            !provider.loadingReprocessConversation &&
+                            summarySelection.content.trim().isNotEmpty)
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 18, bottom: 4),
+                              child: SummaryMindMapCard(
+                                title: conversation.structured.title,
+                                markdown: summarySelection.content,
+                              ),
+                            ),
+                          ),
                       ]),
                     ),
                     // Where the Mac puts its strip: after the note's own sections. Only a completed

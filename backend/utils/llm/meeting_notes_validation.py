@@ -317,19 +317,41 @@ def enforce_structured_presentation_contract(
 
 # Diarization placeholders are transcript machinery, not people. Prompt wording alone
 # does not hold — v2 already forbade "Speaker 1 said that" and still leaked the token.
-# `spk N` is the compact speaker-map key (SCA-454) and leaks the same way.
-_SPEAKER_PLACEHOLDER_RE = re.compile(r'(?i)\b(?:spk|speaker)[ _]c?\d+\b:?[ \t]*')
+# `spk N` / `spk_others` are compact speaker-map keys (SCA-454) and leak the same way.
+_SPEAKER_PLACEHOLDER_RE = re.compile(r'(?i)\b(?:spk|speaker)[ _](?:c?\d+|others|unknown)\b:?[ \t]*')
+_EMPTY_PARTICIPANTS_LINE_RE = re.compile(
+    r'^\s*>?\s*(?:[-*]\s*)?\*{0,2}(?:参与人|参会人|Participants?)\*{0,2}\s*[：:]\s*[、,，;；/·\s]*$',
+    re.IGNORECASE,
+)
 
 
 def strip_speaker_placeholders(text: str) -> str:
-    """Drop leftover Speaker N / SPEAKER_00 tokens rather than inventing a name."""
+    """Drop leftover Speaker N / spk_c0 / spk_others tokens while preserving Markdown indentation."""
     if not text or not _SPEAKER_PLACEHOLDER_RE.search(text):
         return text
-    cleaned = _SPEAKER_PLACEHOLDER_RE.sub('', text)
-    cleaned = re.sub(r'[^\S\n]+', ' ', cleaned)
-    cleaned = re.sub(r' *\n *', '\n', cleaned)
+    cleaned_lines: list[str] = []
+    for line in text.splitlines():
+        has_hard_break = line.endswith('  ') and len(line.strip()) > 0
+        indent_match = re.match(r'^([ \t]*)', line)
+        indent = indent_match.group(1) if indent_match else ''
+        body = line[len(indent) :]
+        had_placeholder = bool(_SPEAKER_PLACEHOLDER_RE.search(body))
+        if had_placeholder:
+            body = _SPEAKER_PLACEHOLDER_RE.sub('', body)
+            body = re.sub(r'[ \t]{2,}', ' ', body)
+            body = re.sub(r'[、,，]{2,}', '、', body)
+            body = re.sub(r'([：:])\s*[、,，;；/·]+\s*', r'\1 ', body)
+            body = re.sub(r'[、,，;；/·]+\s*$', '', body)
+            body = body.rstrip(' \t')
+            if _EMPTY_PARTICIPANTS_LINE_RE.match(f'{indent}{body}'):
+                continue
+            if has_hard_break and body.strip():
+                body = f'{body}  '
+        cleaned_lines.append(f'{indent}{body}')
+    cleaned = '\n'.join(cleaned_lines)
     cleaned = re.sub(r'\n{3,}', '\n\n', cleaned)
-    return cleaned.strip()
+    # Trim leading/trailing blank lines only; keep indentation on the first/subsequent lines.
+    return cleaned.strip('\r\n')
 
 
 def sanitize_structured_speaker_placeholders(structured: Structured) -> Structured:

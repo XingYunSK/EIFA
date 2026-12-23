@@ -16,6 +16,7 @@ import 'package:omi/pages/conversation_detail/widgets/conversation_markdown_widg
 import 'package:omi/pages/conversation_detail/widgets/note_sections_sliver.dart';
 import 'package:omi/pages/conversation_detail/widgets/summarized_apps_sheet.dart';
 import 'package:omi/pages/conversation_detail/widgets/summary_generation.dart';
+import 'package:omi/pages/conversation_detail/widgets/summary_template_catalog.dart';
 import 'package:omi/services/experiments/summary_generation_gate.dart';
 import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/ui/ui.dart';
@@ -749,26 +750,72 @@ extension _AppResultDetailWidgetSliver on _AppResultDetailWidgetState {
   /// The app that wrote this summary, opening its page. Omi's own summary (and an app the catalog no
   /// longer knows) has nowhere to go, so it shows no row; the bottom pill names the source either way.
   Widget _buildAppAttribution(BuildContext context, App app) {
-    const avatarRadius = 12.0;
-    // An app without an image has nothing to fetch.
-    final avatar = app.image.trim().isEmpty
-        ? CircleAvatar(
-            backgroundColor: OmiColors.surface3,
-            radius: avatarRadius,
-            child: Text(
-              app.name.decodeString.characters.firstOrNull?.toUpperCase() ?? '',
-              style: OmiType.caption.copyWith(fontWeight: FontWeight.w600),
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final ios = Theme.of(context).platform == TargetPlatform.iOS;
+    final meta = summaryTemplateMetaFor(app);
+    final dark = HmColors.isDark;
+
+    if (ios) {
+      return Semantics(
+        button: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () async {
+            PlatformManager.instance.analytics.pageOpened('App Detail');
+            await routeToPage(context, AppDetailPage(app: app));
+          },
+          child: Padding(
+            padding: const EdgeInsets.only(top: 14, left: 2, right: 2),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  zh ? '使用模版：' : 'Template: ',
+                  style: TextStyle(fontSize: 13.5, color: HmColors.textSecondary),
+                ),
+                Icon(meta.icon, size: 15, color: meta.color),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    app.name.decodeString,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w500,
+                      color: HmColors.accent,
+                      decoration: TextDecoration.underline,
+                      decorationColor: HmColors.accent.withValues(alpha: 0.45),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 2),
+                Icon(Icons.chevron_right_rounded, size: 16, color: HmColors.textTertiary),
+              ],
             ),
-          )
+          ),
+        ),
+      );
+    }
+
+    const avatarRadius = 12.0;
+    final fallbackBadge = Container(
+      width: avatarRadius * 2,
+      height: avatarRadius * 2,
+      decoration: BoxDecoration(
+        color: meta.color.withValues(alpha: dark ? 0.22 : 0.14),
+        shape: BoxShape.circle,
+      ),
+      alignment: Alignment.center,
+      child: Icon(meta.icon, size: 13, color: meta.color),
+    );
+    final avatar = app.image.trim().isEmpty
+        ? fallbackBadge
         : CachedNetworkImage(
             imageUrl: app.getImageUrl(),
             imageBuilder: (context, imageProvider) => CircleAvatar(
                 backgroundColor: OmiColors.textPrimary, radius: avatarRadius, backgroundImage: imageProvider),
-            errorWidget: (context, url, error) => CircleAvatar(
-              backgroundColor: OmiColors.textPrimary,
-              radius: avatarRadius,
-              child: const Icon(Icons.error_outline_rounded, size: 12),
-            ),
+            errorWidget: (context, url, error) => fallbackBadge,
             progressIndicatorBuilder: (context, url, progress) => CircleAvatar(
               backgroundColor: OmiColors.surface2,
               radius: avatarRadius,
