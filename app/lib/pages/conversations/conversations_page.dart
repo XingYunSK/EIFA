@@ -450,7 +450,7 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
     final starred = provider.showStarredOnly;
     final today = DateUtils.isSameDay(day, DateTime.now());
     return Padding(
-      padding: const EdgeInsetsDirectional.only(start: OmiSpacing.lg, end: OmiSpacing.md),
+      padding: const EdgeInsetsDirectional.fromSTEB(OmiSpacing.lg, 14, OmiSpacing.md, 4),
       child: Row(
         children: [
           Expanded(
@@ -458,7 +458,12 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
               header: true,
               child: Text(
                 today ? (zh ? '今日时间线' : 'Today’s timeline') : dates.date(day),
-                style: HmType.unit.copyWith(fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: HmColors.text,
+                  letterSpacing: -0.2,
+                ),
               ),
             ),
           ),
@@ -1223,11 +1228,26 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                           ConversationApiStatus(provider: convoProvider)
                         else if (defaultTargetPlatform == TargetPlatform.iOS && !onlyStarred)
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.lg, vertical: OmiSpacing.sm),
-                            child: Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: Text(context.l10n.noConversationsOnDate(OmiDateFormat.of(context).dayHeader(day)),
-                                  style: HmType.unit),
+                            padding: const EdgeInsets.fromLTRB(OmiSpacing.md, 4, OmiSpacing.md, 6),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              decoration: BoxDecoration(
+                                color: HmColors.isDark ? HmColors.card : HmColors.glass,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: HmColors.glassBorder, width: 1),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.mic_none_rounded, size: 15, color: HmColors.textTertiary),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      context.l10n.noConversationsOnDate(OmiDateFormat.of(context).dayHeader(day)),
+                                      style: HmType.caption.copyWith(fontSize: 13, color: HmColors.textSecondary),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           )
                         else

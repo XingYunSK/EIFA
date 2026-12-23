@@ -16,13 +16,13 @@ class DateListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final ios = defaultTargetPlatform == TargetPlatform.iOS;
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, isFirst ? 4 : (ios ? 12 : 10), 16, ios ? 4 : 0),
+      padding: EdgeInsets.fromLTRB(20, isFirst ? 6 : (ios ? 14 : 10), 16, ios ? 4 : 0),
       child: Semantics(
         header: true,
         child: Text(
           OmiDateFormat.of(context).dayHeader(date),
           style: ios
-              ? TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: HmColors.textSecondary)
+              ? const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: HmColors.textTertiary)
               : OmiType.body.copyWith(fontWeight: FontWeight.w600),
         ),
       ),

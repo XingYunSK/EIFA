@@ -400,7 +400,7 @@ class _Es100ChaptersStripState extends State<_Es100ChaptersStrip> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                for (final (index, c) in pillChapters.indexed)
+                for (final c in pillChapters)
                   () {
                     final isCurrent = c.id == widget.conversation.id;
                     final rawTitle = cleanConversationAsrStutter(presentableConversationTitle(c)).trim();
@@ -426,7 +426,7 @@ class _Es100ChaptersStripState extends State<_Es100ChaptersStrip> {
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 168),
                             child: Text(
-                              '${index + 1} · $pillTitle',
+                              pillTitle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: HmType.caption.copyWith(

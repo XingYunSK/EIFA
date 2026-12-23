@@ -66,6 +66,25 @@ String conversationRowTitle(BuildContext context, ServerConversation conversatio
   return cleanConversationAsrStutter(display);
 }
 
+/// Extracts a concise plain-text preview for compact timeline cards, skipping leading Markdown
+/// headings when body content follows so the preview starts straight with the substance.
+String compactTimelineSummaryPreview(String overview) {
+  final nodes = markdown.Document().parseLines(overview.characters.take(320).toString().split('\n'));
+  final bodyParts = <String>[];
+  final allParts = <String>[];
+  for (final node in nodes) {
+    final text = node.textContent.trim();
+    if (text.isEmpty) continue;
+    allParts.add(text);
+    final isHeading = node is markdown.Element && node.tag.startsWith('h');
+    if (!isHeading) {
+      bodyParts.add(text);
+    }
+  }
+  final chosen = bodyParts.isNotEmpty ? bodyParts : allParts;
+  return chosen.join(' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+}
+
 /// A plain-text preview of what was said: the transcript words without timestamps or speaker
 /// prefixes, newest last, trimmed to [maxChars] at a word boundary.
 String conversationSnippet(ServerConversation conversation, {int maxChars = 160}) {
@@ -566,8 +585,11 @@ class _ConversationListItemState extends State<ConversationListItem> {
   static const _metaSeparator = ' • ';
 
   Widget _buildCardContent(BuildContext context, Future<void> Function() onTap) {
+    final compactPadding = widget.showSummary && PlatformService.isIOS;
     final content = Padding(
-      padding: const EdgeInsetsDirectional.symmetric(horizontal: 14, vertical: 14),
+      padding: compactPadding
+          ? const EdgeInsetsDirectional.symmetric(horizontal: 16, vertical: 13)
+          : const EdgeInsetsDirectional.symmetric(horizontal: 14, vertical: 14),
       child: widget.showSummary && !widget.conversation.isLocked && !widget.conversation.discarded
           ? _buildTimelineCard(context)
           : _buildMobileLayout(context),
@@ -646,11 +668,66 @@ class _ConversationListItemState extends State<ConversationListItem> {
               Expanded(
                 child: Text(
                   metadata,
-                  style: const TextStyle(fontSize: 11, color: HmColors.textTertiary, fontFeatures: HmType.recordingDigits),
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: HmColors.textTertiary,
+                    fontFeatures: HmType.recordingDigits,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              if (latestHeart != null) ...[
+                const SizedBox(width: 8),
+                Semantics(
+                  label: context.l10n.es100LatestHeartRate,
+                  value: '${latestHeart.value}',
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.favorite_rounded, size: 11.5, color: bioInk),
+                      const SizedBox(width: 3),
+                      Text(
+                        '${latestHeart.value}',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: bioInk,
+                          fontFeatures: HmType.recordingDigits,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              if (mood != null) ...[
+                const SizedBox(width: 6),
+                DecoratedBox(
+                  decoration: BoxDecoration(color: HmColors.chipBg, borderRadius: OmiRadius.pillAll),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    child: Text(
+                      es100MoodLabel(context, mood.value),
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w500,
+                        color: HmColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              if (widget.isFocused) ...[
+                const SizedBox(width: 6),
+                Text(
+                  Localizations.localeOf(context).languageCode == 'zh' ? '已定位' : 'Focused',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    color: HmColors.recordingLink,
+                  ),
+                ),
+              ],
               Semantics(
                 button: true,
                 label: conversation.starred ? context.l10n.unstarConversation : context.l10n.starConversation,
@@ -659,21 +736,21 @@ class _ConversationListItemState extends State<ConversationListItem> {
                   behavior: HitTestBehavior.opaque,
                   onTap: () => toggleConversationStarred(context, conversation),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 4, 2, 4),
+                    padding: const EdgeInsets.fromLTRB(8, 2, 0, 2),
                     child: Icon(
                       conversation.starred ? Icons.star_rounded : Icons.star_outline_rounded,
                       color: conversation.starred ? HmColors.recordingPeak : HmColors.textTertiary,
-                      size: 18,
+                      size: 17,
                     ),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 6),
           Text(
             conversationRowTitle(context, conversation),
-            style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, height: 1.35, color: HmColors.text),
+            style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, height: 1.32, color: HmColors.text),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -691,7 +768,7 @@ class _ConversationListItemState extends State<ConversationListItem> {
               star,
             ],
           ),
-        if (latestHeart != null || mood != null)
+        if (!compact && (latestHeart != null || mood != null))
           Padding(
             padding: EdgeInsets.symmetric(vertical: compact ? OmiSpacing.xxs : OmiSpacing.sm),
             child: Row(
@@ -779,15 +856,12 @@ class _ConversationListItemState extends State<ConversationListItem> {
           ),
         if (overview.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: OmiSpacing.xs),
+            padding: EdgeInsets.only(top: compact ? 5 : OmiSpacing.xs),
             child: compact
                 ? Text(
-                    markdown.Document()
-                        .parseLines(overview.characters.take(240).toString().split('\n'))
-                        .map((node) => node.textContent)
-                        .join(' '),
-                    style: HmType.caption.copyWith(color: HmColors.textSecondary, height: 1.45),
-                    maxLines: 1,
+                    compactTimelineSummaryPreview(overview),
+                    style: TextStyle(fontSize: 13, height: 1.45, color: HmColors.textSecondary),
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   )
                 : MarkdownBody(

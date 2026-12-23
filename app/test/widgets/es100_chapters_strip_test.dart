@@ -12,6 +12,7 @@ import 'package:omi/backend/schema/structured.dart';
 import 'package:omi/l10n/app_localizations.dart';
 import 'package:omi/pages/conversation_detail/conversation_detail_provider.dart';
 import 'package:omi/pages/conversation_detail/widgets/conversation_detail_header.dart';
+import 'package:omi/pages/conversations/widgets/conversation_list_item.dart';
 import 'package:omi/providers/folder_provider.dart';
 import 'package:omi/ui/ui.dart';
 
@@ -77,11 +78,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('1 · 达人合作怎么做'), findsOneWidget);
-      expect(find.text('2 · 先小规模验证运营'), findsOneWidget);
-      expect(find.text('3 · 15:25'), findsOneWidget);
+      expect(find.text('达人合作怎么做'), findsOneWidget);
+      expect(find.text('先小规模验证运营'), findsOneWidget);
+      expect(find.text('15:25'), findsOneWidget);
+      expect(find.text('1 · 达人合作怎么做'), findsNothing);
 
-      await tester.tap(find.text('1 · 达人合作怎么做'));
+      await tester.tap(find.text('达人合作怎么做'));
       await tester.pump();
       expect(tapped?.id, 'c1');
     } finally {
@@ -100,5 +102,13 @@ void main() {
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
+  });
+
+  test('compactTimelineSummaryPreview skips leading markdown heading when body follows', () {
+    expect(
+      compactTimelineSummaryPreview('## 唯心与唯物的分歧\n\n谈话涉及王阳明思想、道家、西方哲学和马克思主义哲学。'),
+      '谈话涉及王阳明思想、道家、西方哲学和马克思主义哲学。',
+    );
+    expect(compactTimelineSummaryPreview('## 仅标题'), '仅标题');
   });
 }
