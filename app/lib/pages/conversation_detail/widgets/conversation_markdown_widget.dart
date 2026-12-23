@@ -10,15 +10,119 @@ final RegExp _emptySpeakerMetadataLinePattern = RegExp(
   r'^\s*>?\s*(?:[-*]\s*)?\*{0,2}(?:参与人|参会人|Participants?)\*{0,2}\s*[：:]\s*(?:(?:spk|speaker)[ _]?[a-z0-9_]+|[、,，;；/·\s])*$',
   caseSensitive: false,
 );
+final RegExp _unorderedListItemPattern = RegExp(r'^([ \t]*)([-*+]\s+.*)$');
+final RegExp _indentedUnorderedListItemPattern = RegExp(r'^[ \t]{2,}[-*+]\s+');
+final RegExp _allBoldBulletHeaderPattern = RegExp(r'^[-*+]\s+\*\*[^*\n]+\*\*\s*$');
+
+/// Restores 2-space nested indentation for unordered list blocks that were
+/// previously flattened by stripping leading spaces (e.g. old summaries where
+/// sub-bullets under `- **小标题**` or enumeration items after `包括：` lost
+/// their indentation). Blocks that already contain indented items and fenced
+/// code blocks are left untouched.
+List<String> _restoreFlattenedBulletNesting(List<String> lines) {
+  final result = List<String>.from(lines);
+  var i = 0;
+  var inFence = false;
+
+  while (i < result.length) {
+    final trimmed = result[i].trimLeft();
+    if (trimmed.startsWith('```')) {
+      inFence = !inFence;
+      i++;
+      continue;
+    }
+    if (inFence) {
+      i++;
+      continue;
+    }
+
+    if (!_unorderedListItemPattern.hasMatch(result[i])) {
+      i++;
+      continue;
+    }
+
+    final blockStart = i;
+    while (i < result.length) {
+      final lineTrimmed = result[i].trimLeft();
+      if (lineTrimmed.startsWith('```') || !_unorderedListItemPattern.hasMatch(result[i])) {
+        break;
+      }
+      i++;
+    }
+    final blockEnd = i;
+
+    var hasIndented = false;
+    for (var j = blockStart; j < blockEnd; j++) {
+      if (_indentedUnorderedListItemPattern.hasMatch(result[j])) {
+        hasIndented = true;
+        break;
+      }
+    }
+    if (hasIndented) continue;
+
+    var inBoldHeaderGroup = false;
+    var enumIndent = 0;
+    var inSemicolonRun = false;
+
+    for (var j = blockStart; j < blockEnd; j++) {
+      final raw = result[j];
+      final match = _unorderedListItemPattern.firstMatch(raw);
+      if (match == null) continue;
+      final body = match.group(2)!;
+      final trimmedBody = body.trimRight();
+
+      if (_allBoldBulletHeaderPattern.hasMatch(trimmedBody)) {
+        inBoldHeaderGroup = true;
+        enumIndent = 0;
+        inSemicolonRun = false;
+        result[j] = trimmedBody;
+        continue;
+      }
+
+      if (enumIndent > 0) {
+        if (trimmedBody.endsWith('；') || trimmedBody.endsWith(';')) {
+          inSemicolonRun = true;
+          result[j] = '${' ' * enumIndent}$trimmedBody';
+          continue;
+        }
+        if (inSemicolonRun && trimmedBody.endsWith('。')) {
+          inSemicolonRun = false;
+          enumIndent = 0;
+          // Final item closing a semicolon-separated enumeration stays at the enum level.
+          final targetIndent = inBoldHeaderGroup ? 4 : 2;
+          result[j] = '${' ' * targetIndent}$trimmedBody';
+          continue;
+        }
+        inSemicolonRun = false;
+        enumIndent = 0;
+      }
+
+      final baseIndent = inBoldHeaderGroup ? 2 : 0;
+      result[j] = '${' ' * baseIndent}$trimmedBody';
+
+      if ((trimmedBody.endsWith('：') || trimmedBody.endsWith(':')) && j + 1 < blockEnd) {
+        final nextMatch = _unorderedListItemPattern.firstMatch(result[j + 1]);
+        final nextBody = nextMatch?.group(2)?.trimRight() ?? '';
+        if (!_allBoldBulletHeaderPattern.hasMatch(nextBody) &&
+            (nextBody.endsWith('；') || nextBody.endsWith(';'))) {
+          enumIndent = baseIndent + 2;
+          inSemicolonRun = false;
+        }
+      }
+    }
+  }
+  return result;
+}
 
 /// Normalizes Markdown bold delimiters around CJK text and punctuation, drops
-/// empty/placeholder speaker metadata lines, and keeps consecutive blockquote
-/// metadata lines on separate rows.
+/// empty/placeholder speaker metadata lines, keeps consecutive blockquote
+/// metadata lines on separate rows, and restores flattened nested bullets.
 String normalizeMarkdownForCjk(String content) {
   if (content.isEmpty) return content;
 
-  // 1. Line-level hygiene: drop anonymous/empty speaker metadata rows and keep
-  //    consecutive blockquote fields separated by Markdown hard line breaks.
+  // 1. Line-level hygiene: drop anonymous/empty speaker metadata rows, keep
+  //    consecutive blockquote fields separated by Markdown hard line breaks,
+  //    and restore indentation for flattened bold-title bullet groups.
   final rawLines = content.split('\n');
   final filteredLines = <String>[];
   for (final line in rawLines) {
@@ -39,7 +143,8 @@ String normalizeMarkdownForCjk(String content) {
       }
     }
   }
-  final normalizedLines = filteredLines.join('\n');
+  final restoredLines = _restoreFlattenedBulletNesting(filteredLines);
+  final normalizedLines = restoredLines.join('\n');
 
   if (!normalizedLines.contains('**')) return normalizedLines;
   final codePattern = RegExp(r'(```[\s\S]*?```|`[^`\n]+`)');
@@ -61,18 +166,19 @@ String normalizeMarkdownForCjk(String content) {
 String _normalizeCjkBoldSegment(String segment) {
   var text = segment;
   // 1. Move trailing punctuation (e.g. `：` / `:` / `，`) outside closing `**`,
-  //    and strip stray spaces right before closing `**`.
+  //    and strip stray horizontal spaces right before closing `**`.
   text = text.replaceAllMapped(
-    RegExp(r'\*\*([^\*\n]+?)\s*([：:；;，,。！？!?])\s*\*\*'),
+    RegExp(r'\*\*([^\*\n]+?)[ \t]*([：:；;，,。！？!?])[ \t]*\*\*'),
     (m) => '**${m[1]!.trim()}**${m[2]}',
   );
-  // 2. Trim accidental whitespace directly inside `** ... **`.
+  // 2. Trim accidental horizontal whitespace directly inside `** ... **`.
+  //    Never use `\s` here: it would match newlines between consecutive bold lines!
   text = text.replaceAllMapped(
-    RegExp(r'\*\*\s+([^\*\n]*?\S)\s*\*\*'),
+    RegExp(r'\*\*[ \t]+([^\*\n]*?\S)[ \t]*\*\*'),
     (m) => '**${m[1]!.trim()}**',
   );
   text = text.replaceAllMapped(
-    RegExp(r'\*\*(\S[^\*\n]*?)\s+\*\*'),
+    RegExp(r'\*\*(\S[^\*\n]*?)[ \t]+\*\*'),
     (m) => '**${m[1]!.trim()}**',
   );
   // 3. Ensure closing `**` preceded by closing/CJK punctuation and immediately

@@ -139,6 +139,71 @@ void main() {
     expect(normalized.contains('  - 二级'), isTrue);
   });
 
+  test('normalizeMarkdownForCjk restores flattened bullet nesting under bold headers and colon lists', () {
+    const flatSection = '''
+- **现有获客与渠道状态**
+- 讨论提及原先使用视频号、抖音获客。
+- 一方表示当前主要依靠自身账号引流，包括：
+- 账号定位；
+- 选题；
+- 运营流程和技能模块。
+- **硬件应作为软件服务入口，而非单独卖点。**
+- **依据**：团队说明目前以硬件作为入口。
+- **延伸判断**：硬件更容易被拍成短视频。
+''';
+    final normalized = normalizeMarkdownForCjk(flatSection);
+    expect(
+      normalized,
+      contains('- **现有获客与渠道状态**\n  - 讨论提及原先使用视频号、抖音获客。\n  - 一方表示当前主要依靠自身账号引流，包括：\n    - 账号定位；\n    - 选题；\n    - 运营流程和技能模块。'),
+    );
+    expect(
+      normalized,
+      contains('- **硬件应作为软件服务入口，而非单独卖点**。\n  - **依据**：团队说明目前以硬件作为入口。\n  - **延伸判断**：硬件更容易被拍成短视频。'),
+    );
+
+    // Already-indented blocks remain unchanged.
+    const alreadyNested = '- **标题A**\n  - 已缩进项\n- 普通项';
+    expect(normalizeMarkdownForCjk(alreadyNested), alreadyNested);
+
+    // Consecutive all-bold bullets stay at level 0.
+    const consecutiveBold = '- **要点A**\n- **要点B**';
+    expect(normalizeMarkdownForCjk(consecutiveBold), consecutiveBold);
+  });
+
+  testWidgets('ConversationMarkdownWidget visibly indents restored sub-bullets with hollow circles', (tester) async {
+    const flat = '''
+- **现有获客与渠道状态**
+- 讨论提及原先使用视频号、抖音获客。
+- **达人置换的基本建议**
+- 若产品成本可控，可优先尝试置换。
+''';
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData.light(),
+        home: const Scaffold(
+          body: Padding(
+            padding: EdgeInsets.all(16),
+            child: ConversationMarkdownWidget(content: flat),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final level0Finder = find.text('•');
+    final level1Finder = find.text('◦');
+    expect(level0Finder, findsNWidgets(2));
+    expect(level1Finder, findsNWidgets(2));
+
+    final parentDx = tester.getTopLeft(level0Finder.first).dx;
+    final childDx = tester.getTopLeft(level1Finder.first).dx;
+    expect(
+      childDx - parentDx,
+      greaterThanOrEqualTo(16.0),
+      reason: 'Expected nested bullet ◦ ($childDx) to indent at least 16px right of • ($parentDx)',
+    );
+  });
+
   test('reprocessQuery preserves legacy strings and appends scope when provided', () {
     expect(reprocessQuery(), '');
     expect(reprocessQuery(forceOmi: true), '?source=omi');
