@@ -49,6 +49,7 @@ import 'package:omi/pages/conversations/background_conversations.dart';
 import 'package:omi/pages/conversations/widgets/processing_conversation_row.dart';
 import 'package:omi/pages/conversations/widgets/conversation_list_item.dart';
 import 'package:omi/pages/conversations/widgets/date_list_item.dart';
+import 'package:omi/pages/conversations/widgets/memory_calendar_sheet.dart';
 import 'package:omi/pages/conversations/widgets/noise_fold_line.dart';
 import 'package:omi/pages/conversations/widgets/empty_conversations.dart';
 import 'package:omi/pages/conversations/widgets/recording_list_item.dart';
@@ -560,25 +561,62 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
   Future<void> _selectTimelineDay(Es100HealthController health, DateTime day) async {
     final today = DateUtils.dateOnly(DateTime.now());
     final earliest = DateTime(today.year, today.month, today.day - 7);
-    final selected = defaultTargetPlatform == TargetPlatform.iOS
-        ? await showHmDatePickerSheet(
-            context,
-            title: context.l10n.filterByDate,
-            initialDate: day,
-            minimumDate: earliest,
-            maximumDate: today,
-          )
-        : await showDatePicker(
-            context: context,
-            initialDate: day,
-            firstDate: earliest,
-            lastDate: today,
-          );
+    final provider = context.read<ConversationProvider>();
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      final dailyCounts = <DateTime, int>{};
+      final dailySeconds = <DateTime, int>{};
+      for (final c in provider.conversations) {
+        if (c.discarded) continue;
+        final timing = c.displayTiming(preferEs100Start: true);
+        final d = DateUtils.dateOnly(timing.start.toLocal());
+        dailyCounts[d] = (dailyCounts[d] ?? 0) + 1;
+        if (timing.durationSeconds > 0) {
+          dailySeconds[d] = (dailySeconds[d] ?? 0) + timing.durationSeconds;
+        }
+      }
+      final selection = await showMemoryCalendarSheet(
+        context,
+        initialDate: _timelineDay ?? day,
+        maxDate: today,
+        activeFilterDate: _timelineDay,
+        dailyCounts: dailyCounts,
+        dailySeconds: dailySeconds,
+        hasMoreHistory: provider.hasMoreConversations,
+      );
+      if (selection == null || !mounted) return;
+      if (selection.clearFilter) {
+        setState(() => _timelineDay = null);
+        health.selectDay(DateTime.now());
+        health.ensureDay(today);
+        await provider.clearDateFilter();
+        return;
+      }
+      final picked = selection.date;
+      if (picked == null) return;
+      final selectedDay = DateUtils.dateOnly(picked);
+      final isToday = DateUtils.isSameDay(today, selectedDay);
+      setState(() => _timelineDay = isToday ? null : selectedDay);
+      if (!selectedDay.isBefore(earliest)) {
+        health.selectDay(isToday ? DateTime.now() : selectedDay);
+        health.ensureDay(selectedDay);
+      }
+      if (isToday) {
+        await provider.clearDateFilter();
+      } else {
+        await provider.filterConversationsByDateRange(selectedDay, selectedDay);
+      }
+      return;
+    }
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: day,
+      firstDate: earliest,
+      lastDate: today,
+    );
     if (selected == null || !mounted) return;
     final selectedDay = DateUtils.dateOnly(selected);
     final isToday = DateUtils.isSameDay(DateTime.now(), selectedDay);
     setState(() => _timelineDay = isToday ? null : selectedDay);
-    final provider = context.read<ConversationProvider>();
     health.selectDay(isToday ? DateTime.now() : selectedDay);
     health.ensureDay(selectedDay);
     if (isToday) {
@@ -586,6 +624,254 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
     } else {
       await provider.filterConversationsByDateRange(selectedDay, selectedDay);
     }
+  }
+
+  String _dayCardTitle(BuildContext context, DateTime date, DateTime today, DateTime yesterday) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    if (DateUtils.isSameDay(date, today)) {
+      return zh ? '今天 · ${date.month}月${date.day}日' : 'Today · ${OmiDateFormat.of(context).monthDay(date)}';
+    }
+    if (DateUtils.isSameDay(date, yesterday)) {
+      return zh ? '昨天 · ${date.month}月${date.day}日' : 'Yesterday · ${OmiDateFormat.of(context).monthDay(date)}';
+    }
+    if (zh) {
+      const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
+      return '${date.month}月${date.day}日 周${weekdays[date.weekday - 1]}';
+    }
+    return OmiDateFormat.of(context).dayHeader(date);
+  }
+
+  List<Widget> _buildIosGroupedDayCards({
+    required BuildContext context,
+    required List<_ConversationListRow> rows,
+    required ConversationProvider convoProvider,
+    required Es100HealthController? health,
+    required bool showToday,
+    required bool onlyStarred,
+    required DateTime day,
+    required DateTime today,
+    required DateTime yesterday,
+    required Map<String, int> filling,
+    required Map<String, HomeRow> projectedEpisodes,
+    required Map<String, List<ServerConversation>> es100ChaptersByPrimary,
+    required Map<DateTime, List<TodayHealthEvent>> healthEventsByDay,
+  }) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final grouped = <DateTime, List<_ConversationListRow>>{};
+    final dayOrder = <DateTime>[];
+    for (final row in rows) {
+      if (row.kind == _ConversationListRowKind.topSpacer || row.kind == _ConversationListRowKind.groupSpacer) {
+        continue;
+      }
+      final key = DateUtils.dateOnly(row.date);
+      if (!grouped.containsKey(key)) {
+        grouped[key] = <_ConversationListRow>[];
+        dayOrder.add(key);
+      }
+      grouped[key]!.add(row);
+    }
+
+    final widgets = <Widget>[];
+    for (final date in dayOrder) {
+      final dayRows = grouped[date]!;
+      final bodyRows = [
+        for (final row in dayRows)
+          if (row.kind != _ConversationListRowKind.dateHeader) row,
+      ];
+      final memoryCount = bodyRows
+          .where((r) =>
+              r.kind == _ConversationListRowKind.conversation ||
+              r.kind == _ConversationListRowKind.processing ||
+              r.kind == _ConversationListRowKind.recording)
+          .length;
+
+      final children = <Widget>[];
+      for (var i = 0; i < bodyRows.length; i++) {
+        final row = bodyRows[i];
+        Widget? child;
+        switch (row.kind) {
+          case _ConversationListRowKind.topSpacer:
+          case _ConversationListRowKind.groupSpacer:
+          case _ConversationListRowKind.dateHeader:
+            break;
+          case _ConversationListRowKind.noiseFold:
+            child = Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: NoiseFoldLine(
+                key: ValueKey('noise_fold_${row.date.toIso8601String()}'),
+                count: row.conversationIndex,
+                revealed: convoProvider.revealedNoiseDates.contains(row.date),
+                onTap: () => convoProvider.toggleFoldedNoise(row.date),
+              ),
+            );
+          case _ConversationListRowKind.shortRecordingFold:
+            child = Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: NoiseFoldLine(
+                key: ValueKey(('short_recordings', row.date)),
+                count: row.conversationIndex,
+                shortRecordings: true,
+                revealed: _revealedShortRecordingDates.contains(row.date),
+                onTap: () => setState(() {
+                  if (!_revealedShortRecordingDates.remove(row.date)) {
+                    _revealedShortRecordingDates.add(row.date);
+                  }
+                }),
+              ),
+            );
+          case _ConversationListRowKind.liveEpisode:
+            child = const Padding(
+              key: ValueKey('live_episode'),
+              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: LiveEpisodeRow(),
+            );
+          case _ConversationListRowKind.processing:
+            final conversation = row.conversation!;
+            child = Padding(
+              key: ValueKey('processing_${conversation.id}'),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: ProcessingConversationRow(conversation: conversation, onTimeline: true),
+            );
+          case _ConversationListRowKind.conversation:
+            final lockedRun = _lockedRunAt(bodyRows, i);
+            if (lockedRun != null) {
+              if (lockedRun.isEmpty) continue;
+              child = LockedConversationRun(
+                key: ValueKey('locked_run_${row.conversation!.id}'),
+                conversations: lockedRun,
+                date: row.date,
+              );
+            } else {
+              final chapters = es100ChaptersByPrimary[row.conversation!.id];
+              child = ConversationListItem(
+                key: ValueKey(row.conversation!.id),
+                conversation: row.conversation!,
+                conversationIdx: row.conversationIndex,
+                date: row.date,
+                fillingSeconds: filling[row.conversation!.id],
+                homeEpisode: projectedEpisodes[row.conversation!.id]?.episode,
+                showSummary: true,
+                groupedInDayCard: true,
+                es100Chapters: chapters ?? const [],
+                health: health,
+                isFocused: _focusedRecordingId == row.conversation!.id,
+              );
+            }
+          case _ConversationListRowKind.recording:
+            final recording = row.recording!;
+            child = Padding(
+              key: ValueKey('rec_${recording.id}'),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: RecordingListItem(recording: recording, todayTimeline: true),
+            );
+          case _ConversationListRowKind.health:
+            final event = healthEventsByDay[row.date]![row.conversationIndex];
+            child = Padding(
+              key: ValueKey(('health', row.date, event.page)),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: TodayHealthEventTile(health: health!, day: row.date, event: event),
+            );
+        }
+        if (child == null) continue;
+        if (children.isNotEmpty) {
+          children.add(
+            Divider(
+              height: 1,
+              thickness: 0.5,
+              indent: 16,
+              endIndent: 16,
+              color: HmColors.divider,
+            ),
+          );
+        }
+        children.add(child);
+      }
+
+      Widget? dayCard;
+      if (children.isNotEmpty) {
+        final badgeLabel = zh
+            ? '$memoryCount 条记忆'
+            : '$memoryCount ${memoryCount == 1 ? 'memory' : 'memories'}';
+        dayCard = HmCard(
+          key: ValueKey('day_card_${date.toIso8601String()}'),
+          corners: HmCard.radiusHero,
+          color: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
+          padding: EdgeInsets.zero,
+          margin: const EdgeInsets.fromLTRB(OmiSpacing.md, 6, OmiSpacing.md, 10),
+          child: ClipRRect(
+            borderRadius: HmCard.radiusHero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            _dayCardTitle(context, date, today, yesterday),
+                            style: TextStyle(
+                              fontSize: 16.5,
+                              fontWeight: FontWeight.w700,
+                              color: HmColors.text,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (memoryCount > 0)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: HmColors.primarySoft,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            badgeLabel,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: HmColors.recordingLink,
+                              fontFeatures: HmType.recordingDigits,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Divider(
+                  height: 1,
+                  thickness: 0.5,
+                  indent: 16,
+                  endIndent: 16,
+                  color: HmColors.divider,
+                ),
+                ...children,
+              ],
+            ),
+          ),
+        );
+        if (showToday && !onlyStarred && health != null && date != day && health.needsDay(date)) {
+          dayCard = VisibilityDetector(
+            key: ValueKey(('health_day', date)),
+            onVisibilityChanged: (info) {
+              if (mounted && info.visibleFraction > 0) health.ensureDay(date);
+            },
+            child: dayCard,
+          );
+        }
+      }
+
+      if (showToday && date == day) {
+        widgets.add(_timelineHeading(context, convoProvider, day, health));
+        if (dayCard != null) widgets.add(dayCard);
+      } else if (dayCard != null) {
+        widgets.add(dayCard);
+      }
+    }
+    return widgets;
   }
 
   Timer? _dayTimer;
@@ -1255,7 +1541,48 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                       ],
                     ),
                   ),
-                SliverList(
+                if (defaultTargetPlatform == TargetPlatform.iOS && useTimelineLayout)
+                  SliverList(
+                    delegate: (() {
+                      final dayCards = _buildIosGroupedDayCards(
+                        context: context,
+                        rows: conversationRows,
+                        convoProvider: convoProvider,
+                        health: health,
+                        showToday: showToday,
+                        onlyStarred: onlyStarred,
+                        day: day,
+                        today: today,
+                        yesterday: yesterday,
+                        filling: filling,
+                        projectedEpisodes: projectedEpisodes,
+                        es100ChaptersByPrimary: es100ChaptersByPrimary,
+                        healthEventsByDay: healthEventsByDay,
+                      );
+                      return SliverChildBuilderDelegate(
+                        childCount: dayCards.length + 1,
+                        (context, index) {
+                          if (index == dayCards.length) {
+                            if (convoProvider.isLoadingConversations) {
+                              return _buildLoadMoreShimmer();
+                            }
+                            return VisibilityDetector(
+                              key: const Key('conversations-key'),
+                              onVisibilityChanged: (visibilityInfo) {
+                                if (visibilityInfo.visibleFraction > 0) {
+                                  _requestMoreIfNeeded(context.read<ConversationProvider>());
+                                }
+                              },
+                              child: const SizedBox(height: 20, width: double.maxFinite),
+                            );
+                          }
+                          return dayCards[index];
+                        },
+                      );
+                    })(),
+                  )
+                else
+                  SliverList(
                   delegate: SliverChildBuilderDelegate(childCount: conversationRows.length + 1, (context, index) {
                     if (index == conversationRows.length) {
                       Logger.debug('loading more conversations');

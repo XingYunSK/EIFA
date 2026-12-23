@@ -407,6 +407,133 @@ class _TodayHealthOverviewState extends State<TodayHealthOverview> {
       );
     }
 
+    final hasSyncError = health.errorFor(day) != null || (data?.errors.isNotEmpty ?? false);
+    if (primaryMetric == null && !health.loadingFor(day) && !hasSyncError) {
+      final recordedMinutes = recordingSeconds > 0 ? (recordingSeconds / 60).ceil() : 0;
+      final headline = today
+          ? (recordedMinutes > 0
+              ? (chinese ? '今日已录音 $recordedMinutes 分钟' : 'Recorded $recordedMinutes min today')
+              : (chinese ? '记得佩戴手环，别遗漏今天的重要细节' : 'Wear your band so you don’t miss today’s moments'))
+          : (chinese ? '当天暂无佩戴记录' : 'No band data for this day');
+      final subtitle = today
+          ? (recordedMinutes > 0
+              ? (chinese
+                  ? '暂无心率与睡眠数据，佩戴手环可同步更多健康状态'
+                  : 'No heart or sleep data yet. Wear your band to sync more health signals.')
+              : (chinese
+                  ? '全天佩戴可自动同步心率、睡眠与灵感录音'
+                  : 'All-day wear automatically syncs heart rate, sleep, and recordings.'))
+          : (chinese
+              ? '佩戴手环可自动记录全天心率与睡眠变化'
+              : 'Wear your band to automatically track heart rate and sleep.');
+      return HmCard(
+        key: const ValueKey('today_health_empty_prompt'),
+        color: HmColors.isDark ? null : HmColors.glass,
+        corners: HmCard.radiusHero,
+        padding: const EdgeInsets.fromLTRB(16, 15, 16, 13),
+        margin: const EdgeInsets.only(bottom: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        today
+                            ? (chinese ? '今日状态 · 待点亮' : 'Today · Waiting')
+                            : '$title · ${dates.monthDay(day)}',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: HmColors.recordingLink,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        headline,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          height: 1.32,
+                          color: HmColors.text,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          height: 1.4,
+                          color: HmColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                const ExcludeSemantics(child: HmAuraOrb(size: 54)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                if (health.connected)
+                  HmGlassPill(
+                    key: const ValueKey('today_health_empty_refresh'),
+                    height: 30,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    onTap: () => health.refreshDay(day),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.refresh_rounded, size: 13.5, color: HmColors.text),
+                        const SizedBox(width: 4),
+                        Text(
+                          chinese ? '刷新同步' : 'Refresh',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: HmColors.text,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                const Spacer(),
+                GestureDetector(
+                  key: const ValueKey('today_health_details'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: openAllHealth,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          chinese ? '健康详情' : 'Health details',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: HmColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        Icon(Icons.chevron_right_rounded, size: 16, color: HmColors.textSecondary),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
     return HmCard(
       color: HmColors.isDark ? null : HmColors.glass,
       corners: HmCard.radiusHero,
