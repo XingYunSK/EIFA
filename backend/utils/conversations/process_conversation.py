@@ -2842,23 +2842,41 @@ def process_conversation(
         nonlocal recovery_minimum_fallback
         recovery_minimum_fallback = True
 
-    structured, discarded = _get_structured(
-        uid,
-        language_code,
-        conversation,
-        people=people,
-        conversation_id=generated_conversation_id,
-        trigger=trigger,
-        user_kept=user_kept,
-        summary_app_selected=bool(app_id or first_party_only),
-        relevance_observer=decisions.append,
-        recovery_transcript_decoded=recovery_transcript_decoded,
-        recovery_minimum_fallback_observer=_mark_recovery_minimum_fallback,
-        llm_hashes=llm_hashes,
-        open_loop_out=open_loop_sink,
-        meeting_context_override=meeting_context_override,
-        finalization_fence=finalization_fence,
+    fast_cn_template_reprocess = (
+        trigger is ProcessingTrigger.USER_REPROCESS
+        and bool(app_id)
+        and os.getenv('HOLLAMUSE_CN_RELEASE', '').lower() == 'true'
+        and isinstance(conversation, Conversation)
+        and not conversation.discarded
+        and conversation.status == ConversationStatus.completed
+        and bool((getattr(getattr(conversation, 'structured', None), 'overview', '') or '').strip())
     )
+    if fast_cn_template_reprocess:
+        logger.info(
+            'fast CN template reprocess: reusing existing structured notes uid=%s conversation=%s app_id=%s',
+            uid,
+            conversation.id,
+            app_id,
+        )
+        structured, discarded = conversation.structured, False
+    else:
+        structured, discarded = _get_structured(
+            uid,
+            language_code,
+            conversation,
+            people=people,
+            conversation_id=generated_conversation_id,
+            trigger=trigger,
+            user_kept=user_kept,
+            summary_app_selected=bool(app_id or first_party_only),
+            relevance_observer=decisions.append,
+            recovery_transcript_decoded=recovery_transcript_decoded,
+            recovery_minimum_fallback_observer=_mark_recovery_minimum_fallback,
+            llm_hashes=llm_hashes,
+            open_loop_out=open_loop_sink,
+            meeting_context_override=meeting_context_override,
+            finalization_fence=finalization_fence,
+        )
     if recovery_minimum_fallback:
         sys.stdout.write(
             json.dumps(
@@ -3148,7 +3166,7 @@ def process_conversation(
             # A user trying another template on an unchanged transcript asked for a
             # different summary, not for new memories, a task rewrite or goal
             # progress: those already stand for this exact transcript.
-            template_only = (
+            template_only = fast_cn_template_reprocess or (
                 user_reprocess
                 and bool(app_id)
                 and derived_effects_transcript_sha256 is not None
@@ -3166,8 +3184,24 @@ def process_conversation(
                 # Canonical source replacement is universal and intentionally
                 # fail-closed. Do not hide a retryable apply/store failure in an
                 # unobserved future while reporting finalization as successful.
-                _extract_memories(uid, conversation)
-                memories_ran = True
+                try:
+                    _extract_memories(uid, conversation)
+                    memories_ran = True
+                except HTTPException as error:
+                    if (
+                        user_reprocess
+                        and bool(app_id)
+                        and error.status_code == 503
+                        and error.detail == 'Memory writes are globally paused'
+                    ):
+                        logger.warning(
+                            'skipping paused memory extraction after explicit template reprocess uid=%s conversation=%s app_id=%s',
+                            uid,
+                            conversation.id,
+                            app_id,
+                        )
+                    else:
+                        raise
             if lazy_effects:
                 pass  # Coalesced memory, vector and task work is durably owned above.
             elif template_only or app_failed:

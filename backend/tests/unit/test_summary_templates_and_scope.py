@@ -248,3 +248,62 @@ def test_reprocess_route_binds_to_reprocess_conversation_with_scope_param():
     query_names = {p.name for p in route.dependant.query_params}
     assert {'app_id', 'source', 'scope'}.issubset(query_names)
     assert route.dependant.body_params == []
+
+
+def test_cn_template_reprocess_skips_redundant_notes_and_memory_extraction(monkeypatch):
+    from models.conversation import ConversationStatus
+    from utils.conversations import process_conversation as pc
+
+    monkeypatch.setenv('HOLLAMUSE_CN_RELEASE', 'true')
+    t0 = datetime(2026, 12, 23, 14, 0, tzinfo=timezone.utc)
+    conv = Conversation(
+        id='conv-cn-1',
+        created_at=t0,
+        started_at=t0,
+        finished_at=t0 + timedelta(minutes=15),
+        source=ConversationSource.es100,
+        status=ConversationStatus.completed,
+        discarded=False,
+        language='zh',
+        structured=Structured(title='原有标题', overview='已有核心纪要内容'),
+        transcript_segments=[
+            TranscriptSegment(id='s1', text='测试内容', speaker='SPEAKER_00', start=0.0, end=5.0, is_user=False),
+        ],
+    )
+    meeting_record = builtin_summary_template('omi-summary-meeting-notes')
+    assert meeting_record is not None
+    app = App(**meeting_record)
+
+    called_trigger_apps = []
+    monkeypatch.setattr(
+        pc,
+        '_get_structured',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError('_get_structured should be skipped')),
+    )
+    monkeypatch.setattr(
+        pc,
+        '_extract_memories',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError('_extract_memories should be skipped')),
+    )
+    monkeypatch.setattr(pc, 'resolve_speakers_for_processing', lambda *_args, **_kwargs: False)
+    monkeypatch.setattr(pc.users_db, 'get_people_by_ids', lambda *_args, **_kwargs: [])
+    monkeypatch.setattr(pc.lifecycle_service, 'persist_processed_conversation', lambda *_args, **_kwargs: True)
+    monkeypatch.setattr(pc.conversations_db, 'update_conversation', lambda *_args, **_kwargs: True)
+    monkeypatch.setattr(pc, 'save_structured_vector', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(pc, 'submit_with_context', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(
+        pc,
+        'trigger_conversation_apps',
+        lambda *args, **kwargs: called_trigger_apps.append(kwargs.get('app_id')) or True,
+    )
+
+    result = pc.process_conversation(
+        'u1',
+        'zh',
+        conv,
+        trigger=pc.ProcessingTrigger.USER_REPROCESS,
+        app_id=app.id,
+        explicit_app=app,
+    )
+    assert result.structured.overview == '已有核心纪要内容'
+    assert called_trigger_apps == [app.id]
