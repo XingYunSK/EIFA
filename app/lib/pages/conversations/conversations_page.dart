@@ -665,7 +665,6 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
     required Map<String, List<ServerConversation>> es100ChaptersByPrimary,
     required Map<DateTime, List<TodayHealthEvent>> healthEventsByDay,
   }) {
-    final zh = Localizations.localeOf(context).languageCode == 'zh';
     final grouped = <DateTime, List<_ConversationListRow>>{};
     final dayOrder = <DateTime>[];
     for (final row in rows) {
@@ -687,12 +686,6 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
         for (final row in dayRows)
           if (row.kind != _ConversationListRowKind.dateHeader) row,
       ];
-      final memoryCount = bodyRows
-          .where((r) =>
-              r.kind == _ConversationListRowKind.conversation ||
-              r.kind == _ConversationListRowKind.processing ||
-              r.kind == _ConversationListRowKind.recording)
-          .length;
 
       final children = <Widget>[];
       for (var i = 0; i < bodyRows.length; i++) {
@@ -798,9 +791,6 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
 
       Widget? dayCard;
       if (children.isNotEmpty) {
-        final badgeLabel = zh
-            ? '$memoryCount 条记忆'
-            : '$memoryCount ${memoryCount == 1 ? 'memory' : 'memories'}';
         dayCard = HmCard(
           key: ValueKey('day_card_${date.toIso8601String()}'),
           corners: HmCard.radiusHero,
@@ -814,40 +804,17 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            _dayCardTitle(context, date, today, yesterday),
-                            style: TextStyle(
-                              fontSize: 16.5,
-                              fontWeight: FontWeight.w700,
-                              color: HmColors.text,
-                              letterSpacing: -0.2,
-                            ),
-                          ),
-                        ),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      _dayCardTitle(context, date, today, yesterday),
+                      style: TextStyle(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w700,
+                        color: HmColors.text,
+                        letterSpacing: -0.2,
                       ),
-                      if (memoryCount > 0)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: HmColors.primarySoft,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            badgeLabel,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: HmColors.recordingLink,
-                              fontFeatures: HmType.recordingDigits,
-                            ),
-                          ),
-                        ),
-                    ],
+                    ),
                   ),
                 ),
                 Divider(
