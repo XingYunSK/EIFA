@@ -369,7 +369,7 @@ final class ReprocessFailed extends ReprocessResult {
 
 /// A reprocess runs the whole summary pipeline and can take minutes. It is not idempotent, so the
 /// pool must never retry it (a timeout or 5xx retry starts a second, duplicate reprocess).
-const Duration reprocessRequestTimeout = Duration(seconds: 180);
+const Duration reprocessRequestTimeout = Duration(seconds: 300);
 
 /// The reprocess query: `app_id` for a template, `source=omi` for Omi's own notes ([forceOmi]),
 /// optional `scope` (`recording` for whole ES100 recording / `chapter` for current chapter),

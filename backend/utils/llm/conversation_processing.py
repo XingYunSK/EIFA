@@ -675,12 +675,18 @@ def _finish_shaped_notes(
     return structured
 
 
+_LONG_APP_RESULT_CHAR_THRESHOLD = 6000
+_LONG_APP_RESULT_TIMEOUT_SECONDS = 240.0
+
+
 def get_app_result(
     transcript: str,
     photos: List[ConversationPhoto],
     app: App,
     language_code: str = 'en',
     prompt_prefix: Optional[ConversationPromptPrefix] = None,
+    *,
+    request_timeout: Optional[float] = None,
 ) -> str:
     context_parts: List[str] = []
     if transcript and transcript.strip():
@@ -723,13 +729,20 @@ Description: {app.description}
 Task: {app.memory_prompt}'''
         explicit_cache_enabled = shared_conversation_cache_supported()
         cache_enabled = explicit_cache_enabled and has_cacheable_prefix(instructions)
-        model = get_llm(
-            'conv_app_result',
-            cache_key=prefix_cache_key(APP_RESULT_CACHE_NAMESPACE, instructions) if cache_enabled else None,
-            prompt_cache_options=GPT56_EXPLICIT_CACHE_OPTIONS if explicit_cache_enabled else None,
-        )
         # Keep captured speech as evidence in a user turn for providers that require one.
         evidence = '\n\n'.join(part for part in (prompt_prefix.context, prompt_prefix.known_spellings) if part)
+        effective_timeout = (
+            request_timeout
+            if request_timeout is not None
+            else (_LONG_APP_RESULT_TIMEOUT_SECONDS if len(evidence) >= _LONG_APP_RESULT_CHAR_THRESHOLD else None)
+        )
+        llm_kwargs: Dict[str, Any] = {
+            'cache_key': prefix_cache_key(APP_RESULT_CACHE_NAMESPACE, instructions) if cache_enabled else None,
+            'prompt_cache_options': GPT56_EXPLICIT_CACHE_OPTIONS if explicit_cache_enabled else None,
+        }
+        if effective_timeout is not None:
+            llm_kwargs['request_timeout'] = effective_timeout
+        model = get_llm('conv_app_result', **llm_kwargs)
         response = model.invoke(
             [
                 _gpt56_cacheable_system_message(instructions, cache_enabled=cache_enabled, formatted=True),
@@ -761,7 +774,15 @@ Task: {app.memory_prompt}'''
     # gateway-on requests never fall back to a legacy implicit routing key.
     cache_key = marked_key or (None if gateway_mode_enabled else 'omi-app-result')
     cache_options = GPT56_EXPLICIT_CACHE_OPTIONS if explicit_cache_enabled and not has_byok_keys() else None
-    app_result_llm = get_llm('conv_app_result', cache_key=cache_key, prompt_cache_options=cache_options)
+    effective_timeout = (
+        request_timeout
+        if request_timeout is not None
+        else (_LONG_APP_RESULT_TIMEOUT_SECONDS if len(full_context) >= _LONG_APP_RESULT_CHAR_THRESHOLD else None)
+    )
+    llm_kwargs = {'cache_key': cache_key, 'prompt_cache_options': cache_options}
+    if effective_timeout is not None:
+        llm_kwargs['request_timeout'] = effective_timeout
+    app_result_llm = get_llm('conv_app_result', **llm_kwargs)
     response = app_result_llm.invoke(marked_messages or prompt)
     content = strip_speaker_placeholders(_content_str(response).replace('```json', '').replace('```', ''))
     return content

@@ -406,6 +406,10 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
         }
       } else {
         _selectInitialTabIfNeeded(provider.conversation);
+        if (widget.es100Chapters.length > 1) {
+          // Silently pick up whole-recording template results synced across sibling chapters.
+          unawaited(provider.refreshConversation());
+        }
       }
 
       // Auto-open share to contacts sheet if requested (from important conversation notification)
@@ -1708,6 +1712,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
             final failedId = detailProvider.lastFailedReprocessConversationId;
             if (failedId == null || failedId != detailProvider.conversationOrNull?.id) break;
             final appId = detailProvider.lastFailedReprocessAppId;
+            final scope = detailProvider.lastFailedReprocessScope;
             OmiFeedback.error(
               context,
               context.l10n.errorProcessingConversation,
@@ -1716,7 +1721,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
                 if (detailProvider.conversationOrNull?.id == failedId) {
                   // The failure card explaining the retry lives on the Summary tab.
                   _openSummaryTab();
-                  detailProvider.reprocessConversation(appId: appId);
+                  detailProvider.reprocessConversation(appId: appId, scope: scope);
                 }
               },
             );

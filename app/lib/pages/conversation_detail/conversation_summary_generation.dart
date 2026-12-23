@@ -44,13 +44,16 @@ enum SummaryFailureKind {
 /// The last failed summary request, scoped to the conversation it was for.
 @immutable
 class SummaryFailure {
-  const SummaryFailure({required this.conversationId, required this.kind, this.appId});
+  const SummaryFailure({required this.conversationId, required this.kind, this.appId, this.scope});
 
   final String conversationId;
   final SummaryFailureKind kind;
 
   /// The template that was asked for; null for Omi's own summary.
   final String? appId;
+
+  /// Optional ES100 summary scope (`recording` / `chapter`) preserved for retries.
+  final String? scope;
 }
 
 /// Whether [conversation] carries the summary a reprocess asked for: the template's non-empty

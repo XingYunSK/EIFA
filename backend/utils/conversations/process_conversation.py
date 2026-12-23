@@ -880,40 +880,69 @@ def trigger_conversation_apps(
             resumable_effect_authorizer()
         with track_usage(uid, Features.CONVERSATION_APPS):
             transcript = conversation_transcript_for_llm(uid, conversation, people)
+            context_chapters = (
+                sorted(
+                    app_context_conversations,
+                    key=lambda c: (
+                        getattr(c, 'started_at', None)
+                        or getattr(c, 'created_at', None)
+                        or conversation.started_at
+                        or datetime.fromtimestamp(0, tz=timezone.utc)
+                    ),
+                )
+                if app_context_conversations and len(app_context_conversations) >= 2
+                else []
+            )
+            multi_chapter_context = len(context_chapters) >= 2
+            prompt_started_at = (
+                (getattr(context_chapters[0], 'started_at', None) or getattr(context_chapters[0], 'created_at', None))
+                if multi_chapter_context
+                else None
+            ) or conversation.started_at
             prompt_prefix = None
-            if conversation.started_at:
+            if prompt_started_at:
                 app_transcript, app_speaker_map = format_timestamped_transcript_for_app(
                     uid,
                     conversation,
                     people,
-                    sibling_conversations=app_context_conversations,
+                    sibling_conversations=context_chapters if multi_chapter_context else app_context_conversations,
                 )
                 app_calendar_context = _stored_meeting_context(conversation)
                 app_roster: Optional[MeetingRoster] = None
                 app_desktop_capture = False
                 app_roster, app_desktop_capture = rich_roster_inputs(uid, conversation, app_calendar_context)
+                all_segment_ids = (
+                    [
+                        getattr(segment, 'id', None)
+                        for ch in context_chapters
+                        for segment in (getattr(ch, 'transcript_segments', None) or [])
+                    ]
+                    if multi_chapter_context
+                    else [getattr(segment, 'id', None) for segment in conversation.transcript_segments]
+                )
                 prompt_prefix = build_conversation_prompt_prefix(
                     known_spellings=conversation_known_spellings(uid),
                     conversation_id=conversation.id,
                     transcript=app_transcript,
-                    started_at=conversation.started_at,
+                    started_at=prompt_started_at,
                     timezone_name=notification_db.get_user_time_zone(uid) or '',
                     language_code=language_code,
                     calendar_context=app_calendar_context,
                     photos=conversation.photos,
                     speaker_map=app_speaker_map,
-                    transcript_segment_ids=[
-                        getattr(segment, 'id', None) for segment in conversation.transcript_segments
-                    ],
+                    transcript_segment_ids=all_segment_ids,
                     roster=app_roster,
                     desktop_meeting_capture=app_desktop_capture,
                 )
+            app_result_kwargs: dict[str, Any] = {'prompt_prefix': prompt_prefix}
+            if multi_chapter_context:
+                app_result_kwargs['request_timeout'] = 240.0
             result = get_app_result(
                 transcript,
                 conversation.photos,
                 app,
                 language_code=language_code,
-                prompt_prefix=prompt_prefix,
+                **app_result_kwargs,
             ).strip()
         if replace_mode:
             # An empty answer must not evict the app's previous result.

@@ -45,6 +45,7 @@ from models.calendar_context import CalendarMeetingContext
 from utils.free_tier_processing_policy import client_summaries_at_cap_enabled
 from models.client_processing import PROJECTION_FAMILY_FIELDS, ClientProcessing
 from models.conversation import (
+    AppResult,
     ProcessConversationRequest,
     BulkAssignSegmentsRequest,
     CalendarEventLink,
@@ -982,6 +983,42 @@ def execute_reprocess(
         derived_effects_transcript_sha256=derived_effects_transcript_sha256,
         app_context_conversations=app_context_conversations,
     )
+
+    if (
+        scope == 'recording'
+        and app_id
+        and app_context_conversations
+        and len(app_context_conversations) >= 2
+    ):
+        new_result = next(
+            (
+                r
+                for r in (getattr(processed_conversation, 'apps_results', None) or [])
+                if getattr(r, 'app_id', None) == app_id and (getattr(r, 'content', None) or '').strip()
+            ),
+            None,
+        )
+        if new_result is not None:
+            for sibling in app_context_conversations:
+                if sibling.id == conversation_id:
+                    continue
+                try:
+                    updated_results = [AppResult(app_id=app_id, content=new_result.content)] + [
+                        item for item in (sibling.apps_results or []) if getattr(item, 'app_id', None) != app_id
+                    ]
+                    conversations_db.update_conversation(
+                        uid,
+                        sibling.id,
+                        {'apps_results': [item.dict() for item in updated_results]},
+                    )
+                except Exception as exc:
+                    logger.warning(
+                        'Failed to sync whole-recording app result uid=%s app_id=%s sibling=%s error=%s',
+                        uid,
+                        app_id,
+                        sibling.id,
+                        exc,
+                    )
 
     # Reprocessing a hidden conversation is an explicit recovery: persist it as
     # the user's choice (``restore_discarded``) so no later reassessment hides it

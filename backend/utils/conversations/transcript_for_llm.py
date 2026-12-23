@@ -540,6 +540,13 @@ def format_timestamped_transcript_for_app(
 
     if not blocks:
         return conversation_transcript_for_llm(uid, conversation, people), {}
+    if multi_chapter:
+        recording_header = (
+            f'=== 整场录音合并转写（共 {len(ordered)} 个章节，总时长约 '
+            f'{_fmt_offset(cumulative, include_hours=include_hours)}；请完整覆盖从第 1 节到第 {len(ordered)} '
+            '节的全部核心议题，切勿只总结开头部分） ==='
+        )
+        blocks.insert(0, recording_header)
     return '\n\n'.join(blocks), combined_speaker_map
 
 

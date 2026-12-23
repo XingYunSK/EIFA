@@ -683,10 +683,11 @@ class ConversationDetailProvider extends ChangeNotifier with MessageNotifierMixi
       reprocessConversationId.isNotEmpty &&
       reprocessConversationId == conversationOrNull?.id;
 
-  /// The last reprocess that failed — which conversation, and with which app — so its error and
-  /// "Try Again" apply to that conversation only, even if the reader has opened another since.
+  /// The last reprocess that failed — which conversation, with which app, and which scope — so its
+  /// error and "Try Again" apply to that conversation only, even if the reader has opened another since.
   String? lastFailedReprocessConversationId;
   String? lastFailedReprocessAppId;
+  String? lastFailedReprocessScope;
 
   /// The conversation the last successful reprocess replaced.
   String? reprocessedConversationId;
@@ -1066,6 +1067,7 @@ class ConversationDetailProvider extends ChangeNotifier with MessageNotifierMixi
     Logger.debug('_reProcessConversation with appId: $appId, scope: $scope');
     lastFailedReprocessConversationId = null;
     lastFailedReprocessAppId = null;
+    lastFailedReprocessScope = null;
     recordSummaryFailure(null);
     reprocessingAppId = appId;
     loadingReprocessConversation = true;
@@ -1099,6 +1101,7 @@ class ConversationDetailProvider extends ChangeNotifier with MessageNotifierMixi
             _ when appId != null => SummaryFailureKind.template,
             _ => SummaryFailureKind.generic,
           },
+          scope: scope,
         );
         return false;
       }
@@ -1138,7 +1141,12 @@ class ConversationDetailProvider extends ChangeNotifier with MessageNotifierMixi
       Logger.debug('reprocessConversation failed: ${err.runtimeType}');
       // Settle the page first: crash reporting is best effort and must never leave it loading.
       if (!_isDisposed && loadingReprocessConversation && reprocessConversationId == target.id) {
-        _failReprocess(target, appId, appId != null ? SummaryFailureKind.template : SummaryFailureKind.generic);
+        _failReprocess(
+          target,
+          appId,
+          appId != null ? SummaryFailureKind.template : SummaryFailureKind.generic,
+          scope: scope,
+        );
       }
       try {
         await reportReprocessCrash(err, stacktrace, target);
@@ -1170,11 +1178,12 @@ class ConversationDetailProvider extends ChangeNotifier with MessageNotifierMixi
     reprocessConversationId = '';
   }
 
-  void _failReprocess(ServerConversation target, String? appId, SummaryFailureKind kind) {
+  void _failReprocess(ServerConversation target, String? appId, SummaryFailureKind kind, {String? scope}) {
     _finishReprocessLoading();
     lastFailedReprocessConversationId = target.id;
     lastFailedReprocessAppId = appId;
-    recordSummaryFailure(SummaryFailure(conversationId: target.id, kind: kind, appId: appId));
+    lastFailedReprocessScope = scope;
+    recordSummaryFailure(SummaryFailure(conversationId: target.id, kind: kind, appId: appId, scope: scope));
     notifyError('REPROCESS_FAILED');
     notifyListeners();
   }

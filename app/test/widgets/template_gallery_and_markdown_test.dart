@@ -12,6 +12,7 @@ import 'package:omi/env/env.dart';
 import 'package:omi/l10n/app_localizations.dart';
 import 'package:omi/pages/conversation_detail/conversation_detail_provider.dart';
 import 'package:omi/pages/conversation_detail/widgets/conversation_markdown_widget.dart';
+import 'package:omi/pages/conversation_detail/widgets/summary_generation.dart';
 import 'package:omi/pages/conversation_detail/widgets/summary_template_catalog.dart';
 import 'package:omi/pages/conversation_detail/widgets/template_gallery_sheet.dart';
 import 'package:omi/ui/omi_tokens.dart';
@@ -240,6 +241,63 @@ void main() {
       expect(provider.savedDefaultId, 'omi-summary-meeting-notes');
       expect(calledAppId, 'omi-summary-meeting-notes');
       expect(calledScope, 'recording');
+    },
+  );
+
+  testWidgets(
+    'SummaryFailureCard preserves ES100 recording scope when retrying failed reprocess',
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    (tester) async {
+      final calls = <(String?, String?)>[];
+      final apps = [
+        _makeApp('omi-summary-comprehensive', '全面深度总结', '高信息密度总结', popular: true),
+      ];
+      final conv = ServerConversation(
+        id: 'c-scope-retry',
+        createdAt: DateTime(2026, 12, 23, 14, 44),
+        startedAt: DateTime(2026, 12, 23, 14, 44),
+        finishedAt: DateTime(2026, 12, 23, 15, 0),
+        structured: Structured('渠道讨论', ''),
+      );
+      final provider = _GalleryProvider(
+        apps: apps,
+        onScopedReprocess: (_, appId, scope) => calls.add((appId, scope)),
+      );
+      addTearDown(provider.dispose);
+      provider.setCachedConversation(conv);
+
+      final ok = await provider.reprocessConversation(
+        appId: 'omi-summary-comprehensive',
+        scope: 'recording',
+      );
+      expect(ok, isFalse);
+      expect(provider.lastFailedReprocessAppId, 'omi-summary-comprehensive');
+      expect(provider.lastFailedReprocessScope, 'recording');
+      expect(provider.summaryFailure?.scope, 'recording');
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider<ConversationDetailProvider>.value(
+          value: provider,
+          child: MaterialApp(
+            locale: const Locale('zh'),
+            theme: ThemeData(brightness: Brightness.light, platform: TargetPlatform.iOS),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SummaryFailureCard(failure: provider.summaryFailure!),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('summary_failure_primary')));
+      await tester.pumpAndSettle();
+
+      expect(calls, [
+        ('omi-summary-comprehensive', 'recording'),
+        ('omi-summary-comprehensive', 'recording'),
+      ]);
     },
   );
 }
