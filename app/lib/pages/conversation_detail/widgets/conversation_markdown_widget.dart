@@ -5,6 +5,54 @@ import 'package:markdown/markdown.dart' as md;
 
 import 'package:omi/ui/ui.dart';
 
+/// Normalizes Markdown bold delimiters around CJK text and punctuation so
+/// `flutter_markdown` (CommonMark flanking rules) renders `**结论：**讨论` and
+/// `**结论: **讨论` as actual bold instead of raw asterisks.
+String normalizeMarkdownForCjk(String content) {
+  if (!content.contains('**')) return content;
+  final codePattern = RegExp(r'(```[\s\S]*?```|`[^`\n]+`)');
+  final buffer = StringBuffer();
+  var cursor = 0;
+  for (final match in codePattern.allMatches(content)) {
+    if (match.start > cursor) {
+      buffer.write(_normalizeCjkBoldSegment(content.substring(cursor, match.start)));
+    }
+    buffer.write(match.group(0));
+    cursor = match.end;
+  }
+  if (cursor < content.length) {
+    buffer.write(_normalizeCjkBoldSegment(content.substring(cursor)));
+  }
+  return buffer.toString();
+}
+
+String _normalizeCjkBoldSegment(String segment) {
+  var text = segment;
+  // 1. Move trailing punctuation (e.g. `：` / `:` / `，`) outside closing `**`,
+  //    and strip stray spaces right before closing `**`.
+  text = text.replaceAllMapped(
+    RegExp(r'\*\*([^\*\n]+?)\s*([：:；;，,。！？!?])\s*\*\*'),
+    (m) => '**${m[1]!.trim()}**${m[2]}',
+  );
+  // 2. Trim accidental whitespace directly inside `** ... **`.
+  text = text.replaceAllMapped(
+    RegExp(r'\*\*\s+([^\*\n]*?\S)\s*\*\*'),
+    (m) => '**${m[1]!.trim()}**',
+  );
+  text = text.replaceAllMapped(
+    RegExp(r'\*\*(\S[^\*\n]*?)\s+\*\*'),
+    (m) => '**${m[1]!.trim()}**',
+  );
+  // 3. Ensure closing `**` preceded by closing/CJK punctuation and immediately
+  //    followed by a non-space, non-punctuation character gets a separating space
+  //    so CommonMark recognizes it as right-flanking.
+  text = text.replaceAllMapped(
+    RegExp(r'(\*\*[^\*\n]+?[”’》」】）)\]])\*\*([^\s\p{P}])', unicode: true),
+    (m) => '${m[1]}** ${m[2]}',
+  );
+  return text;
+}
+
 /// Vertical space around conversation-summary headers (#5622; Omi v8 `.sum h4`: 26 above, 6 below).
 ///
 /// `flutter_markdown` defaults every `h*Padding` to zero, so #–######
@@ -246,7 +294,7 @@ class _ConversationMarkdownWidgetState extends State<ConversationMarkdownWidget>
     String searchQuery = '',
     int currentResultIndex = -1,
   }) {
-    String processedContent = content;
+    String processedContent = normalizeMarkdownForCjk(content);
 
     // If there's a search query, inject highlight tags
     if (searchQuery.isNotEmpty) {
@@ -352,7 +400,7 @@ class _ConversationMarkdownSliverState extends State<ConversationMarkdownSliver>
   }
 
   void _initializeParagraphs() {
-    _paragraphs = widget.content.split('\n').where((p) => p.trim().isNotEmpty).toList();
+    _paragraphs = normalizeMarkdownForCjk(widget.content).split('\n').where((p) => p.trim().isNotEmpty).toList();
     _paragraphKeys
       ..clear()
       ..addAll(List.generate(_paragraphs.length, (index) => GlobalKey()));
@@ -387,7 +435,7 @@ class _ConversationMarkdownSliverState extends State<ConversationMarkdownSliver>
     }
 
     return _LazyConversationMarkdown(
-      data: widget.content,
+      data: normalizeMarkdownForCjk(widget.content),
       styleSheet: _conversationMarkdownStyle(context),
       onDoubleTap: widget.onDoubleTap,
     );

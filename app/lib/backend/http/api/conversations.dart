@@ -372,13 +372,22 @@ final class ReprocessFailed extends ReprocessResult {
 const Duration reprocessRequestTimeout = Duration(seconds: 180);
 
 /// The reprocess query: `app_id` for a template, `source=omi` for Omi's own notes ([forceOmi]),
+/// optional `scope` (`recording` for whole ES100 recording / `chapter` for current chapter),
 /// nothing for the legacy "regenerate" (Omi notes plus the user's server preferred template).
-/// A backend that predates `source` ignores the unknown parameter.
+/// A backend that predates `source` or `scope` ignores unknown parameters.
 @visibleForTesting
-String reprocessQuery({String? appId, bool forceOmi = false}) {
-  if (appId != null) return '?app_id=${Uri.encodeQueryComponent(appId)}';
-  if (forceOmi) return '?source=omi';
-  return '';
+String reprocessQuery({String? appId, bool forceOmi = false, String? scope}) {
+  final params = <String, String>{};
+  if (appId != null) {
+    params['app_id'] = appId;
+  } else if (forceOmi) {
+    params['source'] = 'omi';
+  }
+  if (scope != null && scope.isNotEmpty) {
+    params['scope'] = scope;
+  }
+  if (params.isEmpty) return '';
+  return '?${Uri(queryParameters: params).query}';
 }
 
 Future<ReprocessResult> reProcessConversationServer(
@@ -386,10 +395,11 @@ Future<ReprocessResult> reProcessConversationServer(
   String? appId,
   bool requireSpeakerReceipt = false,
   bool forceOmi = false,
+  String? scope,
 }) async {
   final route = '${Env.apiBaseUrl}v1/conversations/$conversationId/reprocess';
   final response = await makeApiCall(
-    url: '$route${reprocessQuery(appId: appId, forceOmi: forceOmi)}',
+    url: '$route${reprocessQuery(appId: appId, forceOmi: forceOmi, scope: scope)}',
     headers: {},
     method: 'POST',
     body: '',

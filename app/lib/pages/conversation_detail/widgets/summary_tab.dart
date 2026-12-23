@@ -33,6 +33,7 @@ import 'package:omi/ui/ui.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:uuid/uuid.dart';
 
+import 'conversation_markdown_widget.dart';
 import 'conversation_screenshots_section.dart';
 import 'conversation_section_sources.dart';
 import 'recording_scene.dart';
@@ -281,7 +282,7 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
                     child: GestureDetector(
                       key: const Key('summary_add_template_button'),
                       behavior: HitTestBehavior.opaque,
-                      onTap: () => showSummarizedAppsSheet(context),
+                      onTap: () => showSummarizedAppsSheet(context, es100Chapters: widget.es100Chapters),
                       child: Container(
                         constraints: const BoxConstraints(minHeight: 34, minWidth: 34),
                         alignment: Alignment.center,
@@ -544,7 +545,7 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
                           Padding(
                             padding: const EdgeInsets.only(top: OmiSpacing.xs),
                             child: MarkdownBody(
-                              data: section.bodyMarkdown,
+                              data: normalizeMarkdownForCjk(section.bodyMarkdown),
                               styleSheet: MarkdownStyleSheet(p: HmType.secondary.copyWith(height: 1.45)),
                             ),
                           ),

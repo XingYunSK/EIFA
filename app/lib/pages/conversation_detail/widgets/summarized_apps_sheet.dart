@@ -1,5 +1,7 @@
 import 'package:omi/utils/platform/platform_manager.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:omi/backend/schema/conversation.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:collection/collection.dart';
@@ -14,6 +16,7 @@ import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/pages/conversation_detail/conversation_detail_provider.dart';
 import 'package:omi/pages/conversation_detail/widgets/create_template_bottom_sheet.dart';
 import 'package:omi/pages/conversation_detail/widgets/summary_template_sheet.dart';
+import 'package:omi/pages/conversation_detail/widgets/template_gallery_sheet.dart';
 import 'package:omi/services/experiments/summary_generation_gate.dart';
 import 'package:omi/providers/app_provider.dart';
 import 'package:omi/utils/logger.dart';
@@ -23,8 +26,14 @@ import 'package:omi/widgets/extensions/string.dart';
 
 /// Opens the summary-template picker for the conversation on screen: the "Summarize with" sheet
 /// when [SummaryGenerationV2Gate] is on, otherwise the template list.
-Future<void> showSummarizedAppsSheet(BuildContext context) {
+Future<void> showSummarizedAppsSheet(
+  BuildContext context, {
+  List<ServerConversation> es100Chapters = const [],
+}) {
   if (SummaryGenerationV2Gate.isEnabled) return showSummaryTemplateSheet(context);
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
+    return showTemplateGallerySheet(context, es100Chapters: es100Chapters);
+  }
   return showOmiSheet<void>(
     context: context,
     title: context.l10n.summaryTemplate,

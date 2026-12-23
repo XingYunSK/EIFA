@@ -1115,7 +1115,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
               conversationId: conversation.id,
               action: 'summary_template',
             );
-            showSummarizedAppsSheet(context);
+            showSummarizedAppsSheet(context, es100Chapters: widget.es100Chapters);
           },
         ),
       if (ios)

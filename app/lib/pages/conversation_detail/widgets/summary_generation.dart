@@ -33,14 +33,14 @@ String? resolvedDefaultSummaryTemplateId(ConversationDetailProvider provider) {
 
 /// Starts a summary with [appId]'s template, remembering a template as last used. Null is Omi:
 /// the request forces Omi's own notes, so a server preferred template never runs in its place.
-Future<void> startSummary(ConversationDetailProvider provider, String? appId) async {
+Future<void> startSummary(ConversationDetailProvider provider, String? appId, {String? scope}) async {
   if (provider.loadingReprocessConversation) return;
   if (appId != null) {
     final app = provider.findAppById(appId);
     if (app != null) provider.setSelectedAppForReprocessing(app);
     provider.trackLastUsedSummarizationApp(appId);
   }
-  await provider.reprocessConversation(appId: appId, forceOmi: appId == null);
+  await provider.reprocessConversation(appId: appId, forceOmi: appId == null, scope: scope);
 }
 
 /// The Omi mark drawn on the primary pill, in the pill's label colour.

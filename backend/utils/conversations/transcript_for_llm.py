@@ -426,6 +426,123 @@ def conversation_transcripts_for_llm(
     return normal_transcript, compact_transcript, speaker_map
 
 
+def _fmt_offset(seconds: float, *, include_hours: bool) -> str:
+    whole = max(0, int(round(seconds)))
+    hours, rem = divmod(whole, 3600)
+    minutes, secs = divmod(rem, 60)
+    if include_hours or hours > 0:
+        return f'{hours:02d}:{minutes:02d}:{secs:02d}'
+    return f'{minutes:02d}:{secs:02d}'
+
+
+def _conversation_sort_key(conversation: Any) -> float:
+    ts = getattr(conversation, 'started_at', None) or getattr(conversation, 'created_at', None)
+    if ts is None:
+        return 0.0
+    try:
+        return float(ts.timestamp())
+    except Exception:
+        return 0.0
+
+
+def format_timestamped_transcript_for_app(
+    uid: str,
+    conversation: Any,
+    people: Optional[List[Person]] = None,
+    *,
+    sibling_conversations: Optional[Sequence[Any]] = None,
+) -> tuple[str, dict[str, Optional[str]]]:
+    """Render a transcript with lightweight ``[MM:SS]`` / ``[HH:MM:SS]`` timestamps for summary apps.
+
+    When ``sibling_conversations`` holds two or more chapters from the same ES100 recording,
+    chapters are sorted chronologically and combined with continuous relative timestamps and
+    ``=== 章节 idx/total ... ===`` markers so the LLM can produce one cohesive recording summary.
+    """
+    ordered = (
+        sorted(sibling_conversations, key=_conversation_sort_key)
+        if sibling_conversations and len(sibling_conversations) >= 2
+        else [conversation]
+    )
+    profile_name = get_user_name(uid, use_default=False)
+    people_map = {person.id: person.name for person in people} if people else {}
+    multi_chapter = len(ordered) >= 2
+
+    first_anchor = _conversation_sort_key(ordered[0])
+    chapter_offsets: list[float] = []
+    cumulative = 0.0
+    for idx, conv in enumerate(ordered):
+        conv_start = getattr(conv, 'started_at', None) or getattr(conv, 'created_at', None)
+        if idx == 0:
+            offset = 0.0
+        elif conv_start is not None and first_anchor > 0:
+            offset = max(0.0, float(conv_start.timestamp()) - first_anchor)
+        else:
+            offset = cumulative
+        chapter_offsets.append(offset)
+        segs = getattr(conv, 'transcript_segments', None) or []
+        max_end = max((float(getattr(s, 'end', 0.0) or 0.0) for s in segs), default=0.0)
+        if multi_chapter and idx > 0 and offset < cumulative:
+            # Guard against overlapping/unsynchronized chapter timestamps.
+            offset = cumulative
+            chapter_offsets[-1] = offset
+        cumulative = max(cumulative, offset + max_end)
+
+    include_hours = cumulative >= 3600.0
+    combined_speaker_map: dict[str, Optional[str]] = {}
+    blocks: list[str] = []
+
+    for idx, conv in enumerate(ordered, start=1):
+        base_offset = chapter_offsets[idx - 1]
+        segments = getattr(conv, 'transcript_segments', None) or []
+        if not segments:
+            continue
+        safe_segments, _ = (
+            owner_safe_transcript_segments(segments) if speaker_role_projection(segments) is not None else (segments, '')
+        )
+        display = display_participants(
+            safe_segments,
+            names=people_map,
+            owner_name=profile_name or 'You',
+            resolution=getattr(conv, 'speaker_resolution', None),
+        )
+        conv_speakers = _speaker_map(
+            safe_segments,
+            profile_name or 'You',
+            people_map,
+            owner_name=profile_name,
+            display=display,
+        )
+        for key, name in conv_speakers.items():
+            combined_speaker_map.setdefault(key, name)
+
+        lines: list[str] = []
+        if multi_chapter:
+            max_end = max((float(getattr(s, 'end', 0.0) or 0.0) for s in safe_segments), default=0.0)
+            start_str = _fmt_offset(base_offset, include_hours=include_hours)
+            end_str = _fmt_offset(base_offset + max_end, include_hours=include_hours)
+            structured = getattr(conv, 'structured', None)
+            title = (getattr(structured, 'title', '') or '').strip() if structured is not None else ''
+            label = title or f'第 {idx} 段'
+            lines.append(f'=== 章节 {idx}/{len(ordered)} · {label} ({start_str}–{end_str}) ===')
+
+        for segment in safe_segments:
+            text = (getattr(segment, 'text', '') or '').strip()
+            if not text:
+                continue
+            seg_start = max(0.0, float(getattr(segment, 'start', 0.0) or 0.0))
+            ts_str = _fmt_offset(base_offset + seg_start, include_hours=include_hours)
+            participant = display.for_segment(segment)
+            speaker_label = (participant.name or '').strip() or f'spk_{participant.key}'
+            lines.append(f'[{ts_str} {speaker_label}] {text}')
+
+        if lines:
+            blocks.append('\n'.join(lines))
+
+    if not blocks:
+        return conversation_transcript_for_llm(uid, conversation, people), {}
+    return '\n\n'.join(blocks), combined_speaker_map
+
+
 __all__ = [
     'SpeakerCluster',
     'SpeakerMap',
@@ -436,6 +553,7 @@ __all__ = [
     'conversation_transcript_for_action_items',
     'conversation_transcript_for_llm',
     'conversation_transcripts_for_llm',
+    'format_timestamped_transcript_for_app',
 ]
 
 

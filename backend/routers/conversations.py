@@ -805,11 +805,52 @@ def get_conversation_finalization_status(
     },
     tags=['conversations'],
 )
+def _load_es100_recording_chapters(uid: str, conversation: Conversation) -> Optional[List[Conversation]]:
+    """Load sibling chapters belonging to the same ES100 recording for whole-recording summaries."""
+    if getattr(conversation, 'source', None) != ConversationSource.es100:
+        return None
+    ext = getattr(conversation, 'external_data', None) or {}
+    recording_id = ext.get('es100_recording_id') if isinstance(ext, dict) else None
+    if not recording_id:
+        return None
+    anchor = conversation.started_at or conversation.created_at
+    if anchor is None:
+        return None
+    rows = conversations_db.get_conversations(
+        uid,
+        limit=100,
+        start_date=anchor - timedelta(hours=24),
+        end_date=anchor + timedelta(hours=24),
+        include_discarded=False,
+    )
+    chapters: List[Conversation] = []
+    seen_ids: set[str] = set()
+    for row in rows or []:
+        row_ext = row.get('external_data') or {}
+        if row_ext.get('es100_recording_id') != recording_id:
+            continue
+        row_id = row.get('id')
+        if not row_id or row_id in seen_ids:
+            continue
+        seen_ids.add(row_id)
+        if row_id == conversation.id:
+            chapters.append(conversation)
+        else:
+            chapters.append(deserialize_conversation(row))
+    if conversation.id not in seen_ids:
+        chapters.append(conversation)
+    if len(chapters) < 2:
+        return None
+    chapters.sort(key=lambda c: (c.started_at or c.created_at))
+    return chapters
+
+
 def reprocess_conversation(
     conversation_id: str,
     language_code: Optional[str] = None,
     app_id: Optional[str] = None,
     source: Optional[Literal['omi']] = None,
+    scope: Optional[Literal['chapter', 'recording']] = None,
     uid: str = Depends(auth.with_rate_limit(auth.get_current_user_uid, "conversations:reprocess")),
     response: Response = None,  # type: ignore[assignment]
     background_tasks: BackgroundTasks = None,
@@ -821,6 +862,7 @@ def reprocess_conversation(
     :param app_id: Optional app ID to use for processing (if provided, only this app will be triggered)
     :param source: ``omi`` asks for Omi's own notes only: neither the preferred app nor a suggested
         app runs. Omitted keeps the legacy meaning (Omi notes plus the user's preferred app).
+    :param scope: Optional ``recording`` to combine sibling ES100 chapters when running a summary template.
     :return: The updated conversation after reprocessing.
     """
     first_party_only = source == FIRST_PARTY_SUMMARY_SOURCE
@@ -875,6 +917,7 @@ def reprocess_conversation(
             first_party_only=first_party_only,
             user_kept=user_kept,
             derived_effects_transcript_sha256=effects_transcript if isinstance(effects_transcript, str) else None,
+            scope=scope,
         )
     except Exception:
         attention_db.finish(uid, operation, 'failed')
@@ -918,8 +961,10 @@ def execute_reprocess(
     first_party_only: bool = False,
     user_kept: bool = False,
     derived_effects_transcript_sha256: Optional[str] = None,
+    scope: Optional[Literal['chapter', 'recording']] = None,
 ):
     receipt_applied: list = []
+    app_context_conversations = _load_es100_recording_chapters(uid, conversation) if scope == 'recording' else None
 
     processed_conversation = process_conversation(
         uid,
@@ -935,6 +980,7 @@ def execute_reprocess(
         speaker_receipt_observer=receipt_applied.append,
         first_party_only=first_party_only,
         derived_effects_transcript_sha256=derived_effects_transcript_sha256,
+        app_context_conversations=app_context_conversations,
     )
 
     # Reprocessing a hidden conversation is an explicit recovery: persist it as

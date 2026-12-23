@@ -34,6 +34,8 @@ typedef SpeakerAssignmentCall = Future<bool> Function(String, List<String>,
     {bool? isUser, String? personId, int? speakerId});
 typedef ConversationReprocessCall = Future<ReprocessResult> Function(String,
     {String? appId, bool requireSpeakerReceipt, bool forceOmi});
+typedef ConversationScopedReprocessCall = Future<ReprocessResult> Function(String,
+    {String? appId, bool requireSpeakerReceipt, bool forceOmi, String? scope});
 typedef ConversationDetailFetchCall = Future<ServerConversation?> Function(String);
 
 /// Where the open conversation's full detail fetch stands. The page renders the list's copy first;
@@ -46,6 +48,7 @@ class ConversationDetailProvider extends ChangeNotifier with MessageNotifierMixi
   ConversationDetailProvider({
     SpeakerAssignmentCall? assignSpeaker,
     ConversationReprocessCall? reprocess,
+    ConversationScopedReprocessCall? scopedReprocess,
     ConversationDetailFetchCall? fetchConversation,
     SpeakerRejectionCall? rejectSpeaker,
     EnabledSummaryAppsFetch? fetchEnabledSummaryApps,
@@ -54,12 +57,14 @@ class ConversationDetailProvider extends ChangeNotifier with MessageNotifierMixi
   })  : _assignSpeaker = assignSpeaker ?? assignBulkConversationTranscriptSegments,
         _rejectSpeaker = rejectSpeaker ?? rejectConversationSpeaker,
         _reprocess = reprocess ?? reProcessConversationServer,
+        _scopedReprocess = scopedReprocess ?? reProcessConversationServer,
         _fetchConversation = fetchConversation ?? getConversationById,
         enabledSummaryAppsFetch = fetchEnabledSummaryApps ?? fetchInstalledSummaryApps,
         suggestedSummaryAppsFetch = fetchSuggestedSummaryApps ?? fetchConversationSuggestedSummaryApps,
         preferredSummaryAppWrite = writePreferredSummaryApp ?? writeServerPreferredSummaryApp;
   final SpeakerAssignmentCall _assignSpeaker;
   final ConversationReprocessCall _reprocess;
+  final ConversationScopedReprocessCall _scopedReprocess;
   @override
   final EnabledSummaryAppsFetch enabledSummaryAppsFetch;
   @override
@@ -1047,7 +1052,7 @@ class ConversationDetailProvider extends ChangeNotifier with MessageNotifierMixi
   ///
   /// [forceOmi] (with a null [appId]) asks for Omi's own notes only: the server runs neither the
   /// preferred template nor a suggestion. Without it a null [appId] keeps the legacy meaning.
-  Future<bool> reprocessConversation({String? appId, bool forceOmi = false}) async {
+  Future<bool> reprocessConversation({String? appId, bool forceOmi = false, String? scope}) async {
     if (conversation.id.startsWith('ondevice-') || loadingReprocessConversation || _savingSpeaker) return false;
     _speakerSummaryRefreshTimer?.cancel();
     _speakerSummaryRefreshTimer = null;
@@ -1058,7 +1063,7 @@ class ConversationDetailProvider extends ChangeNotifier with MessageNotifierMixi
     if (_labelingSessionId == target.id) _endLabelingSession();
     final generation = _speakerEditGeneration;
     final requireSpeakerReceipt = offerSpeakerSummaryRefresh;
-    Logger.debug('_reProcessConversation with appId: $appId');
+    Logger.debug('_reProcessConversation with appId: $appId, scope: $scope');
     lastFailedReprocessConversationId = null;
     lastFailedReprocessAppId = null;
     recordSummaryFailure(null);
@@ -1067,12 +1072,20 @@ class ConversationDetailProvider extends ChangeNotifier with MessageNotifierMixi
     reprocessConversationId = target.id;
     notifyListeners();
     try {
-      final result = await _reprocess(
-        target.id,
-        appId: appId,
-        requireSpeakerReceipt: requireSpeakerReceipt,
-        forceOmi: forceOmi && appId == null,
-      );
+      final result = scope != null && scope.isNotEmpty
+          ? await _scopedReprocess(
+              target.id,
+              appId: appId,
+              requireSpeakerReceipt: requireSpeakerReceipt,
+              forceOmi: forceOmi && appId == null,
+              scope: scope,
+            )
+          : await _reprocess(
+              target.id,
+              appId: appId,
+              requireSpeakerReceipt: requireSpeakerReceipt,
+              forceOmi: forceOmi && appId == null,
+            );
       if (_isDisposed) return false;
       PlatformManager.instance.analytics.reProcessConversation(target);
       final updatedConversation = result.conversation;

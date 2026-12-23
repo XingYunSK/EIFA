@@ -34,6 +34,7 @@ from utils.conversations.transcript_for_llm import (
     conversation_transcript_and_speaker_map,
     conversation_transcript_for_llm,
     conversation_transcripts_for_llm,
+    format_timestamped_transcript_for_app,
     memory_transcript_from_segments,
     owner_safe_transcript_segments,
 )
@@ -792,6 +793,7 @@ def trigger_conversation_apps(
     resumable_usage_commit: Optional[Callable[[str, UsageHistoryType], bool]] = None,
     resumable_effect_authorizer: Optional[Callable[[], None]] = None,
     first_party_only: bool = False,
+    app_context_conversations: Optional[List[Conversation]] = None,
 ) -> bool:
     """Run the selected summary app for ``conversation``.
 
@@ -880,7 +882,12 @@ def trigger_conversation_apps(
             transcript = conversation_transcript_for_llm(uid, conversation, people)
             prompt_prefix = None
             if conversation.started_at:
-                app_transcript, app_speaker_map = conversation_transcript_and_speaker_map(uid, conversation, people)
+                app_transcript, app_speaker_map = format_timestamped_transcript_for_app(
+                    uid,
+                    conversation,
+                    people,
+                    sibling_conversations=app_context_conversations,
+                )
                 app_calendar_context = _stored_meeting_context(conversation)
                 app_roster: Optional[MeetingRoster] = None
                 app_desktop_capture = False
@@ -2619,6 +2626,7 @@ def process_conversation(
     first_party_only: bool = False,
     derived_effects_transcript_sha256: str | None = None,
     finalization_fence: tuple[str, int, int] | None = None,
+    app_context_conversations: Optional[List[Conversation]] = None,
 ) -> Conversation:
     """Process using trigger policy and stored user-kept authority.
 
@@ -3110,6 +3118,7 @@ def process_conversation(
                     people=people,
                     replace_selected_result=user_reprocess,
                     first_party_only=first_party_only and not app_id,
+                    app_context_conversations=app_context_conversations,
                 )
             except ExplicitAppSelectionFailedError as error:
                 # Fail closed without stranding the bundle: the write-back below still
