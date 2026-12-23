@@ -790,21 +790,6 @@ def get_conversation_finalization_status(
     return status
 
 
-@router.post(
-    '/v1/conversations/{conversation_id}/reprocess',
-    response_model=Conversation,
-    responses={
-        400: {'description': 'The selected app cannot summarize conversations, or app_id was combined with source=omi'},
-        403: {'description': 'The selected app is not available to this user'},
-        404: {'description': 'The conversation or selected app does not exist'},
-        409: {
-            'description': 'The selected app is disabled or not enabled by this user, or the conversation '
-            'is already being processed (detail code conversation_processing_in_progress)'
-        },
-        502: {'description': 'The selected app produced no summary (detail code app_result_failed)'},
-    },
-    tags=['conversations'],
-)
 def _load_es100_recording_chapters(uid: str, conversation: Conversation) -> Optional[List[Conversation]]:
     """Load sibling chapters belonging to the same ES100 recording for whole-recording summaries."""
     if getattr(conversation, 'source', None) != ConversationSource.es100:
@@ -845,6 +830,21 @@ def _load_es100_recording_chapters(uid: str, conversation: Conversation) -> Opti
     return chapters
 
 
+@router.post(
+    '/v1/conversations/{conversation_id}/reprocess',
+    response_model=Conversation,
+    responses={
+        400: {'description': 'The selected app cannot summarize conversations, or app_id was combined with source=omi'},
+        403: {'description': 'The selected app is not available to this user'},
+        404: {'description': 'The conversation or selected app does not exist'},
+        409: {
+            'description': 'The selected app is disabled or not enabled by this user, or the conversation '
+            'is already being processed (detail code conversation_processing_in_progress)'
+        },
+        502: {'description': 'The selected app produced no summary (detail code app_result_failed)'},
+    },
+    tags=['conversations'],
+)
 def reprocess_conversation(
     conversation_id: str,
     language_code: Optional[str] = None,

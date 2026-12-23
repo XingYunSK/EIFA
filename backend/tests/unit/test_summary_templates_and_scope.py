@@ -232,3 +232,19 @@ def test_load_es100_recording_chapters_filters_and_sorts(monkeypatch):
     chapters = conv_router._load_es100_recording_chapters('u1', base_conv)
     assert chapters is not None
     assert [c.id for c in chapters] == ['c-1', 'c-2']
+
+
+def test_reprocess_route_binds_to_reprocess_conversation_with_scope_param():
+    from routers import conversations as conv_router
+
+    matches = [
+        route
+        for route in conv_router.router.routes
+        if getattr(route, 'path', None) == '/v1/conversations/{conversation_id}/reprocess'
+    ]
+    assert len(matches) == 1
+    route = matches[0]
+    assert route.endpoint is conv_router.reprocess_conversation
+    query_names = {p.name for p in route.dependant.query_params}
+    assert {'app_id', 'source', 'scope'}.issubset(query_names)
+    assert route.dependant.body_params == []
