@@ -322,7 +322,7 @@ class WikiApi {
     );
   }
 
-  static Future<WikiDistillResult> distill({int maxEntityPages = 3, int maxMethodologies = 2}) async {
+  static Future<WikiDistillResult> distill({int maxEntityPages = 2, int maxMethodologies = 3}) async {
     final data = await _call(
       '/distill',
       method: 'POST',

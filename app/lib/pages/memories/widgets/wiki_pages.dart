@@ -14,6 +14,12 @@ import 'package:omi/utils/other/temp.dart';
 final _wikiRefs = RegExp(r'(?<![!\\])\[\s*([0-9]+(?:\s*[,，、]\s*[0-9]+)*)\s*\](?!\()');
 final _refDigits = RegExp(r'[0-9]+');
 
+String _stripWikiRefs(String text) => text
+    .replaceAll(_wikiRefs, '')
+    .replaceAll(RegExp(r'[ \t]{2,}'), ' ')
+    .replaceAllMapped(RegExp(r'\s+([，。；：、！？,.!?;:])'), (m) => m[1]!)
+    .trim();
+
 Iterable<int> _numbersIn(Match group) =>
     _refDigits.allMatches(group[1]!).map((m) => int.tryParse(m[0]!)).whereType<int>().where((n) => n > 0);
 
@@ -124,15 +130,15 @@ class _WikiRefSyntax extends md.InlineSyntax {
 String _wikiTypeLabel(String pageType, bool zh) => switch (pageType) {
       'methodology' => zh ? '方法论' : 'Playbook',
       'project' => zh ? '项目' : 'Project',
-      'person' => zh ? '人物/组织' : 'People & Org',
-      _ => zh ? '实体' : 'Entity',
+      'person' => zh ? '人物' : 'People',
+      _ => zh ? '主题' : 'Topic',
     };
 
 Color _wikiTypeColor(String pageType) => switch (pageType) {
       'methodology' => HmColors.methodologyInk,
-      'project' => HmColors.warning,
-      'person' => const Color(0xFF0EA5E9),
-      _ => HmColors.primary,
+      'project' => HmColors.isDark ? const Color(0xFFF5B293) : HmColors.warning,
+      'person' => HmColors.isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7),
+      _ => HmColors.isDark ? const Color(0xFF5EEAD4) : const Color(0xFF0F766E),
     };
 
 class _WikiTypeBadge extends StatelessWidget {
@@ -143,18 +149,19 @@ class _WikiTypeBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final tint = _wikiTypeColor(pageType);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
       decoration: BoxDecoration(
-        color: HmColors.chipBg,
+        color: tint.withValues(alpha: HmColors.isDark ? 0.18 : 0.10),
         borderRadius: OmiRadius.pillAll,
       ),
       child: Text(
         _wikiTypeLabel(pageType, zh),
         style: HmType.caption.copyWith(
           fontSize: 10.5,
-          color: HmColors.chipText,
-          fontWeight: FontWeight.w500,
+          color: tint,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
@@ -224,7 +231,7 @@ class KnowledgeViewTitle extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            wiki ? 'AUTO-COMPILED KNOWLEDGE' : 'MEMORY NEBULA',
+            wiki ? (zh ? '录音自动提炼' : 'AUTO-COMPILED KNOWLEDGE') : 'MEMORY NEBULA',
             style: HmType.caption.copyWith(
               fontSize: 10.5,
               letterSpacing: 0.7,
@@ -232,7 +239,10 @@ class KnowledgeViewTitle extends StatelessWidget {
               color: HmColors.textSecondary,
             ),
           ),
-          Text(wiki ? 'LLM Wiki' : (zh ? context.l10n.memoryConstellation : 'Constellation'), style: HmType.dockTitle),
+          Text(
+            wiki ? (zh ? '个人 Wiki' : 'Personal Wiki') : (zh ? context.l10n.memoryConstellation : 'Constellation'),
+            style: HmType.dockTitle,
+          ),
         ],
       ),
     );
@@ -431,10 +441,10 @@ class _WikiLibraryPageState extends State<WikiLibraryPage> {
   Widget build(BuildContext context) {
     final filters = [
       ('all', _t('全部', 'All')),
-      ('project', _t('项目', 'Projects')),
-      ('person', _t('人物/组织', 'People')),
       ('methodology', _t('方法论', 'Playbooks')),
-      ('entity', _t('实体', 'Entities')),
+      ('project', _t('项目', 'Projects')),
+      ('person', _t('人物', 'People')),
+      ('entity', _t('主题', 'Topics')),
     ];
     final actionableSuggestions = _loading || _error != null
         ? const <WikiSuggestion>[]
@@ -450,79 +460,82 @@ class _WikiLibraryPageState extends State<WikiLibraryPage> {
     final embedded = widget.embedded || widget.graphSlivers != null;
     final filterRow = Padding(
       padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xxs, OmiSpacing.md, 0),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          spacing: 6,
+          children: [
+            for (final (key, label) in filters)
+              OmiFilterChip(
+                label: label,
+                selected: _selectedFilter == key,
+                selectedFill: HmColors.text,
+                selectedInk: HmColors.card,
+                idleFill: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
+                idleInk: HmColors.textSecondary,
+                onSelected: () {
+                  setState(() {
+                    _selectedFilter = key;
+                    _showDistill = false;
+                  });
+                  _load();
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+    final distillBar = Padding(
+      padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.xxs, OmiSpacing.md, OmiSpacing.xxs),
       child: Row(
         children: [
           Expanded(
-            child: ShaderMask(
-              shaderCallback: (bounds) => const LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [Colors.white, Colors.white, Colors.transparent],
-                stops: [0.0, 0.88, 1.0],
-              ).createShader(bounds),
-              blendMode: BlendMode.dstIn,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.only(right: 16),
-                child: Row(
-                  spacing: 6,
-                  children: [
-                    for (final (key, label) in filters)
-                      OmiFilterChip(
-                        label: label,
-                        selected: _selectedFilter == key,
-                        selectedFill: HmColors.text,
-                        selectedInk: HmColors.card,
-                        idleFill: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
-                        idleInk: HmColors.textSecondary,
-                        onSelected: () {
-                          setState(() {
-                            _selectedFilter = key;
-                            _showDistill = false;
-                          });
-                          _load();
-                        },
-                      ),
-                  ],
+            child: Row(
+              children: [
+                if (!busy && actionableSuggestions.isNotEmpty) ...[
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(color: HmColors.accent, shape: BoxShape.circle),
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                Expanded(
+                  child: Text(
+                    !busy && actionableSuggestions.isNotEmpty
+                        ? _t('有新录音可沉淀', 'New recordings ready to distill')
+                        : _t('从录音提炼方法论与主题', 'Distill playbooks & topics from recordings'),
+                    style: HmType.caption,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 8),
           Semantics(
             expanded: _showDistill,
-            child: Badge(
-              label: Text(
-                '${actionableSuggestions.length}',
-                semanticsLabel: _t(
-                  '${actionableSuggestions.length} 个待生成或更新的主题',
-                  '${actionableSuggestions.length} topics to compile or update',
-                ),
+            child: OmiButton(
+              key: const ValueKey('wiki_distill_toggle'),
+              label: _t('沉淀', 'Distill'),
+              variant: OmiButtonVariant.tertiary,
+              size: OmiButtonSize.compact,
+              labelStyle: HmType.unit.copyWith(fontSize: 12, fontWeight: FontWeight.w600),
+              leading: busy
+                  ? const OmiSpinner(size: OmiSpinnerSize.small)
+                  : Icon(_showDistill ? Icons.expand_less_rounded : Icons.auto_awesome_rounded, size: 15),
+              colors: OmiButtonColors(
+                background: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
+                foreground: HmColors.text,
               ),
-              isLabelVisible: !busy && !_showDistill && actionableSuggestions.isNotEmpty,
-              backgroundColor: HmColors.accent,
-              textColor: HmColors.isDark ? HmColors.primaryInk : Colors.white,
-              child: OmiButton(
-                key: const ValueKey('wiki_distill_toggle'),
-                label: _t('沉淀', 'Distill'),
-                variant: OmiButtonVariant.tertiary,
-                size: OmiButtonSize.compact,
-                labelStyle: HmType.unit.copyWith(fontSize: 12, fontWeight: FontWeight.w600),
-                leading: busy
-                    ? const OmiSpinner(size: OmiSpinnerSize.small)
-                    : Icon(_showDistill ? Icons.expand_less_rounded : Icons.auto_awesome_rounded, size: 15),
-                colors: OmiButtonColors(
-                  background: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
-                  foreground: HmColors.text,
-                ),
-                onPressed: () => setState(() => _showDistill = !_showDistill),
-              ),
+              onPressed: () => setState(() => _showDistill = !_showDistill),
             ),
           ),
         ],
       ),
     );
-    final filterExtent = (52.0 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0)).ceilToDouble();
+    final filterExtent = (48.0 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0)).ceilToDouble();
     final content = RefreshIndicator(
       onRefresh: () async {
         await Future.wait([_load(), if (widget.refreshGraph case final reload?) reload()]);
@@ -545,6 +558,7 @@ class _WikiLibraryPageState extends State<WikiLibraryPage> {
               pinned: true,
               delegate: _PinnedFilterHeader(extent: filterExtent, child: filterRow),
             ),
+          SliverToBoxAdapter(child: distillBar),
           if (_showDistill)
             SliverToBoxAdapter(
               child: Padding(
@@ -567,7 +581,7 @@ class _WikiLibraryPageState extends State<WikiLibraryPage> {
                       OmiButton(
                         key: const ValueKey('wiki_distill_button'),
                         label:
-                            _distilling ? _t('正在沉淀…', 'Distilling…') : _t('一键沉淀图谱与方法论', 'Distill playbooks & topics'),
+                            _distilling ? _t('正在沉淀…', 'Distilling…') : _t('一键沉淀方法论与主题', 'Distill playbooks & topics'),
                         isLoading: _distilling,
                         colors: OmiButtonColors(background: HmColors.text, foreground: HmColors.card),
                         onPressed: busy ? null : _runDistill,
@@ -649,9 +663,13 @@ class _WikiLibraryPageState extends State<WikiLibraryPage> {
                 itemBuilder: (context, index) {
                   final page = _data.pages[index];
                   final expanded = _expandedId == page.id;
-                  final updated = DateTime.tryParse(page.updatedAt ?? '')?.toLocal();
+                  final summaryText = _stripWikiRefs(page.summary);
+                  final isMethodology = page.pageType == 'methodology';
+                  final highlightText = isMethodology
+                      ? (page.methodologyPoints.isNotEmpty ? _stripWikiRefs(page.methodologyPoints.first) : '')
+                      : (page.keyFacts.isNotEmpty ? _stripWikiRefs(page.keyFacts.first) : '');
                   final metadata = [
-                    if (updated != null) OmiDateFormat.of(context).timestamp(updated),
+                    if (page.version > 1) 'v${page.version}',
                     _t('${page.sourceCount} 条来源', '${page.sourceCount} sources'),
                   ].join(' · ');
                   return HmCard(
@@ -691,13 +709,41 @@ class _WikiLibraryPageState extends State<WikiLibraryPage> {
                           page.title,
                           style: HmType.cardTitle.copyWith(fontSize: 14.5, fontWeight: FontWeight.w600, height: 1.32),
                         ),
-                        if (page.summary.isNotEmpty) ...[
+                        if (summaryText.isNotEmpty) ...[
                           const SizedBox(height: 5),
-                          _WikiCitedText(
-                            page.summary,
-                            page: page,
+                          Text(
+                            summaryText,
                             style: HmType.secondary.copyWith(fontSize: 12.5, height: 1.5),
                             maxLines: expanded ? 6 : 3,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                        if (highlightText.isNotEmpty) ...[
+                          const SizedBox(height: OmiSpacing.xs),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Icon(
+                                  isMethodology ? Icons.lightbulb_outline_rounded : Icons.notes_rounded,
+                                  size: isMethodology ? 14 : 13.5,
+                                  color: isMethodology ? HmColors.methodologyInk : HmColors.textTertiary,
+                                ),
+                              ),
+                              const SizedBox(width: 5),
+                              Expanded(
+                                child: Text(
+                                  highlightText,
+                                  style: HmType.caption.copyWith(
+                                    color: isMethodology ? HmColors.methodologyInk : HmColors.textSecondary,
+                                    height: 1.45,
+                                  ),
+                                  maxLines: expanded ? null : 2,
+                                  overflow: expanded ? null : TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                         if (expanded) ...[
@@ -750,23 +796,6 @@ class _WikiLibraryPageState extends State<WikiLibraryPage> {
                                 ],
                               );
                             },
-                          ),
-                        ],
-                        if (page.methodologyPoints.isNotEmpty) ...[
-                          const SizedBox(height: OmiSpacing.xs),
-                          Row(
-                            children: [
-                              Icon(Icons.lightbulb_outline_rounded, size: 14, color: HmColors.methodologyInk),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: _WikiCitedText(
-                                  page.methodologyPoints.first,
-                                  page: page,
-                                  style: HmType.caption.copyWith(color: HmColors.methodologyInk),
-                                  maxLines: expanded ? null : 1,
-                                ),
-                              ),
-                            ],
                           ),
                         ],
                       ],

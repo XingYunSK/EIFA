@@ -27,8 +27,8 @@ class WikiCompileRequest(BaseModel):
 
 
 class WikiDistillRequest(BaseModel):
-    max_entity_pages: int = Field(default=3, ge=0, le=5)
-    max_methodologies: int = Field(default=2, ge=0, le=3)
+    max_entity_pages: int = Field(default=2, ge=0, le=5)
+    max_methodologies: int = Field(default=3, ge=0, le=5)
 
 
 class WikiDeleteResponse(BaseModel):

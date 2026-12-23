@@ -229,4 +229,89 @@ void main() {
     final refSpan = richTexts.expand((r) => flattenSpans(r.text)).firstWhere((s) => (s.text ?? '').contains('[6]'));
     expect(refSpan.style?.color, HmColors.textTertiary);
   });
+
+  testWidgets('WikiLibraryPage reorders filters, strips list refs, colors badges, and shows type-aware footers',
+      (tester) async {
+    const pages = [
+      WikiPageSummary(
+        id: 'wiki_meth',
+        title: 'AI 产品信任边界方法论',
+        pageType: 'methodology',
+        summary: '明确用户任务与边界，再讨论功能实现 [7] [8]。',
+        sourceCount: 4,
+        version: 2,
+        methodologyPoints: ['先定义不覆盖的边界，再设计核心链路 [1]'],
+        keyFacts: ['留存取决于用户信任'],
+      ),
+      WikiPageSummary(
+        id: 'wiki_topic',
+        title: 'AI 录音手环',
+        pageType: 'entity',
+        summary: '用于日常会议与灵感的穿戴录音设备 [3]。',
+        sourceCount: 3,
+        version: 1,
+        methodologyPoints: ['这段鸡汤不应强行出现在非方法论列表卡片里'],
+        keyFacts: ['单机成本约 85 元 [2]'],
+      ),
+    ];
+
+    await tester.pumpWidget(
+      _wrap(
+        WikiLibraryPage(
+          loadLibrary: ({String? pageType}) async => const WikiLibraryData(
+            pages: pages,
+            suggestions: _sampleSuggestions,
+          ),
+          loadPage: (_) async => _sampleDetail,
+          compileTopic: ({required String topic, String? pageType, String? nodeId, bool force = false}) async =>
+              _sampleDetail,
+          distill: () async => const WikiDistillResult(compiledCount: 0, alreadyUpToDate: true, pages: [], errors: []),
+          deletePage: (_) async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Filter chips order: 全部 -> 方法论 -> 项目 -> 人物 -> 主题.
+    final chipRects = [
+      tester.getRect(find.text('全部')),
+      tester.getRect(find.text('方法论').first),
+      tester.getRect(find.text('项目')),
+      tester.getRect(find.text('人物')),
+      tester.getRect(find.text('主题').first),
+    ];
+    for (var i = 0; i < chipRects.length - 1; i++) {
+      expect(chipRects[i].left, lessThan(chipRects[i + 1].left));
+    }
+
+    // No numeric Badge on the distill toggle; subtle ready dot & copy shown.
+    expect(find.byType(Badge), findsNothing);
+    expect(find.text('有新录音可沉淀'), findsOneWidget);
+
+    // Inline [ref] markers are stripped on list card summaries and highlights.
+    expect(find.textContaining('[7]'), findsNothing);
+    expect(find.textContaining('[8]'), findsNothing);
+    expect(find.textContaining('[3]'), findsNothing);
+    expect(find.textContaining('[2]'), findsNothing);
+    expect(find.text('明确用户任务与边界，再讨论功能实现。'), findsOneWidget);
+
+    // Methodology card shows methodologyPoints; entity card shows keyFacts instead of forced methodologyPoints.
+    expect(find.text('先定义不覆盖的边界，再设计核心链路'), findsOneWidget);
+    expect(find.text('单机成本约 85 元'), findsOneWidget);
+    expect(find.text('这段鸡汤不应强行出现在非方法论列表卡片里'), findsNothing);
+
+    // Type badges use distinct semantic tints.
+    final methCard = find.byKey(const ValueKey('wiki_meth'));
+    final topicCard = find.byKey(const ValueKey('wiki_topic'));
+    final methBadgeText = tester.widget<Text>(find.descendant(of: methCard, matching: find.text('方法论')));
+    final topicBadgeText = tester.widget<Text>(find.descendant(of: topicCard, matching: find.text('主题')));
+    expect(methBadgeText.style?.color, HmColors.methodologyInk);
+    expect(topicBadgeText.style?.color, isNot(equals(methBadgeText.style?.color)));
+
+    // KnowledgeViewTitle uses natural Chinese copy in zh locale.
+    await tester.pumpWidget(_wrap(const Scaffold(body: KnowledgeViewTitle(wiki: true))));
+    await tester.pumpAndSettle();
+    expect(find.text('录音自动提炼'), findsOneWidget);
+    expect(find.text('个人 Wiki'), findsOneWidget);
+  });
 }

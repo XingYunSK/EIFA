@@ -241,3 +241,6 @@ def test_extract_includes_existing_labels_hint(monkeypatch):
     assert len(verified_nodes) == 1
     assert 'Existing user entities' in seen_prompts[0]
     assert '手环' in seen_prompts[0]
+    assert 'Concrete-referent test' in seen_prompts[0]
+    assert 'bare, unqualified generic category nouns' in seen_prompts[0]
+    assert 'do NOT force a specific product, person, or project into an overly broad legacy category label' in seen_prompts[0]

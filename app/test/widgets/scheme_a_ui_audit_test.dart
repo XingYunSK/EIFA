@@ -504,10 +504,8 @@ void main() {
     final distillBtn = tester.widget<OmiButton>(find.byKey(const ValueKey('wiki_distill_toggle')));
     expect(distillBtn.colors?.background, equals(HmColors.card));
 
-    // Distill suggestion badge uses dark ink on light-sky HmColors.accent in dark mode.
-    final badge = tester.widget<Badge>(find.byType(Badge));
-    expect(badge.backgroundColor, equals(HmColors.accent));
-    expect(badge.textColor, equals(HmColors.primaryInk));
+    // Distill toggle no longer renders a stressful numeric Badge.
+    expect(find.byType(Badge), findsNothing);
 
     // Expanding distill panel shows HmCard with opaque HmColors.card and no shadow.
     await tester.tap(find.byKey(const ValueKey('wiki_distill_toggle')));

@@ -107,7 +107,14 @@ def list_pages(
         decoded = _decode_page(uid, snap.id, snap.to_dict())
         if decoded is not None:
             rows.append(decoded)
-    rows.sort(key=lambda item: item.get('updated_at') or '', reverse=True)
+    rows.sort(
+        key=lambda item: (
+            item.get('page_type') == 'methodology',
+            item.get('updated_at') or '',
+            int(item.get('source_count') or 0),
+        ),
+        reverse=True,
+    )
     return rows
 
 

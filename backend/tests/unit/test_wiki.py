@@ -349,6 +349,24 @@ def test_suggest_and_distill_wiki(monkeypatch: pytest.MonkeyPatch) -> None:
     def fake_invoke(_prompt: str):
         calls['n'] += 1
         if calls['n'] == 1:
+            return SimpleNamespace(content=json.dumps({'selected_titles': ['硬件']}, ensure_ascii=False))
+        if calls['n'] == 2:
+            return SimpleNamespace(
+                content=json.dumps(
+                    {
+                        'title': '硬件',
+                        'page_type': 'entity',
+                        'summary': '自研穿戴设备采购与成本概览。',
+                        'content_md': '## 核心定位\n数据驱动 [1]',
+                        'key_facts': ['起订量500台 [1]'],
+                        'methodology_points': [],
+                        'change_note': '自动蒸馏',
+                        'cited_refs': [1, 2],
+                    },
+                    ensure_ascii=False,
+                )
+            )
+        if calls['n'] == 3:
             return SimpleNamespace(
                 content=json.dumps(
                     {
@@ -362,10 +380,10 @@ def test_suggest_and_distill_wiki(monkeypatch: pytest.MonkeyPatch) -> None:
         return SimpleNamespace(
             content=json.dumps(
                 {
-                    'title': '硬件采购与成本控制方法论' if calls['n'] == 2 else '硬件',
-                    'page_type': 'methodology' if calls['n'] == 2 else 'entity',
-                    'summary': '沉淀总结',
-                    'content_md': '## 核心原则\n数据驱动 [1]',
+                    'title': '硬件采购与成本控制方法论',
+                    'page_type': 'methodology',
+                    'summary': '硬件采购与成本谈判的复用流程。',
+                    'content_md': '## 核心原则与判断标准\n数据驱动 [1]',
                     'key_facts': ['起订量500台 [1]'],
                     'methodology_points': ['先谈起订量再对接SDK'],
                     'change_note': '自动蒸馏',
@@ -381,8 +399,8 @@ def test_suggest_and_distill_wiki(monkeypatch: pytest.MonkeyPatch) -> None:
     assert report['compiled_count'] == 2
     assert report['already_up_to_date'] is False
     assert report['errors'] == []
-    types = {p['page_type'] for p in report['pages']}
-    assert types == {'methodology', 'entity'}
+    types = [p['page_type'] for p in report['pages']]
+    assert types == ['entity', 'methodology']
     calls_after_first = calls['n']
 
     # Second click with NO new recordings: 0 extra LLM calls, 0 new pages, 0 version bumps.
@@ -392,6 +410,7 @@ def test_suggest_and_distill_wiki(monkeypatch: pytest.MonkeyPatch) -> None:
     assert calls['n'] == calls_after_first
     all_pages = wiki_db.list_pages(uid, firestore_client=db)
     assert len(all_pages) == 2
+    assert all_pages[0]['page_type'] == 'methodology'
     assert {p['version'] for p in all_pages} == {1}
 
 
@@ -554,3 +573,145 @@ def test_compile_topic_merges_near_duplicate_titles_and_sanitizes_stutter(monkey
     assert merged['version'] == 2
     pages = wiki_db.list_pages(uid, firestore_client=db)
     assert len(pages) == 1
+
+
+def test_list_pages_prioritizes_methodology_ahead_of_newer_entities(monkeypatch: pytest.MonkeyPatch) -> None:
+    db = _FakeFirestore()
+    monkeypatch.setattr(wiki_db, 'run_transactional', lambda client, fn: fn(client.transaction()))
+    uid = 'uid-sort'
+
+    wiki_db.save_page(
+        uid,
+        wiki_db.wiki_page_id('采购方法论'),
+        {
+            'title': '采购方法论',
+            'page_type': 'methodology',
+            'summary': '方法论摘要',
+            'content_md': '## 适用场景与触发条件\n打样',
+            'key_facts': [],
+            'methodology_points': ['先打样再签约'],
+            'change_note': '初始',
+            'citations': [{'conversation_id': 'c1', 'segment_ids': ['s1']}],
+        },
+        page_type='methodology',
+        linked_node_ids=[],
+        source_count=1,
+        firestore_client=db,
+    )
+    wiki_db.save_page(
+        uid,
+        wiki_db.wiki_page_id('AI 录音手环'),
+        {
+            'title': 'AI 录音手环',
+            'page_type': 'entity',
+            'summary': '设备摘要',
+            'content_md': '## 核心定位\n穿戴设备',
+            'key_facts': ['成本85元'],
+            'methodology_points': [],
+            'change_note': '初始',
+            'citations': [{'conversation_id': 'c2', 'segment_ids': ['s2']}],
+        },
+        page_type='entity',
+        linked_node_ids=[],
+        source_count=3,
+        firestore_client=db,
+    )
+    # Force entity to have a newer updated_at than methodology.
+    db.rows[('users', uid, 'wiki_pages', wiki_db.wiki_page_id('采购方法论'))]['updated_at'] = '2026-12-10T10:00:00+00:00'
+    db.rows[('users', uid, 'wiki_pages', wiki_db.wiki_page_id('AI 录音手环'))]['updated_at'] = '2026-12-11T10:00:00+00:00'
+
+    pages = wiki_db.list_pages(uid, firestore_client=db)
+    assert [p['title'] for p in pages] == ['采购方法论', 'AI 录音手环']
+
+
+def test_select_worthy_entity_topics_filters_generic_handles_empty_and_fails_open(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(wiki_compiler, 'track_usage', lambda *_a, **_kw: nullcontext())
+    candidates = [
+        {'page_id': 'p1', 'node_id': 'n1', 'title': '硬件', 'page_type': 'entity', 'recording_count': 6, 'degree': 8},
+        {'page_id': 'p2', 'node_id': 'n2', 'title': '用户', 'page_type': 'person', 'recording_count': 5, 'degree': 7},
+        {
+            'page_id': 'p3',
+            'node_id': 'n3',
+            'title': 'AI 录音手环',
+            'page_type': 'entity',
+            'recording_count': 3,
+            'degree': 4,
+        },
+    ]
+
+    captured_prompts: list[str] = []
+    responses = iter(
+        [
+            SimpleNamespace(content=json.dumps({'selected_titles': ['AI 录音手环']}, ensure_ascii=False)),
+            SimpleNamespace(content=json.dumps({'selected_titles': []}, ensure_ascii=False)),
+            SimpleNamespace(content='not json at all'),
+        ]
+    )
+
+    def fake_invoke(prompt: str):
+        captured_prompts.append(prompt)
+        return next(responses)
+
+    monkeypatch.setattr(wiki_compiler, 'get_llm', lambda _f: SimpleNamespace(invoke=fake_invoke))
+
+    selected = wiki_compiler._select_worthy_entity_topics(
+        'uid-1',
+        candidates,
+        max_items=2,
+        edge_context={'n3': ['包含 语音转写']},
+    )
+    assert [item['title'] for item in selected] == ['AI 录音手环']
+    assert '包含 语音转写' in captured_prompts[0]
+    assert 'REJECT bare generic category nouns' in captured_prompts[0]
+
+    assert wiki_compiler._select_worthy_entity_topics('uid-1', candidates, max_items=2) == []
+    fallback = wiki_compiler._select_worthy_entity_topics('uid-1', candidates, max_items=2)
+    assert [item['title'] for item in fallback] == ['硬件', '用户']
+
+
+def test_compile_with_llm_prompt_enforces_clean_summary_and_no_meta_commentary(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(wiki_compiler, 'track_usage', lambda *_a, **_kw: nullcontext())
+    captured: list[str] = []
+
+    def fake_invoke(prompt: str):
+        captured.append(prompt)
+        return SimpleNamespace(
+            content=json.dumps(
+                {
+                    'title': 'AI 录音手环',
+                    'page_type': 'entity',
+                    'summary': '面向会议与日常记录的穿戴录音设备。',
+                    'content_md': '## 核心定位\n穿戴录音设备 [1]。',
+                    'key_facts': ['单机成本85元 [1]'],
+                    'methodology_points': [],
+                    'change_note': '首次建立词条',
+                    'cited_refs': [1],
+                },
+                ensure_ascii=False,
+            )
+        )
+
+    monkeypatch.setattr(wiki_compiler, 'get_llm', lambda _f: SimpleNamespace(invoke=fake_invoke))
+    wiki_compiler._compile_with_llm(
+        'uid-1',
+        title='AI 录音手环',
+        page_type='entity',
+        existing_page=None,
+        evidence_blocks=[
+            {
+                'ref': 1,
+                'recorded_date': '2026-12-10',
+                'conversation_title': '量产会议',
+                'text': 'AI 录音手环单机成本85元。',
+            }
+        ],
+        related_edges=[],
+    )
+    prompt = captured[0]
+    assert '现有材料中' in prompt
+    assert 'WITHOUT [ref] citation brackets' in prompt
+    assert 'page_type!="methodology"' in prompt
