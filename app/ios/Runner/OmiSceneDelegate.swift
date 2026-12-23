@@ -10,7 +10,10 @@ import AppIntents
 
 /// Flutter owns the scene's implicit engine; process services remain in AppDelegate.
 final class OmiSceneDelegate: FlutterSceneDelegate {
-    private var hadActivityControllerOnBackground = false
+    private var hadShareOverlayBeforeForeground = false
+    private static let shareLogMaxBytes = 24 * 1024
+    private static let shareKeywords = ["Activity", "Share", "Extension", "SHSheet", "Remote"]
+    private static let overlayViewKeywords = ["TransitionView", "DimmingView"]
 
     override func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
                         options connectionOptions: UIScene.ConnectionOptions) {
@@ -61,58 +64,179 @@ final class OmiSceneDelegate: FlutterSceneDelegate {
         }
     }
 
+    override func sceneWillResignActive(_ scene: UIScene) {
+        if hasShareOverlay(in: scene) {
+            hadShareOverlayBeforeForeground = true
+            appendShareLifecycleLog("willResignActive (share overlay detected):\n\(describeSceneHierarchy(scene))")
+        }
+        super.sceneWillResignActive(scene)
+    }
+
     override func sceneDidEnterBackground(_ scene: UIScene) {
-        hadActivityControllerOnBackground = activityControllerPresenter(from: activeRootViewController(in: scene)) != nil
+        if hasShareOverlay(in: scene) {
+            hadShareOverlayBeforeForeground = true
+            appendShareLifecycleLog("didEnterBackground (share overlay detected):\n\(describeSceneHierarchy(scene))")
+        }
         super.sceneDidEnterBackground(scene)
         OmiBleManager.shared.markBackgroundTelemetryStart()
         BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: "com.pravera.flutter_foreground_task.refresh")
     }
 
-    override func sceneDidBecomeActive(_ scene: UIScene) {
-        OmiBleManager.shared.markBackgroundTelemetryEnd()
-        super.sceneDidBecomeActive(scene)
-        if hadActivityControllerOnBackground {
-            hadActivityControllerOnBackground = false
-            DispatchQueue.main.async { [weak self] in
-                self?.dismissStaleActivityControllerIfNeeded(in: scene, force: false)
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
-                self?.dismissStaleActivityControllerIfNeeded(in: scene, force: true)
-            }
-        }
-    }
-
-    private func activeRootViewController(in scene: UIScene) -> UIViewController? {
-        if let root = window?.rootViewController { return root }
-        guard let windowScene = scene as? UIWindowScene else { return nil }
-        return windowScene.windows.first(where: \.isKeyWindow)?.rootViewController
-            ?? windowScene.windows.first?.rootViewController
-    }
-
-    private func activityControllerPresenter(from root: UIViewController?) -> UIViewController? {
-        var current = root
-        while let presenter = current, let presented = presenter.presentedViewController {
-            if presented is UIActivityViewController {
-                return presenter
-            }
-            current = presented
-        }
-        return nil
-    }
-
-    private func dismissStaleActivityControllerIfNeeded(in scene: UIScene, force: Bool) {
-        guard let presenter = activityControllerPresenter(from: activeRootViewController(in: scene)),
-              let activityVC = presenter.presentedViewController as? UIActivityViewController else {
-            return
-        }
-        guard force || !activityVC.isBeingDismissed else { return }
-        NSLog("[OmiSceneDelegate] Dismissing stale UIActivityViewController after returning from background")
-        presenter.dismiss(animated: false)
-    }
-
     override func sceneWillEnterForeground(_ scene: UIScene) {
         super.sceneWillEnterForeground(scene)
         OmiBleManager.shared.reconnectStalePeripherals()
+        if hadShareOverlayBeforeForeground || hasShareOverlay(in: scene) {
+            hadShareOverlayBeforeForeground = true
+            appendShareLifecycleLog("willEnterForeground (checking share overlay):\n\(describeSceneHierarchy(scene))")
+        }
+    }
+
+    override func sceneDidBecomeActive(_ scene: UIScene) {
+        OmiBleManager.shared.markBackgroundTelemetryEnd()
+        super.sceneDidBecomeActive(scene)
+        let shouldRecover = hadShareOverlayBeforeForeground || hasShareOverlay(in: scene)
+        hadShareOverlayBeforeForeground = false
+        guard shouldRecover else { return }
+
+        appendShareLifecycleLog("didBecomeActive (starting recovery):\n\(describeSceneHierarchy(scene))")
+        DispatchQueue.main.async { [weak self] in
+            self?.recoverFromStaleShareOverlay(in: scene, pass: "t+0.00s")
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+            self?.recoverFromStaleShareOverlay(in: scene, pass: "t+0.25s")
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) { [weak self] in
+            guard let self = self else { return }
+            self.recoverFromStaleShareOverlay(in: scene, pass: "t+0.75s")
+            self.appendShareLifecycleLog("postRecovery (t+0.75s):\n\(self.describeSceneHierarchy(scene))")
+        }
+    }
+
+    private func allWindows(in scene: UIScene) -> [UIWindow] {
+        var result = (scene as? UIWindowScene)?.windows ?? []
+        if let primary = window, !result.contains(where: { $0 === primary }) {
+            result.insert(primary, at: 0)
+        }
+        return result
+    }
+
+    private func isShareRelatedViewController(_ vc: UIViewController) -> Bool {
+        if vc is UIActivityViewController { return true }
+        let name = String(describing: type(of: vc))
+        return Self.shareKeywords.contains { name.contains($0) }
+    }
+
+    private func isOverlayView(_ view: UIView) -> Bool {
+        let name = String(describing: type(of: view))
+        return Self.overlayViewKeywords.contains { name.contains($0) }
+    }
+
+    private func hasShareOverlay(in scene: UIScene) -> Bool {
+        for win in allWindows(in: scene) {
+            var current = win.rootViewController
+            while let vc = current {
+                if isShareRelatedViewController(vc) { return true }
+                current = vc.presentedViewController
+            }
+            let rootView = win.rootViewController?.view
+            if win.subviews.contains(where: { $0 !== rootView && isOverlayView($0) }) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private func recoverFromStaleShareOverlay(in scene: UIScene, pass: String) {
+        let windows = allWindows(in: scene)
+        for (index, win) in windows.enumerated() {
+            // 1. Dismiss any share-related presented view controller chain (child first).
+            var current = win.rootViewController
+            while let presenter = current, let presented = presenter.presentedViewController {
+                if isShareRelatedViewController(presented) {
+                    if let nested = presented.presentedViewController {
+                        appendShareLifecycleLog("[\(pass)] w\(index) dismissing nested \(type(of: nested)) on \(type(of: presented))")
+                        presented.dismiss(animated: false)
+                    }
+                    appendShareLifecycleLog("[\(pass)] w\(index) dismissing \(type(of: presented)) from \(type(of: presenter)) (isBeingDismissed=\(presented.isBeingDismissed))")
+                    presenter.dismiss(animated: false)
+                    break
+                }
+                current = presented
+            }
+
+            // 2. Clean orphaned TransitionView/DimmingView directly under Flutter's window.
+            if let flutterRoot = win.rootViewController as? FlutterViewController,
+               flutterRoot.presentedViewController == nil {
+                for subview in win.subviews where subview !== flutterRoot.view && isOverlayView(subview) {
+                    appendShareLifecycleLog("[\(pass)] w\(index) removing orphaned overlay \(type(of: subview)) frame=\(NSCoder.string(for: subview.frame)) alpha=\(subview.alpha)")
+                    subview.removeFromSuperview()
+                }
+                flutterRoot.view.isUserInteractionEnabled = true
+                if !win.isKeyWindow {
+                    win.makeKeyAndVisible()
+                }
+            } else if win !== self.window,
+                      !(win.rootViewController is FlutterViewController),
+                      let auxRoot = win.rootViewController {
+                let auxShare = isShareRelatedViewController(auxRoot)
+                    || (auxRoot.presentedViewController.map(isShareRelatedViewController) ?? false)
+                if auxShare {
+                    appendShareLifecycleLog("[\(pass)] w\(index) hiding auxiliary share window \(type(of: win)) root=\(type(of: auxRoot))")
+                    auxRoot.dismiss(animated: false)
+                    win.isHidden = true
+                    self.window?.makeKeyAndVisible()
+                }
+            }
+        }
+    }
+
+    private func describeSceneHierarchy(_ scene: UIScene) -> String {
+        let windows = allWindows(in: scene)
+        var lines: [String] = []
+        for (idx, win) in windows.enumerated() {
+            let rootDesc = win.rootViewController.map { String(describing: type(of: $0)) } ?? "nil"
+            lines.append("  w\(idx): \(type(of: win)) key=\(win.isKeyWindow) hidden=\(win.isHidden) alpha=\(String(format: "%.2f", win.alpha)) level=\(win.windowLevel.rawValue) root=\(rootDesc)")
+            var vc = win.rootViewController
+            var depth = 0
+            while let current = vc, depth < 8 {
+                let hasTC = current.transitionCoordinator != nil
+                lines.append("    vc[\(depth)]: \(type(of: current)) dismissing=\(current.isBeingDismissed) presenting=\(current.isBeingPresented) hasTC=\(hasTC)")
+                vc = current.presentedViewController
+                depth += 1
+            }
+            for sub in win.subviews {
+                lines.append("    sub: \(type(of: sub)) hidden=\(sub.isHidden) alpha=\(String(format: "%.2f", sub.alpha)) uie=\(sub.isUserInteractionEnabled) frame=\(NSCoder.string(for: sub.frame))")
+                for child in sub.subviews.prefix(6) {
+                    lines.append("      child: \(type(of: child)) hidden=\(child.isHidden) alpha=\(String(format: "%.2f", child.alpha)) uie=\(child.isUserInteractionEnabled) frame=\(NSCoder.string(for: child.frame))")
+                }
+            }
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    private func appendShareLifecycleLog(_ message: String) {
+        NSLog("[OmiSceneDelegate] %@", message)
+        guard let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        let fileURL = docs.appendingPathComponent("share_lifecycle.log")
+        let timestamp = ISO8601DateFormatter().string(from: Date())
+        let entry = "[\(timestamp)] \(message)\n"
+        guard let entryData = entry.data(using: .utf8) else { return }
+
+        if FileManager.default.fileExists(atPath: fileURL.path) {
+            if let existing = try? Data(contentsOf: fileURL), existing.count + entryData.count > Self.shareLogMaxBytes {
+                let combined = existing + entryData
+                let trimmed = combined.suffix(Self.shareLogMaxBytes / 2)
+                try? Data(trimmed).write(to: fileURL, options: .atomic)
+                return
+            }
+            if let handle = try? FileHandle(forWritingTo: fileURL) {
+                defer { try? handle.close() }
+                handle.seekToEndOfFile()
+                handle.write(entryData)
+                return
+            }
+        }
+        try? entryData.write(to: fileURL, options: .atomic)
     }
 
     override func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
