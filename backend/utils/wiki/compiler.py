@@ -27,14 +27,19 @@ from utils.llm.usage_tracker import Features, track_usage
 logger = logging.getLogger(__name__)
 
 WIKI_PAGE_TYPES = frozenset({'entity', 'project', 'person', 'methodology'})
-MAX_EVIDENCE_CHARS = 24_000
-MAX_EVIDENCE_BLOCKS = 36
-CHUNK_TARGET_CHARS = 700
-CHUNK_MAX_CHARS = 1_100
-MAX_DISTILL_CONVERSATIONS = 24
-MAX_DISTILL_OVERVIEW_CHARS = 14_000
+MAX_EVIDENCE_CHARS = 32_000
+MAX_EVIDENCE_BLOCKS = 48
+CHUNK_TARGET_CHARS = 800
+CHUNK_MAX_CHARS = 1_200
+MAX_DISTILL_CONVERSATIONS = 32
+MAX_DISTILL_SCAN_DOCS = 80
+MAX_DISTILL_OVERVIEW_CHARS = 30_000
 MAX_COMPILE_ATTEMPTS = 2
 _INLINE_REFS = re.compile(r'(?<![!\\])\[\s*([0-9]+(?:\s*[,，、]\s*[0-9]+)*)\s*\](?!\()')
+_NUMERIC_SIGNAL_RE = re.compile(r'\d+(?:\.\d+)?(?:\s*[%％]|元|块|万|千|亿|美元|美金|天|周|月|年|倍|折|小时|分钟|秒|次|单|条|家|人|粉)?')
+_REASONING_SIGNAL_RE = re.compile(
+    r'如果|只要|但是|不过|避免|不要|必须|核心|关键|第一|第二|比如|案例|方法|步骤|区别|成本|收益|规则|风险|结论|目标|方案'
+)
 DISTILL_LOCK_TTL_SECONDS = 180
 _MAX_LOCAL_LOCKS = 512
 _LOCAL_LOCK_GUARD = threading.Lock()
@@ -132,9 +137,18 @@ def _existing_page_covers_evidence(
     )
 
 
+_PLAYBOOK_SUFFIX_RE = re.compile(r'(?:方法论|决策清单|操作手册|实施指南|指南|方法|清单|手册|SOP|sop)$')
+
+
+def _strip_title_noise(text: str) -> str:
+    norm = cg._normalize_match(text)
+    norm = _PLAYBOOK_SUFFIX_RE.sub('', norm)
+    return re.sub(r'[与及和、]', '', norm)
+
+
 def _titles_similar(title_a: str, title_b: str) -> bool:
-    norm_a = cg._normalize_match(title_a)
-    norm_b = cg._normalize_match(title_b)
+    norm_a = _strip_title_noise(title_a)
+    norm_b = _strip_title_noise(title_b)
     if not norm_a or not norm_b:
         return False
     if norm_a == norm_b or norm_a in norm_b or norm_b in norm_a:
@@ -238,14 +252,45 @@ def _parse_str_list(raw_list: Any, *, max_items: int = 12, max_chars: int = 240)
     return out
 
 
+def _score_chunk_density(text: str, topic_hint: str = '') -> float:
+    """Domain-agnostic information-density score for pruning over-budget transcript chunks."""
+    stripped = text.strip()
+    if not stripped:
+        return 0.0
+    compact = re.sub(r'\s+', '', stripped)
+    length = len(compact)
+    if length == 0:
+        return 0.0
+    numeric_hits = len(_NUMERIC_SIGNAL_RE.findall(stripped))
+    reasoning_hits = len(_REASONING_SIGNAL_RE.findall(stripped))
+    unique_ratio = len(set(compact)) / length
+    length_factor = min(length / 400.0, 1.5)
+    overlap_bonus = 0.0
+    norm_hint = cg._normalize_match(topic_hint)
+    if norm_hint and len(norm_hint) >= 2:
+        hint_bigrams = {norm_hint[i : i + 2] for i in range(len(norm_hint) - 1)}
+        norm_text = cg._normalize_match(stripped)
+        if len(norm_text) >= 2 and hint_bigrams:
+            text_bigrams = {norm_text[i : i + 2] for i in range(len(norm_text) - 1)}
+            overlap_bonus = min(len(hint_bigrams & text_bigrams) * 0.4, 6.0)
+    return (
+        min(numeric_hits, 10) * 1.4
+        + min(reasoning_hits, 8) * 1.1
+        + unique_ratio * 3.0
+        + length_factor
+        + overlap_bonus
+    )
+
+
 def _chunk_recording_segments(
     cid: str,
     segs: list[dict[str, Any]],
     *,
     max_blocks: int,
     max_chars: int,
+    topic_hint: str = '',
 ) -> list[tuple[str, str]]:
-    """Group consecutive transcript segments into coherent chunks covering the full timeline."""
+    """Group consecutive transcript segments into coherent chunks; prune lowest-density blocks if over budget."""
     if max_blocks <= 0 or max_chars <= 0:
         return []
 
@@ -290,25 +335,30 @@ def _chunk_recording_segments(
     if not raw_chunks:
         return []
 
-    def _sample_evenly(items: list[tuple[str, str]], count: int) -> list[tuple[str, str]]:
-        if len(items) <= count:
-            return items
-        if count <= 1:
-            return [items[0]]
-        indices: list[int] = []
-        for i in range(count):
-            pos = round(i * (len(items) - 1) / (count - 1))
-            if not indices or pos > indices[-1]:
-                indices.append(pos)
-        return [items[pos] for pos in indices]
+    total_len = sum(len(text) for _, text in raw_chunks)
+    if len(raw_chunks) <= max_blocks and total_len <= max_chars:
+        return raw_chunks
 
-    sampled = _sample_evenly(raw_chunks, max_blocks)
-    while len(sampled) > 1 and sum(len(text) for _, text in sampled) > max_chars:
-        sampled = _sample_evenly(raw_chunks, len(sampled) - 1)
+    kept = list(range(len(raw_chunks)))
+    scores = [_score_chunk_density(text, topic_hint) for _, text in raw_chunks]
+    lens = [len(text) for _, text in raw_chunks]
+    while len(kept) > 1 and (len(kept) > max_blocks or total_len > max_chars):
+        def _drop_key(pos_in_kept: int) -> tuple[float, int]:
+            idx = kept[pos_in_kept]
+            if pos_in_kept == 0 or pos_in_kept == len(kept) - 1:
+                min_gap = len(raw_chunks)
+            else:
+                min_gap = min(idx - kept[pos_in_kept - 1], kept[pos_in_kept + 1] - idx)
+            return (scores[idx], min_gap)
+
+        drop_pos = min(range(len(kept)), key=_drop_key)
+        total_len -= lens[kept[drop_pos]]
+        kept.pop(drop_pos)
 
     out: list[tuple[str, str]] = []
     used = 0
-    for sid, text in sampled:
+    for idx in kept:
+        sid, text = raw_chunks[idx]
         remaining = max_chars - used
         if remaining <= 0:
             break
@@ -405,19 +455,12 @@ def _gather_evidence(
                 target_segments[doc.id] = matched_sids
 
     evidence_blocks: list[dict[str, Any]] = []
-    total_chars = 0
     # Keep newly available evidence ahead of history within the prompt budget.
     ordered_cids = sorted(target_segments, key=lambda key: (key in prior_recordings, key))
     is_methodology = page_type == 'methodology'
-    for pos, cid in enumerate(ordered_cids):
-        remaining_convos = len(ordered_cids) - pos
-        remaining_blocks = MAX_EVIDENCE_BLOCKS - len(evidence_blocks)
-        remaining_chars = MAX_EVIDENCE_CHARS - total_chars
-        if remaining_blocks <= 0 or remaining_chars <= 0:
-            break
-        per_convo_blocks = min(remaining_blocks, max(4, remaining_blocks // remaining_convos))
-        per_convo_chars = min(remaining_chars, max(3000, remaining_chars // remaining_convos))
 
+    loaded_convos: list[dict[str, Any]] = []
+    for cid in ordered_cids:
         wanted_sids = target_segments[cid]
         snap = convo_col.document(cid).get()
         if not snap.exists:
@@ -428,54 +471,104 @@ def _gather_evidence(
         prepared = conversations.prepare_conversation_for_read(raw, uid) or {}
         structured = prepared.get('structured') or {}
         title = structured.get('title') or '未命名录音'
-        overview = (structured.get('overview') or '').strip()[:900]
+        overview = (structured.get('overview') or '').strip()[:1_200]
         recorded_date = _format_recorded_date(prepared)
         segs = prepared.get('transcript_segments') or []
 
         use_full_chunks = is_methodology or not wanted_sids
-        if use_full_chunks:
-            chunks = _chunk_recording_segments(
-                cid,
-                segs,
-                max_blocks=per_convo_blocks,
-                max_chars=per_convo_chars,
-            )
-            for sid, text in chunks:
-                evidence_blocks.append(
-                    {
-                        'conversation_id': cid,
-                        'conversation_title': title,
-                        'conversation_overview': overview,
-                        'recorded_date': recorded_date,
-                        'segment_id': sid,
-                        'text': text,
-                    }
-                )
-                total_chars += len(text)
-            continue
-
         chosen_indices: list[int] = []
-        for idx, seg in enumerate(segs):
-            sid = seg.get('id') or legacy_conversation_segment_id(cid, idx)
-            if sid in wanted_sids:
-                chosen_indices.append(idx)
-        # A removed citation cannot be replaced by unrelated lines at the start of the recording.
-        if not chosen_indices and cid in prior_recordings and wanted_sids:
-            continue
-        if not chosen_indices:
+        if not use_full_chunks:
+            for idx, seg in enumerate(segs):
+                sid = seg.get('id') or legacy_conversation_segment_id(cid, idx)
+                if sid in wanted_sids:
+                    chosen_indices.append(idx)
+            # A removed citation cannot be replaced by unrelated lines at the start of the recording.
+            if not chosen_indices and cid in prior_recordings and wanted_sids:
+                continue
+            if not chosen_indices:
+                use_full_chunks = True
+
+        loaded_convos.append(
+            {
+                'cid': cid,
+                'title': title,
+                'overview': overview,
+                'recorded_date': recorded_date,
+                'segs': segs,
+                'use_full_chunks': use_full_chunks,
+                'chosen_indices': chosen_indices,
+            }
+        )
+
+    # First reserve explicit segment-matched (non-chunked) entries.
+    selected_chunks_by_cid: dict[str, list[tuple[str, str]]] = {}
+    full_items: list[dict[str, Any]] = []
+    explicit_blocks_count = 0
+    explicit_chars_count = 0
+
+    for item in loaded_convos:
+        cid = item['cid']
+        if item['use_full_chunks']:
             chunks = _chunk_recording_segments(
                 cid,
-                segs,
-                max_blocks=per_convo_blocks,
-                max_chars=per_convo_chars,
+                item['segs'],
+                max_blocks=10_000,
+                max_chars=10_000_000,
+                topic_hint=f'{topic} {item["overview"]}',
             )
-            for sid, text in chunks:
+            item['raw_chunks'] = chunks
+            item['raw_chars'] = sum(len(text) for _, text in chunks)
+            full_items.append(item)
+        else:
+            explicit_blocks_count += min(len(item['chosen_indices']), max(0, MAX_EVIDENCE_BLOCKS - explicit_blocks_count))
+            for idx in item['chosen_indices']:
+                text = (item['segs'][idx].get('text') or '').strip()
+                if text:
+                    explicit_chars_count += min(len(text), 1_200)
+
+    # Budget-first allocation: include 100% of all full-chunked recordings if they fit;
+    # otherwise water-fill so short recordings stay intact and surplus flows to long ones.
+    avail_blocks = max(0, MAX_EVIDENCE_BLOCKS - explicit_blocks_count)
+    avail_chars = max(0, MAX_EVIDENCE_CHARS - explicit_chars_count)
+    if full_items:
+        total_raw_blocks = sum(len(item['raw_chunks']) for item in full_items)
+        total_raw_chars = sum(item['raw_chars'] for item in full_items)
+        if total_raw_blocks <= avail_blocks and total_raw_chars <= avail_chars:
+            for item in full_items:
+                selected_chunks_by_cid[item['cid']] = item['raw_chunks']
+        else:
+            rem_blocks = avail_blocks
+            rem_chars = avail_chars
+            by_size = sorted(full_items, key=lambda it: (it['raw_chars'], len(it['raw_chunks']), it['cid']))
+            for pos, item in enumerate(by_size):
+                rem_count = len(by_size) - pos
+                fair_blocks = max(1, rem_blocks // rem_count) if rem_blocks > 0 else 0
+                fair_chars = max(1, rem_chars // rem_count) if rem_chars > 0 else 0
+                if len(item['raw_chunks']) <= fair_blocks and item['raw_chars'] <= fair_chars:
+                    chosen = item['raw_chunks']
+                else:
+                    chosen = _chunk_recording_segments(
+                        item['cid'],
+                        item['segs'],
+                        max_blocks=min(rem_blocks, max(4, fair_blocks)) if rem_blocks > 0 else 0,
+                        max_chars=min(rem_chars, max(2_000, fair_chars)) if rem_chars > 0 else 0,
+                        topic_hint=f'{topic} {item["overview"]}',
+                    )
+                selected_chunks_by_cid[item['cid']] = chosen
+                rem_blocks = max(0, rem_blocks - len(chosen))
+                rem_chars = max(0, rem_chars - sum(len(text) for _, text in chosen))
+
+    total_chars = 0
+    for item in loaded_convos:
+        cid = item['cid']
+        if item['use_full_chunks']:
+            for sid, text in selected_chunks_by_cid.get(cid, []):
                 evidence_blocks.append(
                     {
                         'conversation_id': cid,
-                        'conversation_title': title,
-                        'conversation_overview': overview,
-                        'recorded_date': recorded_date,
+                        'conversation_title': item['title'],
+                        'conversation_overview': item['overview'],
+                        'recorded_date': item['recorded_date'],
                         'segment_id': sid,
                         'text': text,
                     }
@@ -483,10 +576,10 @@ def _gather_evidence(
                 total_chars += len(text)
             continue
 
-        for idx in chosen_indices:
+        for idx in item['chosen_indices']:
             if len(evidence_blocks) >= MAX_EVIDENCE_BLOCKS or total_chars >= MAX_EVIDENCE_CHARS:
                 break
-            seg = segs[idx]
+            seg = item['segs'][idx]
             sid = seg.get('id') or legacy_conversation_segment_id(cid, idx)
             text = (seg.get('text') or '').strip()
             if not text:
@@ -495,9 +588,9 @@ def _gather_evidence(
             evidence_blocks.append(
                 {
                     'conversation_id': cid,
-                    'conversation_title': title,
-                    'conversation_overview': overview,
-                    'recorded_date': recorded_date,
+                    'conversation_title': item['title'],
+                    'conversation_overview': item['overview'],
+                    'recorded_date': item['recorded_date'],
                     'segment_id': sid,
                     'text': clipped,
                 }
@@ -516,9 +609,20 @@ def _template_guidance(page_type: str) -> str:
             '## 判断标准与操作步骤\n## 踩坑与反例\n## 真实案例与适用场景\n'
             'Do NOT create a redundant "## 核心原则" section that repeats methodology_points verbatim. '
             'Distill concrete, repeatable "when X -> do Y / avoid Z" rules, frameworks, and decision checklists '
-            'grounded in the evidence. When recordings discuss multiple candidate business models, pricing structures, '
-            'cost targets, channel options, or product hypotheses, present them clearly as comparable options with '
-            'concrete numbers, cost anchors, trade-offs, and when-to-use conditions. '
+            'grounded in the evidence. '
+            'Preserve exact numbers, costs, prices, percentages, probabilities, thresholds, cycles, and named '
+            'products/benchmarks — NEVER water them down into vague phrasing like "较低成本" / "一定比例" / "适量素材". '
+            'When recordings compare >= 2 candidate business models, pricing structures, channels, target segments, '
+            'or regional strategies, present them as compact Markdown comparison tables (columns: 方案/类型, 适用场景, '
+            '核心机制与关键数字, 取舍/前提条件) instead of rambling prose. '
+            'In "## 踩坑与反例", include ONLY real counterexamples grounded in actual failures, losses, bans, scams, '
+            'or explicitly rejected ideas from the evidence — NEVER fabricate anti-patterns by simply negating methodology_points. '
+            'Before writing, scan all excerpts for these 5 high-value signals and ensure none are omitted when present: '
+            '(1) numbers/costs/unit-economics/scale red lines, '
+            '(2) explicit rejections & real counterexamples, '
+            '(3) target-segment/scenario boundaries, '
+            '(4) channel/supply-chain/technical/compliance constraints, '
+            '(5) named benchmarks/products/verifiable cases with subject + action + outcome. '
             'Reject vague slogans, generic platitudes, generic textbook survey questions '
             '(e.g. "用户在什么情境下需要 AI？") unless directly raised in the recordings, raw chatter summaries, '
             'and AI meta-disclaimers such as "证据边界" / "现有材料只提供了有限…未给出可泛化结论" / "仍需目标用户研究验证".'
@@ -598,9 +702,10 @@ def _compile_with_llm(
             }
         )
     overviews_block = (
-        'Recording overviews (background context for topic continuity and correcting spoken ASR homophones; '
-        'ground all concrete claims and [ref] citations in the Evidence excerpts below):\n'
-        f'{json.dumps(overview_items, ensure_ascii=False)}\n\n'
+        '\nRecording overviews (SECONDARY background context strictly for ASR disambiguation and topic continuity; '
+        'do NOT imitate any third-person meeting-notes phrasing like "讨论中认为"/"有人提出"/"被描述为" in these overviews, '
+        'and ground every concrete claim and [ref] citation in the Evidence excerpts above):\n'
+        f'{json.dumps(overview_items, ensure_ascii=False)}\n'
         if overview_items
         else ''
     )
@@ -625,26 +730,31 @@ def _compile_with_llm(
         'Write in the primary language of the evidence (Chinese if evidence is Chinese).\n'
         'Voice & hygiene rules:\n'
         '- Write in direct, objective personal-encyclopedia voice. NEVER use AI meta-commentary or reporting phrases '
-        'such as "现有材料中", "在相关讨论中", "录音中提到", "新证据补充了", "根据对话/证据", "材料指出", "材料提到" '
+        'such as "现有材料中", "在相关讨论中", "录音中提到", "新证据补充了", "根据对话/证据", "材料指出", "材料提到", '
+        '"讨论中提出", "讨论中认为", "讨论中出现", "被提出为", "被讨论为", "被设想为", "有人提出", "发言者称", "交流中建议" '
         'in summary, content_md, key_facts, or methodology_points. Put revision delta notes ONLY in change_note.\n'
         '- NEVER write AI disclaimers such as "证据边界", "现有材料有限", "未给出可泛化结论", or "仍需进一步调研验证".\n'
-        '- Spoken ASR transcripts may contain homophone typos (e.g. "德物"->"得物", "收电费"->"订阅费", "三期"->"3C"). '
-        'Disambiguate them naturally using the recording overviews and surrounding context without inventing facts.\n'
+        '- Spoken ASR transcripts often contain homophone/near-homophone typos, misheard acronyms, or transliterated '
+        'English product/brand names. Disambiguate them naturally from surrounding context and output the canonical '
+        'term directly (no parenthetical "原录音误作..." notes). If a garbled ASR fragment is unintelligible or '
+        'contradicts context, silently omit it rather than writing garbled facts into the Wiki.\n'
         '- Write like a sharp operator/founder playbook, not an audit report: when recordings discuss candidate business '
         'models, pricing schemes, cost targets, channel tactics, or product hypotheses, distill the concrete mechanics, '
         'numbers/targets, trade-offs, and trigger scenarios. Label tentative proposals naturally as "备选方案"/"目标"/"设想" '
         'instead of writing defensive disclaimers like "各金额口径未明确、不可直接推出毛利率".\n'
         '- Non-duplication & field division (DO NOT copy sentences across fields):\n'
         '  * summary: 1-2 crisp, standalone sentences capturing the core takeaway WITHOUT [ref] citation brackets.\n'
-        '  * methodology_points: when page_type="methodology", output 3-5 ultra-concise, directly executable '
+        '  * methodology_points: when page_type="methodology", output 4-6 ultra-concise, directly executable '
         '"when X -> do Y" rules grounded in the evidence (never generic advice). When page_type!="methodology", '
         'return [] by default unless the evidence contains a genuinely specific, repeatable operational rule or hard '
         'lesson tied directly to this topic — never invent filler platitudes.\n'
         '  * content_md: concrete decision criteria, step-by-step execution, anti-patterns, and real cases/quotes '
         'expanding on (NOT copying) summary and methodology_points.\n'
         '  * key_facts: ONLY include concrete, verifiable hard facts (numbers, prices, dates, metrics, named '
-        'products/people/orgs, explicit commitments, or concrete recorded cases). NEVER put abstract opinions or '
-        'paraphrases in key_facts. For methodology pages without concrete hard numbers/metrics, return [].\n'
+        'products/people/orgs, explicit commitments, or concrete recorded cases) in compact direct format '
+        '"主题标签：硬事实/数值（必要时加状态如 目标/备选/反例）". '
+        'Bad: "讨论中提出目标成本被设定为约50元并提到某方案备选". Good: "单件成本：目标压至约50元（目标）". '
+        'NEVER put abstract opinions or paraphrases in key_facts. For methodology pages without concrete hard numbers/metrics, return [].\n'
         f'{_template_guidance(page_type)}\n'
         f'Use bracket citations such as [{example_ref}] with the exact ref IDs in the evidence excerpts below inside '
         'content_md and key_facts (NOT inside summary). '
@@ -652,8 +762,8 @@ def _compile_with_llm(
         'List the ref IDs used from the current excerpts in cited_refs.\n'
         f'{existing_block}'
         f'{relations_block}'
-        f'{overviews_block}'
-        f'Evidence excerpts:\n{evidence_json}\n\n'
+        f'Evidence excerpts:\n{evidence_json}\n'
+        f'{overviews_block}\n'
         'Return ONLY a valid JSON object with these exact keys (no markdown fence commentary outside JSON):\n'
         '{\n'
         '  "title": "concise canonical page title",\n'
@@ -767,30 +877,57 @@ def compile_topic_page(
 
     evidence_digest = _compute_evidence_digest(evidence_blocks, related_edges)
 
-    if not force and existing is not None and _existing_page_covers_evidence(existing, evidence_blocks, evidence_digest):
+    resolved_type = normalize_wiki_page_type(page_type, fallback_node_type=fallback_node_type)
+    final_page_type = existing['page_type'] if (existing and not page_type) else resolved_type
+    reopened_cids = {block['conversation_id'] for block in evidence_blocks}
+    prior_cids = (
+        {c.get('conversation_id') for c in (existing.get('citations') or []) if c.get('conversation_id')}
+        if existing
+        else set()
+    )
+    prior_cited_segs = (
+        sum(len(c.get('segment_ids') or []) for c in (existing.get('citations') or []))
+        if existing
+        else 0
+    )
+    existing_md = (existing.get('content_md') or '') if existing else ''
+    has_legacy_headings = '## 核心原则' in existing_md or '## 适用边界与案例' in existing_md
+    auto_refresh = bool(
+        existing
+        and final_page_type == 'methodology'
+        and (
+            has_legacy_headings
+            or (prior_cids <= reopened_cids and prior_cited_segs > 0 and len(evidence_blocks) >= prior_cited_segs * 2)
+        )
+    )
+    effective_force = force or auto_refresh
+
+    if not effective_force and existing is not None and _existing_page_covers_evidence(existing, evidence_blocks, evidence_digest):
         return {**existing, 'skipped_unchanged': True}
 
     if require_compute:
         require_generated_compute(uid, 'knowledge_graph')
 
-    resolved_type = normalize_wiki_page_type(page_type, fallback_node_type=fallback_node_type)
-    _assign_evidence_refs(evidence_blocks, existing)
+    all_prior_reopened = bool(existing and prior_cids <= reopened_cids)
+    # When force/auto-refresh reopens every historical source recording, drop the stale draft
+    # completely to prevent anchoring on old audit phrasing or narrow caveats.
+    prompt_existing = None if (effective_force and all_prior_reopened) else existing
+    _assign_evidence_refs(evidence_blocks, None if (effective_force and all_prior_reopened) else existing)
     compiled = _compile_with_llm(
         uid,
         title=existing['title'] if existing else clean_topic,
-        page_type=existing['page_type'] if (existing and not page_type) else resolved_type,
-        existing_page=existing,
+        page_type=final_page_type,
+        existing_page=prompt_existing,
         evidence_blocks=evidence_blocks,
         related_edges=related_edges,
-        force=force,
+        force=effective_force,
     )
     # Preserve page-level provenance when the model omitted its reference
     # list, without creating any unverified number-to-segment links.
     cited_refs = set(compiled['cited_refs'])
-    reopened_cids = {block['conversation_id'] for block in evidence_blocks}
     prior_citations = (
         [c for c in existing['citations'] if c.get('conversation_id') not in reopened_cids]
-        if (force and existing)
+        if (effective_force and existing)
         else (existing['citations'] if existing else [])
     )
     citations = _merge_citations(
@@ -798,7 +935,7 @@ def compile_topic_page(
         evidence_blocks,
         compiled['cited_refs'] or [block['ref'] for block in evidence_blocks],
     )
-    if force and existing:
+    if effective_force and existing:
         refs_by_id = {
             item['ref']: item
             for item in existing.get('citation_refs', [])
@@ -934,8 +1071,9 @@ def _dedupe_methodology_proposals(
         matched_existing = None
         for ex_page, ex_cids in existing_entries:
             min_len = min(len(cids_set), len(ex_cids)) if ex_cids else 0
-            cid_overlap = (len(cids_set & ex_cids) / min_len) if min_len > 0 else 0.0
-            if _titles_similar(title, ex_page['title']) or cid_overlap >= 0.5:
+            overlap_count = len(cids_set & ex_cids)
+            cid_overlap = (overlap_count / min_len) if min_len > 0 else 0.0
+            if _titles_similar(title, ex_page['title']) or (cid_overlap >= 0.75 and overlap_count >= 2):
                 matched_existing = (ex_page, ex_cids)
                 break
 
@@ -947,9 +1085,6 @@ def _dedupe_methodology_proposals(
             target_title = ex_page['title']
             merged_cids = sorted(cids_set | ex_cids)
         else:
-            if all_covered_cids and cids_set <= all_covered_cids:
-                # Do not re-bundle recordings that are already completely covered across existing playbooks.
-                continue
             target_title = title
             merged_cids = sorted(cids_set)
 
@@ -1040,11 +1175,16 @@ def _discover_methodologies(
     client = firestore_client or conversations.get_firestore_client()
     convo_col = client.collection('users').document(uid).collection(conversations.conversations_collection)
     existing_methodologies = wiki_db.list_pages(uid, page_type='methodology', limit=100, firestore_client=client)
+    covered_cids: set[str] = {
+        c['conversation_id']
+        for p in existing_methodologies
+        for c in (p.get('citations') or [])
+        if c.get('conversation_id')
+    }
 
-    overviews: list[dict[str, Any]] = []
-    valid_cids: set[str] = set()
-    total_chars = 0
-    for doc in convo_col.limit(MAX_DISTILL_CONVERSATIONS).stream():
+    query = convo_col.order_by('created_at', direction='DESCENDING') if hasattr(convo_col, 'order_by') else convo_col
+    candidates: list[tuple[bool, str, dict[str, Any]]] = []
+    for doc in query.limit(MAX_DISTILL_SCAN_DOCS).stream():
         raw = doc.to_dict() or {}
         if not jobs.eligible(raw):
             continue
@@ -1053,6 +1193,7 @@ def _discover_methodologies(
         title = (structured.get('title') or '').strip()
         overview = (structured.get('overview') or '').strip()
         segs = prepared.get('transcript_segments') or []
+        total_transcript_chars = sum(len((s.get('text') or '').strip()) for s in segs)
         snippet = ' '.join((s.get('text') or '').strip() for s in segs[:3])[:450]
         if len(cg._normalize_match(overview or snippet)) < cg.MIN_TRANSCRIPT_CHARS:
             continue
@@ -1070,16 +1211,43 @@ def _discover_methodologies(
             'conversation_id': doc.id,
             'date': _format_recorded_date(prepared),
             'title': title[:100],
-            'overview': (overview or snippet)[:500],
+            'overview': (overview or snippet)[:1_200],
         }
+        if not overview or total_transcript_chars >= 4_000:
+            highlights = _chunk_recording_segments(
+                doc.id,
+                segs,
+                max_blocks=3,
+                max_chars=900,
+                topic_hint=f'{title} {overview}',
+            )
+            if highlights:
+                entry['timeline_highlights'] = ' | '.join(text[:280].replace('\n', ' ') for _, text in highlights)
         if action_items:
             entry['action_items'] = action_items
-        entry_size = len(entry['overview']) + sum(len(a) for a in action_items)
-        overviews.append(entry)
-        valid_cids.add(doc.id)
-        total_chars += entry_size
-        if total_chars >= MAX_DISTILL_OVERVIEW_CHARS:
+        sort_ts = str(prepared.get('started_at') or prepared.get('created_at') or '')
+        candidates.append((doc.id in covered_cids, sort_ts, entry))
+
+    # Prioritize uncovered recordings first, then newest-first within each group.
+    uncovered = sorted((item for item in candidates if not item[0]), key=lambda item: item[1], reverse=True)
+    covered = sorted((item for item in candidates if item[0]), key=lambda item: item[1], reverse=True)
+
+    overviews: list[dict[str, Any]] = []
+    valid_cids: set[str] = set()
+    total_chars = 0
+    for _, _, entry in [*uncovered, *covered]:
+        if len(overviews) >= MAX_DISTILL_CONVERSATIONS:
             break
+        entry_size = (
+            len(entry['overview'])
+            + len(entry.get('timeline_highlights', ''))
+            + sum(len(a) for a in entry.get('action_items', []))
+        )
+        if overviews and total_chars + entry_size > MAX_DISTILL_OVERVIEW_CHARS:
+            break
+        overviews.append(entry)
+        valid_cids.add(entry['conversation_id'])
+        total_chars += entry_size
 
     if not overviews:
         return [], None
@@ -1103,6 +1271,7 @@ def _discover_methodologies(
         existing_summary = [
             {
                 'title': p['title'],
+                'summary': (p.get('summary') or '')[:180],
                 'covered_conversation_ids': sorted(
                     c['conversation_id'] for c in (p.get('citations') or []) if c.get('conversation_id')
                 ),
@@ -1112,12 +1281,13 @@ def _discover_methodologies(
         existing_hint = (
             'Existing Methodology Wiki pages (DO NOT create near-duplicate titles for already-covered topics! '
             'If a new recording adds evidence to an existing methodology, reuse its EXACT title and include the new conversation_id; '
+            'if a long multi-topic recording or new recordings support a DISTINCT orthogonal methodology, propose it as a new title; '
             'if all worthwhile methodologies are already covered with no new supporting recordings, return {"methodologies": []}):\n'
             f'{json.dumps(existing_summary, ensure_ascii=False)}\n'
         )
 
     prompt = (
-        'Review these recent recordings and propose 0 to 4 high-value, domain-specific Methodology / Playbook Wiki pages. '
+        'Review these recent recordings and propose 0 to 6 high-value, domain-specific Methodology / Playbook Wiki pages. '
         'Methodologies are the highest-value knowledge asset in the user Wiki: prioritize repeatable workflows, '
         'decision criteria, product/design/business principles, compliance checklists, and concrete anti-patterns '
         '(clearly grounded in "when X -> do Y / avoid Z").\n'
@@ -1127,6 +1297,8 @@ def _discover_methodologies(
         '"公司股权变更与注销合规清单"). Forbid vague/generic titles.\n'
         '3. Each proposal MUST list the exact conversation_id values from the input that support it.\n'
         '4. Never propose duplicate or paraphrased titles for topics already covered in Existing Methodology Wiki pages.\n'
+        '5. Long recordings with timeline_highlights may span multiple distinct topics — you may extract separate '
+        'orthogonal methodologies from different parts of the same recording when each is genuinely actionable.\n'
         'Return ONLY valid JSON: {"methodologies": [{"title": "...", "conversation_ids": ["..."]}]}\n'
         f'{existing_hint}'
         f'Recordings:\n{json.dumps(overviews, ensure_ascii=False)}'
@@ -1141,7 +1313,7 @@ def _discover_methodologies(
     if not isinstance(raw_items, list):
         return [], None
     raw_proposals: list[dict[str, Any]] = []
-    for item in raw_items[:4]:
+    for item in raw_items[:8]:
         if not isinstance(item, dict):
             continue
         title = str(item.get('title') or '').strip()[:80]

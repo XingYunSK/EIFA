@@ -719,9 +719,28 @@ def test_compile_with_llm_prompt_enforces_clean_summary_and_no_meta_commentary(
     assert 'page_type!="methodology"' in prompt
     assert 'concrete, verifiable hard facts' in prompt
     assert 'Recording overviews' not in prompt  # none provided in evidence_blocks
-    assert '德物' in prompt
-    assert '收电费' in prompt
+    assert '讨论中提出' in prompt
+    assert 'disambiguate them naturally' in prompt.lower()
+    assert '德物' not in prompt
+    assert '收电费' not in prompt
     assert '备选方案' in prompt
+
+    wiki_compiler._compile_with_llm(
+        'uid-1',
+        title='硬件订阅定价方法',
+        page_type='methodology',
+        existing_page=None,
+        evidence_blocks=[
+            {
+                'ref': 1,
+                'recorded_date': '2026-12-10',
+                'conversation_title': '定价会议',
+                'text': '备选方案一月订阅9.9元，方案二押金360元满年退。',
+            }
+        ],
+        related_edges=[],
+    )
+    assert 'Markdown comparison tables' in captured[1]
 
 
 def test_methodology_full_recording_chunking_and_overview_context(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -808,6 +827,7 @@ def test_methodology_full_recording_chunking_and_overview_context(monkeypatch: p
     )
     prompt = captured_prompts[0]
     assert 'Recording overviews' in prompt
+    assert prompt.index('Evidence excerpts:') < prompt.index('Recording overviews')
     assert '讨论硬件成本350降至100元' in prompt
     assert '收360元硬件押金' in prompt
     assert '得物渠道抽成15%到20%' in prompt
@@ -941,3 +961,167 @@ def test_non_methodology_removed_citation_is_not_replaced(monkeypatch: pytest.Mo
         firestore_client=db,
     )
     assert blocks == []
+
+
+def test_force_recompile_drops_stale_draft_when_all_sources_reopened(monkeypatch: pytest.MonkeyPatch) -> None:
+    db = _FakeFirestore()
+    uid = 'uid-no-anchor'
+    _seed_conversation(db, uid, 'conv-1', '订阅定价讨论', [('s1', '硬件成本350元，目标压至100元出头，月订阅9.9元。')])
+    monkeypatch.setattr(wiki_compiler.cg, 'get_mobile_graph', lambda _uid: {'nodes': [], 'edges': []})
+    monkeypatch.setattr(wiki_db, 'run_transactional', lambda client, fn: fn(client.transaction()))
+    monkeypatch.setattr(wiki_compiler, 'track_usage', lambda *_a, **_kw: nullcontext())
+    monkeypatch.setattr(wiki_compiler, 'require_generated_compute', lambda *_a, **_kw: None)
+
+    page_id = wiki_db.wiki_page_id('硬件订阅定价方法')
+    wiki_db.save_page(
+        uid,
+        page_id,
+        {
+            'title': '硬件订阅定价方法',
+            'page_type': 'methodology',
+            'summary': '口径未明确，不可推出毛利率。',
+            'content_md': '## 核心原则\n旧审计腔内容 [1]。',
+            'key_facts': [],
+            'methodology_points': ['旧建议'],
+            'change_note': '初始',
+            'citations': [{'conversation_id': 'conv-1', 'segment_ids': ['s1']}],
+            'citation_refs': [{'ref': 1, 'conversation_id': 'conv-1', 'segment_id': 's1'}],
+        },
+        page_type='methodology',
+        linked_node_ids=[],
+        source_count=1,
+        firestore_client=db,
+    )
+    captured: list[str] = []
+
+    def fake_invoke(prompt: str):
+        captured.append(prompt)
+        return SimpleNamespace(
+            content=json.dumps(
+                {
+                    'title': '硬件订阅定价方法',
+                    'page_type': 'methodology',
+                    'summary': '以100元级硬件获客，靠9.9元/月订阅留存。',
+                    'content_md': '## 判断标准与操作步骤\n硬件成本350→100元 [1]。',
+                    'key_facts': ['硬件成本：现350元，目标100元出头 [1]'],
+                    'methodology_points': ['当硬件成本过高时 -> 先压成本至100元级'],
+                    'change_note': '全新重编',
+                    'cited_refs': [1],
+                },
+                ensure_ascii=False,
+            )
+        )
+
+    monkeypatch.setattr(wiki_compiler, 'get_llm', lambda _f: SimpleNamespace(invoke=fake_invoke))
+    # Even with force=False, legacy heading '## 核心原则' triggers auto_refresh structural re-synthesis!
+    updated = wiki_compiler.compile_topic_page(uid, '硬件订阅定价方法', page_id=page_id, firestore_client=db)
+    assert updated['version'] == 2
+    assert 'Previous Wiki draft' not in captured[0]
+    assert 'Existing Wiki page' not in captured[0]
+    assert '旧审计腔内容' not in captured[0]
+
+
+def test_density_pruning_keeps_numeric_chunks_over_chatter() -> None:
+    segs = [
+        ('s0', '嗯嗯对对好的是的嗯嗯对对好的是的嗯嗯对对好的是的嗯嗯对对好的是的' * 25),
+        ('s1', '今天硬件成本350元，自产目标压到100元出头；如果月销只有100台，毛利100%也赚不到钱，必须结合9.9元/月订阅。'),
+        ('s2', '啊啊哦哦哈哈对对对是的是的啊啊哦哦哈哈对对对是的是的啊啊哦哦哈哈对对对是的是的' * 25),
+        ('s3', '得物渠道抽成15%到20%佣金，避免盲目开模，先用义乌表带换壳区分男女款，降低冷启动风险。'),
+    ]
+    kept = wiki_compiler._chunk_recording_segments(
+        'cid-1',
+        [{'id': sid, 'text': txt} for sid, txt in segs],
+        max_blocks=2,
+        max_chars=1_200,
+        topic_hint='硬件成本 定价 渠道',
+    )
+    kept_ids = [sid for sid, _ in kept]
+    assert kept_ids == ['s1', 's3']
+
+
+def test_discover_methodologies_orders_newest_first_skips_noise_and_allows_orthogonal_topics(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    db = _FakeFirestore()
+    uid = 'uid-discover'
+    # Noise recording (too short)
+    db.rows[('users', uid, 'conversations', 'c-noise')] = {
+        'id': 'c-noise',
+        'status': 'completed',
+        'created_at': '2026-12-24T12:00:00+00:00',
+        'structured': {'title': '嗯。', 'overview': ''},
+        'transcript_segments': [{'id': 'n0', 'text': '嗯。'}],
+    }
+    # Older covered long multi-topic recording
+    long_segs = [{'id': f'l{i}', 'text': f'第{i}段讨论AI设计信任边界、北美市场与出海冷启动预算分配方案，包含1000条KOC和30万订阅数据。'} for i in range(60)]
+    db.rows[('users', uid, 'conversations', 'c-old-long')] = {
+        'id': 'c-old-long',
+        'status': 'completed',
+        'created_at': '2026-12-18T10:00:00+00:00',
+        'structured': {'title': 'AI设计信任边界与出海圆桌', 'overview': '前面讨论有边界的AI设计，中后段讨论出海增长圆桌。'},
+        'transcript_segments': long_segs,
+    }
+    # Newer uncovered overview-less recording
+    db.rows[('users', uid, 'conversations', 'c-new-no-ov')] = {
+        'id': 'c-new-no-ov',
+        'status': 'completed',
+        'created_at': '2026-12-24T09:00:00+00:00',
+        'structured': {'title': '抖音批量素材投流讨论', 'overview': ''},
+        'transcript_segments': [
+            {'id': 'd0', 'text': '首日打满200条素材加30个标题，单品先冲1000单降流量成本，商家自充投流系统结算5%佣金。'},
+            {'id': 'd1', 'text': '爆款前3秒拼接实拍画面做防判重裂变，避开无资质充电宝和U盘类目。'},
+        ],
+    }
+
+    monkeypatch.setattr(wiki_db, 'run_transactional', lambda client, fn: fn(client.transaction()))
+    monkeypatch.setattr(wiki_compiler, 'track_usage', lambda *_a, **_kw: nullcontext())
+
+    wiki_db.save_page(
+        uid,
+        wiki_db.wiki_page_id('AI产品信任边界设计'),
+        {
+            'title': 'AI产品信任边界设计',
+            'page_type': 'methodology',
+            'summary': '可控透明的人机协作边界。',
+            'content_md': '## 判断标准与操作步骤\n过程可见 [1]。',
+            'key_facts': [],
+            'methodology_points': ['过程可见'],
+            'change_note': '初始',
+            'citations': [{'conversation_id': 'c-old-long', 'segment_ids': ['l0']}],
+        },
+        page_type='methodology',
+        linked_node_ids=[],
+        source_count=1,
+        firestore_client=db,
+    )
+
+    captured: list[str] = []
+
+    def fake_invoke(prompt: str):
+        captured.append(prompt)
+        return SimpleNamespace(
+            content=json.dumps(
+                {
+                    'methodologies': [
+                        {'title': 'AI产品信任边界设计方案', 'conversation_ids': ['c-old-long']},
+                        {'title': 'AI产品出海增长冷启动方法', 'conversation_ids': ['c-old-long']},
+                        {'title': '抖音批量素材投流SOP', 'conversation_ids': ['c-new-no-ov']},
+                    ]
+                },
+                ensure_ascii=False,
+            )
+        )
+
+    monkeypatch.setattr(wiki_compiler, 'get_llm', lambda _f: SimpleNamespace(invoke=fake_invoke))
+    proposals, digest = wiki_compiler._discover_methodologies(uid, firestore_client=db)
+    assert digest
+    prompt = captured[0]
+    assert 'c-noise' not in prompt
+    assert 'timeline_highlights' in prompt
+    assert '可控透明的人机协作边界' in prompt
+    recordings_part = prompt.split('Recordings:\n', 1)[1]
+    assert recordings_part.index('c-new-no-ov') < recordings_part.index('c-old-long')
+    titles = [p['title'] for p in proposals]
+    assert 'AI产品信任边界设计方案' not in titles  # deduped against existing
+    assert 'AI产品出海增长冷启动方法' in titles  # orthogonal topic allowed on covered long recording
+    assert '抖音批量素材投流SOP' in titles
