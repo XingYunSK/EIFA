@@ -119,7 +119,7 @@ void main() {
     await tester.tap(find.text('移动 SDK (2)'));
     await tester.pumpAndSettle();
     expect(compiledTopic, '移动 SDK');
-    expect(find.text('沉淀方法论 / 原则'), findsOneWidget);
+    expect(find.text('沉淀原则'), findsOneWidget);
     expect(find.text('关键数据与事实'), findsOneWidget);
   });
 
@@ -137,18 +137,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('移动 SDK'), findsOneWidget);
+    expect(find.text('移动 SDK'), findsWidgets);
     expect(find.text('v2'), findsOneWidget);
     expect(find.textContaining('• 移动 SDK 本身不收费', findRichText: true), findsOneWidget);
     expect(find.text('• 技术对接前先对齐起订量与交付边界'), findsOneWidget);
+    expect(find.textContaining('本次沉淀：'), findsNothing);
 
-    await tester.tap(find.byIcon(Icons.history_rounded));
+    await tester.tap(find.byKey(const ValueKey('wiki_revisions_chip')));
     await tester.pumpAndSettle();
     expect(find.text('历史版本'), findsOneWidget);
+    expect(find.text('补充商务起订量条件'), findsOneWidget);
     expect(find.text('初始建页'), findsOneWidget);
   });
 
-  testWidgets('WikiPageDetailPage folds long content/lists, greys citations, and localizes system folders',
+  testWidgets('WikiPageDetailPage unfolds body, folds >5 list items, greys citations, and localizes system folders',
       (tester) async {
     final longDetail = WikiPageDetail(
       id: 'wiki_hw',
@@ -157,10 +159,10 @@ void main() {
       summary: '核心概述 [6][7][8]',
       sourceCount: 3,
       version: 2,
-      contentMd: List.generate(8, (i) => '## 章节 ${i + 1}\n这是第 ${i + 1} 段用于验证默认折叠与展开行为的详细正文内容 [${i + 1}]。').join('\n\n'),
-      keyFacts: const ['事实1 [1]', '事实2 [2]', '事实3 [3]', '事实4 [4]'],
-      methodologyPoints: const ['原则1', '原则2', '原则3', '原则4'],
-      changeNote: '',
+      contentMd: List.generate(8, (i) => '## 章节 ${i + 1}\n这是第 ${i + 1} 段用于验证默认展开行为的详细正文内容 [${i + 1}]。').join('\n\n'),
+      keyFacts: const ['事实1 [1]', '事实2 [2]', '事实3 [3]', '事实4 [4]', '事实5 [5]', '事实6 [6]'],
+      methodologyPoints: const ['原则1', '原则2', '原则3', '原则4', '原则5', '原则6'],
+      changeNote: '不应该显示在首屏',
       citations: const [],
       linkedNodeIds: const [],
       revisions: const [],
@@ -205,14 +207,15 @@ void main() {
     expect(localizedName, '工作');
     expect(localizedDesc, '工作、商务、专业与职业相关对话');
 
-    // Long lists and long Markdown body start collapsed.
-    expect(find.text('• 事实4 [4]'), findsNothing);
-    expect(find.text('• 原则4'), findsNothing);
-    expect(find.text('展开完整内容 ▼'), findsOneWidget);
+    // Body Markdown is unfolded by default; lists >5 items start collapsed; changeNote is hidden from hero card.
+    expect(find.text('展开完整内容 ▼'), findsNothing);
+    expect(find.textContaining('不应该显示在首屏'), findsNothing);
+    expect(find.text('• 事实6 [6]'), findsNothing);
+    expect(find.text('• 原则6'), findsNothing);
 
-    await tester.tap(find.text('展开全部 4 条 ▼').first);
+    await tester.tap(find.text('展开全部 6 条 ▼').first);
     await tester.pumpAndSettle();
-    expect(find.text('• 原则4'), findsOneWidget);
+    expect(find.text('• 原则6'), findsOneWidget);
 
     // Citation spans render with muted tertiary grey instead of bright link blue.
     Iterable<TextSpan> flattenSpans(InlineSpan span) sync* {
@@ -228,6 +231,51 @@ void main() {
     final richTexts = tester.widgetList<RichText>(find.descendant(of: summaryCard, matching: find.byType(RichText)));
     final refSpan = richTexts.expand((r) => flattenSpans(r.text)).firstWhere((s) => (s.text ?? '').contains('[6]'));
     expect(refSpan.style?.color, HmColors.textTertiary);
+
+    // Scroll down to verify the full unfolded Markdown body (chapter 8) is directly reachable without expanding.
+    await tester.scrollUntilVisible(
+      find.textContaining('这是第 8 段用于验证默认展开行为', findRichText: true),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.textContaining('这是第 8 段用于验证默认展开行为', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('WikiPageDetailPage renders methodology hero title, action checklist, and hides empty facts',
+      (tester) async {
+    const methDetail = WikiPageDetail(
+      id: 'wiki_meth',
+      title: 'AI产品信任边界与人机协作设计方法',
+      pageType: 'methodology',
+      summary: 'AI产品长期留存取决于明确边界与替代价值。',
+      sourceCount: 2,
+      version: 1,
+      contentMd: '## 判断标准与操作步骤\n1. 先对齐任务边界 [1]。\n\n## 踩坑与反例\n- 不要只堆参数规格 [2]。',
+      keyFacts: [],
+      methodologyPoints: ['先定义不覆盖的范围，再讨论功能实现'],
+      changeNote: '首次整理',
+      citations: [],
+      linkedNodeIds: [],
+      revisions: [],
+    );
+    await tester.pumpWidget(
+      _wrap(
+        WikiPageDetailPage(
+          pageId: 'wiki_meth',
+          initialPage: methDetail,
+          loadPage: (_) async => methDetail,
+          compileTopic: ({required String topic, String? pageType, String? nodeId, bool force = false}) async =>
+              methDetail,
+          deletePage: (_) async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('AI产品信任边界与人机协作设计方法'), findsWidgets);
+    expect(find.text('核心行动清单'), findsOneWidget);
+    expect(find.text('关键数据与事实'), findsNothing);
+    expect(find.textContaining('本次沉淀'), findsNothing);
   });
 
   testWidgets('WikiLibraryPage reorders filters, strips list refs, colors badges, and shows type-aware footers',

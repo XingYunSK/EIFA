@@ -91,10 +91,10 @@ class _WikiCitedTextState extends State<_WikiCitedText> {
       for (final number in numbers) {
         final exact = widget.page.citationRefs.containsKey(number);
         spans.add(TextSpan(
-          text: ' ${_referenceLabel(widget.page, number, zh)} ',
+          text: '\u2060${_referenceLabel(widget.page, number, zh)}',
           semanticsLabel:
               exact ? (zh ? '打开原声片段 $number' : 'Open excerpt $number') : (zh ? '查看词条全部来源' : 'Show all page sources'),
-          style: widget.style.copyWith(color: HmColors.textTertiary, fontWeight: FontWeight.w500),
+          style: widget.style.copyWith(fontSize: 11.5, color: HmColors.textTertiary, fontWeight: FontWeight.w500),
           recognizer: _taps.putIfAbsent(number, () => TapGestureRecognizer()..onTap = () => _open(number)),
         ));
       }
@@ -121,6 +121,7 @@ class _WikiRefSyntax extends md.InlineSyntax {
     final numbers = _numbersIn(match);
     if (numbers.isEmpty) parser.addNode(md.Text(match[0]!));
     for (final number in numbers) {
+      parser.addNode(md.Text('\u2060'));
       parser.addNode(md.Element.text('a', _referenceLabel(page, number, zh))..attributes['href'] = 'wiki-ref:$number');
     }
     return true;
@@ -867,22 +868,18 @@ class WikiPageDetailPage extends StatefulWidget {
 }
 
 class _WikiPageDetailPageState extends State<WikiPageDetailPage> {
+  final ScrollController _scrollController = ScrollController();
   WikiPageDetail? _page;
   bool _loading = true;
   bool _updating = false;
   bool _openingRef = false;
+  bool _showAppBarTitle = false;
   bool _principlesExpanded = false;
   bool _factsExpanded = false;
-  bool _bodyExpanded = false;
   bool _citationsExpanded = false;
   String? _error;
 
-  static const int _collapsedListLimit = 3;
-
-  bool _isLongMarkdown(String markdown) {
-    final trimmed = markdown.trim();
-    return trimmed.length > 260 || '\n'.allMatches(trimmed).length >= 5;
-  }
+  static const int _collapsedListLimit = 5;
 
   List<Widget> _buildCollapsibleBulletItems(
     WikiPageDetail page,
@@ -894,8 +891,12 @@ class _WikiPageDetailPageState extends State<WikiPageDetailPage> {
     return [
       for (final item in visible)
         Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: _WikiCitedText('• $item', page: page, style: HmType.secondary.copyWith(color: HmColors.text)),
+          padding: const EdgeInsets.only(bottom: 6),
+          child: _WikiCitedText(
+            '• $item',
+            page: page,
+            style: HmType.secondary.copyWith(fontSize: 14, color: HmColors.text, height: 1.5),
+          ),
         ),
       if (items.length > _collapsedListLimit)
         Padding(
@@ -913,15 +914,30 @@ class _WikiPageDetailPageState extends State<WikiPageDetailPage> {
     ];
   }
 
+  void _onScroll() {
+    final show = _scrollController.hasClients && _scrollController.offset > 56;
+    if (show != _showAppBarTitle && mounted) {
+      setState(() => _showAppBarTitle = show);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_onScroll);
     if (widget.initialPage != null) {
       _page = widget.initialPage;
       _loading = false;
     } else {
       _loadOrCompile();
     }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
   }
 
   String _t(String zh, String en) => Localizations.localeOf(context).languageCode == 'zh' ? zh : en;
@@ -1000,6 +1016,7 @@ class _WikiPageDetailPageState extends State<WikiPageDetailPage> {
   }
 
   void _showRevisions(WikiPageDetail page) {
+    final hasCurrentNote = page.changeNote.isNotEmpty;
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -1013,15 +1030,22 @@ class _WikiPageDetailPageState extends State<WikiPageDetailPage> {
             children: [
               Text(_t('历史版本', 'Revision history'), style: HmType.cardTitle),
               const SizedBox(height: OmiSpacing.sm),
-              if (page.revisions.isEmpty)
+              if (!hasCurrentNote && page.revisions.isEmpty)
                 Text(_t('当前为首次生成版本（v1）。', 'This is the initial revision (v1).'), style: HmType.secondary)
-              else
+              else ...[
+                if (hasCurrentNote)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Text('v${page.version}', style: HmType.cardTitle.copyWith(color: HmColors.accent)),
+                    title: Text(page.changeNote, style: HmType.secondary.copyWith(color: HmColors.text)),
+                  ),
                 for (final rev in page.revisions)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: Text('v${rev.version}', style: HmType.cardTitle),
                     title: Text(rev.changeNote.isNotEmpty ? rev.changeNote : rev.summary, style: HmType.secondary),
                   ),
+              ],
             ],
           ),
         ),
@@ -1048,17 +1072,15 @@ class _WikiPageDetailPageState extends State<WikiPageDetailPage> {
             boxShadow: HmColors.cardShadowForTheme,
           ),
         ),
-        title: Text(page?.title ?? (widget.topic ?? _t('Wiki 词条', 'Wiki Page')), style: HmType.section),
+        title: page == null
+            ? Text(widget.topic ?? _t('Wiki 词条', 'Wiki Page'), style: HmType.section)
+            : AnimatedOpacity(
+                opacity: _showAppBarTitle ? 1 : 0,
+                duration: const Duration(milliseconds: 160),
+                child: Text(page.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: HmType.cardTitle),
+              ),
         actions: [
           if (page != null) ...[
-            Center(
-              child: HmGlassIconButton(
-                icon: Icon(Icons.history_rounded, size: 17, color: HmColors.text),
-                label: _t('历史版本', 'Revisions'),
-                onPressed: () => _showRevisions(page),
-              ),
-            ),
-            const SizedBox(width: 6),
             Center(
               child: HmGlassIconButton(
                 key: const ValueKey('wiki_recompile_button'),
@@ -1074,9 +1096,20 @@ class _WikiPageDetailPageState extends State<WikiPageDetailPage> {
               child: PopupMenuButton<String>(
                 tooltip: _t('更多', 'More'),
                 onSelected: (value) {
+                  if (value == 'revisions') _showRevisions(page);
                   if (value == 'delete') _deleteCurrent();
                 },
                 itemBuilder: (context) => [
+                  PopupMenuItem<String>(
+                    value: 'revisions',
+                    child: Row(
+                      children: [
+                        Icon(Icons.history_rounded, size: 18, color: HmColors.text),
+                        const SizedBox(width: 8),
+                        Text(_t('历史版本', 'Revision history')),
+                      ],
+                    ),
+                  ),
                   PopupMenuItem<String>(
                     value: 'delete',
                     child: Row(
@@ -1123,9 +1156,11 @@ class _WikiPageDetailPageState extends State<WikiPageDetailPage> {
                     ),
                   )
                 : ListView(
+                    controller: _scrollController,
                     padding: const EdgeInsets.fromLTRB(OmiSpacing.md, OmiSpacing.sm, OmiSpacing.md, OmiSpacing.xl),
                     children: [
                       HmCard(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -1133,7 +1168,26 @@ class _WikiPageDetailPageState extends State<WikiPageDetailPage> {
                               children: [
                                 _WikiTypeBadge(pageType: page.pageType),
                                 const SizedBox(width: OmiSpacing.xs),
-                                Text('v${page.version}', style: HmType.caption),
+                                GestureDetector(
+                                  key: const ValueKey('wiki_revisions_chip'),
+                                  onTap: () => _showRevisions(page),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: HmColors.chipBg,
+                                      borderRadius: OmiRadius.pillAll,
+                                    ),
+                                    child: Text(
+                                      'v${page.version}',
+                                      style: HmType.caption.copyWith(
+                                        fontSize: 10.5,
+                                        color: HmColors.chipText,
+                                        fontWeight: FontWeight.w500,
+                                        fontFeatures: HmType.recordingDigits,
+                                      ),
+                                    ),
+                                  ),
+                                ),
                                 const Spacer(),
                                 Text(
                                   _t('${page.sourceCount} 条来源录音', '${page.sourceCount} recordings'),
@@ -1141,9 +1195,15 @@ class _WikiPageDetailPageState extends State<WikiPageDetailPage> {
                                 ),
                               ],
                             ),
+                            const SizedBox(height: 10),
+                            Text(page.title, style: HmType.pageTitle.copyWith(fontSize: 19, height: 1.32)),
                             if (page.summary.isNotEmpty) ...[
-                              const SizedBox(height: OmiSpacing.sm),
-                              _WikiCitedText(page.summary, page: page, style: HmType.body),
+                              const SizedBox(height: 8),
+                              _WikiCitedText(
+                                page.summary,
+                                page: page,
+                                style: HmType.secondary.copyWith(fontSize: 14, color: HmColors.text, height: 1.55),
+                              ),
                             ],
                             _WikiGraphLinks(
                               nodeIds: page.linkedNodeIds,
@@ -1156,13 +1216,6 @@ class _WikiPageDetailPageState extends State<WikiPageDetailPage> {
                                       widget.onOpenGraphNode!(nodeId);
                                     },
                             ),
-                            if (page.changeNote.isNotEmpty) ...[
-                              const SizedBox(height: OmiSpacing.xs),
-                              Text(
-                                '${_t('本次沉淀：', 'Latest note: ')}${page.changeNote}',
-                                style: HmType.caption,
-                              ),
-                            ],
                           ],
                         ),
                       ),
@@ -1176,7 +1229,12 @@ class _WikiPageDetailPageState extends State<WikiPageDetailPage> {
                                 children: [
                                   Icon(Icons.lightbulb_outline_rounded, size: 16, color: HmColors.methodologyInk),
                                   const SizedBox(width: OmiSpacing.xxs),
-                                  Text(_t('沉淀方法论 / 原则', 'Distilled Principles'), style: HmType.cardTitle),
+                                  Text(
+                                    page.pageType == 'methodology'
+                                        ? _t('核心行动清单', 'Action Checklist')
+                                        : _t('沉淀原则', 'Distilled Principles'),
+                                    style: HmType.cardTitle,
+                                  ),
                                 ],
                               ),
                               const SizedBox(height: OmiSpacing.xs),
@@ -1206,118 +1264,49 @@ class _WikiPageDetailPageState extends State<WikiPageDetailPage> {
                           ),
                         ),
                       if (page.contentMd.trim().isNotEmpty)
-                        Builder(
-                          builder: (context) {
-                            final isLong = _isLongMarkdown(page.contentMd);
-                            final folded = isLong && !_bodyExpanded;
-                            final markdown = MarkdownBody(
-                              key: ValueKey((page.id, page.version)),
-                              data: page.contentMd,
-                              selectable: true,
-                              inlineSyntaxes: [
-                                _WikiRefSyntax(page, Localizations.localeOf(context).languageCode == 'zh'),
-                              ],
-                              onTapLink: (text, href, _) async {
-                                const prefix = 'wiki-ref:';
-                                if (_openingRef || href == null || !href.startsWith(prefix)) return;
-                                final number = int.tryParse(href.substring(prefix.length));
-                                if (number != null &&
-                                    number > 0 &&
-                                    text ==
-                                        _referenceLabel(
-                                            page, number, Localizations.localeOf(context).languageCode == 'zh')) {
-                                  _openingRef = true;
-                                  try {
-                                    await _openWikiRef(context, page, number);
-                                  } finally {
-                                    _openingRef = false;
-                                  }
+                        HmCard(
+                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                          child: MarkdownBody(
+                            key: ValueKey((page.id, page.version)),
+                            data: page.contentMd,
+                            selectable: true,
+                            inlineSyntaxes: [
+                              _WikiRefSyntax(page, Localizations.localeOf(context).languageCode == 'zh'),
+                            ],
+                            onTapLink: (text, href, _) async {
+                              const prefix = 'wiki-ref:';
+                              if (_openingRef || href == null || !href.startsWith(prefix)) return;
+                              final number = int.tryParse(href.substring(prefix.length));
+                              if (number != null &&
+                                  number > 0 &&
+                                  text ==
+                                      _referenceLabel(
+                                          page, number, Localizations.localeOf(context).languageCode == 'zh')) {
+                                _openingRef = true;
+                                try {
+                                  await _openWikiRef(context, page, number);
+                                } finally {
+                                  _openingRef = false;
                                 }
-                              },
-                              styleSheet: MarkdownStyleSheet(
-                                a: const TextStyle(color: HmColors.textTertiary, fontWeight: FontWeight.w500),
-                                h2: HmType.cardTitle.copyWith(height: 1.8),
-                                h3: HmType.body.copyWith(fontWeight: FontWeight.w600, height: 1.6),
-                                p: HmType.body.copyWith(height: 1.55),
-                                listBullet: HmType.body.copyWith(color: HmColors.methodologyInk),
+                              }
+                            },
+                            styleSheet: MarkdownStyleSheet(
+                              a: const TextStyle(fontSize: 12, color: HmColors.textTertiary, fontWeight: FontWeight.w500),
+                              h2: HmType.cardTitle.copyWith(fontSize: 16, fontWeight: FontWeight.w700, height: 1.45),
+                              h2Padding: const EdgeInsets.only(top: 14, bottom: 4),
+                              h3: HmType.body.copyWith(fontSize: 14.5, fontWeight: FontWeight.w600, height: 1.45),
+                              h3Padding: const EdgeInsets.only(top: 10, bottom: 2),
+                              p: HmType.body.copyWith(fontSize: 14.5, height: 1.6),
+                              pPadding: const EdgeInsets.only(bottom: 6),
+                              listIndent: 16,
+                              listBullet: HmType.body.copyWith(
+                                fontSize: 14.5,
+                                color: HmColors.methodologyInk,
+                                height: 1.6,
                               ),
-                            );
-                            return HmCard(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (isLong)
-                                    Padding(
-                                      padding: const EdgeInsets.only(bottom: 6),
-                                      child: Row(
-                                        children: [
-                                          Text(_t('详细内容', 'Details'), style: HmType.cardTitle),
-                                          const Spacer(),
-                                          GestureDetector(
-                                            onTap: () => setState(() => _bodyExpanded = !_bodyExpanded),
-                                            child: Text(
-                                              _bodyExpanded ? _t('收起 ▲', 'Collapse ▲') : _t('展开 ▼', 'Expand ▼'),
-                                              style: HmType.caption.copyWith(
-                                                color: HmColors.accent,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  if (folded)
-                                    GestureDetector(
-                                      onTap: () => setState(() => _bodyExpanded = true),
-                                      child: Stack(
-                                        alignment: Alignment.bottomCenter,
-                                        children: [
-                                          ConstrainedBox(
-                                            constraints: const BoxConstraints(maxHeight: 150),
-                                            child: SingleChildScrollView(
-                                              physics: const NeverScrollableScrollPhysics(),
-                                              child: markdown,
-                                            ),
-                                          ),
-                                          Positioned.fill(
-                                            top: null,
-                                            child: Container(
-                                              height: 44,
-                                              decoration: BoxDecoration(
-                                                gradient: LinearGradient(
-                                                  begin: Alignment.topCenter,
-                                                  end: Alignment.bottomCenter,
-                                                  colors: [
-                                                    HmColors.card.withValues(alpha: 0.0),
-                                                    HmColors.card,
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    )
-                                  else
-                                    markdown,
-                                  if (isLong)
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 8),
-                                      child: GestureDetector(
-                                        onTap: () => setState(() => _bodyExpanded = !_bodyExpanded),
-                                        child: Text(
-                                          _bodyExpanded ? _t('收起详细内容 ▲', 'Show less ▲') : _t('展开完整内容 ▼', 'Read full page ▼'),
-                                          style: HmType.caption.copyWith(
-                                            color: HmColors.accent,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            );
-                          },
+                              listBulletPadding: const EdgeInsets.only(right: 6),
+                            ),
+                          ),
                         ),
                       if (page.citations.isNotEmpty) ...[
                         Padding(

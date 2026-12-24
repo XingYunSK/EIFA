@@ -713,5 +713,8 @@ def test_compile_with_llm_prompt_enforces_clean_summary_and_no_meta_commentary(
     )
     prompt = captured[0]
     assert '现有材料中' in prompt
+    assert '证据边界' in prompt
+    assert 'Non-duplication & field division' in prompt
     assert 'WITHOUT [ref] citation brackets' in prompt
     assert 'page_type!="methodology"' in prompt
+    assert 'concrete, verifiable hard facts' in prompt
