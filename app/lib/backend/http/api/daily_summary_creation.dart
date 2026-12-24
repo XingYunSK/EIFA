@@ -29,6 +29,7 @@ class DailySummaryCreationApi {
         url: '${root}v1/users/daily-summaries',
         method: 'POST',
         body: jsonEncode({'date': date}),
+        timeout: const Duration(seconds: 90),
       ),
       send: send,
       execution: execution,

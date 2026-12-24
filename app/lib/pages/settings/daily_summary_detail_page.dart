@@ -10,6 +10,7 @@ import 'package:omi/backend/http/api/conversations.dart' as conversations_api;
 import 'package:omi/backend/http/api/users.dart'
     show deleteDailySummary, getDailySummary, regenerateDailySummary, setDailySummaryVisibility;
 import 'package:omi/backend/http/api/conversations.dart' show ConversationApi;
+import 'package:omi/backend/http/api/wiki_api.dart' show WikiApi, WikiPageDetail;
 import 'package:omi/backend/schema/conversation.dart';
 import 'package:omi/backend/schema/daily_summary.dart';
 import 'package:omi/env/env.dart';
@@ -19,7 +20,11 @@ import 'package:omi/pages/conversation_detail/maps_util.dart';
 import 'package:omi/pages/conversations/day_conversations_page.dart';
 import 'package:omi/pages/conversations/widgets/daily_summaries_list.dart' show parseRecapDate;
 import 'package:omi/pages/conversation_detail/page.dart';
+import 'package:omi/pages/es100/health_page.dart' show Es100HealthController;
+import 'package:omi/pages/memories/widgets/wiki_pages.dart' show WikiPageDetailPage;
+import 'package:omi/services/es100/health.dart' show Es100HealthMetric, Es100HealthSample;
 import 'package:omi/services/recap_events.dart';
+import 'package:omi/ui/hm/hm_style.dart';
 import 'package:omi/utils/daily_summary_journey.dart';
 import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/utils/share_links.dart';
@@ -35,6 +40,10 @@ class DailySummaryDetailPage extends StatefulWidget {
 
   final DayConversationsFetcher? dayConversationsFetcher;
   final DayTasksFetcher? dayTasksFetcher;
+  final Es100HealthController? health;
+  final List<ServerConversation>? dayConversations;
+  final Future<WikiPageDetail> Function({required String topic, String? pageType, List<String>? conversationIds})?
+      saveToWiki;
 
   const DailySummaryDetailPage({
     super.key,
@@ -42,6 +51,9 @@ class DailySummaryDetailPage extends StatefulWidget {
     this.summary,
     this.dayConversationsFetcher,
     this.dayTasksFetcher,
+    this.health,
+    this.dayConversations,
+    this.saveToWiki,
   });
 
   @override
@@ -54,6 +66,7 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
   bool _isSharing = false;
   bool _isDeleting = false;
   bool _isRegenerating = false;
+  String? _savingWikiKey;
 
   /// The day's background conversations: Home leaves them out, so the recap lists them.
   List<ServerConversation> _background = const [];
@@ -341,6 +354,10 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
                   _buildOverviewCard(summary),
                   const SizedBox(height: 24),
                   _buildStatsRow(summary),
+                  if (_hasWearableHealth(summary)) ...[
+                    const SizedBox(height: 24),
+                    _buildWearableHealthSection(summary),
+                  ],
                   if (summary.highlights.isNotEmpty) ...[const SizedBox(height: 32), _buildHighlightsSection(summary)],
                   if (summary.actionItems.isNotEmpty) ...[
                     const SizedBox(height: 32),
@@ -361,6 +378,9 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
                   if (summary.knowledgeNuggets.isNotEmpty) ...[
                     const SizedBox(height: 32),
                     _buildKnowledgeNuggetsSection(summary),
+                  ] else if (summary.highlights.isNotEmpty) ...[
+                    const SizedBox(height: 32),
+                    _buildSaveDayToWikiCard(summary),
                   ],
                   if (summary.locations.isNotEmpty) ...[const SizedBox(height: 32), _buildLocationsMap(summary)],
                   if (_background.isNotEmpty) ...[const SizedBox(height: 32), _buildBackgroundSection()],
@@ -380,6 +400,15 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
       backgroundColor: OmiColors.surface0,
       leading: Center(child: OmiBackButton.circled(fillColor: OmiColors.surface3)),
       actions: [
+        OmiIconButton.filled(
+          key: const ValueKey('daily_summary_regenerate_button'),
+          icon: _isRegenerating
+              ? const OmiSpinner(size: OmiSpinnerSize.small)
+              : const Icon(Icons.auto_awesome_rounded),
+          label: context.l10n.regenerateRecap,
+          fillColor: OmiColors.surface3,
+          onPressed: _isRegenerating ? null : _regenerateRecap,
+        ),
         OmiIconButton.filled(
           icon: _isSharing ? const OmiSpinner(size: OmiSpinnerSize.small) : const Icon(Icons.share_outlined),
           label: context.l10n.share,
@@ -784,30 +813,311 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
     );
   }
 
+  bool _hasWearableHealth(DailySummary summary) {
+    final health = widget.health;
+    final day = parseRecapDate(summary.date);
+    if (health == null || day == null) return false;
+    final record = health.recordFor(day);
+    if (record == null) return false;
+    final data = record.data;
+    return data.samplesFor(Es100HealthMetric.heart).isNotEmpty ||
+        data.samplesFor(Es100HealthMetric.stress).isNotEmpty ||
+        data.readings[Es100HealthMetric.sleep] != null ||
+        data.readings[Es100HealthMetric.steps] != null;
+  }
+
+  Widget _buildWearableHealthSection(DailySummary summary) {
+    final health = widget.health!;
+    final day = parseRecapDate(summary.date)!;
+    final data = health.recordFor(day)!.data;
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+
+    final heartSamples = data.samplesFor(Es100HealthMetric.heart);
+    final stressSamples = data.samplesFor(Es100HealthMetric.stress);
+    final sleepMinutes = int.tryParse(data.readings[Es100HealthMetric.sleep]?.value ?? '');
+    final steps = int.tryParse(data.readings[Es100HealthMetric.steps]?.value ?? '');
+
+    final pills = <(IconData, Color, String)>[];
+    if (heartSamples.isNotEmpty) {
+      final values = heartSamples.map((s) => s.value);
+      final minHr = values.reduce((a, b) => a < b ? a : b);
+      final maxHr = values.reduce((a, b) => a > b ? a : b);
+      pills.add((Icons.favorite_rounded, const Color(0xFFEF4444), '$minHr–$maxHr BPM'));
+    }
+    if (stressSamples.isNotEmpty) {
+      final values = stressSamples.map((s) => s.value).toList();
+      final avgStress = (values.reduce((a, b) => a + b) / values.length).round();
+      final maxStress = values.reduce((a, b) => a > b ? a : b);
+      pills.add((
+        Icons.bolt_rounded,
+        const Color(0xFFF59E0B),
+        zh ? '压力均 $avgStress / 峰 $maxStress' : 'Stress $avgStress / peak $maxStress',
+      ));
+    }
+    if (sleepMinutes != null && sleepMinutes > 0) {
+      final h = sleepMinutes ~/ 60;
+      final m = sleepMinutes % 60;
+      final label = h > 0 ? (m > 0 ? '${h}h ${m}m' : '${h}h') : '${m}m';
+      pills.add((Icons.bedtime_rounded, const Color(0xFF6366F1), zh ? '睡眠 $label' : 'Sleep $label'));
+    }
+    if (steps != null && steps > 0) {
+      pills.add((Icons.directions_walk_rounded, const Color(0xFF10B981), zh ? '$steps 步' : '$steps steps'));
+    }
+
+    final peaks = <({ServerConversation conversation, String label, int score, Color color, IconData icon})>[];
+    for (final conv in widget.dayConversations ?? const <ServerConversation>[]) {
+      final hrDuring = health.samplesDuring(conv, Es100HealthMetric.heart);
+      final stressDuring = health.samplesDuring(conv, Es100HealthMetric.stress);
+      Es100HealthSample? maxHr;
+      for (final s in hrDuring) {
+        if (maxHr == null || s.value > maxHr.value) maxHr = s;
+      }
+      Es100HealthSample? maxStress;
+      for (final s in stressDuring) {
+        if (maxStress == null || s.value > maxStress.value) maxStress = s;
+      }
+      if (maxHr != null && maxHr.value >= 85) {
+        peaks.add((
+          conversation: conv,
+          label: zh ? '心率峰值 ${maxHr.value} BPM' : 'HR peak ${maxHr.value} BPM',
+          score: maxHr.value,
+          color: const Color(0xFFEF4444),
+          icon: Icons.favorite_rounded,
+        ));
+      } else if (maxStress != null && maxStress.value >= 55) {
+        peaks.add((
+          conversation: conv,
+          label: zh ? '压力峰值 ${maxStress.value}' : 'Stress peak ${maxStress.value}',
+          score: maxStress.value,
+          color: const Color(0xFFF59E0B),
+          icon: Icons.bolt_rounded,
+        ));
+      }
+    }
+    peaks.sort((a, b) => b.score.compareTo(a.score));
+    final topPeaks = peaks.take(2).toList();
+
+    return Column(
+      key: const ValueKey('daily_summary_wearable_section'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle(zh ? '身心状态与高压瞬间' : 'Body & Peak Moments'),
+        const SizedBox(height: 12),
+        if (pills.isNotEmpty)
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (icon, color, text) in pills)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: OmiColors.surface1,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, size: 15, color: color),
+                      const SizedBox(width: 6),
+                      Text(
+                        text,
+                        style: TextStyle(
+                          color: OmiColors.textPrimary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        for (final peak in topPeaks) ...[
+          const SizedBox(height: 10),
+          InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => _openConversation(peak.conversation.id),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: OmiColors.surface1,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  Icon(peak.icon, size: 16, color: peak.color),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      '${peak.label} · ${peak.conversation.structured.title.trim()}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: OmiColors.textPrimary, fontSize: 14, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                  Icon(Icons.chevron_right, color: OmiColors.textTertiary, size: 18),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Future<void> _saveInsightToWiki({
+    required String key,
+    required String topic,
+    String pageType = 'methodology',
+    List<String>? conversationIds,
+  }) async {
+    final cleanTopic = topic.trim();
+    if (cleanTopic.isEmpty || _savingWikiKey != null) return;
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    setState(() => _savingWikiKey = key);
+    try {
+      final saver = widget.saveToWiki ??
+          ({required String topic, String? pageType, List<String>? conversationIds}) => WikiApi.compileTopic(
+                topic: topic,
+                pageType: pageType,
+                conversationIds: conversationIds,
+              );
+      final clippedTopic = cleanTopic.length > 48 ? cleanTopic.substring(0, 48) : cleanTopic;
+      final detail = await saver(
+        topic: clippedTopic,
+        pageType: pageType,
+        conversationIds: conversationIds?.where((id) => id.trim().isNotEmpty).toList(),
+      );
+      if (!mounted) return;
+      OmiFeedback.confirm(context, zh ? '已存入 LLM Wiki' : 'Saved to LLM Wiki');
+      await routeToPage(context, WikiPageDetailPage(pageId: detail.id, initialPage: detail));
+    } catch (_) {
+      if (mounted) OmiFeedback.error(context, zh ? '存入 Wiki 失败，请重试' : 'Could not save to Wiki.');
+    } finally {
+      if (mounted) setState(() => _savingWikiKey = null);
+    }
+  }
+
+  Widget _buildSaveDayToWikiCard(DailySummary summary) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final saving = _savingWikiKey == 'day_all';
+    final convIds = <String>{
+      for (final h in summary.highlights) ...h.conversationIds,
+      for (final d in summary.decisionsMade)
+        if (d.conversationId != null) d.conversationId!,
+    }.toList();
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: BorderRadius.circular(16)),
+      child: Row(
+        children: [
+          Icon(Icons.auto_stories_rounded, color: HmColors.accent, size: 20),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              zh ? '将今天的核心收获沉淀进个人 Wiki' : 'Save today’s key takeaways to your Wiki',
+              style: TextStyle(color: OmiColors.textPrimary, fontSize: 14.5, fontWeight: FontWeight.w500),
+            ),
+          ),
+          const SizedBox(width: 10),
+          OmiButton(
+            key: const ValueKey('daily_summary_save_wiki_day'),
+            label: saving ? (zh ? '沉淀中' : 'Saving') : (zh ? '存入 Wiki' : 'Save'),
+            isLoading: saving,
+            size: OmiButtonSize.compact,
+            colors: OmiButtonColors(background: HmColors.accent, foreground: Colors.white),
+            onPressed: _savingWikiKey != null
+                ? null
+                : () => _saveInsightToWiki(
+                      key: 'day_all',
+                      topic: summary.headline,
+                      conversationIds: convIds,
+                    ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildKnowledgeNuggetsSection(DailySummary summary) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionTitle(context.l10n.learnings),
         const SizedBox(height: 12),
-        ...summary.knowledgeNuggets.map((k) {
-          return GestureDetector(
-            onTap: () => _openConversation(k.conversationId),
-            child: Container(
+        for (var i = 0; i < summary.knowledgeNuggets.length; i++)
+          Builder(builder: (context) {
+            final k = summary.knowledgeNuggets[i];
+            final itemKey = 'nugget_$i';
+            final saving = _savingWikiKey == itemKey;
+            return Container(
               margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: BorderRadius.circular(16)),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Text(k.insight, style: TextStyle(color: OmiColors.textPrimary, fontSize: 15, height: 1.4)),
+                  GestureDetector(
+                    onTap: () => _openConversation(k.conversationId),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            k.insight,
+                            style: TextStyle(color: OmiColors.textPrimary, fontSize: 15, height: 1.4),
+                          ),
+                        ),
+                        if (k.conversationId != null)
+                          Icon(Icons.chevron_right, color: OmiColors.textTertiary, size: 20),
+                      ],
+                    ),
                   ),
-                  if (k.conversationId != null) Icon(Icons.chevron_right, color: OmiColors.textTertiary, size: 20),
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: InkWell(
+                      key: ValueKey('daily_summary_save_wiki_$i'),
+                      borderRadius: BorderRadius.circular(999),
+                      onTap: _savingWikiKey != null
+                          ? null
+                          : () => _saveInsightToWiki(
+                                key: itemKey,
+                                topic: k.insight,
+                                conversationIds: k.conversationId != null ? [k.conversationId!] : null,
+                              ),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: HmColors.accent.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (saving)
+                              const OmiSpinner(size: OmiSpinnerSize.small)
+                            else
+                              Icon(Icons.auto_stories_rounded, size: 13, color: HmColors.accent),
+                            const SizedBox(width: 5),
+                            Text(
+                              saving ? (zh ? '沉淀中…' : 'Saving…') : (zh ? '存入 Wiki' : 'Save to Wiki'),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: HmColors.accent,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
-            ),
-          );
-        }),
+            );
+          }),
       ],
     );
   }

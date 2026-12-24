@@ -8,8 +8,14 @@ import 'package:provider/provider.dart';
 import 'package:omi/widgets/shimmer_with_timeout.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
+import 'package:omi/backend/http/api/daily_summary_creation.dart';
+import 'package:omi/backend/http/api/users.dart' show getDailySummaries;
+import 'package:omi/backend/http/api_result.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/backend/schema/conversation.dart';
+import 'package:omi/backend/schema/daily_summary.dart';
+import 'package:omi/pages/settings/daily_summary_detail_page.dart';
+import 'package:omi/services/recap_events.dart';
 import 'package:omi/pages/capture/widgets/widgets.dart';
 import 'package:omi/pages/held_audio/held_audio_views.dart';
 import 'package:omi/pages/on_device/on_device_queue_banner.dart';
@@ -62,6 +68,83 @@ import 'package:omi/utils/l10n_extensions.dart';
 import 'package:omi/widgets/home_bottom_bar.dart';
 
 part 'conversations_processing_rows.dart';
+
+class DayFullSummaryRow extends StatelessWidget {
+  const DayFullSummaryRow({
+    super.key,
+    required this.summary,
+    required this.generating,
+    required this.onTap,
+  });
+
+  final DailySummary? summary;
+  final bool generating;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final existing = summary;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: generating ? null : onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: existing != null
+                      ? (HmColors.isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFF3F4F6))
+                      : HmColors.accent.withValues(alpha: HmColors.isDark ? 0.22 : 0.12),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: existing != null
+                    ? Text(existing.dayEmoji, style: const TextStyle(fontSize: 20))
+                    : generating
+                        ? const OmiSpinner(size: OmiSpinnerSize.small)
+                        : Icon(Icons.auto_awesome_rounded, size: 17, color: HmColors.accent),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      zh ? '全天总结' : 'Daily Summary',
+                      style: HmType.caption.copyWith(fontSize: 11.5, color: HmColors.textSecondary),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      existing != null
+                          ? existing.headline
+                          : generating
+                              ? (zh ? '正在提炼全天总结…' : 'Generating daily summary…')
+                              : (zh ? '点击生成全天总结' : 'Tap to generate daily summary'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: existing != null ? FontWeight.w700 : FontWeight.w600,
+                        color: existing != null ? HmColors.text : HmColors.accent,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              Icon(Icons.chevron_right_rounded, size: 18, color: HmColors.textTertiary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 String _conversationDateRangeLabel(BuildContext context, DateTime start, DateTime? end) {
   final dates = OmiDateFormat.of(context);
@@ -439,6 +522,97 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
   /// Rebuilds Home at local midnight so the pending row moves under the new Today.
   DateTime? _timelineDay;
   String? _focusedRecordingId;
+  final Map<String, DailySummary> _dailySummariesByDate = {};
+  final Set<String> _generatingSummaryDates = {};
+  StreamSubscription<String>? _recapDeletedSub;
+
+  String _dateKey(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+  Future<void> _loadDailySummaries() async {
+    try {
+      final result = await getDailySummaries(limit: 60, offset: 0);
+      if (!mounted || !result.ok) return;
+      setState(() {
+        _dailySummariesByDate
+          ..clear()
+          ..addEntries(result.items.map((s) => MapEntry(s.date, s)));
+      });
+    } catch (_) {
+      // Keep existing cached summaries if refresh fails.
+    }
+  }
+
+  Future<void> _openOrCreateDaySummary(
+    BuildContext context,
+    DateTime date,
+    Es100HealthController? health,
+    List<ServerConversation> dayConversations,
+  ) async {
+    final key = _dateKey(date);
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final existing = _dailySummariesByDate[key];
+    if (existing != null) {
+      final result = await routeToPage(
+        context,
+        DailySummaryDetailPage(
+          summaryId: existing.id,
+          summary: existing,
+          health: health,
+          dayConversations: dayConversations,
+        ),
+      );
+      if (!mounted) return;
+      if (result is Map && result['deleted'] == true) {
+        setState(() => _dailySummariesByDate.remove(key));
+      } else {
+        unawaited(_loadDailySummaries());
+      }
+      return;
+    }
+
+    if (_generatingSummaryDates.contains(key)) return;
+    setState(() => _generatingSummaryDates.add(key));
+    try {
+      final result = await const DailySummaryCreationApi().create(key);
+      if (!mounted) return;
+      switch (result) {
+        case ApiSuccess(:final data):
+          setState(() {
+            _dailySummariesByDate[key] = data;
+            _generatingSummaryDates.remove(key);
+          });
+          final popResult = await routeToPage(
+            context,
+            DailySummaryDetailPage(
+              summaryId: data.id,
+              summary: data,
+              health: health,
+              dayConversations: dayConversations,
+            ),
+          );
+          if (!mounted) return;
+          if (popResult is Map && popResult['deleted'] == true) {
+            setState(() => _dailySummariesByDate.remove(key));
+          } else {
+            unawaited(_loadDailySummaries());
+          }
+        case ApiFailure(:final problem):
+          setState(() => _generatingSummaryDates.remove(key));
+          final message = switch (problem.statusCode) {
+            400 => zh ? '当日暂无可总结的对话' : 'No conversations to summarize for this day.',
+            409 => zh ? '全天总结正在生成中，请稍候' : 'Daily summary is already being generated.',
+            429 => zh ? '操作太频繁，请稍后再试' : 'Please wait a moment before trying again.',
+            _ => zh ? '生成全天总结失败，请重试' : 'Failed to generate daily summary.',
+          };
+          OmiFeedback.info(context, message);
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _generatingSummaryDates.remove(key));
+      OmiFeedback.error(context, zh ? '生成全天总结失败，请重试' : 'Failed to generate daily summary.');
+    }
+  }
 
   Widget _timelineHeading(
     BuildContext context,
@@ -686,6 +860,14 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
         for (final row in dayRows)
           if (row.kind != _ConversationListRowKind.dateHeader) row,
       ];
+      final dayConversations = [
+        for (final row in bodyRows)
+          if (row.kind == _ConversationListRowKind.conversation && row.conversation != null) row.conversation!,
+      ];
+      final dateKey = _dateKey(date);
+      final daySummary = _dailySummariesByDate[dateKey];
+      final isGeneratingSummary = _generatingSummaryDates.contains(dateKey);
+      final zh = Localizations.localeOf(context).languageCode == 'zh';
 
       final children = <Widget>[];
       for (var i = 0; i < bodyRows.length; i++) {
@@ -804,17 +986,39 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      _dayCardTitle(context, date, today, yesterday),
-                      style: TextStyle(
-                        fontSize: 16.5,
-                        fontWeight: FontWeight.w700,
-                        color: HmColors.text,
-                        letterSpacing: -0.2,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            _dayCardTitle(context, date, today, yesterday),
+                            style: TextStyle(
+                              fontSize: 16.5,
+                              fontWeight: FontWeight.w700,
+                              color: HmColors.text,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                      if (dayConversations.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: HmColors.accent.withValues(alpha: HmColors.isDark ? 0.22 : 0.12),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            zh ? '${dayConversations.length} 条记忆' : '${dayConversations.length} memories',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: HmColors.accent,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
                 Divider(
@@ -824,6 +1028,21 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                   endIndent: 16,
                   color: HmColors.divider,
                 ),
+                if (!onlyStarred && dayConversations.isNotEmpty) ...[
+                  DayFullSummaryRow(
+                    key: ValueKey('day_summary_row_$dateKey'),
+                    summary: daySummary,
+                    generating: isGeneratingSummary,
+                    onTap: () => _openOrCreateDaySummary(context, date, health, dayConversations),
+                  ),
+                  Divider(
+                    height: 1,
+                    thickness: 0.5,
+                    indent: 16,
+                    endIndent: 16,
+                    color: HmColors.divider,
+                  ),
+                ],
                 ...children,
               ],
             ),
@@ -873,9 +1092,24 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
   void initState() {
     super.initState();
     HomeDailyRecapsSetting.reload();
+    _recapDeletedSub = recapDeletions.listen((deletedId) {
+      if (!mounted) return;
+      final removedKeys = _dailySummariesByDate.entries
+          .where((e) => e.value.id == deletedId)
+          .map((e) => e.key)
+          .toList();
+      if (removedKeys.isNotEmpty) {
+        setState(() {
+          for (final k in removedKeys) {
+            _dailySummariesByDate.remove(k);
+          }
+        });
+      }
+    });
     _scheduleDayRollover();
     _pendingWork.addListener(_onPendingWorkChanged);
     unawaited(_pendingWork.refresh());
+    _scheduleDeferred(_loadDailySummaries);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       // The episodes capability (and any live episode) decides how the live capture reads on Home.
@@ -980,6 +1214,7 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
 
   @override
   void dispose() {
+    _recapDeletedSub?.cancel();
     _pendingWork.removeListener(_onPendingWorkChanged);
     _dayTimer?.cancel();
     for (final timer in _deferred) {
@@ -1302,6 +1537,7 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
             await Future.wait([
               convoProvider.getInitialConversations(),
               Provider.of<LocalRecordingsProvider>(context, listen: false).refresh(),
+              _loadDailySummaries(),
               if (showToday) health.refreshDay(day),
               if (_recapsKey.currentState != null) _recapsKey.currentState!.refresh(),
               // Review's entry hides when caught up; a pull is how a hidden one comes back.

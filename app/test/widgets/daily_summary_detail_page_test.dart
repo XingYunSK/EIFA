@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 import 'package:omi/backend/http/api/memories.dart';
+import 'package:omi/backend/http/api/wiki_api.dart';
 import 'package:omi/backend/http/api_result.dart';
 import 'package:omi/backend/schema/action_item.dart';
 import 'package:omi/backend/schema/conversation.dart';
@@ -17,9 +18,24 @@ import 'package:omi/l10n/app_localizations.dart';
 import 'package:omi/pages/action_items/day_tasks_page.dart';
 import 'package:omi/pages/conversations/day_conversations_page.dart';
 import 'package:omi/pages/conversations/widgets/daily_summaries_list.dart' show parseRecapDate;
+import 'package:omi/pages/es100/health_page.dart';
 import 'package:omi/pages/settings/daily_summary_detail_page.dart';
 import 'package:omi/providers/memories_provider.dart';
+import 'package:omi/services/es100/health.dart';
 import 'package:omi/widgets/components/memory_review_card.dart';
+
+class _FakeDailyHealth extends Es100HealthController {
+  _FakeDailyHealth({required this.record, required this.hrDuring});
+  final ({Es100HealthSnapshot data, DateTime readAt}) record;
+  final List<Es100HealthSample> hrDuring;
+
+  @override
+  ({Es100HealthSnapshot data, DateTime readAt})? recordFor(DateTime day) => record;
+
+  @override
+  List<Es100HealthSample> samplesDuring(ServerConversation conversation, Es100HealthMetric metric) =>
+      metric == Es100HealthMetric.heart ? hrDuring : const [];
+}
 
 class _TestEnvFields implements EnvFields {
   @override
@@ -351,6 +367,76 @@ void main() {
     expect(find.text('17m'), findsOneWidget);
     expect(find.text('9'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders ES100 wearable health section and saves knowledge nugget to Wiki', (tester) async {
+    final snap = Es100HealthSnapshot();
+    snap.readings[Es100HealthMetric.steps] = (value: '6420', timestamp: null);
+    final fakeHealth = _FakeDailyHealth(
+      record: (data: snap, readAt: DateTime(2026, 7, 15, 22)),
+      hrDuring: const [(timestamp: 1000, value: 104, secondary: null)],
+    );
+    final conv = ServerConversation(
+      id: 'conv-peak',
+      createdAt: DateTime(2026, 7, 15, 19),
+      startedAt: DateTime(2026, 7, 15, 19),
+      finishedAt: DateTime(2026, 7, 15, 20),
+      structured: Structured('出海圆桌讨论', '讨论PMF与增长'),
+    );
+    String? savedTopic;
+    List<String>? savedCids;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: DailySummaryDetailPage(
+          summaryId: 'summary-b',
+          summary: _summary(
+            knowledgeNuggets: [
+              KnowledgeNugget(insight: '用押金加1元/天满年退降低单店试错门槛', conversationId: 'conv-peak'),
+            ],
+          ),
+          health: fakeHealth,
+          dayConversations: [conv],
+          saveToWiki: ({required String topic, String? pageType, List<String>? conversationIds}) async {
+            savedTopic = topic;
+            savedCids = conversationIds;
+            return const WikiPageDetail(
+              id: 'wiki_test',
+              title: '押金订阅策略',
+              pageType: 'methodology',
+              summary: '降低单店试错门槛',
+              sourceCount: 1,
+              version: 1,
+              contentMd: '## 判断标准与操作步骤\n满年退押。',
+              keyFacts: [],
+              methodologyPoints: [],
+              changeNote: '存入',
+              citations: [],
+              linkedNodeIds: [],
+              revisions: [],
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('daily_summary_wearable_section')), findsOneWidget);
+    expect(find.text('6420 步'), findsOneWidget);
+    expect(find.textContaining('心率峰值 104 BPM'), findsOneWidget);
+    expect(find.textContaining('出海圆桌讨论'), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const ValueKey('daily_summary_save_wiki_0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('daily_summary_save_wiki_0')));
+    await tester.pumpAndSettle();
+
+    expect(savedTopic, '用押金加1元/天满年退降低单店试错门槛');
+    expect(savedCids, ['conv-peak']);
+    expect(find.text('押金订阅策略'), findsWidgets);
   });
 }
 

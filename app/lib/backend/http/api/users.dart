@@ -872,6 +872,7 @@ Future<RegenerateDailySummaryResult> regenerateDailySummary(String summaryId) as
     headers: {},
     method: 'POST',
     body: '',
+    timeout: const Duration(seconds: 90),
   );
   if (response == null) {
     return RegenerateDailySummaryResult(statusCode: null, errorDetail: null);

@@ -389,7 +389,18 @@ def generate_comprehensive_daily_summary(
 
     # Get user's language preference for generating summary in their language
     language_pin_enabled = episode_output_language_pinned()
-    output_language = normalize_language(user_profile.get('language')) or 'en'
+    raw_language = user_profile.get('language')
+    raw_language_blank = raw_language is None or (isinstance(raw_language, str) and not raw_language.strip())
+    output_language = normalize_language(raw_language) or 'en'
+    if raw_language_blank and output_language == 'en':
+        sample_text = ' '.join(
+            f"{(getattr(getattr(c, 'structured', None), 'title', '') or '')} "
+            f"{(getattr(getattr(c, 'structured', None), 'overview', '') or '')}"
+            for c in conversations
+        )
+        cjk_chars = sum(1 for ch in sample_text if '\u4e00' <= ch <= '\u9fff')
+        if cjk_chars >= 12:
+            output_language = 'zh-CN'
     language_rule = (
         f'OUTPUT LANGUAGE: {output_language}. Write all output in {output_language}, regardless of the conversation '
         'languages. Keep names and quoted words verbatim.'
@@ -554,7 +565,7 @@ Here are {user_name}'s conversations from today (numbered 1-{len(non_discarded)}
 Generate a JSON response. ONLY include sections with genuinely useful content - skip sections entirely if data is thin or low quality.
 
 {{
-    "headline": "Catchy one-liner (max 8 words)",
+    "headline": "Sharp, concrete headline capturing the day's core event and outcome (max 16 Chinese chars or 8 English words; NEVER generic like '忙碌的一天' or 'A Busy Day')",
     "overview": "{overview_copy}",
     "day_emoji": "Single emoji",
     "highlights": [
@@ -587,6 +598,10 @@ Generate a JSON response. ONLY include sections with genuinely useful content - 
 
 RULES:
 {depth_rules}
+- headline: Write like a sharp founder's daily log title (e.g. "漕河泾出海会：手环项目对接增长与融资" or "Shipped v2 pricing model and closed supplier quote"). NEVER use vague titles like "忙碌的一天", "日常交流总结", or "充实的一天".
+- Direct executive voice: Write directly and crisply. NEVER use AI meta-commentary or reporting filler such as "今天共进行了…对话", "录音中提到", "讨论中认为", or "材料指出".
+- Merge by event/theme: Consolidate multiple recordings from the same meeting or event into ONE unified highlight preserving concrete numbers, prices, people, products, and outcomes instead of recapping recordings one by one chronologically.
+- Separate decisions, commitments & blockers cleanly: Put concrete decisions and explicit commitments (noting who committed when clear) in decisions_made; put specific open blockers needing follow-up in unresolved_questions; put genuinely reusable insights, frameworks, or benchmarks worth saving to long-term notes in knowledge_nuggets.
 - conversation_number: Reference which conversation (1-{len(non_discarded)}) it came from.
 - SKIP sections entirely if no quality content.
 - {tone_rule}

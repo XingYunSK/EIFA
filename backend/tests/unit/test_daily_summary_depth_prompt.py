@@ -110,3 +110,24 @@ def test_deep_reflection_missing_optional_context_still_generates(ext):
     ext.record_fallback.assert_called_once()
     assert ext.record_fallback.call_args.kwargs['component'] == 'daily_summary'
     assert ext.record_fallback.call_args.kwargs['outcome'] == 'degraded'
+
+
+def test_executive_brief_rules_and_chinese_auto_detect(ext):
+    _configure(ext)
+    ext.users_db.get_user_profile = MagicMock(
+        return_value={'time_zone': 'Asia/Shanghai', 'language': None, 'daily_summary_depth': 'brief'}
+    )
+    cn_convo = _Convo('conv-cn-1')
+    cn_convo.structured = type(
+        '_S',
+        (),
+        {'title': '漕河泾出海会与手环定价讨论', 'overview': '与合作方确认海外增长方案、499元内测价及下周推进计划。'},
+    )()
+
+    ext.generate_comprehensive_daily_summary('user-cn', [cn_convo], '2026-12-18')
+
+    prompt = ext.get_llm.return_value.invoke.call_args.args[0]
+    assert 'OUTPUT LANGUAGE: zh-CN.' in prompt
+    assert 'Direct executive voice' in prompt
+    assert 'Merge by event/theme' in prompt
+    assert '忙碌的一天' in prompt
