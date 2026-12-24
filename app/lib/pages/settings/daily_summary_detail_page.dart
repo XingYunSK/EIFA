@@ -144,10 +144,16 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
     final zh = Localizations.localeOf(context).languageCode == 'zh';
     return Scaffold(
       backgroundColor: HmColors.page,
+      extendBodyBehindAppBar: true,
       appBar: _isLoading || summary == null
           ? null
           : AppBar(
-              backgroundColor: Colors.transparent,
+              backgroundColor: _showAppBarTitle
+                  ? HmColors.page.withValues(alpha: HmColors.isDark ? 0.92 : 0.9)
+                  : Colors.transparent,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              surfaceTintColor: Colors.transparent,
               leadingWidth: 58,
               leading: Center(
                 child: OmiBackButton.circled(
@@ -337,33 +343,13 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
   }
 
   /// Re-runs LLM generation server-side and overwrites the same doc in place.
-  /// Shows a blocking spinner because the call can take several seconds and
-  /// the user is staring at stale content until it returns.
+  /// Keeps the page readable and scrollable with a non-blocking inline banner
+  /// plus the top-right spinner instead of covering the screen with a modal.
   Future<void> _regenerateRecap() async {
     if (_isRegenerating || _summary == null) return;
     setState(() => _isRegenerating = true);
 
-    // Capture the navigator BEFORE the await so we can dismiss the spinner
-    // unconditionally — even if the widget unmounts mid-flight (route
-    // popped from outside, OS kills the activity), the navigator is still
-    // alive and pop() works without needing a valid widget context.
-    final rootNavigator = Navigator.of(context, rootNavigator: true);
-
-    // Fullscreen blocking spinner — barrierDismissible=false so the user
-    // can't half-cancel and get into a torn state.
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const Center(child: OmiSpinner(size: OmiSpinnerSize.large)),
-    );
-
     final result = await regenerateDailySummary(widget.summaryId);
-
-    // Dismiss spinner first, then bail if widget is gone. Order matters:
-    // mounted check before pop would orphan the dialog on dispose.
-    if (rootNavigator.canPop()) {
-      rootNavigator.pop();
-    }
     if (!mounted) return;
 
     if (result.success && result.summary != null) {
@@ -371,6 +357,7 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
         _summary = result.summary;
         _isRegenerating = false;
       });
+      WidgetsBinding.instance.addPostFrameCallback((_) => _onScroll());
       OmiFeedback.confirm(context, context.l10n.recapRegeneratedSnackbar);
     } else {
       setState(() => _isRegenerating = false);
@@ -415,6 +402,7 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
   Widget _buildContent() {
     final summary = _summary!;
     final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final topInset = MediaQuery.paddingOf(context).top + kToolbarHeight + 8;
     return AppReviewPrompt(
       contentId: summary.id,
       moment: AppReviewMoment.dailySummaryRead,
@@ -423,8 +411,31 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
         opacity: _fadeAnimation,
         child: ListView(
           controller: _scrollController,
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
+          padding: EdgeInsets.fromLTRB(20, topInset, 20, 96),
           children: [
+            if (_isRegenerating) ...[
+              HmCard(
+                key: const ValueKey('daily_summary_regenerating_banner'),
+                corners: HmCard.radiusMd,
+                color: _cardFill,
+                borderColor: _cardBorder,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                margin: EdgeInsets.zero,
+                child: Row(
+                  children: [
+                    const OmiSpinner(size: OmiSpinnerSize.small),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        zh ? '正在重新生成全天总结…' : 'Regenerating daily recap…',
+                        style: HmType.caption.copyWith(fontSize: 13, color: HmColors.textSecondary),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             _buildHeroCard(summary, zh: zh),
             if (_hasWearableHealth(summary)) ...[
               const SizedBox(height: 18),

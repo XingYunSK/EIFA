@@ -2291,6 +2291,21 @@ def regenerate_daily_summary(
         end_date_utc,
         memories_learned=_memories_learned_payload(uid, conversations, start_date_utc, end_date_utc),
     )
+    # Never overwrite an existing rich recap with the empty fallback payload.
+    if (
+        summary.get('highlights')
+        and not summary_data.get('highlights')
+        and summary_data.get('headline') == 'Your Day in Review'
+    ):
+        logger.warning(
+            'daily summary regeneration returned basic fallback; preserving existing recap summary_id=%s date=%s',
+            summary_id,
+            date_str,
+        )
+        raise HTTPException(
+            status_code=502,
+            detail='Daily recap regeneration failed; existing recap preserved.',
+        )
     # Preserve fields readers care about that the generator silently resets:
     # - visibility: sharing state shouldn't toggle off on regenerate
     # - created_at: generator stamps a fresh utcnow(), but UI sorts/displays

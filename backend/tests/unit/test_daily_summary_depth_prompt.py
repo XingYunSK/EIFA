@@ -31,7 +31,7 @@ def test_generation_uses_account_depth(ext, stored_depth, expected_text, exclude
     if stored_depth == 'deep':
         assert 'A real decision with two to four sentences explaining the evidence and significance' in prompt
     if stored_depth == 'brief':
-        assert "Short question that wasn't answered" in prompt
+        assert 'Concrete follow-up action or blocker that still needs confirmation' in prompt
     if stored_depth != 'deep':
         ext.daily_summaries_db.get_daily_summaries.assert_not_called()
         ext.goals_db.get_user_goals.assert_not_called()
@@ -133,4 +133,81 @@ def test_executive_brief_rules_and_chinese_auto_detect(ext):
     assert '忙碌的一天' in prompt
     assert 'unresolved_questions (actionable follow-up todos / open blockers ONLY)' in prompt
     assert 'knowledge_nuggets (high-value reusable insights ONLY)' in prompt
-    assert 'return [] — never pad' in prompt
+    assert 'never pad' in prompt
+    assert 'Must be a single integer' in prompt
+
+
+def test_daily_summary_payload_coerces_conversation_numbers():
+    from models.daily_summary_payload import DailySummaryPayload
+
+    payload = DailySummaryPayload.model_validate(
+        {
+            'headline': '测试标题',
+            'overview': '概览',
+            'highlights': [
+                {'topic': '主线', 'emoji': '📌', 'summary': '说明', 'conversation_numbers': 2},
+                {'topic': '主线2', 'emoji': '📌', 'summary': '说明', 'conversation_numbers': ['3', '4', 'bad']},
+            ],
+            'unresolved_questions': [
+                {'question': '跟进事项1', 'conversation_number': [1, 2]},
+                {'question': '跟进事项2', 'conversation_number': '2'},
+                {'question': '跟进事项3', 'conversation_number': 'n/a'},
+            ],
+            'decisions_made': [
+                {'decision': '决策1', 'conversation_number': [3]},
+            ],
+            'knowledge_nuggets': [
+                {'insight': '洞察1', 'conversation_number': [1, 2]},
+                {'insight': '洞察2', 'conversation_number': None},
+            ],
+        }
+    )
+
+    assert payload.highlights[0].conversation_numbers == [2]
+    assert payload.highlights[1].conversation_numbers == [3, 4]
+    assert payload.unresolved_questions[0].conversation_number == 1
+    assert payload.unresolved_questions[1].conversation_number == 2
+    assert payload.unresolved_questions[2].conversation_number is None
+    assert payload.decisions_made[0].conversation_number == 3
+    assert payload.knowledge_nuggets[0].conversation_number == 1
+    assert payload.knowledge_nuggets[1].conversation_number is None
+
+
+def test_generate_daily_summary_handles_escaped_quotes_and_list_citation(ext):
+    import json
+
+    _configure(ext)
+    ext.users_db.get_user_profile = MagicMock(
+        return_value={'time_zone': 'Asia/Shanghai', 'language': 'zh-CN', 'daily_summary_depth': None}
+    )
+    raw = json.dumps(
+        {
+            'headline': '电商审核与投放复盘',
+            'overview': '梳理夸大表述审核与批量测试策略。',
+            'day_emoji': '📈',
+            'highlights': [
+                {
+                    'topic': '审核问题',
+                    'emoji': '⚠️',
+                    'summary': '文案含"全屋制热，绝对无声"未过审。',
+                    'conversation_numbers': [1],
+                }
+            ],
+            'unresolved_questions': [{'question': '核实违规图片并替换文案。', 'conversation_number': [1]}],
+            'decisions_made': [],
+            'knowledge_nuggets': [
+                {
+                    'insight': '卖点文案应改为可验证指标，避免"绝对无声"等承诺。',
+                    'conversation_number': [1, 2],
+                }
+            ],
+        },
+        ensure_ascii=False,
+    )
+    ext.get_llm.return_value.invoke.return_value = type('_Resp', (), {'content': raw})()
+
+    result = ext.generate_comprehensive_daily_summary('user-1', [_Convo('conversation-1')], '2026-12-24')
+
+    assert result['headline'] == '电商审核与投放复盘'
+    assert result['highlights'][0]['summary'] == '文案含"全屋制热，绝对无声"未过审。'
+    assert result['knowledge_nuggets'][0]['conversation_id'] == 'conversation-1'

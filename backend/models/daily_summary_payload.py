@@ -1,7 +1,44 @@
+import re
 from datetime import datetime
-from typing import Optional
+from typing import Any, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+
+def _coerce_single_conversation_number(value: Any) -> int | None:
+    """Accept int, single-element/multi-element list, or numeric string from LLMs."""
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, (list, tuple)):
+        for item in value:
+            coerced = _coerce_single_conversation_number(item)
+            if coerced is not None:
+                return coerced
+        return None
+    if isinstance(value, str):
+        match = re.search(r'\d+', value)
+        return int(match.group(0)) if match else None
+    return None
+
+
+def _coerce_conversation_numbers(value: Any) -> list[int]:
+    """Accept list of ints/strings, a single int, or a comma-separated string."""
+    if value is None or isinstance(value, bool):
+        return []
+    if isinstance(value, int):
+        return [value]
+    if isinstance(value, str):
+        return [int(x) for x in re.findall(r'\d+', value)]
+    if isinstance(value, (list, tuple)):
+        result: list[int] = []
+        for item in value:
+            coerced = _coerce_single_conversation_number(item)
+            if coerced is not None:
+                result.append(coerced)
+        return result
+    return []
 
 
 class DailySummaryHighlight(BaseModel):
@@ -10,20 +47,40 @@ class DailySummaryHighlight(BaseModel):
     summary: str
     conversation_numbers: list[int] = Field(default_factory=list)
 
+    @field_validator('conversation_numbers', mode='before')
+    @classmethod
+    def _validate_conversation_numbers(cls, value: Any) -> list[int]:
+        return _coerce_conversation_numbers(value)
+
 
 class DailySummaryQuestion(BaseModel):
     question: str
     conversation_number: int | None = None
+
+    @field_validator('conversation_number', mode='before')
+    @classmethod
+    def _validate_conversation_number(cls, value: Any) -> int | None:
+        return _coerce_single_conversation_number(value)
 
 
 class DailySummaryDecision(BaseModel):
     decision: str
     conversation_number: int | None = None
 
+    @field_validator('conversation_number', mode='before')
+    @classmethod
+    def _validate_conversation_number(cls, value: Any) -> int | None:
+        return _coerce_single_conversation_number(value)
+
 
 class DailySummaryKnowledgeNugget(BaseModel):
     insight: str
     conversation_number: int | None = None
+
+    @field_validator('conversation_number', mode='before')
+    @classmethod
+    def _validate_conversation_number(cls, value: Any) -> int | None:
+        return _coerce_single_conversation_number(value)
 
 
 class DailySummaryDayStatsPayload(BaseModel):
