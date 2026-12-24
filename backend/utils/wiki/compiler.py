@@ -27,8 +27,10 @@ from utils.llm.usage_tracker import Features, track_usage
 logger = logging.getLogger(__name__)
 
 WIKI_PAGE_TYPES = frozenset({'entity', 'project', 'person', 'methodology'})
-MAX_EVIDENCE_CHARS = 16_000
-MAX_EVIDENCE_BLOCKS = 28
+MAX_EVIDENCE_CHARS = 24_000
+MAX_EVIDENCE_BLOCKS = 36
+CHUNK_TARGET_CHARS = 700
+CHUNK_MAX_CHARS = 1_100
 MAX_DISTILL_CONVERSATIONS = 24
 MAX_DISTILL_OVERVIEW_CHARS = 14_000
 MAX_COMPILE_ATTEMPTS = 2
@@ -236,6 +238,89 @@ def _parse_str_list(raw_list: Any, *, max_items: int = 12, max_chars: int = 240)
     return out
 
 
+def _chunk_recording_segments(
+    cid: str,
+    segs: list[dict[str, Any]],
+    *,
+    max_blocks: int,
+    max_chars: int,
+) -> list[tuple[str, str]]:
+    """Group consecutive transcript segments into coherent chunks covering the full timeline."""
+    if max_blocks <= 0 or max_chars <= 0:
+        return []
+
+    raw_chunks: list[tuple[str, str]] = []
+    parts: list[str] = []
+    chunk_len = 0
+    first_sid: str | None = None
+    anchor_sid: str | None = None
+
+    def _flush() -> None:
+        nonlocal parts, chunk_len, first_sid, anchor_sid
+        if parts:
+            raw_chunks.append((anchor_sid or first_sid or legacy_conversation_segment_id(cid, 0), '\n'.join(parts)))
+        parts = []
+        chunk_len = 0
+        first_sid = None
+        anchor_sid = None
+
+    for idx, seg in enumerate(segs):
+        text = (seg.get('text') or '').strip()
+        if not text:
+            continue
+        sid = seg.get('id') or legacy_conversation_segment_id(cid, idx)
+        if len(text) > CHUNK_MAX_CHARS:
+            _flush()
+            raw_chunks.append((sid, text[:CHUNK_MAX_CHARS]))
+            continue
+        added_len = len(text) + (1 if parts else 0)
+        if parts and chunk_len + added_len > CHUNK_MAX_CHARS:
+            _flush()
+            added_len = len(text)
+        if first_sid is None:
+            first_sid = sid
+        if anchor_sid is None and len(text) >= 12:
+            anchor_sid = sid
+        parts.append(text)
+        chunk_len += added_len
+        if chunk_len >= CHUNK_TARGET_CHARS:
+            _flush()
+    _flush()
+
+    if not raw_chunks:
+        return []
+
+    def _sample_evenly(items: list[tuple[str, str]], count: int) -> list[tuple[str, str]]:
+        if len(items) <= count:
+            return items
+        if count <= 1:
+            return [items[0]]
+        indices: list[int] = []
+        for i in range(count):
+            pos = round(i * (len(items) - 1) / (count - 1))
+            if not indices or pos > indices[-1]:
+                indices.append(pos)
+        return [items[pos] for pos in indices]
+
+    sampled = _sample_evenly(raw_chunks, max_blocks)
+    while len(sampled) > 1 and sum(len(text) for _, text in sampled) > max_chars:
+        sampled = _sample_evenly(raw_chunks, len(sampled) - 1)
+
+    out: list[tuple[str, str]] = []
+    used = 0
+    for sid, text in sampled:
+        remaining = max_chars - used
+        if remaining <= 0:
+            break
+        if len(text) > remaining:
+            if out:
+                break
+            text = text[:remaining]
+        out.append((sid, text))
+        used += len(text)
+    return out
+
+
 def _gather_evidence(
     uid: str,
     topic: str,
@@ -243,6 +328,8 @@ def _gather_evidence(
     node_id: str | None = None,
     conversation_ids: list[str] | None = None,
     previous_sources: list[dict[str, Any]] | None = None,
+    page_type: str | None = None,
+    force: bool = False,
     firestore_client: Any = None,
 ) -> tuple[list[dict[str, Any]], list[str], list[str], str | None]:
     """Gather transcript-grounded evidence blocks, linked node IDs, and graph relations."""
@@ -320,10 +407,18 @@ def _gather_evidence(
     evidence_blocks: list[dict[str, Any]] = []
     total_chars = 0
     # Keep newly available evidence ahead of history within the prompt budget.
-    for cid in sorted(target_segments, key=lambda key: (key in prior_recordings, key)):
-        wanted_sids = target_segments[cid]
-        if len(evidence_blocks) >= MAX_EVIDENCE_BLOCKS or total_chars >= MAX_EVIDENCE_CHARS:
+    ordered_cids = sorted(target_segments, key=lambda key: (key in prior_recordings, key))
+    is_methodology = page_type == 'methodology'
+    for pos, cid in enumerate(ordered_cids):
+        remaining_convos = len(ordered_cids) - pos
+        remaining_blocks = MAX_EVIDENCE_BLOCKS - len(evidence_blocks)
+        remaining_chars = MAX_EVIDENCE_CHARS - total_chars
+        if remaining_blocks <= 0 or remaining_chars <= 0:
             break
+        per_convo_blocks = min(remaining_blocks, max(4, remaining_blocks // remaining_convos))
+        per_convo_chars = min(remaining_chars, max(3000, remaining_chars // remaining_convos))
+
+        wanted_sids = target_segments[cid]
         snap = convo_col.document(cid).get()
         if not snap.exists:
             continue
@@ -331,19 +426,62 @@ def _gather_evidence(
         if not jobs.eligible(raw):
             continue
         prepared = conversations.prepare_conversation_for_read(raw, uid) or {}
-        title = (prepared.get('structured') or {}).get('title') or '未命名录音'
+        structured = prepared.get('structured') or {}
+        title = structured.get('title') or '未命名录音'
+        overview = (structured.get('overview') or '').strip()[:900]
         recorded_date = _format_recorded_date(prepared)
         segs = prepared.get('transcript_segments') or []
+
+        use_full_chunks = is_methodology or not wanted_sids
+        if use_full_chunks:
+            chunks = _chunk_recording_segments(
+                cid,
+                segs,
+                max_blocks=per_convo_blocks,
+                max_chars=per_convo_chars,
+            )
+            for sid, text in chunks:
+                evidence_blocks.append(
+                    {
+                        'conversation_id': cid,
+                        'conversation_title': title,
+                        'conversation_overview': overview,
+                        'recorded_date': recorded_date,
+                        'segment_id': sid,
+                        'text': text,
+                    }
+                )
+                total_chars += len(text)
+            continue
+
         chosen_indices: list[int] = []
         for idx, seg in enumerate(segs):
             sid = seg.get('id') or legacy_conversation_segment_id(cid, idx)
-            if wanted_sids and sid in wanted_sids:
+            if sid in wanted_sids:
                 chosen_indices.append(idx)
         # A removed citation cannot be replaced by unrelated lines at the start of the recording.
         if not chosen_indices and cid in prior_recordings and wanted_sids:
             continue
         if not chosen_indices:
-            chosen_indices = [idx for idx, seg in enumerate(segs) if (seg.get('text') or '').strip()][:4]
+            chunks = _chunk_recording_segments(
+                cid,
+                segs,
+                max_blocks=per_convo_blocks,
+                max_chars=per_convo_chars,
+            )
+            for sid, text in chunks:
+                evidence_blocks.append(
+                    {
+                        'conversation_id': cid,
+                        'conversation_title': title,
+                        'conversation_overview': overview,
+                        'recorded_date': recorded_date,
+                        'segment_id': sid,
+                        'text': text,
+                    }
+                )
+                total_chars += len(text)
+            continue
 
         for idx in chosen_indices:
             if len(evidence_blocks) >= MAX_EVIDENCE_BLOCKS or total_chars >= MAX_EVIDENCE_CHARS:
@@ -358,6 +496,7 @@ def _gather_evidence(
                 {
                     'conversation_id': cid,
                     'conversation_title': title,
+                    'conversation_overview': overview,
                     'recorded_date': recorded_date,
                     'segment_id': sid,
                     'text': clipped,
@@ -377,7 +516,10 @@ def _template_guidance(page_type: str) -> str:
             '## 判断标准与操作步骤\n## 踩坑与反例\n## 真实案例与适用场景\n'
             'Do NOT create a redundant "## 核心原则" section that repeats methodology_points verbatim. '
             'Distill concrete, repeatable "when X -> do Y / avoid Z" rules, frameworks, and decision checklists '
-            'grounded in the evidence. Reject vague slogans, generic platitudes, generic textbook survey questions '
+            'grounded in the evidence. When recordings discuss multiple candidate business models, pricing structures, '
+            'cost targets, channel options, or product hypotheses, present them clearly as comparable options with '
+            'concrete numbers, cost anchors, trade-offs, and when-to-use conditions. '
+            'Reject vague slogans, generic platitudes, generic textbook survey questions '
             '(e.g. "用户在什么情境下需要 AI？") unless directly raised in the recordings, raw chatter summaries, '
             'and AI meta-disclaimers such as "证据边界" / "现有材料只提供了有限…未给出可泛化结论" / "仍需目标用户研究验证".'
         )
@@ -408,6 +550,7 @@ def _compile_with_llm(
     existing_page: dict[str, Any] | None,
     evidence_blocks: list[dict[str, Any]],
     related_edges: list[str],
+    force: bool = False,
 ) -> dict[str, Any]:
     existing_block = ''
     if existing_page is not None:
@@ -418,15 +561,47 @@ def _compile_with_llm(
             'methodology_points': existing_page['methodology_points'],
             'content_md': existing_page['content_md'],
         }
-        existing_block = (
-            'Existing Wiki page (perform an INCREMENTAL update: preserve still-valid facts and methodology points, '
-            'integrate new evidence, and explicitly note any changes/conflicts with dates rather than silently dropping history):\n'
-            f'{json.dumps(existing_snapshot, ensure_ascii=False)}\n\n'
-        )
+        if force:
+            existing_block = (
+                'Previous Wiki draft (perform a FRESH structural re-synthesis from the full Evidence excerpts below: '
+                'do NOT copy stale phrasing, old headings, or narrow caveats from this draft; only retain historical '
+                'facts from this draft if their source recording is absent from the current excerpts):\n'
+                f'{json.dumps(existing_snapshot, ensure_ascii=False)}\n\n'
+            )
+        else:
+            existing_block = (
+                'Existing Wiki page (perform an INCREMENTAL update: preserve still-valid facts and methodology points, '
+                'integrate new evidence, and explicitly note any changes/conflicts with dates rather than silently dropping history):\n'
+                f'{json.dumps(existing_snapshot, ensure_ascii=False)}\n\n'
+            )
 
     relations_block = (
         'Known graph relations:\n' + '\n'.join(f'- {edge}' for edge in related_edges) + '\n\n'
         if related_edges
+        else ''
+    )
+    seen_overviews: set[tuple[str, str, str]] = set()
+    overview_items: list[dict[str, str]] = []
+    for block in evidence_blocks:
+        ov = (block.get('conversation_overview') or '').strip()
+        if not ov:
+            continue
+        key = (block.get('conversation_title') or '', block.get('recorded_date') or '', ov)
+        if key in seen_overviews:
+            continue
+        seen_overviews.add(key)
+        overview_items.append(
+            {
+                'date': key[1],
+                'recording': key[0],
+                'overview': ov,
+            }
+        )
+    overviews_block = (
+        'Recording overviews (background context for topic continuity and correcting spoken ASR homophones; '
+        'ground all concrete claims and [ref] citations in the Evidence excerpts below):\n'
+        f'{json.dumps(overview_items, ensure_ascii=False)}\n\n'
+        if overview_items
         else ''
     )
     evidence_json = json.dumps(
@@ -453,6 +628,12 @@ def _compile_with_llm(
         'such as "现有材料中", "在相关讨论中", "录音中提到", "新证据补充了", "根据对话/证据", "材料指出", "材料提到" '
         'in summary, content_md, key_facts, or methodology_points. Put revision delta notes ONLY in change_note.\n'
         '- NEVER write AI disclaimers such as "证据边界", "现有材料有限", "未给出可泛化结论", or "仍需进一步调研验证".\n'
+        '- Spoken ASR transcripts may contain homophone typos (e.g. "德物"->"得物", "收电费"->"订阅费", "三期"->"3C"). '
+        'Disambiguate them naturally using the recording overviews and surrounding context without inventing facts.\n'
+        '- Write like a sharp operator/founder playbook, not an audit report: when recordings discuss candidate business '
+        'models, pricing schemes, cost targets, channel tactics, or product hypotheses, distill the concrete mechanics, '
+        'numbers/targets, trade-offs, and trigger scenarios. Label tentative proposals naturally as "备选方案"/"目标"/"设想" '
+        'instead of writing defensive disclaimers like "各金额口径未明确、不可直接推出毛利率".\n'
         '- Non-duplication & field division (DO NOT copy sentences across fields):\n'
         '  * summary: 1-2 crisp, standalone sentences capturing the core takeaway WITHOUT [ref] citation brackets.\n'
         '  * methodology_points: when page_type="methodology", output 3-5 ultra-concise, directly executable '
@@ -471,6 +652,7 @@ def _compile_with_llm(
         'List the ref IDs used from the current excerpts in cited_refs.\n'
         f'{existing_block}'
         f'{relations_block}'
+        f'{overviews_block}'
         f'Evidence excerpts:\n{evidence_json}\n\n'
         'Return ONLY a valid JSON object with these exact keys (no markdown fence commentary outside JSON):\n'
         '{\n'
@@ -567,12 +749,17 @@ def compile_topic_page(
                 previous_sources = candidate.get('citations')
                 break
 
+    effective_page_type = (
+        existing['page_type'] if (existing and not page_type) else normalize_wiki_page_type(page_type)
+    )
     evidence_blocks, linked_node_ids, related_edges, fallback_node_type = _gather_evidence(
         uid,
         clean_topic,
         node_id=node_id,
         conversation_ids=conversation_ids,
         previous_sources=previous_sources,
+        page_type=effective_page_type if (existing or page_type) else None,
+        force=force,
         firestore_client=firestore_client,
     )
     if not evidence_blocks:
@@ -595,16 +782,30 @@ def compile_topic_page(
         existing_page=existing,
         evidence_blocks=evidence_blocks,
         related_edges=related_edges,
+        force=force,
     )
     # Preserve page-level provenance when the model omitted its reference
     # list, without creating any unverified number-to-segment links.
     cited_refs = set(compiled['cited_refs'])
+    reopened_cids = {block['conversation_id'] for block in evidence_blocks}
+    prior_citations = (
+        [c for c in existing['citations'] if c.get('conversation_id') not in reopened_cids]
+        if (force and existing)
+        else (existing['citations'] if existing else [])
+    )
     citations = _merge_citations(
-        existing['citations'] if existing else [],
+        prior_citations,
         evidence_blocks,
         compiled['cited_refs'] or [block['ref'] for block in evidence_blocks],
     )
-    refs_by_id = {item['ref']: item for item in (existing or {}).get('citation_refs', [])}
+    if force and existing:
+        refs_by_id = {
+            item['ref']: item
+            for item in existing.get('citation_refs', [])
+            if item.get('conversation_id') not in reopened_cids
+        }
+    else:
+        refs_by_id = {item['ref']: item for item in (existing or {}).get('citation_refs', [])}
     for block in evidence_blocks:
         if block['ref'] in cited_refs:
             refs_by_id[block['ref']] = {key: block[key] for key in ('ref', 'conversation_id', 'segment_id')}

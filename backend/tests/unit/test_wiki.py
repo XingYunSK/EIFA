@@ -718,3 +718,226 @@ def test_compile_with_llm_prompt_enforces_clean_summary_and_no_meta_commentary(
     assert 'WITHOUT [ref] citation brackets' in prompt
     assert 'page_type!="methodology"' in prompt
     assert 'concrete, verifiable hard facts' in prompt
+    assert 'Recording overviews' not in prompt  # none provided in evidence_blocks
+    assert '德物' in prompt
+    assert '收电费' in prompt
+    assert '备选方案' in prompt
+
+
+def test_methodology_full_recording_chunking_and_overview_context(monkeypatch: pytest.MonkeyPatch) -> None:
+    db = _FakeFirestore()
+    uid = 'uid-full'
+    segments = [
+        (
+            f'seg-{i}',
+            f'第{i}段开场闲聊和过渡内容，主要确认参会时间、会议室设备、环境声音测试以及各部门最近两周的日常工作排期安排。',
+        )
+        for i in range(12)
+    ]
+    segments.extend(
+        [
+            (
+                'seg-12',
+                '硬件当前成本约350元，计划自产压到100元出头，这是核心定价锚点，也是后续决定是否做渠道分销的关键前提条件。',
+            ),
+            (
+                'seg-13',
+                '消费者对299元和499元有门槛，但订阅费每月9块9到10元更容易接受，避免一次性买断199终身会员后用户吃灰流失。',
+            ),
+            (
+                'seg-14',
+                '备选方案一：买服务送硬件，前3到6个月免费使用，半年后按月收取订阅费，借鉴宽带和手机卡经销商持续分润的复利逻辑。',
+            ),
+            (
+                'seg-15',
+                '备选方案二：收360元硬件押金，软件按一天1块钱收费，用满365天全额退押金，既降低单店试错门槛又锁住持续使用的数据流。',
+            ),
+            (
+                'seg-16',
+                '得物渠道抽成15%到20%佣金，平台自带流量但要求入仓或自打包，和抖音达人带货先定账号定位再分发的链路完全不同。',
+            ),
+        ]
+    )
+    segments.extend(
+        [
+            (
+                f'seg-{i}',
+                f'第{i}段补充讨论：通过去义乌找更好看的表带替换降低重新开模成本，用不同包装和话术分别面向C端创作者和B端线下门店销售。',
+            )
+            for i in range(17, 25)
+        ]
+    )
+    _seed_conversation(db, uid, 'conv-long', '设备订阅模式与定价讨论', segments)
+    db.rows[('users', uid, 'conversations', 'conv-long')]['structured']['overview'] = (
+        '讨论硬件成本350降至100元、押金满年退、买服务送硬件以及得物渠道佣金。'
+    )
+
+    monkeypatch.setattr(wiki_compiler.cg, 'get_mobile_graph', lambda _uid: {'nodes': [], 'edges': []})
+    monkeypatch.setattr(wiki_db, 'run_transactional', lambda client, fn: fn(client.transaction()))
+    monkeypatch.setattr(wiki_compiler, 'track_usage', lambda *_a, **_kw: nullcontext())
+    monkeypatch.setattr(wiki_compiler, 'require_generated_compute', lambda *_a, **_kw: None)
+
+    captured_prompts: list[str] = []
+
+    def fake_invoke(prompt: str):
+        captured_prompts.append(prompt)
+        return SimpleNamespace(
+            content=json.dumps(
+                {
+                    'title': '硬件订阅与渠道定价方法',
+                    'page_type': 'methodology',
+                    'summary': '通过降低前端硬件门槛与订阅绑定实现长期回收。',
+                    'content_md': '## 判断标准与操作步骤\n硬件押金360元，一天1元，满365天退押金 [3]。',
+                    'key_facts': ['硬件当前成本350元，目标100元出头 [2]'],
+                    'methodology_points': ['当单店担心试错风险时 -> 采用押金+1元/天+满年退'],
+                    'change_note': '基于完整录音生成',
+                    'cited_refs': [2, 3],
+                },
+                ensure_ascii=False,
+            )
+        )
+
+    monkeypatch.setattr(wiki_compiler, 'get_llm', lambda _f: SimpleNamespace(invoke=fake_invoke))
+
+    page = wiki_compiler.compile_topic_page(
+        uid,
+        '硬件订阅与渠道定价方法',
+        page_type='methodology',
+        conversation_ids=['conv-long'],
+        firestore_client=db,
+    )
+    prompt = captured_prompts[0]
+    assert 'Recording overviews' in prompt
+    assert '讨论硬件成本350降至100元' in prompt
+    assert '收360元硬件押金' in prompt
+    assert '得物渠道抽成15%到20%' in prompt
+    assert '通过去义乌找更好看的表带替换降低重新开模成本' in prompt
+    # Late chunk anchor segment IDs should be stored in citations, not just seg-0..3.
+    cited_sids = set(page['citations'][0]['segment_ids'])
+    assert not cited_sids.issubset({'seg-0', 'seg-1', 'seg-2', 'seg-3'})
+    assert page['citation_refs']
+
+
+def test_methodology_force_recompile_unlocks_stale_citations_and_preserves_unreopened(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    db = _FakeFirestore()
+    uid = 'uid-unlock'
+    segs_a = [(f'a-{i}', f'录音A第{i}段常规开场铺垫，说明门店背景和人员分工情况。') for i in range(10)]
+    segs_a.extend(
+        [
+            ('a-10', '录音A核心结论：押金360元，按天1元收费，满一年退押金。'),
+            ('a-11', '录音A核心结论：线下门店集中收集话术，沉淀销冠经验。'),
+            ('a-12', '录音A收尾：同一硬件换包装即可面向不同人群销售。'),
+        ]
+    )
+    _seed_conversation(db, uid, 'conv-a', '门店沟通与收费', segs_a)
+    _seed_conversation(db, uid, 'conv-b', '历史独立录音', [('b-0', '历史录音B已沉淀，不在本次重编列表中。')])
+
+    segs_c = [(f'c-{i}', f'录音C第{i}段讨论海外独立站SEO与低成本服务器部署。') for i in range(10)]
+    segs_c.append(('c-10', '录音C核心结论：目标把硬件成本压到100元出头，月订阅9.9元。'))
+    _seed_conversation(db, uid, 'conv-c', '硬件成本与海外冷启动', segs_c)
+
+    monkeypatch.setattr(wiki_compiler.cg, 'get_mobile_graph', lambda _uid: {'nodes': [], 'edges': []})
+    monkeypatch.setattr(wiki_db, 'run_transactional', lambda client, fn: fn(client.transaction()))
+    monkeypatch.setattr(wiki_compiler, 'track_usage', lambda *_a, **_kw: nullcontext())
+    monkeypatch.setattr(wiki_compiler, 'require_generated_compute', lambda *_a, **_kw: None)
+
+    page_id = wiki_db.wiki_page_id('穿戴硬件商业化方法')
+    wiki_db.save_page(
+        uid,
+        page_id,
+        {
+            'title': '穿戴硬件商业化方法',
+            'page_type': 'methodology',
+            'summary': '旧版摘要，口径未明确。',
+            'content_md': '## 核心原则\n旧版内容 [1]。',
+            'key_facts': [],
+            'methodology_points': ['旧版泛泛建议'],
+            'change_note': '初始',
+            'citations': [
+                {'conversation_id': 'conv-a', 'segment_ids': ['a-0']},
+                {'conversation_id': 'conv-b', 'segment_ids': ['b-0']},
+            ],
+            'citation_refs': [
+                {'ref': 1, 'conversation_id': 'conv-a', 'segment_id': 'a-0'},
+                {'ref': 2, 'conversation_id': 'conv-b', 'segment_id': 'b-0'},
+            ],
+        },
+        page_type='methodology',
+        linked_node_ids=[],
+        source_count=2,
+        firestore_client=db,
+    )
+
+    # Mark conv-b deleted/ineligible so it won't be reopened, verifying un-reopened provenance stays intact.
+    db.rows[('users', uid, 'conversations', 'conv-b')]['discarded'] = True
+
+    captured: list[str] = []
+
+    def fake_invoke(prompt: str):
+        captured.append(prompt)
+        # Cite the very last ref assigned (guaranteed to be in the late chunk of conv-c / conv-a, not a-0).
+        import re
+
+        refs = [int(m) for m in re.findall(r'"ref":\s*(\d+)', prompt)]
+        late_ref = max(refs)
+        return SimpleNamespace(
+            content=json.dumps(
+                {
+                    'title': '穿戴硬件商业化方法',
+                    'page_type': 'methodology',
+                    'summary': '结合硬件控本、押金订阅与门店话术分析的新版方案。',
+                    'content_md': f'## 判断标准与操作步骤\n采用押金满年退与低价月订阅 [{late_ref}]。',
+                    'key_facts': [f'目标硬件成本100元出头 [{late_ref}]'],
+                    'methodology_points': ['用押金+按天计费降低单店试错门槛'],
+                    'change_note': '按完整录音重编',
+                    'cited_refs': [late_ref],
+                },
+                ensure_ascii=False,
+            )
+        )
+
+    monkeypatch.setattr(wiki_compiler, 'get_llm', lambda _f: SimpleNamespace(invoke=fake_invoke))
+
+    updated = wiki_compiler.compile_topic_page(
+        uid,
+        '穿戴硬件商业化方法',
+        page_id=page_id,
+        conversation_ids=['conv-c'],
+        force=True,
+        firestore_client=db,
+    )
+    prompt = captured[0]
+    assert 'FRESH structural re-synthesis' in prompt
+    assert '押金360元' in prompt
+    assert '硬件成本压到100元出头' in prompt
+    assert updated['version'] == 2
+    by_cid = {item['conversation_id']: item['segment_ids'] for item in updated['citations']}
+    # Un-reopened conv-b keeps its historical citation.
+    assert by_cid.get('conv-b') == ['b-0']
+    # Reopened conv-a/conv-c are no longer locked to stale a-0.
+    assert by_cid.get('conv-a') != ['a-0']
+    assert 'a-0' not in {r['segment_id'] for r in updated['citation_refs']}
+
+
+def test_non_methodology_removed_citation_is_not_replaced(monkeypatch: pytest.MonkeyPatch) -> None:
+    db = _FakeFirestore()
+    uid = 'uid-entity-guard'
+    _seed_conversation(
+        db,
+        uid,
+        'conv-1',
+        '硬件沟通',
+        [('seg-keep', '这段保留但不是之前引用的片段。')],
+    )
+    monkeypatch.setattr(wiki_compiler.cg, 'get_mobile_graph', lambda _uid: {'nodes': [], 'edges': []})
+
+    blocks, _, _, _ = wiki_compiler._gather_evidence(
+        uid,
+        'AI录音手环',
+        previous_sources=[{'conversation_id': 'conv-1', 'segment_ids': ['seg-removed']}],
+        page_type='entity',
+        firestore_client=db,
+    )
+    assert blocks == []
