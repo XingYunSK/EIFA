@@ -1,0 +1,20 @@
+# Lightweight CPU ONNX speaker-embedding sidecar sharing the Hollamuse API base image
+# (which already ships Python 3.11, FastAPI, uvicorn, onnxruntime, numpy, and ffmpeg).
+ARG BASE_IMAGE=hollamuse-xysk:wiki4-asr2
+FROM ${BASE_IMAGE}
+
+USER root
+RUN python3 -m pip install --no-cache-dir kaldi-native-fbank==1.24.0
+RUN mkdir -p /opt/speaker-embed/models && chown -R omi:omi /opt/speaker-embed
+COPY --chown=omi:omi onnx_embedding_service.py /opt/speaker-embed/onnx_embedding_service.py
+COPY --chown=omi:omi models/wespeaker_en_voxceleb_resnet34_LM.onnx /opt/speaker-embed/models/wespeaker_en_voxceleb_resnet34_LM.onnx
+
+WORKDIR /opt/speaker-embed
+ENV SPEAKER_EMBEDDING_MODEL_PATH=/opt/speaker-embed/models/wespeaker_en_voxceleb_resnet34_LM.onnx \
+    SPEAKER_EMBEDDING_THREADS=2 \
+    SPEAKER_EMBEDDING_MAX_CONCURRENCY=2 \
+    MIN_EMBEDDING_AUDIO_DURATION=0.5
+
+USER omi
+EXPOSE 8085
+CMD ["uvicorn", "onnx_embedding_service:app", "--host", "0.0.0.0", "--port", "8085", "--workers", "1"]
