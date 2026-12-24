@@ -1727,6 +1727,7 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
                 byte_transcript,
                 configuration,
                 enhance_audio_for_asr,
+                file_transcript,
                 hybrid_file_transcript,
             )
 
@@ -1754,13 +1755,24 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
                                     type(upload_error).__name__,
                                 )
                                 target_url = _url
-                        result = hybrid_file_transcript(
-                            target_url,
-                            language=hint,
-                            keywords=keywords,
-                            return_language=return_language,
-                        )
-                        model = 'qwen3-asr-flash-filetrans'
+                        if os.getenv('HOLLAMUSE_ES100_HYBRID_ASR') == '1':
+                            result = hybrid_file_transcript(
+                                target_url,
+                                language=hint,
+                                keywords=keywords,
+                                return_language=return_language,
+                            )
+                            model = 'qwen3-asr-flash-filetrans'
+                        else:
+                            result = file_transcript(
+                                target_url,
+                                language=hint,
+                                keywords=keywords,
+                                return_language=return_language,
+                                fun_asr=True,
+                                vocabulary_scope=uid,
+                            )
+                            model = 'fun-asr'
                         return result
                     except TranscriptionFailure as error:
                         if cap_enforced() or error.outcome == TranscriptionOutcome.EMPTY_UNEXPECTED:

@@ -149,3 +149,116 @@ def test_transcription_preferences_schema_includes_llm_correction():
     assert resp.transcript_llm_correction is False
     upd = TranscriptionPreferencesUpdate(transcript_llm_correction=True)
     assert upd.transcript_llm_correction is True
+
+
+def test_qwen3_file_transcript_prefers_sentence_text_over_cjk_words(monkeypatch):
+    monkeypatch.setenv('QWEN_ASR_API_KEY', 'test')
+    client = MagicMock()
+    monkeypatch.setattr(qwen.httpx, 'Client', lambda **kwargs: client)
+    http = client.__enter__.return_value
+    http.post.return_value.json.return_value = {'output': {'task_id': 't-cjk'}}
+    http.get.return_value.json.side_effect = [
+        {'output': {'task_status': 'SUCCEEDED', 'result': {'transcription_url': 'https://example.org/r-cjk'}}},
+        {
+            'transcripts': [
+                {
+                    'channel_id': 0,
+                    'sentences': [
+                        {
+                            'text': '需要显示具体的心率数字。',
+                            'begin_time': 0,
+                            'end_time': 2000,
+                            'words': [
+                                {'text': '需', 'begin_time': 0, 'end_time': 200},
+                                {'text': '要', 'begin_time': 200, 'end_time': 400},
+                            ],
+                        }
+                    ],
+                }
+            ]
+        },
+    ]
+
+    words = qwen.file_transcript('https://example.org/a.wav', language='zh', fun_asr=False, enable_itn=True)
+    assert [w['text'] for w in words] == ['需要显示具体的心率数字。']
+
+
+def test_ensure_fun_asr_vocabulary_id_lifecycle_and_fail_open(monkeypatch):
+    monkeypatch.setenv('QWEN_ASR_API_KEY', 'test')
+    qwen._FUN_ASR_VOCAB_CACHE.clear()
+    monkeypatch.setattr(qwen, '_redis_vocab_get', lambda _k: None)
+    redis_writes = []
+    monkeypatch.setattr(qwen, '_redis_vocab_set', lambda k, vid, h: redis_writes.append((k, vid, h)))
+
+    client = MagicMock()
+    monkeypatch.setattr(qwen.httpx, 'Client', lambda **kwargs: client)
+    http = client.__enter__.return_value
+
+    try:
+        # Empty / legacy-only keywords make no HTTP calls.
+        assert qwen.ensure_fun_asr_vocabulary_id([], cache_key='u1') is None
+        assert qwen.ensure_fun_asr_vocabulary_id(['Omi', '  '], cache_key='u1') is None
+        assert http.post.call_count == 0
+
+        # Create once.
+        http.post.return_value.json.return_value = {'output': {'vocabulary_id': 'vocab-1'}}
+        vid1 = qwen.ensure_fun_asr_vocabulary_id(['代投', 'Hollamuse', 'Omi'], cache_key='user-1')
+        assert vid1 == 'vocab-1'
+        assert http.post.call_count == 1
+        create_body = http.post.call_args_list[0].kwargs['json']
+        assert create_body['model'] == 'speech-biasing'
+        assert create_body['input']['action'] == 'create_vocabulary'
+        assert create_body['input']['target_model'] == 'fun-asr'
+        assert len(create_body['input']['prefix']) <= 10
+        assert create_body['input']['prefix'].isalnum()
+        assert create_body['input']['prefix'].islower()
+        assert create_body['input']['vocabulary'] == [
+            {'text': '代投', 'weight': 4, 'lang': 'zh'},
+            {'text': 'Hollamuse', 'weight': 4, 'lang': 'en'},
+        ]
+        assert len(redis_writes) == 1
+
+        # Cache hit skips HTTP.
+        vid2 = qwen.ensure_fun_asr_vocabulary_id(['代投', 'Hollamuse'], cache_key='user-1')
+        assert vid2 == 'vocab-1'
+        assert http.post.call_count == 1
+
+        # Changed terms trigger update_vocabulary.
+        http.post.return_value.json.return_value = {'output': {}}
+        vid3 = qwen.ensure_fun_asr_vocabulary_id(['代投', '混剪'], cache_key='user-1')
+        assert vid3 == 'vocab-1'
+        assert http.post.call_count == 2
+        update_body = http.post.call_args_list[1].kwargs['json']
+        assert update_body['input']['action'] == 'update_vocabulary'
+        assert update_body['input']['vocabulary_id'] == 'vocab-1'
+
+        # Fail-open on HTTP error for a new scope.
+        http.post.side_effect = RuntimeError('boom')
+        assert qwen.ensure_fun_asr_vocabulary_id(['新词'], cache_key='user-err') is None
+    finally:
+        qwen._FUN_ASR_VOCAB_CACHE.clear()
+
+
+def test_fun_asr_multi_language_passes_default_hints_and_vocabulary_id(monkeypatch):
+    monkeypatch.setenv('QWEN_ASR_API_KEY', 'test')
+    monkeypatch.setattr(qwen, 'ensure_fun_asr_vocabulary_id', lambda kws, cache_key=None, deadline=None: 'vocab-hm')
+    client = MagicMock()
+    monkeypatch.setattr(qwen.httpx, 'Client', lambda **kwargs: client)
+    http = client.__enter__.return_value
+    http.post.return_value.json.return_value = {'output': {'task_id': 't-fun'}}
+    http.get.return_value.json.side_effect = [
+        {'output': {'task_status': 'SUCCEEDED', 'results': [{'transcription_url': 'https://example.org/r-fun'}]}},
+        {'transcripts': [{'channel_id': 0, 'sentences': [{'speaker_id': 0, 'text': '代投Hollamuse', 'begin_time': 0, 'end_time': 1000}]}]},
+    ]
+
+    qwen.file_transcript(
+        'https://example.org/a.wav',
+        language='multi',
+        keywords=['代投', 'Hollamuse'],
+        fun_asr=True,
+        vocabulary_scope='uid-1',
+    )
+    body = http.post.call_args.kwargs['json']
+    assert body['parameters']['language_hints'] == ['zh', 'en']
+    assert body['parameters']['vocabulary_id'] == 'vocab-hm'
+    assert body['parameters']['diarization_enabled'] is True

@@ -6,11 +6,15 @@ No speaker identity is inferred from a transcript or an audio channel.
 """
 
 import base64
+import hashlib
 import ipaddress
-import math
+import json
 import logging
+import math
 import os
+import re
 import subprocess
+import threading
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -27,7 +31,145 @@ from utils.speakers.display import DiarizationLabel
 
 PROVIDER = 'qwen'
 _EMPTY_TASK_CODES = frozenset({'SUCCESS_WITH_NO_VALID_FRAGMENT', 'ASR_RESPONSE_HAVE_NO_WORDS'})
+_FUN_ASR_VOCAB_LOCK = threading.Lock()
+_FUN_ASR_VOCAB_CACHE: dict[str, tuple[str, str]] = {}
+_FUN_ASR_VOCAB_TTL_SECONDS = 30 * 24 * 3600
+_EN_TERM_RE = re.compile(r'^[A-Za-z0-9 _.-]+$')
 logger = logging.getLogger(__name__)
+
+
+def _normalize_fun_asr_hotwords(keywords) -> list[dict]:
+    entries: list[dict] = []
+    seen: set[str] = set()
+    for raw in keywords or ():
+        term = str(raw or '').strip()
+        if not term or term == 'Omi' or term in seen or len(term) > 30:
+            continue
+        seen.add(term)
+        lang = 'en' if _EN_TERM_RE.fullmatch(term) else 'zh'
+        entries.append({'text': term, 'weight': 4, 'lang': lang})
+        if len(entries) >= 100:
+            break
+    return entries
+
+
+def _redis_vocab_get(redis_key: str) -> tuple[str, str] | None:
+    try:
+        from database import redis_db
+
+        raw = redis_db.r.get(redis_key)
+        if not raw:
+            return None
+        if isinstance(raw, bytes):
+            raw = raw.decode('utf-8')
+        data = json.loads(raw)
+        if isinstance(data, dict):
+            vocab_id = str(data.get('vocabulary_id') or '').strip()
+            terms_hash = str(data.get('terms_hash') or '').strip()
+            if vocab_id and terms_hash:
+                return vocab_id, terms_hash
+    except Exception:
+        return None
+    return None
+
+
+def _redis_vocab_set(redis_key: str, vocab_id: str, terms_hash: str) -> None:
+    try:
+        from database import redis_db
+
+        payload = json.dumps({'vocabulary_id': vocab_id, 'terms_hash': terms_hash}, separators=(',', ':'))
+        redis_db.r.setex(redis_key, _FUN_ASR_VOCAB_TTL_SECONDS, payload)
+    except Exception:
+        pass
+
+
+def ensure_fun_asr_vocabulary_id(keywords, *, cache_key=None, deadline=None) -> str | None:
+    """Create or update a DashScope hotword table for Fun-ASR. Strictly fail-open."""
+    entries = _normalize_fun_asr_hotwords(keywords)
+    if not entries:
+        return None
+    terms_hash = hashlib.sha256(
+        json.dumps(entries, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')
+    ).hexdigest()[:16]
+    scope = (cache_key or 'default').strip() or 'default'
+    redis_key = f'fun_asr_vocab:{scope}'
+
+    with _FUN_ASR_VOCAB_LOCK:
+        cached = _FUN_ASR_VOCAB_CACHE.get(scope)
+    if cached is None:
+        cached = _redis_vocab_get(redis_key)
+        if cached is not None:
+            with _FUN_ASR_VOCAB_LOCK:
+                _FUN_ASR_VOCAB_CACHE[scope] = cached
+    if cached is not None and cached[1] == terms_hash:
+        return cached[0]
+
+    stale_vocab_id = cached[0] if cached is not None else None
+    try:
+        config = configuration()
+        origin = (getattr(config, 'origin', '') or '').rstrip('/')
+        base_url = origin if origin else config.submit_url.split('/api/v1/')[0]
+        custom_url = base_url + '/api/v1/services/audio/asr/customization'
+        headers = {'Authorization': f'Bearer {config.api_key}', 'Content-Type': 'application/json'}
+        remaining = config.request_timeout if deadline is None else deadline - time.monotonic()
+        if remaining <= 0:
+            return None
+        timeout = min(10.0, config.request_timeout, remaining)
+
+        vocab_id = None
+        with httpx.Client(timeout=timeout) as client:
+            if stale_vocab_id:
+                try:
+                    response_json(
+                        client.post(
+                            custom_url,
+                            headers=headers,
+                            json={
+                                'model': 'speech-biasing',
+                                'input': {
+                                    'action': 'update_vocabulary',
+                                    'vocabulary_id': stale_vocab_id,
+                                    'vocabulary': entries,
+                                },
+                            },
+                        )
+                    )
+                    vocab_id = stale_vocab_id
+                except Exception as update_error:
+                    logger.warning(
+                        'Fun-ASR vocabulary update failed; recreating exception_type=%s',
+                        type(update_error).__name__,
+                    )
+            if not vocab_id:
+                prefix = 'hm' + hashlib.md5(scope.encode('utf-8')).hexdigest()[:8]
+                payload = response_json(
+                    client.post(
+                        custom_url,
+                        headers=headers,
+                        json={
+                            'model': 'speech-biasing',
+                            'input': {
+                                'action': 'create_vocabulary',
+                                'target_model': 'fun-asr',
+                                'prefix': prefix,
+                                'vocabulary': entries,
+                            },
+                        },
+                    )
+                )
+                created = str((payload.get('output') or {}).get('vocabulary_id') or '').strip()
+                if created:
+                    vocab_id = created
+
+        if not vocab_id:
+            return None
+        with _FUN_ASR_VOCAB_LOCK:
+            _FUN_ASR_VOCAB_CACHE[scope] = (vocab_id, terms_hash)
+        _redis_vocab_set(redis_key, vocab_id, terms_hash)
+        return vocab_id
+    except Exception as error:
+        logger.warning('Fun-ASR vocabulary sync skipped exception_type=%s', type(error).__name__)
+        return None
 
 
 def configuration():
@@ -172,6 +314,7 @@ def file_transcript(
     deadline=None,
     fun_asr=False,
     enable_itn=False,
+    vocabulary_scope=None,
     **kwargs,
 ):
     config = configuration()
@@ -184,8 +327,17 @@ def file_transcript(
     if fun_asr:
         # Single-channel Fun-ASR returns speaker IDs on sentences, not audio channels.
         parameters = {'channel_id': [0], 'diarization_enabled': True}
-        if hint:
-            parameters['language_hints'] = [hint, 'en'] if hint != 'en' else ['en', 'zh']
+        parameters['language_hints'] = (
+            [hint, 'en'] if (hint and hint != 'en') else (['en', 'zh'] if hint == 'en' else ['zh', 'en'])
+        )
+        if keywords:
+            vocab_id = ensure_fun_asr_vocabulary_id(
+                keywords,
+                cache_key=vocabulary_scope,
+                deadline=deadline,
+            )
+            if vocab_id:
+                parameters['vocabulary_id'] = vocab_id
     elif hint:
         parameters['language'] = hint
     if keywords and not fun_asr:
@@ -268,7 +420,8 @@ def file_transcript(
                 speaker = None
                 if fun_asr:
                     speaker = DiarizationLabel.from_asr_index(sentence.get('speaker_id')).raw_for_transport
-                rows = [sentence] if fun_asr else sentence.get('words') or [sentence]
+                has_sentence_text = isinstance(sentence.get('text'), str) and bool(sentence['text'].strip())
+                rows = [sentence] if (fun_asr or has_sentence_text) else (sentence.get('words') or [sentence])
                 for row in rows:
                     text = row['text']
                     start, end = row['begin_time'] / 1000.0, row['end_time'] / 1000.0
