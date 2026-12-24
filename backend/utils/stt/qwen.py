@@ -9,6 +9,7 @@ import base64
 import ipaddress
 import math
 import logging
+import os
 import time
 from io import BytesIO
 from urllib.parse import quote, urlsplit
@@ -22,6 +23,7 @@ from utils.stt.outcomes import TranscriptionFailure
 from utils.speakers.display import DiarizationLabel
 
 PROVIDER = 'qwen'
+_EMPTY_TASK_CODES = frozenset({'SUCCESS_WITH_NO_VALID_FRAGMENT', 'ASR_RESPONSE_HAVE_NO_WORDS'})
 logger = logging.getLogger(__name__)
 
 
@@ -127,6 +129,8 @@ def file_transcript(
                 status = task['task_status']
                 if status == 'SUCCEEDED':
                     entry = task['results'][0] if fun_asr else task['result']
+                    if not entry.get('transcription_url') and str(entry.get('code') or '').strip() in _EMPTY_TASK_CODES:
+                        raise TranscriptionFailure(TranscriptionOutcome.EMPTY_UNEXPECTED, provider=PROVIDER)
                     result_url = entry['transcription_url']
                     _public_url(result_url)
                     # Signed result URLs go to storage without the API credential.
@@ -139,6 +143,14 @@ def file_transcript(
                     )
                     break
                 if status not in {'PENDING', 'RUNNING'}:
+                    task_code = str(task.get('code') or '').strip()
+                    subtask_codes = {
+                        str(item.get('code') or '').strip()
+                        for item in (task.get('results') or [])
+                        if isinstance(item, dict) and item.get('code')
+                    }
+                    if task_code in _EMPTY_TASK_CODES or (subtask_codes and subtask_codes <= _EMPTY_TASK_CODES):
+                        raise TranscriptionFailure(TranscriptionOutcome.EMPTY_UNEXPECTED, provider=PROVIDER)
                     raise ValueError('Qwen transcription task did not succeed')
                 time.sleep(min(config.poll_interval, max(0, deadline - time.monotonic())))
         words = []
@@ -264,13 +276,15 @@ def _timestamped_bytes(wav_bytes, **kwargs):
     from utils.other.storage import get_syncing_file_temporal_signed_url, schedule_syncing_temporal_file_deletion
 
     try:
-        with tempfile.NamedTemporaryFile(suffix='.wav', prefix='qwen-asr-') as audio:
+        os.makedirs('_temp', exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir='_temp', suffix='.wav', prefix='qwen-asr-') as audio:
             audio.write(wav_bytes)
             audio.flush()
-            url = get_syncing_file_temporal_signed_url(audio.name)
+            rel_path = os.path.join('_temp', os.path.basename(audio.name))
+            url = get_syncing_file_temporal_signed_url(rel_path)
             # Retain source audio for the bounded task lifetime, including a
             # timed-out task still fetching it. The existing janitor owns cleanup.
-            schedule_syncing_temporal_file_deletion(audio.name, delay_seconds=qwen_config().file_timeout + 60)
+            schedule_syncing_temporal_file_deletion(rel_path, delay_seconds=qwen_config().file_timeout + 60)
             return file_transcript(url, **kwargs)
     except TranscriptionFailure:
         raise

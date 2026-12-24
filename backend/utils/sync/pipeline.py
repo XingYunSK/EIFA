@@ -1728,8 +1728,8 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
                         result = file_transcript(_url, language=hint, return_language=return_language, fun_asr=True)
                         model = 'fun-asr'
                         return result
-                    except TranscriptionFailure:
-                        if cap_enforced():
+                    except TranscriptionFailure as error:
+                        if cap_enforced() or error.outcome == TranscriptionOutcome.EMPTY_UNEXPECTED:
                             raise
                         record_fallback(
                             component='stt_selection',
