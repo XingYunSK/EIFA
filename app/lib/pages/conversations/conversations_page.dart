@@ -86,11 +86,11 @@ class DayFullSummaryRow extends StatelessWidget {
     final zh = Localizations.localeOf(context).languageCode == 'zh';
     final existing = summary;
     return Material(
-      color: Colors.transparent,
+      color: HmColors.isDark ? Colors.white.withValues(alpha: 0.04) : const Color(0xFFF6F8FC),
       child: InkWell(
         onTap: generating ? null : onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
+          padding: const EdgeInsets.fromLTRB(16, 13, 14, 13),
           child: Row(
             children: [
               Container(
@@ -99,7 +99,7 @@ class DayFullSummaryRow extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: existing != null
-                      ? (HmColors.isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFF3F4F6))
+                      ? (HmColors.isDark ? Colors.white.withValues(alpha: 0.08) : Colors.white)
                       : HmColors.accent.withValues(alpha: HmColors.isDark ? 0.22 : 0.12),
                   borderRadius: BorderRadius.circular(11),
                 ),
@@ -116,7 +116,7 @@ class DayFullSummaryRow extends StatelessWidget {
                   children: [
                     Text(
                       zh ? '全天总结' : 'Daily Summary',
-                      style: HmType.caption.copyWith(fontSize: 11.5, color: HmColors.textSecondary),
+                      style: HmType.caption.copyWith(fontSize: 11.5, height: 1.25, color: HmColors.textSecondary),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -129,6 +129,7 @@ class DayFullSummaryRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 14.5,
+                        height: 1.25,
                         fontWeight: existing != null ? FontWeight.w700 : FontWeight.w600,
                         color: existing != null ? HmColors.text : HmColors.accent,
                       ),
@@ -864,6 +865,7 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
         for (final row in bodyRows)
           if (row.kind == _ConversationListRowKind.conversation && row.conversation != null) row.conversation!,
       ];
+      final hasSummarizedConversation = dayConversations.any((c) => c.structured.overview.trim().isNotEmpty);
       final dateKey = _dateKey(date);
       final daySummary = _dailySummariesByDate[dateKey];
       final isGeneratingSummary = _generatingSummaryDates.contains(dateKey);
@@ -1028,7 +1030,7 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                   endIndent: 16,
                   color: HmColors.divider,
                 ),
-                if (!onlyStarred && dayConversations.isNotEmpty) ...[
+                if (!onlyStarred && (daySummary != null || hasSummarizedConversation)) ...[
                   DayFullSummaryRow(
                     key: ValueKey('day_summary_row_$dateKey'),
                     summary: daySummary,

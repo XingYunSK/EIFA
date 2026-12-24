@@ -601,7 +601,9 @@ RULES:
 - headline: Write like a sharp founder's daily log title (e.g. "漕河泾出海会：手环项目对接增长与融资" or "Shipped v2 pricing model and closed supplier quote"). NEVER use vague titles like "忙碌的一天", "日常交流总结", or "充实的一天".
 - Direct executive voice: Write directly and crisply. NEVER use AI meta-commentary or reporting filler such as "今天共进行了…对话", "录音中提到", "讨论中认为", or "材料指出".
 - Merge by event/theme: Consolidate multiple recordings from the same meeting or event into ONE unified highlight preserving concrete numbers, prices, people, products, and outcomes instead of recapping recordings one by one chronologically.
-- Separate decisions, commitments & blockers cleanly: Put concrete decisions and explicit commitments (noting who committed when clear) in decisions_made; put specific open blockers needing follow-up in unresolved_questions; put genuinely reusable insights, frameworks, or benchmarks worth saving to long-term notes in knowledge_nuggets.
+- Separate decisions, commitments & blockers cleanly: Put concrete decisions and explicit commitments (noting who committed when clear) in decisions_made.
+- unresolved_questions (actionable follow-up todos / open blockers ONLY): Extract ONLY concrete, actionable follow-ups, pending confirmations, or open blockers explicitly raised in the conversations, phrased as crisp action items (e.g. "向陈总确认需资质商品清单后再上架"). NEVER invent generic rhetorical or interview questions (forbid "核心用户是谁？", "转化效果如何？", "是否已经预订？"). If no explicit unresolved follow-up exists, return [] — never pad.
+- knowledge_nuggets (high-value reusable insights ONLY): Include ONLY genuinely transferable mental models, operational rules, counter-intuitive lessons, or benchmark patterns worth saving into a long-term Wiki. NEVER include mundane operational minutiae (e.g. "详情页有26张图片可保存"), bare static product specs (put specs in highlights), or reporting/hedging phrases ("现场提到", "讨论中提到", "发言者称", "园区代表估计", "可能提高"). If the day has no genuinely reusable insights, return [] — never pad.
 - conversation_number: Reference which conversation (1-{len(non_discarded)}) it came from.
 - SKIP sections entirely if no quality content.
 - {tone_rule}

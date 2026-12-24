@@ -131,3 +131,6 @@ def test_executive_brief_rules_and_chinese_auto_detect(ext):
     assert 'Direct executive voice' in prompt
     assert 'Merge by event/theme' in prompt
     assert '忙碌的一天' in prompt
+    assert 'unresolved_questions (actionable follow-up todos / open blockers ONLY)' in prompt
+    assert 'knowledge_nuggets (high-value reusable insights ONLY)' in prompt
+    assert 'return [] — never pad' in prompt

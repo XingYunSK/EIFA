@@ -61,11 +61,13 @@ class DailySummaryDetailPage extends StatefulWidget {
 }
 
 class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with SingleTickerProviderStateMixin {
+  final ScrollController _scrollController = ScrollController();
   DailySummary? _summary;
   bool _isLoading = true;
   bool _isSharing = false;
   bool _isDeleting = false;
   bool _isRegenerating = false;
+  bool _showAppBarTitle = false;
   String? _savingWikiKey;
 
   /// The day's background conversations: Home leaves them out, so the recap lists them.
@@ -73,16 +75,29 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
 
+  Color get _cardFill => HmColors.isDark ? HmColors.card : HmColors.glassStrong;
+  Color get _cardBorder => HmColors.isDark ? HmColors.cardBorder : HmColors.glassBorder;
+
+  void _onScroll() {
+    final show = _scrollController.hasClients && _scrollController.offset > 80;
+    if (show != _showAppBarTitle && mounted) {
+      setState(() => _showAppBarTitle = show);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
-    _animationController = AnimationController(duration: const Duration(milliseconds: 800), vsync: this);
+    _scrollController.addListener(_onScroll);
+    _animationController = AnimationController(duration: const Duration(milliseconds: 500), vsync: this);
     _fadeAnimation = CurvedAnimation(parent: _animationController, curve: Curves.easeOut);
     _loadSummary();
   }
 
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     _animationController.dispose();
     super.dispose();
   }
@@ -125,13 +140,74 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
 
   @override
   Widget build(BuildContext context) {
+    final summary = _summary;
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
     return Scaffold(
-      backgroundColor: OmiColors.surface0,
-      body: _isLoading
-          ? const OmiLoadingState()
-          : _summary == null
-              ? _buildNotFound()
-              : _buildContent(),
+      backgroundColor: HmColors.page,
+      appBar: _isLoading || summary == null
+          ? null
+          : AppBar(
+              backgroundColor: Colors.transparent,
+              leadingWidth: 58,
+              leading: Center(
+                child: OmiBackButton.circled(
+                  fillColor: _cardFill,
+                  color: HmColors.text,
+                  border: Border.all(color: _cardBorder, width: 1),
+                  boxShadow: HmColors.cardShadowForTheme,
+                ),
+              ),
+              title: AnimatedOpacity(
+                opacity: _showAppBarTitle ? 1 : 0,
+                duration: const Duration(milliseconds: 160),
+                child: Text(
+                  summary.headline,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: HmType.cardTitle,
+                ),
+              ),
+              actions: [
+                Center(
+                  child: HmGlassIconButton(
+                    key: const ValueKey('daily_summary_regenerate_button'),
+                    icon: _isRegenerating
+                        ? const OmiSpinner(size: OmiSpinnerSize.small)
+                        : Icon(Icons.auto_awesome_rounded, size: 17, color: HmColors.text),
+                    label: context.l10n.regenerateRecap,
+                    onPressed: _isRegenerating ? null : _regenerateRecap,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Center(
+                  child: HmGlassIconButton(
+                    icon: _isSharing
+                        ? const OmiSpinner(size: OmiSpinnerSize.small)
+                        : Icon(Icons.ios_share_rounded, size: 17, color: HmColors.text),
+                    label: context.l10n.share,
+                    onPressed: _isSharing ? null : _shareSummary,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Center(
+                  child: HmGlassIconButton(
+                    icon: _isDeleting
+                        ? const OmiSpinner(size: OmiSpinnerSize.small)
+                        : Icon(Icons.more_horiz_rounded, size: 18, color: HmColors.text),
+                    label: zh ? '更多' : context.l10n.moreOptions,
+                    onPressed: _isDeleting ? null : _showActionsSheet,
+                  ),
+                ),
+                const SizedBox(width: 10),
+              ],
+            ),
+      body: HmBackground(
+        child: _isLoading
+            ? const OmiLoadingState()
+            : summary == null
+                ? _buildNotFound()
+                : _buildContent(),
+      ),
     );
   }
 
@@ -338,152 +414,140 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
 
   Widget _buildContent() {
     final summary = _summary!;
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
     return AppReviewPrompt(
       contentId: summary.id,
       moment: AppReviewMoment.dailySummaryRead,
       enabled: !_isLoading && !_isSharing && !_isDeleting && !_isRegenerating && summary.overview.trim().isNotEmpty,
       child: FadeTransition(
         opacity: _fadeAnimation,
-        child: CustomScrollView(
-          slivers: [
-            _buildHeader(summary),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
-              sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  _buildOverviewCard(summary),
-                  const SizedBox(height: 24),
-                  _buildStatsRow(summary),
-                  if (_hasWearableHealth(summary)) ...[
-                    const SizedBox(height: 24),
-                    _buildWearableHealthSection(summary),
-                  ],
-                  if (summary.highlights.isNotEmpty) ...[const SizedBox(height: 32), _buildHighlightsSection(summary)],
-                  if (summary.actionItems.isNotEmpty) ...[
-                    const SizedBox(height: 32),
-                    _buildActionItemsSection(summary)
-                  ],
-                  if (summary.unresolvedQuestions.isNotEmpty) ...[
-                    const SizedBox(height: 32),
-                    _buildUnresolvedQuestionsSection(summary),
-                  ],
-                  if (summary.decisionsMade.isNotEmpty) ...[
-                    const SizedBox(height: 32),
-                    _buildDecisionsMadeSection(summary),
-                  ],
-                  if (summary.memoriesLearned.isNotEmpty) ...[
-                    const SizedBox(height: 32),
-                    _buildMemoriesLearnedSection(summary),
-                  ],
-                  if (summary.knowledgeNuggets.isNotEmpty) ...[
-                    const SizedBox(height: 32),
-                    _buildKnowledgeNuggetsSection(summary),
-                  ] else if (summary.highlights.isNotEmpty) ...[
-                    const SizedBox(height: 32),
-                    _buildSaveDayToWikiCard(summary),
-                  ],
-                  if (summary.locations.isNotEmpty) ...[const SizedBox(height: 32), _buildLocationsMap(summary)],
-                  if (_background.isNotEmpty) ...[const SizedBox(height: 32), _buildBackgroundSection()],
-                ]),
-              ),
-            ),
+        child: ListView(
+          controller: _scrollController,
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
+          children: [
+            _buildHeroCard(summary, zh: zh),
+            if (_hasWearableHealth(summary)) ...[
+              const SizedBox(height: 18),
+              _buildWearableHealthSection(summary),
+            ],
+            if (summary.highlights.isNotEmpty) ...[
+              const SizedBox(height: 22),
+              _buildHighlightsSection(summary),
+            ],
+            if (summary.actionItems.isNotEmpty) ...[
+              const SizedBox(height: 22),
+              _buildActionItemsSection(summary),
+            ],
+            if (summary.unresolvedQuestions.isNotEmpty) ...[
+              const SizedBox(height: 22),
+              _buildUnresolvedQuestionsSection(summary),
+            ],
+            if (summary.decisionsMade.isNotEmpty) ...[
+              const SizedBox(height: 22),
+              _buildDecisionsMadeSection(summary),
+            ],
+            if (summary.memoriesLearned.isNotEmpty) ...[
+              const SizedBox(height: 22),
+              _buildMemoriesLearnedSection(summary),
+            ],
+            if (summary.knowledgeNuggets.isNotEmpty) ...[
+              const SizedBox(height: 22),
+              _buildKnowledgeNuggetsSection(summary),
+            ] else if (summary.highlights.isNotEmpty) ...[
+              const SizedBox(height: 22),
+              _buildSaveDayToWikiCard(summary),
+            ],
+            if (summary.locations.isNotEmpty) ...[
+              const SizedBox(height: 22),
+              _buildLocationsMap(summary),
+            ],
+            if (_background.isNotEmpty) ...[
+              const SizedBox(height: 22),
+              _buildBackgroundSection(),
+            ],
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHeader(DailySummary summary) {
-    return SliverAppBar(
-      expandedHeight: 150,
-      pinned: true,
-      backgroundColor: OmiColors.surface0,
-      leading: Center(child: OmiBackButton.circled(fillColor: OmiColors.surface3)),
-      actions: [
-        OmiIconButton.filled(
-          key: const ValueKey('daily_summary_regenerate_button'),
-          icon: _isRegenerating
-              ? const OmiSpinner(size: OmiSpinnerSize.small)
-              : const Icon(Icons.auto_awesome_rounded),
-          label: context.l10n.regenerateRecap,
-          fillColor: OmiColors.surface3,
-          onPressed: _isRegenerating ? null : _regenerateRecap,
-        ),
-        OmiIconButton.filled(
-          icon: _isSharing ? const OmiSpinner(size: OmiSpinnerSize.small) : const Icon(Icons.share_outlined),
-          label: context.l10n.share,
-          fillColor: OmiColors.surface3,
-          onPressed: _isSharing ? null : _shareSummary,
-        ),
-        OmiIconButton.filled(
-          icon: _isDeleting ? const OmiSpinner(size: OmiSpinnerSize.small) : const Icon(Icons.more_horiz),
-          label: context.l10n.moreOptions,
-          fillColor: OmiColors.surface3,
-          onPressed: _isDeleting ? null : _showActionsSheet,
-        ),
-        const SizedBox(width: 8),
-      ],
-      flexibleSpace: FlexibleSpaceBar(
-        background: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              // Neutral header wash (INV-UI-1: no purple).
-              colors: [OmiColors.surface2, OmiColors.surface0],
-            ),
-          ),
-          child: SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  const Spacer(),
-                  // Date above emoji and title
-                  Text(
-                    summary.formattedDate,
-                    style: TextStyle(
-                      color: OmiColors.textPrimary.withValues(alpha: 0.6),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  // Emoji and title row
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(summary.dayEmoji, style: const TextStyle(fontSize: 32)),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          summary.headline,
-                          style: TextStyle(
-                            color: OmiColors.textPrimary,
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            height: 1.2,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+  Widget _buildHeroCard(DailySummary summary, {required bool zh}) {
+    return HmCard(
+      corners: HmCard.radiusHero,
+      color: _cardFill,
+      borderColor: _cardBorder,
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      margin: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                decoration: BoxDecoration(
+                  color: HmColors.accent.withValues(alpha: HmColors.isDark ? 0.22 : 0.12),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  zh ? '全天总结' : 'Daily Recap',
+                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: HmColors.accent),
+                ),
               ),
-            ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  summary.formattedDate,
+                  style: HmType.caption.copyWith(fontSize: 12.5, color: HmColors.textSecondary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
-        ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: HmColors.isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFF3F5F9),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(summary.dayEmoji, style: const TextStyle(fontSize: 22)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  summary.headline,
+                  style: TextStyle(
+                    color: HmColors.text,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    height: 1.25,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (summary.overview.trim().isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              summary.overview,
+              style: TextStyle(color: HmColors.textSecondary, fontSize: 14.5, height: 1.6),
+            ),
+          ],
+          const SizedBox(height: 14),
+          Divider(height: 1, thickness: 0.5, color: HmColors.divider),
+          const SizedBox(height: 12),
+          _buildStatsRow(summary),
+        ],
       ),
     );
-  }
-
-  Widget _buildOverviewCard(DailySummary summary) {
-    return Text(summary.overview, style: TextStyle(color: OmiColors.textPrimary, fontSize: 15, height: 1.5));
   }
 
   Widget _buildStatsRow(DailySummary summary) {
@@ -537,20 +601,27 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
   Widget _buildStatItem(FaIconData icon, String value, {Key? key, VoidCallback? onTap, String? semanticsLabel}) {
     final tile = Container(
       constraints: const BoxConstraints(minHeight: kOmiMinTapTarget),
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-      decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: OmiRadius.lgAll),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+      decoration: BoxDecoration(
+        color: HmColors.isDark ? Colors.white.withValues(alpha: 0.06) : const Color(0xFFF3F5F9),
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          FaIcon(icon, color: OmiColors.textSecondary, size: 14),
-          const SizedBox(width: 8),
-          Text(
-            value,
-            style: TextStyle(color: OmiColors.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+          FaIcon(icon, color: HmColors.textSecondary, size: 13),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: HmColors.text, fontSize: 14, fontWeight: FontWeight.w600),
+            ),
           ),
           if (onTap != null) ...[
-            const SizedBox(width: OmiSpacing.xxs),
-            Icon(Icons.chevron_right, color: OmiColors.textTertiary, size: 14),
+            const SizedBox(width: 2),
+            Icon(Icons.chevron_right_rounded, color: HmColors.textTertiary, size: 14),
           ],
         ],
       ),
@@ -564,8 +635,8 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
       label: semanticsLabel,
       child: Material(
         color: Colors.transparent,
-        borderRadius: OmiRadius.lgAll,
-        child: InkWell(borderRadius: OmiRadius.lgAll, onTap: onTap, child: tile),
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(borderRadius: BorderRadius.circular(12), onTap: onTap, child: tile),
       ),
     );
   }
@@ -631,58 +702,85 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
   }
 
   Widget _buildHighlightsSection(DailySummary summary) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle(context.l10n.highlights),
-        const SizedBox(height: 12),
-        ...summary.highlights.map((highlight) {
-          return GestureDetector(
-            onTap: () {
-              if (highlight.conversationIds.isNotEmpty) {
-                _openConversation(highlight.conversationIds.first);
-              }
-            },
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: BorderRadius.circular(16)),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(highlight.emoji, style: const TextStyle(fontSize: 20)),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          highlight.topic,
-                          style: TextStyle(color: OmiColors.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
+        _buildSectionTitle(zh ? '核心主线' : context.l10n.highlights),
+        const SizedBox(height: 10),
+        HmCard(
+          corners: HmCard.radiusMd,
+          color: _cardFill,
+          borderColor: _cardBorder,
+          padding: EdgeInsets.zero,
+          margin: EdgeInsets.zero,
+          child: ClipRRect(
+            borderRadius: HmCard.radiusMd,
+            child: Column(
+              children: [
+                for (var i = 0; i < summary.highlights.length; i++) ...[
+                  if (i > 0) Divider(height: 1, thickness: 0.5, indent: 16, endIndent: 16, color: HmColors.divider),
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: summary.highlights[i].conversationIds.isEmpty
+                          ? null
+                          : () => _openConversation(summary.highlights[i].conversationIds.first),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 13, 14, 13),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: HmColors.isDark ? Colors.white.withValues(alpha: 0.07) : const Color(0xFFF3F5F9),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(summary.highlights[i].emoji, style: const TextStyle(fontSize: 18)),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    summary.highlights[i].topic,
+                                    style: TextStyle(color: HmColors.text, fontSize: 15, fontWeight: FontWeight.w600),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    summary.highlights[i].summary,
+                                    style: TextStyle(color: HmColors.textSecondary, fontSize: 13.5, height: 1.45),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (summary.highlights[i].conversationIds.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 6, left: 4),
+                                child: Icon(Icons.chevron_right_rounded, color: HmColors.textTertiary, size: 18),
+                              ),
+                          ],
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          highlight.summary,
-                          style: TextStyle(color: OmiColors.textSecondary, fontSize: 13, height: 1.3),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
-                  if (highlight.conversationIds.isNotEmpty)
-                    Icon(Icons.chevron_right, color: OmiColors.textTertiary, size: 18),
                 ],
-              ),
+              ],
             ),
-          );
-        }),
+          ),
+        ),
       ],
     );
   }
 
   Widget _buildActionItemsSection(DailySummary summary) {
-    // Separate completed and incomplete items
     final incompleteItems = summary.actionItems.where((i) => !i.completed).toList();
     final completedItems = summary.actionItems.where((i) => i.completed).toList();
+    final ordered = [...incompleteItems, ...completedItems];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -694,110 +792,189 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
             if (completedItems.isNotEmpty)
               Text(
                 '${completedItems.length}/${summary.actionItems.length}',
-                style: TextStyle(color: OmiColors.textTertiary, fontSize: 13),
+                style: HmType.caption.copyWith(color: HmColors.textTertiary, fontSize: 13),
               ),
           ],
         ),
-        const SizedBox(height: 12),
-        // Show incomplete items first, then completed
-        ...[...incompleteItems, ...completedItems].map((item) {
-          return _buildActionItemRow(item);
-        }),
+        const SizedBox(height: 10),
+        HmCard(
+          corners: HmCard.radiusMd,
+          color: _cardFill,
+          borderColor: _cardBorder,
+          padding: EdgeInsets.zero,
+          margin: EdgeInsets.zero,
+          child: ClipRRect(
+            borderRadius: HmCard.radiusMd,
+            child: Column(
+              children: [
+                for (var i = 0; i < ordered.length; i++) ...[
+                  if (i > 0) Divider(height: 1, thickness: 0.5, indent: 48, endIndent: 16, color: HmColors.divider),
+                  _buildActionItemRow(ordered[i]),
+                ],
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
 
   Widget _buildActionItemRow(ActionItemSummary item) {
-    return GestureDetector(
-      onTap: () => _openConversation(item.sourceConversationId),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: BorderRadius.circular(16)),
-        child: Row(
-          children: [
-            // Checkbox indicator
-            Container(
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: item.completed ? Colors.green.withValues(alpha: 0.2) : Colors.transparent,
-                border: Border.all(color: item.completed ? Colors.green : OmiColors.textTertiary, width: 1.5),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: item.sourceConversationId == null ? null : () => _openConversation(item.sourceConversationId),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 13, 14, 13),
+          child: Row(
+            children: [
+              Container(
+                width: 20,
+                height: 20,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: item.completed ? Colors.green.withValues(alpha: 0.18) : Colors.transparent,
+                  border: Border.all(color: item.completed ? Colors.green : HmColors.textTertiary, width: 1.5),
+                ),
+                child: item.completed ? const Icon(Icons.check, color: Colors.green, size: 13) : null,
               ),
-              child: item.completed ? const Icon(Icons.check, color: Colors.green, size: 14) : null,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                item.description,
-                style: TextStyle(
-                  color: item.completed ? OmiColors.textTertiary : OmiColors.textPrimary,
-                  fontSize: 15,
-                  height: 1.4,
-                  decoration: item.completed ? TextDecoration.lineThrough : null,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  item.description,
+                  style: TextStyle(
+                    color: item.completed ? HmColors.textTertiary : HmColors.text,
+                    fontSize: 14.5,
+                    height: 1.4,
+                    decoration: item.completed ? TextDecoration.lineThrough : null,
+                  ),
                 ),
               ),
-            ),
-            if (item.sourceConversationId != null) Icon(Icons.chevron_right, color: OmiColors.textTertiary, size: 20),
-          ],
+              if (item.sourceConversationId != null)
+                Icon(Icons.chevron_right_rounded, color: HmColors.textTertiary, size: 18),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildUnresolvedQuestionsSection(DailySummary summary) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle(context.l10n.unresolvedQuestions),
-        const SizedBox(height: 12),
-        ...summary.unresolvedQuestions.map((q) {
-          return GestureDetector(
-            onTap: () => _openConversation(q.conversationId),
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: BorderRadius.circular(16)),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(q.question, style: TextStyle(color: OmiColors.textPrimary, fontSize: 15, height: 1.4)),
+        _buildSectionTitle(zh ? '待跟进事项' : context.l10n.unresolvedQuestions),
+        const SizedBox(height: 10),
+        HmCard(
+          corners: HmCard.radiusMd,
+          color: _cardFill,
+          borderColor: _cardBorder,
+          padding: EdgeInsets.zero,
+          margin: EdgeInsets.zero,
+          child: ClipRRect(
+            borderRadius: HmCard.radiusMd,
+            child: Column(
+              children: [
+                for (var i = 0; i < summary.unresolvedQuestions.length; i++) ...[
+                  if (i > 0) Divider(height: 1, thickness: 0.5, indent: 44, endIndent: 16, color: HmColors.divider),
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: summary.unresolvedQuestions[i].conversationId == null
+                          ? null
+                          : () => _openConversation(summary.unresolvedQuestions[i].conversationId),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 13, 14, 13),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Icon(Icons.radio_button_unchecked_rounded, size: 16, color: HmColors.warning),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                summary.unresolvedQuestions[i].question,
+                                style: TextStyle(color: HmColors.text, fontSize: 14.5, height: 1.45),
+                              ),
+                            ),
+                            if (summary.unresolvedQuestions[i].conversationId != null)
+                              Padding(
+                                padding: const EdgeInsets.only(left: 4, top: 2),
+                                child: Icon(Icons.chevron_right_rounded, color: HmColors.textTertiary, size: 18),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                  if (q.conversationId != null) Icon(Icons.chevron_right, color: OmiColors.textTertiary, size: 20),
                 ],
-              ),
+              ],
             ),
-          );
-        }),
+          ),
+        ),
       ],
     );
   }
 
   Widget _buildDecisionsMadeSection(DailySummary summary) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle(context.l10n.decisions),
-        const SizedBox(height: 12),
-        ...summary.decisionsMade.map((d) {
-          return GestureDetector(
-            onTap: () => _openConversation(d.conversationId),
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: BorderRadius.circular(16)),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(d.decision, style: TextStyle(color: OmiColors.textPrimary, fontSize: 15, height: 1.4)),
+        _buildSectionTitle(zh ? '已拍板与承诺' : context.l10n.decisions),
+        const SizedBox(height: 10),
+        HmCard(
+          corners: HmCard.radiusMd,
+          color: _cardFill,
+          borderColor: _cardBorder,
+          padding: EdgeInsets.zero,
+          margin: EdgeInsets.zero,
+          child: ClipRRect(
+            borderRadius: HmCard.radiusMd,
+            child: Column(
+              children: [
+                for (var i = 0; i < summary.decisionsMade.length; i++) ...[
+                  if (i > 0) Divider(height: 1, thickness: 0.5, indent: 44, endIndent: 16, color: HmColors.divider),
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: summary.decisionsMade[i].conversationId == null
+                          ? null
+                          : () => _openConversation(summary.decisionsMade[i].conversationId),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 13, 14, 13),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Icon(Icons.check_circle_outline_rounded, size: 16, color: HmColors.accent),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                summary.decisionsMade[i].decision,
+                                style: TextStyle(color: HmColors.text, fontSize: 14.5, height: 1.45),
+                              ),
+                            ),
+                            if (summary.decisionsMade[i].conversationId != null)
+                              Padding(
+                                padding: const EdgeInsets.only(left: 4, top: 2),
+                                child: Icon(Icons.chevron_right_rounded, color: HmColors.textTertiary, size: 18),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                  if (d.conversationId != null) Icon(Icons.chevron_right, color: OmiColors.textTertiary, size: 20),
                 ],
-              ),
+              ],
             ),
-          );
-        }),
+          ),
+        ),
       ],
     );
   }
@@ -902,66 +1079,73 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionTitle(zh ? '身心状态与高压瞬间' : 'Body & Peak Moments'),
-        const SizedBox(height: 12),
-        if (pills.isNotEmpty)
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+        const SizedBox(height: 10),
+        HmCard(
+          corners: HmCard.radiusMd,
+          color: _cardFill,
+          borderColor: _cardBorder,
+          padding: const EdgeInsets.all(14),
+          margin: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final (icon, color, text) in pills)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: OmiColors.surface1,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(icon, size: 15, color: color),
-                      const SizedBox(width: 6),
-                      Text(
-                        text,
-                        style: TextStyle(
-                          color: OmiColors.textPrimary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
+              if (pills.isNotEmpty)
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final (icon, color, text) in pills)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: HmColors.isDark ? 0.16 : 0.09),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(icon, size: 14, color: color),
+                            const SizedBox(width: 5),
+                            Text(
+                              text,
+                              style: TextStyle(color: HmColors.text, fontSize: 12.5, fontWeight: FontWeight.w600),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                  ],
                 ),
-            ],
-          ),
-        for (final peak in topPeaks) ...[
-          const SizedBox(height: 10),
-          InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: () => _openConversation(peak.conversation.id),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(
-                color: OmiColors.surface1,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                children: [
-                  Icon(peak.icon, size: 16, color: peak.color),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      '${peak.label} · ${peak.conversation.structured.title.trim()}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: OmiColors.textPrimary, fontSize: 14, fontWeight: FontWeight.w500),
+              for (var i = 0; i < topPeaks.length; i++) ...[
+                if (pills.isNotEmpty || i > 0) ...[
+                  const SizedBox(height: 10),
+                  Divider(height: 1, thickness: 0.5, color: HmColors.divider),
+                ],
+                InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () => _openConversation(topPeaks[i].conversation.id),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      children: [
+                        Icon(topPeaks[i].icon, size: 15, color: topPeaks[i].color),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '${topPeaks[i].label} · ${topPeaks[i].conversation.structured.title.trim()}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: HmColors.text, fontSize: 13.5, fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                        Icon(Icons.chevron_right_rounded, color: HmColors.textTertiary, size: 17),
+                      ],
                     ),
                   ),
-                  Icon(Icons.chevron_right, color: OmiColors.textTertiary, size: 18),
-                ],
-              ),
-            ),
+                ),
+              ],
+            ],
           ),
-        ],
+        ),
       ],
     );
   }
@@ -1007,9 +1191,12 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
       for (final d in summary.decisionsMade)
         if (d.conversationId != null) d.conversationId!,
     }.toList();
-    return Container(
+    return HmCard(
+      corners: HmCard.radiusMd,
+      color: _cardFill,
+      borderColor: _cardBorder,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: BorderRadius.circular(16)),
+      margin: EdgeInsets.zero,
       child: Row(
         children: [
           Icon(Icons.auto_stories_rounded, color: HmColors.accent, size: 20),
@@ -1017,7 +1204,7 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
           Expanded(
             child: Text(
               zh ? '将今天的核心收获沉淀进个人 Wiki' : 'Save today’s key takeaways to your Wiki',
-              style: TextStyle(color: OmiColors.textPrimary, fontSize: 14.5, fontWeight: FontWeight.w500),
+              style: TextStyle(color: HmColors.text, fontSize: 14.5, fontWeight: FontWeight.w500),
             ),
           ),
           const SizedBox(width: 10),
@@ -1045,79 +1232,88 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle(context.l10n.learnings),
-        const SizedBox(height: 12),
-        for (var i = 0; i < summary.knowledgeNuggets.length; i++)
-          Builder(builder: (context) {
-            final k = summary.knowledgeNuggets[i];
-            final itemKey = 'nugget_$i';
-            final saving = _savingWikiKey == itemKey;
-            return Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: BorderRadius.circular(16)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  GestureDetector(
-                    onTap: () => _openConversation(k.conversationId),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            k.insight,
-                            style: TextStyle(color: OmiColors.textPrimary, fontSize: 15, height: 1.4),
-                          ),
-                        ),
-                        if (k.conversationId != null)
-                          Icon(Icons.chevron_right, color: OmiColors.textTertiary, size: 20),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: InkWell(
-                      key: ValueKey('daily_summary_save_wiki_$i'),
-                      borderRadius: BorderRadius.circular(999),
-                      onTap: _savingWikiKey != null
-                          ? null
-                          : () => _saveInsightToWiki(
-                                key: itemKey,
-                                topic: k.insight,
-                                conversationIds: k.conversationId != null ? [k.conversationId!] : null,
-                              ),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: HmColors.accent.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (saving)
-                              const OmiSpinner(size: OmiSpinnerSize.small)
-                            else
-                              Icon(Icons.auto_stories_rounded, size: 13, color: HmColors.accent),
-                            const SizedBox(width: 5),
-                            Text(
-                              saving ? (zh ? '沉淀中…' : 'Saving…') : (zh ? '存入 Wiki' : 'Save to Wiki'),
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: HmColors.accent,
+        _buildSectionTitle(zh ? '今日洞察' : context.l10n.learnings),
+        const SizedBox(height: 10),
+        HmCard(
+          corners: HmCard.radiusMd,
+          color: _cardFill,
+          borderColor: _cardBorder,
+          padding: EdgeInsets.zero,
+          margin: EdgeInsets.zero,
+          child: ClipRRect(
+            borderRadius: HmCard.radiusMd,
+            child: Column(
+              children: [
+                for (var i = 0; i < summary.knowledgeNuggets.length; i++) ...[
+                  if (i > 0) Divider(height: 1, thickness: 0.5, indent: 16, endIndent: 16, color: HmColors.divider),
+                  Builder(builder: (context) {
+                    final k = summary.knowledgeNuggets[i];
+                    final itemKey = 'nugget_$i';
+                    final saving = _savingWikiKey == itemKey;
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 13, 14, 13),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: k.conversationId == null ? null : () => _openConversation(k.conversationId),
+                              child: Text(
+                                k.insight,
+                                style: TextStyle(color: HmColors.text, fontSize: 14, height: 1.5),
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(width: 10),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 1),
+                            child: InkWell(
+                              key: ValueKey('daily_summary_save_wiki_$i'),
+                              borderRadius: BorderRadius.circular(999),
+                              onTap: _savingWikiKey != null
+                                  ? null
+                                  : () => _saveInsightToWiki(
+                                        key: itemKey,
+                                        topic: k.insight,
+                                        conversationIds: k.conversationId != null ? [k.conversationId!] : null,
+                                      ),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
+                                decoration: BoxDecoration(
+                                  color: HmColors.accent.withValues(alpha: HmColors.isDark ? 0.22 : 0.11),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (saving)
+                                      const OmiSpinner(size: OmiSpinnerSize.small)
+                                    else
+                                      Icon(Icons.auto_stories_rounded, size: 12, color: HmColors.accent),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      saving ? (zh ? '沉淀中' : 'Saving') : (zh ? '存入 Wiki' : 'Save'),
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: HmColors.accent,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ),
+                    );
+                  }),
                 ],
-              ),
-            );
-          }),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -1189,9 +1385,12 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
   }
 
   Widget _buildSectionTitle(String title) {
-    return Text(
-      title,
-      style: TextStyle(color: OmiColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w600),
+    return Padding(
+      padding: const EdgeInsets.only(left: 2),
+      child: Text(
+        title,
+        style: TextStyle(color: HmColors.text, fontSize: 15.5, fontWeight: FontWeight.w700, letterSpacing: -0.1),
+      ),
     );
   }
 
@@ -1219,7 +1418,11 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
           key: ValueKey('daily_summary_location_row_$index'),
           margin: const EdgeInsets.only(bottom: 6),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-          decoration: BoxDecoration(color: OmiColors.surface1, borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(
+            color: _cardFill,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: _cardBorder, width: 1),
+          ),
           child: Row(
             children: [
               Expanded(
@@ -1230,8 +1433,8 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
                     Text(
                       location.shortName,
                       style: TextStyle(
-                        color: OmiColors.textPrimary,
-                        fontSize: 15,
+                        color: HmColors.text,
+                        fontSize: 14.5,
                         fontWeight: FontWeight.w600,
                         height: 1.3,
                       ),
@@ -1240,16 +1443,16 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
                       const SizedBox(height: 2),
                       Row(
                         children: [
-                          FaIcon(FontAwesomeIcons.clock, color: OmiColors.textTertiary, size: 12),
+                          FaIcon(FontAwesomeIcons.clock, color: HmColors.textTertiary, size: 11),
                           const SizedBox(width: 4),
-                          Text(timeText, style: TextStyle(color: OmiColors.textTertiary, fontSize: 13)),
+                          Text(timeText, style: TextStyle(color: HmColors.textTertiary, fontSize: 12.5)),
                         ],
                       ),
                     ],
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right, color: OmiColors.textTertiary, size: 20),
+              Icon(Icons.chevron_right_rounded, color: HmColors.textTertiary, size: 18),
             ],
           ),
         ),
