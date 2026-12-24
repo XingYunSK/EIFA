@@ -10,7 +10,10 @@ import ipaddress
 import math
 import logging
 import os
+import subprocess
 import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from urllib.parse import quote, urlsplit
 
@@ -74,19 +77,115 @@ def _public_url(value):
         raise ValueError('Qwen cannot fetch private audio storage')
 
 
+def enhance_audio_for_asr(source_path: str, output_dir: str = '_temp') -> str | None:
+    """Apply lightweight far-field conditioning (90 Hz high-pass + dynamic norm).
+
+    Writes a 16 kHz mono WAV under ``output_dir`` and returns its path, or
+    returns ``None`` (fail-open) if ffmpeg is unavailable or fails.
+    """
+    if not source_path or not os.path.exists(source_path):
+        return None
+    out_path = os.path.join(output_dir, f'asr_enh_{uuid.uuid4().hex}.wav')
+    try:
+        os.makedirs(output_dir, exist_ok=True)
+        subprocess.run(
+            [
+                'ffmpeg',
+                '-nostdin',
+                '-hide_banner',
+                '-loglevel',
+                'error',
+                '-y',
+                '-i',
+                source_path,
+                '-af',
+                'highpass=f=90,dynaudnorm=f=150:g=15:p=0.9',
+                '-ac',
+                '1',
+                '-ar',
+                '16000',
+                out_path,
+            ],
+            check=True,
+            capture_output=True,
+            timeout=60,
+        )
+        if os.path.exists(out_path) and os.path.getsize(out_path) > 44:
+            return out_path
+    except Exception as error:
+        logger.warning('ASR audio enhancement skipped exception_type=%s', type(error).__name__)
+    try:
+        if os.path.exists(out_path):
+            os.remove(out_path)
+    except OSError:
+        pass
+    return None
+
+
+def align_words_with_diarization(words: list[dict], speaker_turns: list[dict]) -> list[dict]:
+    """Attach speaker labels from diarization turns onto Qwen3 timestamped words."""
+    if not words or not speaker_turns:
+        return words
+    valid_turns = []
+    for turn in speaker_turns:
+        spk = turn.get('speaker')
+        ts = turn.get('timestamp')
+        if not spk or not isinstance(ts, (list, tuple)) or len(ts) != 2:
+            continue
+        valid_turns.append((float(ts[0]), float(ts[1]), spk))
+    if not valid_turns:
+        return words
+    aligned: list[dict] = []
+    for item in words:
+        ts = item.get('timestamp')
+        if not isinstance(ts, (list, tuple)) or len(ts) != 2:
+            aligned.append(item)
+            continue
+        b, e = float(ts[0]), float(ts[1])
+        best_spk = None
+        best_overlap = 0.0
+        for fb, fe, fspk in valid_turns:
+            ov = min(e, fe) - max(b, fb)
+            if ov > best_overlap:
+                best_overlap = ov
+                best_spk = fspk
+        if best_spk is None:
+            mid = 0.5 * (b + e)
+            nearest_dist = float('inf')
+            for fb, fe, fspk in valid_turns:
+                dist = 0.0 if fb <= mid <= fe else min(abs(mid - fb), abs(mid - fe))
+                if dist < nearest_dist:
+                    nearest_dist = dist
+                    best_spk = fspk
+            if nearest_dist > 2.0:
+                best_spk = item.get('speaker') or 'SPEAKER_00'
+        aligned.append({**item, 'speaker': best_spk})
+    return aligned
+
+
 def file_transcript(
-    audio_url, *, language=None, keywords=None, return_language=False, deadline=None, fun_asr=False, **kwargs
+    audio_url,
+    *,
+    language=None,
+    keywords=None,
+    return_language=False,
+    deadline=None,
+    fun_asr=False,
+    enable_itn=False,
+    **kwargs,
 ):
     config = configuration()
     try:
         _public_url(audio_url)
     except ValueError as error:
         raise TranscriptionFailure(TranscriptionOutcome.CONFIG_ERROR, provider=PROVIDER, retryable=False) from error
-    parameters = {'channel_id': [0], 'enable_itn': False, 'enable_words': True}
+    parameters = {'channel_id': [0], 'enable_itn': bool(enable_itn), 'enable_words': True}
     hint = language_hint(language)
     if fun_asr:
         # Single-channel Fun-ASR returns speaker IDs on sentences, not audio channels.
         parameters = {'channel_id': [0], 'diarization_enabled': True}
+        if hint:
+            parameters['language_hints'] = [hint, 'en'] if hint != 'en' else ['en', 'zh']
     elif hint:
         parameters['language'] = hint
     if keywords and not fun_asr:
@@ -194,6 +293,78 @@ def file_transcript(
         raise
     except (httpx.HTTPError, ValueError, KeyError, TypeError, IndexError) as error:
         raise failure(error) from error
+
+
+def hybrid_file_transcript(
+    audio_url,
+    *,
+    language=None,
+    keywords=None,
+    return_language=False,
+    deadline=None,
+):
+    """Run Qwen3 file transcription and Fun-ASR diarization in parallel.
+
+    Keeps Qwen3's superior text/ITN/corpus accuracy while projecting Fun-ASR's
+    speaker turns onto Qwen3's timestamps. Gracefully degrades if one leg fails.
+    """
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        qwen_future = pool.submit(
+            file_transcript,
+            audio_url,
+            language=language,
+            keywords=keywords,
+            return_language=True,
+            deadline=deadline,
+            fun_asr=False,
+            enable_itn=True,
+        )
+        fun_future = pool.submit(
+            file_transcript,
+            audio_url,
+            language=language,
+            return_language=True,
+            deadline=deadline,
+            fun_asr=True,
+        )
+
+        qwen_result = None
+        qwen_error: Exception | None = None
+        try:
+            qwen_result = qwen_future.result()
+        except Exception as error:
+            qwen_error = error
+
+        fun_result = None
+        fun_error: Exception | None = None
+        try:
+            fun_result = fun_future.result()
+        except Exception as error:
+            fun_error = error
+
+    if qwen_result is not None:
+        qwen_words, qwen_lang = qwen_result
+        if fun_result is not None:
+            fun_words, _ = fun_result
+            words = align_words_with_diarization(qwen_words, fun_words)
+        else:
+            if fun_error is not None:
+                logger.warning('Hybrid ASR diarization leg failed exception_type=%s', type(fun_error).__name__)
+            words = qwen_words
+        return (words, qwen_lang) if return_language else words
+
+    if fun_result is not None:
+        fun_words, fun_lang = fun_result
+        if fun_words:
+            if qwen_error is not None:
+                logger.warning('Hybrid ASR Qwen3 leg failed; using Fun-ASR exception_type=%s', type(qwen_error).__name__)
+            return (fun_words, fun_lang) if return_language else fun_words
+
+    if isinstance(qwen_error, TranscriptionFailure):
+        raise qwen_error
+    if isinstance(fun_error, TranscriptionFailure):
+        raise fun_error
+    raise TranscriptionFailure(TranscriptionOutcome.UPSTREAM_ERROR, provider=PROVIDER)
 
 
 def byte_transcript(

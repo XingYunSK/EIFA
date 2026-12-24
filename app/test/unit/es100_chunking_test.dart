@@ -315,5 +315,45 @@ void main() {
       // Chunk 0 file on disk was atomically truncated to 300s.
       expect(await originalFile.length(), es100MaxChunkFrames * es100WalFrameBytes);
     });
+
+    test('findEs100SilenceSplitFrame picks midpoint of longest >=400ms pause and falls back safely', () async {
+      final dir = await Directory.systemTemp.createTemp('es100_silence_split_');
+      addTearDown(() => dir.delete(recursive: true));
+      final file = File('${dir.path}/long.bin');
+      const total = 2000;
+      await file.writeAsBytes(_makeEs100FramedBytes(total));
+      final raf = await file.open(mode: FileMode.read);
+      addTearDown(() => raf.close());
+
+      // Search window is [total - 1500 .. total) == [500 .. 2000).
+      // Place a 40-frame silence run at relative index [300 .. 340) -> absolute [800 .. 840), midpoint 820.
+      final pauseVad = _FakeVad((_, idx) => (idx >= 300 && idx < 340) ? 0.05 : 0.85);
+      final split = await findEs100SilenceSplitFrame(
+        source: raf,
+        startFrame: 0,
+        maxEndFrame: total,
+        vad: pauseVad,
+      );
+      expect(split, 820);
+
+      // Continuous speech falls back to maxEndFrame.
+      final speechVad = _FakeVad((_, __) => 0.9);
+      final fallback = await findEs100SilenceSplitFrame(
+        source: raf,
+        startFrame: 0,
+        maxEndFrame: total,
+        vad: speechVad,
+      );
+      expect(fallback, total);
+
+      // Throwing VAD falls back to maxEndFrame.
+      final errorFallback = await findEs100SilenceSplitFrame(
+        source: raf,
+        startFrame: 0,
+        maxEndFrame: total,
+        vad: _ThrowingVad(),
+      );
+      expect(errorFallback, total);
+    });
   });
 }

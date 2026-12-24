@@ -679,6 +679,11 @@ class SharedPreferencesUtil {
 
   set batchModeEnabled(bool value) => saveBool('batchModeEnabled', value);
 
+  // Opt-in lightweight LLM homophone and custom-vocabulary proofreading after ASR.
+  bool get transcriptLlmCorrection => getBool('transcriptLlmCorrection', defaultValue: false);
+
+  set transcriptLlmCorrection(bool value) => saveBool('transcriptLlmCorrection', value);
+
   // Whether phone-mic batch mode started as an offline fallback. This selects
   // the user-facing explanation after capture while files remain held for review.
   bool get phoneBatchAuto => getBool('phoneBatchAuto');

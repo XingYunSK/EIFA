@@ -1638,7 +1638,20 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
         # Apply user transcription preferences (vocabulary, language, model)
         prefs = transcription_prefs or {}
         user_vocab = [w for w in dict.fromkeys(prefs.get('vocabulary', [])) if w != "Omi"]
-        vocabulary = asyncio.run(keyterms(uid, ["Omi"] + user_vocab[:99]))
+        wiki_terms: list[str] = []
+        if source == ConversationSource.es100 or prefs.get('transcript_llm_correction'):
+            try:
+                from database import wiki as wiki_db
+
+                if hasattr(wiki_db, 'list_wiki_pages'):
+                    for page in (wiki_db.list_wiki_pages(uid) or [])[:40]:
+                        title = str((page or {}).get('title') or '').strip()
+                        if 2 <= len(title) <= 30:
+                            wiki_terms.append(title)
+            except Exception:
+                wiki_terms = []
+        combined_seed = list(dict.fromkeys(["Omi"] + user_vocab[:99] + wiki_terms))[:100]
+        vocabulary = list(dict.fromkeys(asyncio.run(keyterms(uid, combined_seed))))[:100]
         user_language = prefs.get('language', '') or ''
         single_language_mode = prefs.get('single_language_mode', False)
 
@@ -1710,11 +1723,16 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
         if local_qwen:
             # Private harness storage is unreachable by Qwen file transcription.
             # Send the decoded WAV through Qwen's real short-audio endpoint.
-            from utils.stt.qwen import byte_transcript, configuration, file_transcript
+            from utils.stt.qwen import (
+                byte_transcript,
+                configuration,
+                enhance_audio_for_asr,
+                hybrid_file_transcript,
+            )
 
             model = configuration().short_model
 
-            def transcribe_local_segment(_url, *, return_language, language, **_kwargs):
+            def transcribe_local_segment(_url, *, return_language, language, keywords=None, **_kwargs):
                 nonlocal model
                 hint = user_language or language
                 if (
@@ -1724,9 +1742,25 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
                     and local_hollamuse_sync()
                     and os.getenv('HOLLAMUSE_ES100_FUN_ASR') == '1'
                 ):
+                    enh_path = enhance_audio_for_asr(path)
+                    target_url = _url
                     try:
-                        result = file_transcript(_url, language=hint, return_language=return_language, fun_asr=True)
-                        model = 'fun-asr'
+                        if enh_path:
+                            try:
+                                target_url = get_syncing_file_temporal_signed_url(enh_path)
+                            except Exception as upload_error:
+                                logger.warning(
+                                    'Enhanced audio upload failed; using original exception_type=%s',
+                                    type(upload_error).__name__,
+                                )
+                                target_url = _url
+                        result = hybrid_file_transcript(
+                            target_url,
+                            language=hint,
+                            keywords=keywords,
+                            return_language=return_language,
+                        )
+                        model = 'qwen3-asr-flash-filetrans'
                         return result
                     except TranscriptionFailure as error:
                         if cap_enforced() or error.outcome == TranscriptionOutcome.EMPTY_UNEXPECTED:
@@ -1739,6 +1773,19 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
                             outcome='degraded',
                             log=logger,
                         )
+                    finally:
+                        if enh_path:
+                            try:
+                                os.remove(enh_path)
+                            except OSError:
+                                pass
+                            if target_url != _url:
+                                try:
+                                    from utils.other.storage import delete_syncing_temporal_file
+
+                                    delete_syncing_temporal_file(enh_path)
+                                except Exception:
+                                    pass
                 model = configuration().short_model
                 if empty_retried:
                     pcm, _duration, spans = empty_recovery.inspect_strict(path)
@@ -1836,6 +1883,14 @@ def process_segment(  # pyright: ignore[reportGeneralTypeIssues] — segment pip
             language = user_language if (single_language_mode and user_language) else detected_language
             phase = 'parse'
             transcript_segments = postprocess_words(words, 0) if words else []
+            if prefs.get('transcript_llm_correction') and transcript_segments:
+                from utils.stt.llm_correction import correct_transcript_segments
+
+                transcript_segments = correct_transcript_segments(
+                    transcript_segments,
+                    vocabulary=vocabulary,
+                    language=language or 'zh',
+                )
             speech_offset = first_word_offset(words)
             if sync_safety_wal_enabled():
                 for segment in transcript_segments:

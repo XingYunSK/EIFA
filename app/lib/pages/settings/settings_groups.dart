@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:omi/branding/app_brand.dart';
 import 'package:omi/pages/phone_calls/phone_calls_feature.dart';
+import 'package:omi/backend/http/api/users.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/models/stt_provider.dart';
 import 'package:omi/pages/settings/data_export.dart';
@@ -170,6 +171,40 @@ class RecordingGroupPage extends StatefulWidget {
 
 class _RecordingGroupPageState extends State<RecordingGroupPage> with _GroupRows {
   final _prefs = SharedPreferencesUtil();
+  bool _updatingProofread = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncTranscriptionPrefs();
+  }
+
+  Future<void> _syncTranscriptionPrefs() async {
+    final prefs = await getTranscriptionPreferences();
+    if (!mounted || prefs == null) return;
+    final remote = prefs['transcript_llm_correction'] == true;
+    if (remote != _prefs.transcriptLlmCorrection) {
+      _prefs.transcriptLlmCorrection = remote;
+      setState(() {});
+    }
+  }
+
+  Future<void> _setTranscriptLlmCorrection(bool value) async {
+    if (_updatingProofread) return;
+    final previous = _prefs.transcriptLlmCorrection;
+    _prefs.transcriptLlmCorrection = value;
+    _updatingProofread = true;
+    setState(() {});
+    final ok = await setTranscriptionPreferences(transcriptLlmCorrection: value);
+    if (!mounted) return;
+    _updatingProofread = false;
+    if (!ok) {
+      _prefs.transcriptLlmCorrection = previous;
+      final zh = Localizations.localeOf(context).languageCode == 'zh';
+      OmiFeedback.error(context, zh ? '保存失败，请稍后重试' : 'Failed to save setting. Please try again.');
+    }
+    setState(() {});
+  }
 
   Future<void> _setBackgroundMode(bool value) async {
     final accepted = await context.read<CaptureProvider>().setBackgroundModeEnabled(value);
@@ -190,6 +225,7 @@ class _RecordingGroupPageState extends State<RecordingGroupPage> with _GroupRows
     final backgroundEnabled = _prefs.backgroundModeEnabled;
     final canEnableBackground = captureProvider.hasNativeBackgroundStreamRoute;
     final batchStorageFull = _prefs.getBool('batchStorageFull');
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
 
     return _GroupPage(
       pageKey: 'settings_page_recording',
@@ -205,6 +241,16 @@ class _RecordingGroupPageState extends State<RecordingGroupPage> with _GroupRows
             ),
             row(SettingsDestination.language, icon: FontAwesomeIcons.globe, title: l10n.language),
             row(SettingsDestination.customVocabulary, icon: FontAwesomeIcons.book, title: l10n.customVocabulary),
+            OmiSettingsRow.toggle(
+              key: const ValueKey('settings_row_transcriptLlmCorrection'),
+              leading: const FaIcon(FontAwesomeIcons.wandMagicSparkles),
+              title: zh ? 'AI 原文纠错' : 'AI Transcript Proofread',
+              subtitle: zh
+                  ? '转写后结合自定义词汇与上下文修正同音错字'
+                  : 'Fix homophones and custom terms after transcription',
+              value: _prefs.transcriptLlmCorrection,
+              onChanged: _setTranscriptLlmCorrection,
+            ),
           ],
         ),
         const SizedBox(height: OmiSpacing.xl),

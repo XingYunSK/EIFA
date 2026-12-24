@@ -25,6 +25,7 @@ import 'package:omi/backend/schema/geolocation.dart';
 import 'package:omi/services/audio_sources/audio_source.dart';
 import 'package:omi/services/devices/connectors/device_connection.dart';
 import 'package:omi/services/es100/es100_chunking.dart';
+import 'package:omi/services/wals/mobile_batch_vad.dart';
 import 'package:omi/services/services.dart';
 import 'package:omi/services/wals/wal_frame_encoder.dart';
 import 'package:omi/services/wals/wal_backlog_telemetry.dart';
@@ -2138,14 +2139,49 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
         File? chunk0TempFile;
         try {
           raf = await sourceFile.open(mode: FileMode.read);
-          final chunkCount = (totalFrames + es100MaxChunkFrames - 1) ~/ es100MaxChunkFrames;
           final ownerUid = wal.ownerUid ?? _currentWalOwnerUid();
 
+          // Compute silence-aware chunk boundaries so splits land on pauses when possible.
+          final chunkRanges = <(int startFrame, int frameCount)>[];
+          MobileBatchVad? splitVad;
+          try {
+            try {
+              splitVad = await es100DefaultVadLoader();
+            } catch (_) {
+              splitVad = null;
+            }
+            var cursor = 0;
+            while (cursor < totalFrames) {
+              if (!_isCurrent(generation)) break;
+              final remaining = totalFrames - cursor;
+              if (remaining <= es100MaxChunkFrames) {
+                chunkRanges.add((cursor, remaining));
+                break;
+              }
+              final hardEnd = cursor + es100MaxChunkFrames;
+              final splitEnd = splitVad != null
+                  ? await findEs100SilenceSplitFrame(
+                      source: raf,
+                      startFrame: cursor,
+                      maxEndFrame: hardEnd,
+                      vad: splitVad,
+                    )
+                  : hardEnd;
+              final safeEnd = splitEnd > cursor && splitEnd <= hardEnd ? splitEnd : hardEnd;
+              chunkRanges.add((cursor, safeEnd - cursor));
+              cursor = safeEnd;
+            }
+          } finally {
+            try {
+              await splitVad?.close();
+            } catch (_) {}
+          }
+          if (!_isCurrent(generation) || chunkRanges.isEmpty) continue;
+
           // Write and admit chunks 1..N-1 before touching the original file.
-          for (var chunkIndex = 1; chunkIndex < chunkCount; chunkIndex++) {
+          for (var chunkIndex = 1; chunkIndex < chunkRanges.length; chunkIndex++) {
             if (!_isCurrent(generation)) break;
-            final chunkStartFrame = chunkIndex * es100MaxChunkFrames;
-            final chunkFrameCount = min(es100MaxChunkFrames, totalFrames - chunkStartFrame);
+            final (chunkStartFrame, chunkFrameCount) = chunkRanges[chunkIndex];
             final chunkTimerStart = wal.timerStart + (chunkStartFrame ~/ es100PacketsPerSecond);
             final chunkName = es100WalFileName(key, chunkTimerStart);
             final chunkFile = File('${sourceFile.parent.path}/$chunkName');
@@ -2185,7 +2221,7 @@ class LocalWalSyncImpl with WidgetsBindingObserver implements LocalWalSync {
 
           // Write chunk 0 to a temporary file, close the source handle, then
           // atomically replace the source file (or delete it if silent).
-          final chunk0Frames = min(es100MaxChunkFrames, totalFrames);
+          final chunk0Frames = chunkRanges[0].$2;
           chunk0TempFile = File('${sourceFile.path}.split0.tmp');
           await copyEs100FrameRange(
             source: raf,

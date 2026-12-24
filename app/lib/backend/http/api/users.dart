@@ -666,24 +666,32 @@ Future<Map<String, dynamic>?> getTranscriptionPreferences() async {
   if (response == null) return null;
   Logger.debug('getTranscriptionPreferences response: ${response.body}');
   if (response.statusCode == 200) {
-    return wire.GeneratedTranscriptionPreferencesResponse.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
-    ).toJson();
+    final raw = jsonDecode(response.body) as Map<String, dynamic>;
+    final parsed = wire.GeneratedTranscriptionPreferencesResponse.fromJson(raw).toJson();
+    parsed['transcript_llm_correction'] = raw['transcript_llm_correction'] == true;
+    return parsed;
   }
   return null;
 }
 
-Future<bool> setTranscriptionPreferences({bool? singleLanguageMode, List<String>? vocabulary}) async {
+Future<bool> setTranscriptionPreferences({
+  bool? singleLanguageMode,
+  List<String>? vocabulary,
+  bool? transcriptLlmCorrection,
+}) async {
   final body = wire.GeneratedTranscriptionPreferencesUpdate(
     singleLanguageMode: singleLanguageMode,
     vocabulary: vocabulary,
-  );
+  ).toJson();
+  if (transcriptLlmCorrection != null) {
+    body['transcript_llm_correction'] = transcriptLlmCorrection;
+  }
 
   var response = await makeApiCall(
     url: '${Env.apiBaseUrl}v1/users/transcription-preferences',
     headers: {},
     method: 'PATCH',
-    body: jsonEncode(body.toJson()),
+    body: jsonEncode(body),
   );
   if (response == null) return false;
   Logger.debug('setTranscriptionPreferences response: ${response.body}');

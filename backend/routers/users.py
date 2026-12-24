@@ -909,11 +909,13 @@ class TranscriptionPreferencesResponse(BaseModel):
     language: str = ''
     uses_custom_stt: bool = False
     custom_stt_since: Optional[datetime] = None
+    transcript_llm_correction: bool = False
 
 
 class TranscriptionPreferencesUpdate(BaseModel):
     single_language_mode: Optional[bool] = None
     vocabulary: Optional[List[str]] = None
+    transcript_llm_correction: Optional[bool] = None
 
 
 @router.get('/v1/users/transcription-preferences', tags=['v1'], response_model=TranscriptionPreferencesResponse)
@@ -936,7 +938,12 @@ def update_transcription_preferences_endpoint(
     # Refuse a longer list: storing only its first 100 terms and answering ok made the rest look saved.
     if data.vocabulary is not None and len(data.vocabulary) > 100:
         raise HTTPException(status_code=400, detail='Custom vocabulary is limited to 100 terms')
-    set_user_transcription_preferences(uid, single_language_mode=data.single_language_mode, vocabulary=data.vocabulary)
+    set_user_transcription_preferences(
+        uid,
+        single_language_mode=data.single_language_mode,
+        vocabulary=data.vocabulary,
+        transcript_llm_correction=data.transcript_llm_correction,
+    )
     return {'status': 'ok'}
 
 
