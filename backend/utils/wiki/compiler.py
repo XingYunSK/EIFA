@@ -371,6 +371,44 @@ def _chunk_recording_segments(
     return out
 
 
+def _select_recordings_for_topic(
+    uid: str,
+    topic: str,
+    page_type: str | None,
+    candidates: list[dict[str, Any]],
+) -> list[str]:
+    """Use the LLM to find up to 6 recordings substantively relevant to a custom Wiki topic."""
+    if not candidates:
+        return []
+    valid_cids = {item['conversation_id'] for item in candidates if item.get('conversation_id')}
+    prompt = (
+        f'The user wants to compile a personal Wiki page for custom topic "{topic}" '
+        f'(page_type="{page_type or "entity"}").\n'
+        'Select up to 6 recordings below that genuinely contain substantive material relevant to this topic '
+        '(including synonyms, related phrasing, or sections mentioned in timeline_highlights).\n'
+        'If NONE of the recordings actually discuss this topic, return {"conversation_ids": []} — '
+        'never force unrelated recordings.\n'
+        'Return ONLY valid JSON: {"conversation_ids": ["..."]}\n'
+        f'Recordings:\n{json.dumps(candidates, ensure_ascii=False)}'
+    )
+    with track_usage(uid, Features.KNOWLEDGE_GRAPH):
+        response = get_llm('knowledge_graph').invoke(prompt)
+    try:
+        parsed = _load_json_dict(response.content, required_keys=('conversation_ids',))
+    except ValueError:
+        return []
+    raw_ids = parsed.get('conversation_ids')
+    if not isinstance(raw_ids, list):
+        return []
+    selected: list[str] = []
+    for cid in raw_ids:
+        if isinstance(cid, str) and cid in valid_cids and cid not in selected:
+            selected.append(cid)
+            if len(selected) >= 6:
+                break
+    return selected
+
+
 def _gather_evidence(
     uid: str,
     topic: str,
@@ -438,21 +476,66 @@ def _gather_evidence(
 
     # Fallback: if no graph sources matched (e.g. custom topic/methodology), scan recent visible recordings.
     if not target_segments and norm_topic:
-        for doc in convo_col.limit(MAX_DISTILL_CONVERSATIONS).stream():
+        query = convo_col.order_by('created_at', direction='DESCENDING') if hasattr(convo_col, 'order_by') else convo_col
+        scanned: list[tuple[str, str, dict[str, Any]]] = []
+        for doc in query.limit(MAX_DISTILL_SCAN_DOCS).stream():
             raw = doc.to_dict() or {}
             if not jobs.eligible(raw):
                 continue
             prepared = conversations.prepare_conversation_for_read(raw, uid) or {}
-            title = (prepared.get('structured') or {}).get('title') or ''
+            sort_ts = str(prepared.get('started_at') or prepared.get('created_at') or '')
+            scanned.append((sort_ts, doc.id, prepared))
+        scanned.sort(key=lambda item: item[0], reverse=True)
+
+        exact_matches: dict[str, set[str]] = {}
+        candidates: list[dict[str, Any]] = []
+        for _, cid, prepared in scanned:
+            structured = prepared.get('structured') or {}
+            title = (structured.get('title') or '').strip()
+            overview = (structured.get('overview') or '').strip()
             segs = prepared.get('transcript_segments') or []
             matched_sids: set[str] = set()
             for idx, seg in enumerate(segs):
-                sid = seg.get('id') or legacy_conversation_segment_id(doc.id, idx)
+                sid = seg.get('id') or legacy_conversation_segment_id(cid, idx)
                 text = (seg.get('text') or '').strip()
                 if norm_topic in cg._normalize_match(text):
                     matched_sids.add(sid)
-            if matched_sids or norm_topic in cg._normalize_match(title):
-                target_segments[doc.id] = matched_sids
+            if (
+                matched_sids
+                or norm_topic in cg._normalize_match(title)
+                or norm_topic in cg._normalize_match(overview)
+            ):
+                exact_matches[cid] = matched_sids
+
+            if len(candidates) < MAX_DISTILL_CONVERSATIONS:
+                total_chars = sum(len((s.get('text') or '').strip()) for s in segs)
+                snippet = ' '.join((s.get('text') or '').strip() for s in segs[:3])[:450]
+                if len(cg._normalize_match(overview or snippet)) >= cg.MIN_TRANSCRIPT_CHARS:
+                    entry: dict[str, Any] = {
+                        'conversation_id': cid,
+                        'date': _format_recorded_date(prepared),
+                        'title': title[:100],
+                        'overview': (overview or snippet)[:1_000],
+                    }
+                    if not overview or total_chars >= 4_000:
+                        highlights = _chunk_recording_segments(
+                            cid,
+                            segs,
+                            max_blocks=3,
+                            max_chars=900,
+                            topic_hint=f'{topic} {title} {overview}',
+                        )
+                        if highlights:
+                            entry['timeline_highlights'] = ' | '.join(
+                                text[:280].replace('\n', ' ') for _, text in highlights
+                            )
+                    candidates.append(entry)
+
+        target_segments.update(exact_matches)
+        need_semantic_recall = (not exact_matches) or (page_type == 'methodology' and len(exact_matches) < 2)
+        if need_semantic_recall and candidates:
+            for cid in _select_recordings_for_topic(uid, topic, page_type, candidates):
+                target_segments.setdefault(cid, set())
 
     evidence_blocks: list[dict[str, Any]] = []
     # Keep newly available evidence ahead of history within the prompt budget.

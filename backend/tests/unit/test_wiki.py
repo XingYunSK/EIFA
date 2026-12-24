@@ -1125,3 +1125,70 @@ def test_discover_methodologies_orders_newest_first_skips_noise_and_allows_ortho
     assert 'AI产品信任边界设计方案' not in titles  # deduped against existing
     assert 'AI产品出海增长冷启动方法' in titles  # orthogonal topic allowed on covered long recording
     assert '抖音批量素材投流SOP' in titles
+
+
+def test_custom_topic_uses_semantic_recording_recall_and_raises_when_empty(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    db = _FakeFirestore()
+    uid = 'uid-custom'
+    _seed_conversation(
+        db,
+        uid,
+        'conv-overseas',
+        'AI产品全球化交流',
+        [
+            ('s0', 'Hyper3D在45天内实现0到500万美元营收，提前3个月规划CES并联系北美达人。'),
+            ('s1', '国内爆款视频付费拿授权后，在海外1到2周密集投放测试反馈。'),
+        ],
+    )
+    _seed_conversation(
+        db,
+        uid,
+        'conv-lunch',
+        '午餐闲聊',
+        [('l0', '今天中午去楼下吃牛肉面还是盖浇饭，顺便买杯咖啡。')],
+    )
+    monkeypatch.setattr(wiki_compiler.cg, 'get_mobile_graph', lambda _uid: {'nodes': [], 'edges': []})
+    monkeypatch.setattr(wiki_db, 'run_transactional', lambda client, fn: fn(client.transaction()))
+    monkeypatch.setattr(wiki_compiler, 'track_usage', lambda *_a, **_kw: nullcontext())
+    monkeypatch.setattr(wiki_compiler, 'require_generated_compute', lambda *_a, **_kw: None)
+
+    calls: list[str] = []
+
+    def fake_invoke(prompt: str):
+        calls.append(prompt)
+        if 'Select up to 6 recordings' in prompt:
+            if '火星移民' in prompt:
+                return SimpleNamespace(content=json.dumps({'conversation_ids': []}))
+            return SimpleNamespace(content=json.dumps({'conversation_ids': ['conv-overseas', 'invalid-id']}))
+        return SimpleNamespace(
+            content=json.dumps(
+                {
+                    'title': '出海冷启动',
+                    'page_type': 'methodology',
+                    'summary': '用授权复刻与1至2周脉冲投放快速验证海外需求。',
+                    'content_md': '## 判断标准与操作步骤\n提前3个月规划CES [1]。',
+                    'key_facts': ['Hyper3D：45天0到500万美元营收 [1]'],
+                    'methodology_points': ['当国内已有爆款素材时 -> 先买授权再1至2周脉冲测试'],
+                    'change_note': '自定义主题生成',
+                    'cited_refs': [1],
+                },
+                ensure_ascii=False,
+            )
+        )
+
+    monkeypatch.setattr(wiki_compiler, 'get_llm', lambda _f: SimpleNamespace(invoke=fake_invoke))
+
+    page = wiki_compiler.compile_topic_page(
+        uid,
+        '出海冷启动',
+        page_type='methodology',
+        firestore_client=db,
+    )
+    assert page['title'] == '出海冷启动'
+    assert [c['conversation_id'] for c in page['citations']] == ['conv-overseas']
+    assert any('Select up to 6 recordings' in p for p in calls)
+
+    with pytest.raises(ValueError, match='no_wiki_evidence'):
+        wiki_compiler.compile_topic_page(uid, '火星移民', page_type='entity', firestore_client=db)

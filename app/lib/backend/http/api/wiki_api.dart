@@ -296,7 +296,7 @@ class WikiApi {
     final data = await _call(
       '/pages/compile',
       method: 'POST',
-      timeout: const Duration(seconds: 90),
+      timeout: const Duration(seconds: 180),
       body: {
         'topic': topic,
         'force': force,
@@ -326,7 +326,7 @@ class WikiApi {
     final data = await _call(
       '/distill',
       method: 'POST',
-      timeout: const Duration(seconds: 120),
+      timeout: const Duration(seconds: 300),
       body: {
         'max_entity_pages': maxEntityPages,
         'max_methodologies': maxMethodologies,

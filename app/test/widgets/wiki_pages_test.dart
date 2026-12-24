@@ -77,8 +77,9 @@ void main() {
     PlatformManager.initializeForLocalHarness();
   });
 
-  testWidgets('WikiLibraryPage filters by type and compiles suggested topic', (tester) async {
+  testWidgets('WikiLibraryPage filters by type and compiles custom topic without suggestion chips', (tester) async {
     String? compiledTopic;
+    String? compiledType;
     await tester.pumpWidget(
       _wrap(
         WikiLibraryPage(
@@ -90,6 +91,7 @@ void main() {
           loadPage: (_) async => _sampleDetail,
           compileTopic: ({required String topic, String? pageType, String? nodeId, bool force = false}) async {
             compiledTopic = topic;
+            compiledType = pageType;
             return _sampleDetail;
           },
           distill: () async => const WikiDistillResult(compiledCount: 0, alreadyUpToDate: true, pages: [], errors: []),
@@ -103,7 +105,10 @@ void main() {
     expect(find.text('手环'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('wiki_distill_toggle')));
     await tester.pumpAndSettle();
-    expect(find.text('移动 SDK (2)'), findsOneWidget);
+    // Suggestion chip row (抖音/软件/用户/美国/移动 SDK) is removed.
+    expect(find.text('移动 SDK (2)'), findsNothing);
+    expect(find.text('待生成或更新的主题'), findsNothing);
+    expect(find.text('自定义主题'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('wiki_distill_button')));
     await tester.pumpAndSettle();
@@ -116,11 +121,47 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('wiki_distill_toggle')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('移动 SDK (2)'));
+    await tester.enterText(find.byKey(const ValueKey('wiki_custom_topic_input')), '出海冷启动');
+    await tester.tap(find.byKey(const ValueKey('wiki_custom_topic_submit')));
     await tester.pumpAndSettle();
-    expect(compiledTopic, '移动 SDK');
+    expect(compiledTopic, '出海冷启动');
+    expect(compiledType, 'methodology');
     expect(find.text('沉淀原则'), findsOneWidget);
     expect(find.text('关键数据与事实'), findsOneWidget);
+  });
+
+  testWidgets('WikiLibraryPage ignores empty custom topic and shows friendly message on no_wiki_evidence',
+      (tester) async {
+    var compileCalls = 0;
+    await tester.pumpWidget(
+      _wrap(
+        WikiLibraryPage(
+          loadLibrary: ({String? pageType}) async =>
+              const WikiLibraryData(pages: _samplePages, suggestions: _sampleSuggestions),
+          loadPage: (_) async => _sampleDetail,
+          compileTopic: ({required String topic, String? pageType, String? nodeId, bool force = false}) async {
+            compileCalls += 1;
+            throw const WikiApiException(statusCode: 404, detail: 'no_wiki_evidence');
+          },
+          distill: () async => const WikiDistillResult(compiledCount: 0, alreadyUpToDate: true, pages: [], errors: []),
+          deletePage: (_) async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('wiki_distill_toggle')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('wiki_custom_topic_submit')));
+    await tester.pumpAndSettle();
+    expect(compileCalls, 0);
+
+    await tester.tap(find.byKey(const ValueKey('wiki_custom_type_entity')));
+    await tester.enterText(find.byKey(const ValueKey('wiki_custom_topic_input')), '火星移民');
+    await tester.tap(find.byKey(const ValueKey('wiki_custom_topic_submit')));
+    await tester.pumpAndSettle();
+    expect(compileCalls, 1);
+    expect(find.text('录音中暂未找到与「火星移民」相关的内容'), findsOneWidget);
   });
 
   testWidgets('WikiPageDetailPage renders Markdown, principles, facts, and revisions sheet', (tester) async {

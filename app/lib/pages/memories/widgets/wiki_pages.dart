@@ -299,6 +299,8 @@ class WikiLibraryPage extends StatefulWidget {
 
 class _WikiLibraryPageState extends State<WikiLibraryPage> {
   String _selectedFilter = 'all';
+  String _customTopicType = 'methodology';
+  final TextEditingController _customTopicController = TextEditingController();
   bool _loading = true;
   int _loadRevision = 0;
   bool _distilling = false;
@@ -313,6 +315,12 @@ class _WikiLibraryPageState extends State<WikiLibraryPage> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _customTopicController.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -384,16 +392,21 @@ class _WikiLibraryPageState extends State<WikiLibraryPage> {
     }
   }
 
-  Future<void> _openSuggestion(WikiSuggestion suggestion) async {
+  Future<void> _submitCustomTopic() async {
     if (_distilling || _compilingTopic != null) return;
-    setState(() => _compilingTopic = suggestion.title);
+    final topic = _customTopicController.text.trim();
+    if (topic.isEmpty) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _compilingTopic = topic);
     try {
       final detail = await widget.compileTopic(
-        topic: suggestion.title,
-        pageType: suggestion.pageType,
-        nodeId: suggestion.nodeId,
+        topic: topic,
+        pageType: _customTopicType,
+        force: false,
       );
       if (!mounted) return;
+      _customTopicController.clear();
+      setState(() => _showDistill = false);
       await routeToPage(
         context,
         WikiPageDetailPage(
@@ -407,6 +420,16 @@ class _WikiLibraryPageState extends State<WikiLibraryPage> {
         ),
       );
       if (mounted) await _load();
+    } on WikiApiException catch (err) {
+      if (!mounted) return;
+      if (err.statusCode == 404 && err.detail == 'no_wiki_evidence') {
+        OmiFeedback.info(
+          context,
+          _t('录音中暂未找到与「$topic」相关的内容', 'No recordings found matching "$topic".'),
+        );
+      } else {
+        OmiFeedback.error(context, _t('生成词条失败，请重试', 'Could not compile topic page.'));
+      }
     } catch (_) {
       if (mounted) OmiFeedback.error(context, _t('生成词条失败，请重试', 'Could not compile topic page.'));
     } finally {
@@ -573,8 +596,8 @@ class _WikiLibraryPageState extends State<WikiLibraryPage> {
                     children: [
                       Text(
                         _t(
-                          '从录音图谱提炼方法论和主题，保留历史版本与原声出处。',
-                          'Compile playbooks and topics from recordings, with revision history and original sources.',
+                          '从录音自动提炼方法论和主题，或输入自定义主题定向生成。',
+                          'Compile playbooks and topics from recordings, or enter a custom topic.',
                         ),
                         style: HmType.unit,
                       ),
@@ -588,36 +611,86 @@ class _WikiLibraryPageState extends State<WikiLibraryPage> {
                         onPressed: busy ? null : _runDistill,
                         size: OmiButtonSize.compact,
                       ),
-                      if (actionableSuggestions.isNotEmpty) ...[
-                        const SizedBox(height: OmiSpacing.xs),
-                        Text(_t('待生成或更新的主题', 'Topics to compile or update'), style: HmType.caption),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            spacing: OmiSpacing.xs,
-                            children: [
-                              for (final suggestion in actionableSuggestions)
-                                ActionChip(
-                                  avatar: _compilingTopic == suggestion.title
-                                      ? const OmiSpinner(size: OmiSpinnerSize.small)
-                                      : Icon(
-                                          suggestion.needsUpdate
-                                              ? Icons.sync_rounded
-                                              : Icons.add_circle_outline_rounded,
-                                          size: 16,
-                                          color: _wikiTypeColor(suggestion.pageType),
-                                        ),
-                                  label: Text(
-                                    suggestion.needsUpdate
-                                        ? '${suggestion.title} (${_t("新", "new")})'
-                                        : '${suggestion.title} (${suggestion.recordingCount})',
-                                  ),
-                                  onPressed: busy ? null : () => _openSuggestion(suggestion),
-                                ),
-                            ],
-                          ),
+                      const SizedBox(height: OmiSpacing.sm),
+                      Row(
+                        children: [
+                          Icon(Icons.add_rounded, size: 15, color: HmColors.textSecondary),
+                          const SizedBox(width: 4),
+                          Text(_t('自定义主题', 'Custom topic'), style: HmType.caption),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          spacing: 6,
+                          children: [
+                            for (final (key, label) in [
+                              ('methodology', _t('方法论', 'Playbook')),
+                              ('project', _t('项目', 'Project')),
+                              ('person', _t('人物', 'Person')),
+                              ('entity', _t('主题', 'Topic')),
+                            ])
+                              OmiFilterChip(
+                                key: ValueKey('wiki_custom_type_$key'),
+                                label: label,
+                                selected: _customTopicType == key,
+                                selectedFill: HmColors.text,
+                                selectedInk: HmColors.card,
+                                idleFill: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
+                                idleInk: HmColors.textSecondary,
+                                onSelected: () {
+                                  if (!busy) setState(() => _customTopicType = key);
+                                },
+                              ),
+                          ],
                         ),
-                      ],
+                      ),
+                      const SizedBox(height: OmiSpacing.xs),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              key: const ValueKey('wiki_custom_topic_input'),
+                              controller: _customTopicController,
+                              enabled: !busy,
+                              textInputAction: TextInputAction.done,
+                              onSubmitted: (_) => _submitCustomTopic(),
+                              style: HmType.unit.copyWith(color: HmColors.text, fontSize: 13.5),
+                              decoration: InputDecoration(
+                                hintText: _t('输入主题，如：出海冷启动、抖音批量投流', 'Enter topic, e.g. global launch'),
+                                hintStyle: HmType.caption.copyWith(color: HmColors.textTertiary),
+                                isDense: true,
+                                filled: true,
+                                fillColor: HmColors.isDark ? HmColors.card : HmColors.glassStrong,
+                                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide(color: HmColors.glassBorder),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide(color: HmColors.glassBorder),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide(color: HmColors.accent),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          OmiButton(
+                            key: const ValueKey('wiki_custom_topic_submit'),
+                            label: _compilingTopic != null ? _t('生成中', 'Working') : _t('生成', 'Create'),
+                            isLoading: _compilingTopic != null,
+                            colors: OmiButtonColors(background: HmColors.accent, foreground: Colors.white),
+                            size: OmiButtonSize.compact,
+                            onPressed: busy ? null : _submitCustomTopic,
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
