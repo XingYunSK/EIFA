@@ -155,15 +155,39 @@ class ConversationShareSheet extends StatelessWidget {
             ),
             if (primaryTiles.isNotEmpty) ...[
               const SizedBox(height: 12),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var i = 0; i < primaryTiles.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 10),
-                    Expanded(child: _buildPrimaryTile(primaryTiles[i])),
+              if (primaryTiles.length == 4)
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: _buildPrimaryTile(primaryTiles[0])),
+                        const SizedBox(width: 10),
+                        Expanded(child: _buildPrimaryTile(primaryTiles[1])),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: _buildPrimaryTile(primaryTiles[2])),
+                        const SizedBox(width: 10),
+                        Expanded(child: _buildPrimaryTile(primaryTiles[3])),
+                      ],
+                    ),
                   ],
-                ],
-              ),
+                )
+              else
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var i = 0; i < primaryTiles.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 10),
+                      Expanded(child: _buildPrimaryTile(primaryTiles[i])),
+                    ],
+                  ],
+                ),
             ],
             if (secondaryRows.isNotEmpty) ...[
               const SizedBox(height: 12),

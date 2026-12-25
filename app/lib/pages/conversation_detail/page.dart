@@ -29,6 +29,7 @@ import 'package:omi/pages/paywall/value_moment_paywall.dart';
 import 'package:omi/providers/connectivity_provider.dart';
 import 'package:omi/providers/conversation_provider.dart';
 import 'package:omi/providers/integration_provider.dart';
+import 'package:omi/providers/people_provider.dart';
 import 'package:omi/providers/usage_provider.dart';
 import 'package:omi/pages/settings/integrations_page.dart' show IntegrationApp, IntegrationsPage;
 import 'package:omi/services/audio_download_service.dart';
@@ -44,7 +45,6 @@ import 'package:omi/utils/analytics/analytics_manager.dart';
 import 'package:omi/utils/conversations/capture_groups.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:omi/utils/share_sheet.dart';
-import 'package:omi/utils/share_text_card.dart';
 import 'package:omi/widgets/conversation_bottom_bar.dart';
 import 'package:omi/widgets/extensions/string.dart';
 import 'conversation_detail_provider.dart';
@@ -64,8 +64,10 @@ import 'widgets/conversation_graph_status.dart';
 import 'widgets/detail_search_bar.dart';
 import 'widgets/summary_tab.dart';
 import 'widgets/ask_agent_sheet.dart';
+import 'widgets/share_card_studio.dart';
 import 'widgets/share_to_contacts_sheet.dart';
 import 'widgets/summarized_apps_sheet.dart';
+import 'widgets/summary_template_catalog.dart';
 import 'widgets/transcript_tab.dart';
 import 'package:omi/pages/held_audio/processing_backlog_view.dart';
 
@@ -715,16 +717,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
         await _downloadAudio(context, provider);
         break;
       case 'share_summary_card':
-        final summary = provider.getDisplayedSummarySelection().content;
-        try {
-          await shareTextCard(context,
-              title: provider.conversation.structured.title,
-              text: summary,
-              filename: 'recording-summary',
-              origin: shareSheetOrigin(_shareButtonKey));
-        } catch (_) {
-          if (context.mounted) OmiFeedback.error(context, context.l10n.somethingWentWrongTryAgain);
-        }
+        _openShareCardStudio(context, provider);
         break;
       case 'test_prompt':
         routeToPage(context, TestPromptsPage(conversation: provider.conversation));
@@ -1014,12 +1007,142 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     }
   }
 
+  (String guestName, String giverName) _inferGuestAndGiverNames(BuildContext context, ServerConversation conversation) {
+    final giverName = SharedPreferencesUtil().givenName.trim();
+    final people = context.read<PeopleProvider?>()?.people ?? SharedPreferencesUtil().cachedPeople;
+    final peopleById = {for (final p in people) p.id: p.name.trim()};
+    final charsByPerson = <String, int>{};
+    for (final seg in conversation.transcriptSegments) {
+      if (seg.isUser) continue;
+      final pid = seg.personId;
+      if (pid == null || pid.isEmpty) continue;
+      final name = peopleById[pid] ?? '';
+      if (name.isEmpty) continue;
+      charsByPerson[name] = (charsByPerson[name] ?? 0) + seg.text.trim().length;
+    }
+    var bestName = '';
+    var bestCount = 0;
+    charsByPerson.forEach((name, count) {
+      if (count > bestCount) {
+        bestCount = count;
+        bestName = name;
+      }
+    });
+    return (bestName, giverName);
+  }
+
+  void _openShareCardStudio(
+    BuildContext context,
+    ConversationDetailProvider provider, {
+    ShareCardLayout? forcedLayout,
+    String? overrideContent,
+    String? overrideTemplateId,
+  }) {
+    final conversation = provider.conversation;
+    final selection = provider.getDisplayedSummarySelection();
+    final markdown = (overrideContent ?? selection.content).trim();
+    if (markdown.isEmpty) {
+      OmiFeedback.error(context, context.l10n.somethingWentWrongTryAgain);
+      return;
+    }
+    final templateId = overrideTemplateId ?? selection.appId;
+    final (guestName, giverName) = _inferGuestAndGiverNames(context, conversation);
+    final dateText = OmiDateFormat.of(context).dateTime(conversation.occurredAt.toLocal());
+    final rawAddress = conversation.geolocation?.address?.trim() ?? '';
+    final locationText = rawAddress.length > 18 ? rawAddress.split(',').first.trim() : rawAddress;
+    final cardContent = ShareCardContent.fromMarkdown(
+      conversationTitle: conversation.structured.title,
+      markdown: markdown,
+      templateId: templateId,
+      defaultGuestName: guestName,
+      dateText: dateText,
+      locationText: locationText,
+      giverName: giverName,
+    );
+    routeToPage(
+      context,
+      ShareCardStudioPage(
+        content: cardContent,
+        initialLayout: forcedLayout,
+      ),
+    );
+  }
+
+  Future<void> _handleGuestGiftCardShare(BuildContext context, ConversationDetailProvider provider) async {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final existing = provider.conversation.appResults
+        .where((r) => r.appId == kGuestQuoteTemplateId && r.content.trim().isNotEmpty)
+        .firstOrNull;
+    if (existing != null) {
+      _openShareCardStudio(
+        context,
+        provider,
+        forcedLayout: ShareCardLayout.giftQuote,
+        overrideContent: existing.content,
+        overrideTemplateId: kGuestQuoteTemplateId,
+      );
+      return;
+    }
+    if (!context.read<ConnectivityProvider>().isConnected) {
+      ConnectivityProvider.showNoInternetDialog(context);
+      return;
+    }
+    if (provider.loadingReprocessConversation) return;
+
+    var dialogOpen = true;
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          backgroundColor: HmColors.card,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          content: Row(
+            children: [
+              const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  zh ? '正在提炼嘉宾金句卡...' : 'Crafting guest quote card...',
+                  style: TextStyle(fontSize: 14.5, color: HmColors.text),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ).then((_) => dialogOpen = false);
+
+    final scope = widget.es100Chapters.length > 1 ? 'recording' : null;
+    final ok = await provider.reprocessConversation(appId: kGuestQuoteTemplateId, scope: scope);
+    if (!mounted) return;
+    if (dialogOpen) {
+      Navigator.of(this.context, rootNavigator: true).pop();
+    }
+    final generated = provider.conversation.appResults
+        .where((r) => r.appId == kGuestQuoteTemplateId && r.content.trim().isNotEmpty)
+        .firstOrNull;
+    if (ok && generated != null) {
+      _openShareCardStudio(
+        this.context,
+        provider,
+        forcedLayout: ShareCardLayout.giftQuote,
+        overrideContent: generated.content,
+        overrideTemplateId: kGuestQuoteTemplateId,
+      );
+    } else {
+      OmiFeedback.error(this.context, zh ? '暂时无法生成金句卡，请稍后再试' : this.context.l10n.somethingWentWrongTryAgain);
+    }
+  }
+
   Future<void> _showUnifiedShareSheet(BuildContext context, ConversationDetailProvider provider) async {
     final l10n = context.l10n;
     final zh = Localizations.localeOf(context).languageCode == 'zh';
     final conversation = provider.conversation;
     final summary = provider.getDisplayedSummarySelection().content.trim();
     final hasAudio = conversation.hasAudio();
+    final hasTranscript = conversation.transcriptSegments.isNotEmpty;
     final metadataText = OmiDateFormat.of(context).dateTime(conversation.occurredAt.toLocal());
     final visibilityLabel = conversation.visibility == ConversationVisibility.private_ ? l10n.private : l10n.shared;
 
@@ -1030,6 +1153,22 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     }
 
     final primaryTiles = <ConversationShareTile>[
+      if (hasTranscript)
+        ConversationShareTile(
+          title: zh ? '伴手礼金句卡' : 'Gift quote card',
+          subtitle: zh ? '送给对面嘉宾' : 'For your guest',
+          icon: Icons.card_giftcard_rounded,
+          accentColor: const Color(0xFFEA580C),
+          onTap: () => runAfterSheetDismiss(() => _handleGuestGiftCardShare(context, provider)),
+        ),
+      if (summary.isNotEmpty)
+        ConversationShareTile(
+          title: zh ? '纪要卡片' : 'Summary card',
+          subtitle: zh ? '多款样式 / 长图' : 'Themes & long card',
+          icon: Icons.auto_awesome_mosaic_outlined,
+          accentColor: HmColors.methodologyInk,
+          onTap: () => runAfterSheetDismiss(() => _handleMenuSelection(context, 'share_summary_card', provider)),
+        ),
       ConversationShareTile(
         title: zh ? '分享链接' : 'Share link',
         subtitle: zh ? '公开访问' : 'Public link',
@@ -1040,14 +1179,6 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
           unawaited(_shareConversation(provider));
         }),
       ),
-      if (summary.isNotEmpty)
-        ConversationShareTile(
-          title: zh ? '纪要卡片' : 'Summary card',
-          subtitle: zh ? '生成长图' : 'Image card',
-          icon: Icons.auto_awesome_mosaic_outlined,
-          accentColor: HmColors.methodologyInk,
-          onTap: () => runAfterSheetDismiss(() => _handleMenuSelection(context, 'share_summary_card', provider)),
-        ),
       if (hasAudio)
         ConversationShareTile(
           title: l10n.shareAudio,
@@ -1839,6 +1970,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
                             currentResultIndex: getCurrentResultIndexForHighlighting(),
                             onTapWhenSearchEmpty: _closeSearchIfEmpty,
                             onOpenTranscript: _openTranscriptTab,
+                            onOpenShareCard: () => _openShareCardStudio(context, context.read<ConversationDetailProvider>()),
                             es100Chapters: widget.es100Chapters,
                           ),
                           Column(

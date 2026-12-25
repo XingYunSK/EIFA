@@ -42,6 +42,7 @@ import 'feedback_prompt_policy.dart';
 import 'feedback_sheet.dart';
 import 'summary_mind_map_card.dart';
 import 'summary_task_recovery.dart';
+import 'summary_template_catalog.dart';
 
 class SummaryTab extends StatefulWidget {
   final bool reviewEnabled;
@@ -53,6 +54,9 @@ class SummaryTab extends StatefulWidget {
 
   /// Switches the page to the Transcript tab.
   final VoidCallback? onOpenTranscript;
+
+  /// Opens Share Card Studio for the currently displayed summary.
+  final VoidCallback? onOpenShareCard;
   final bool tasksOnly;
   final bool active;
   final int initialSection;
@@ -68,6 +72,7 @@ class SummaryTab extends StatefulWidget {
       this.currentResultIndex = -1,
       this.onTapWhenSearchEmpty,
       this.onOpenTranscript,
+      this.onOpenShareCard,
       this.tasksOnly = false,
       this.active = true,
       this.initialSection = 0,
@@ -730,6 +735,78 @@ class _SummaryTabState extends State<SummaryTab> with AutomaticKeepAliveClientMi
                             !provider.isLoading &&
                             !provider.loadingReprocessConversation)
                           SliverToBoxAdapter(child: SummaryTaskRecovery(conversation: conversation)),
+                        if (conversation != null &&
+                            !_isEditing &&
+                            showMinutes &&
+                            !discarded &&
+                            !conversation.isLocked &&
+                            !provider.loadingReprocessConversation &&
+                            widget.onOpenShareCard != null &&
+                            isSocialShareTemplateId(summarySelection.appId) &&
+                            summarySelection.content.trim().isNotEmpty)
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 14),
+                              child: Material(
+                                color: const Color(0xFFEA580C).withValues(alpha: HmColors.isDark ? 0.18 : 0.09),
+                                borderRadius: BorderRadius.circular(14),
+                                clipBehavior: Clip.antiAlias,
+                                child: InkWell(
+                                  onTap: widget.onOpenShareCard,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: 34,
+                                          height: 34,
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFEA580C).withValues(alpha: 0.16),
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          child: const Icon(
+                                            Icons.card_giftcard_rounded,
+                                            size: 18,
+                                            color: Color(0xFFEA580C),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                Localizations.localeOf(context).languageCode == 'zh'
+                                                    ? '生成高清分享卡'
+                                                    : 'Create share card',
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: HmColors.text,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 1),
+                                              Text(
+                                                Localizations.localeOf(context).languageCode == 'zh'
+                                                    ? '多款杂志皮肤 · 一键发给 TA 或朋友圈'
+                                                    : 'Editorial themes · Ready to share',
+                                                style: TextStyle(fontSize: 11.5, color: HmColors.textSecondary),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const Icon(
+                                          Icons.arrow_forward_ios_rounded,
+                                          size: 14,
+                                          color: Color(0xFFEA580C),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                         if (conversation != null &&
                             !_isEditing &&
                             showMinutes &&

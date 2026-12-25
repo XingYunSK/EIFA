@@ -40,6 +40,12 @@ enum SummaryTemplateGroup {
     labelEn: 'Personal',
     icon: Icons.wb_sunny_outlined,
     color: Color(0xFFE11D48),
+  ),
+  social(
+    labelZh: '社交分享',
+    labelEn: 'Social',
+    icon: Icons.card_giftcard_outlined,
+    color: Color(0xFFEA580C),
   );
 
   const SummaryTemplateGroup({
@@ -566,10 +572,153 @@ Questions raised and background.
 ## Follow-Up
 - [ ] Schedule follow-up check''',
   ),
+  'omi-summary-guest-quote': SummaryTemplateMeta(
+    group: SummaryTemplateGroup.social,
+    icon: Icons.card_giftcard_rounded,
+    color: Color(0xFFEA580C),
+    popular: true,
+    longDescriptionZh: '专为线下对谈与咖啡局打造。严格聚焦对面嘉宾的高光金句与核心洞见，自动过滤隐私敏感信息，生成可一键送给对方的《今日对谈金句卡》。',
+    longDescriptionEn: 'Designed for coffee chats and 1:1 interviews. Highlights your guest’s sharpest quotes and insights with private details stripped, ready to share as a thoughtful gift card.',
+    previewMarkdownZh: '''> 嘉宾：陈总  
+> 身份：抖音电商操盘手  
+> 主题：硬件入口与内容增长
+
+## 核心金句
+> 硬件本身不是终点，它是把线下高频对话变成持续服务的入口。
+
+## 高光观点
+- **先用低成本内容测试需求**：别急着铺大团队，先用轻量化测试验证真实付费意愿。
+- **从策略指导走向直接给结果**：用户真正愿意买单的是省时间、立刻可用的结果。
+
+## 对谈关键词
+#硬件即入口 #内容增长 #高频刚需
+
+## 后续互动建议
+- [ ] 散会后发送金句卡给陈总''',
+    previewMarkdownEn: '''> Guest: Alex  
+> Role: E-commerce Operator  
+> Topic: Hardware entry & growth
+
+## Core Quote
+> Hardware isn't the destination; it's the doorway that turns offline conversations into ongoing service.
+
+## Key Insights
+- **Validate with lightweight content**: Test real demand before scaling headcount.
+- **Ship outcomes, not advice**: Users pay for immediate, tangible results.
+
+## Keywords
+#HardwareEntry #ContentGrowth #ProductStrategy''',
+  ),
+  'omi-summary-deal-consensus': SummaryTemplateMeta(
+    group: SummaryTemplateGroup.social,
+    icon: Icons.fact_check_outlined,
+    color: Color(0xFF0D9488),
+    popular: false,
+    longDescriptionZh: '拜访完客户或合作方后 3 分钟发送。自动隐去内部底价与顾虑，仅保留双方确认的核心共识与下一步承诺，方便对方转发至公司内部群。',
+    longDescriptionEn: 'Send 3 minutes after a client visit. Strips internal pricing and doubts, keeping only mutual consensus and agreed next steps.',
+    previewMarkdownZh: '''> 合作方：渠道合作团队  
+> 主题：首批试点合作方案
+
+## 核心共识
+- **试点周期**：先围绕单一高频场景完成 2 周小范围验证。
+- **分工模式**：我方提供产品与总结能力，合作方引入真实门店反馈。
+
+## 双方下一步
+- [ ] 整理试点方案与排期 — 本周内
+- [ ] 确认首批测试名单 — 下周一
+
+## 关键词
+#试点验证 #渠道合作 #共识对齐''',
+    previewMarkdownEn: '''> Partner: Channel Team  
+> Topic: Pilot Partnership Plan
+
+## Core Consensus
+- **Pilot scope**: Run a focused 2-week trial on one high-frequency workflow.
+
+## Next Steps
+- [ ] Share pilot schedule — this week''',
+  ),
+  'omi-summary-creator-post': SummaryTemplateMeta(
+    group: SummaryTemplateGroup.social,
+    icon: Icons.auto_stories_outlined,
+    color: Color(0xFF9333EA),
+    popular: false,
+    longDescriptionZh: '专为创始人与创作者打造。优先提炼你自己随口说出的好观点，拆成封面钩子与 3–4 张图文滑卡，一键发小红书与朋友圈。',
+    longDescriptionEn: 'Built for founders and creators. Turns your own sharpest spoken ideas into a cover hook and carousel slides ready for social posts.',
+    previewMarkdownZh: '''> 封面标题：别再卖方法论了，用户只买结果  
+> 主题：做 AI 工具产品的 3 个清醒判断
+
+## 核心金句
+> 聊的时候灵感爆棚，坐下来却写不出来，才是创作者最大的浪费。
+
+## 分页观点
+- **降低操作门槛**：小白用户不关心底层原理，打开就能用才是好产品。
+- **高频场景先闭环**：与其服务所有人，不如先打透一个每天都发生的痛点。
+- **把对话变成资产**：真正有壁垒的不是硬件，而是长期沉淀的个人上下文。
+
+## 话题标签
+#创业思考 #AI产品 #内容增长''',
+    previewMarkdownEn: '''> Cover: Stop Selling Advice—Ship Outcomes  
+> Topic: 3 Lessons Building AI Tools
+
+## Core Quote
+> The biggest waste for creators is having great ideas in conversation and losing them later.
+
+## Slide Highlights
+- **Lower friction**: Great tools feel effortless from the first tap.
+
+## Tags
+#FounderNotes #AIProducts #ContentGrowth''',
+  ),
+  'omi-summary-dinner-highlights': SummaryTemplateMeta(
+    group: SummaryTemplateGroup.social,
+    icon: Icons.celebration_outlined,
+    color: Color(0xFFD97706),
+    popular: false,
+    longDescriptionZh: '把多人饭局、朋友聚会或闭门夜谈里的神金句、名场面与立下的 Flag 做成趣味卡片，甩进饭局群一发触达整桌人。',
+    longDescriptionEn: 'Captures the best quotes, standout moments, and friendly pledges from group dinners, ready to drop in the group chat.',
+    previewMarkdownZh: '''> 场景：创业者闭门夜谈
+
+## 全场最佳金句
+> 先把一件事做到让人忍不住发朋友圈，增长才刚开始。
+
+## 饭局名场面
+- **产品定位之争**：大家一致同意“工具要隐形，体验要惊喜”。
+- **低粉爆款案例**：高频测试 + 垂类聚焦，小号也能跑出大结果。
+
+## 饭局 Flag
+- [ ] 下个月带新 Demo 再约一场复盘
+
+## 关键词
+#老友夜谈 #产品灵感 #年度Flag''',
+    previewMarkdownEn: '''> Scene: Founder Dinner Chat
+
+## Quote of the Night
+> Growth begins the moment someone wants to share what you made without being asked.
+
+## Highlights
+- **Positioning debate**: Invisible tools, unforgettable moments.
+
+## Pledges
+- [ ] Meet again next month with a fresh demo''',
+  ),
 };
+
+const String kGuestQuoteTemplateId = 'omi-summary-guest-quote';
+const Set<String> kSocialShareTemplateIds = {
+  'omi-summary-guest-quote',
+  'omi-summary-deal-consensus',
+  'omi-summary-creator-post',
+  'omi-summary-dinner-highlights',
+};
+
+bool isSocialShareTemplateId(String? appId) => appId != null && kSocialShareTemplateIds.contains(appId);
 
 SummaryTemplateGroup _groupForCategory(String category) {
   final c = category.toLowerCase();
+  if (c.contains('social') || c.contains('share')) {
+    return SummaryTemplateGroup.social;
+  }
   if (c.contains('sales') || c.contains('business') || c.contains('financial')) {
     return SummaryTemplateGroup.business;
   }

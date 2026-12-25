@@ -14,7 +14,7 @@ from utils.conversations import transcript_for_llm
 
 def test_builtin_summary_templates_have_16_rich_valid_apps():
     records = builtin_summary_template_records()
-    assert len(records) == 16
+    assert len(records) == 20
     ids = [r['id'] for r in records]
     assert len(ids) == len(set(ids))
 
@@ -26,6 +26,18 @@ def test_builtin_summary_templates_have_16_rich_valid_apps():
         'omi-summary-daily-review',
     }
     assert legacy_ids.issubset(set(ids))
+
+    social_ids = {
+        'omi-summary-guest-quote',
+        'omi-summary-deal-consensus',
+        'omi-summary-creator-post',
+        'omi-summary-dinner-highlights',
+    }
+    assert social_ids.issubset(set(ids))
+    guest_quote = builtin_summary_template('omi-summary-guest-quote')
+    assert guest_quote is not None
+    assert guest_quote['is_popular'] is True
+    assert guest_quote['category'] == 'social-and-sharing'
 
     for record in records:
         app = App(**record)
