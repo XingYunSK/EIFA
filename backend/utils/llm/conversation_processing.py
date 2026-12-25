@@ -610,7 +610,7 @@ def _get_shaped_conversation_notes(
         _split_capture_evidence_chunks(context) if words >= _LONG_NOTES_MAP_REDUCE_MIN_WORDS else ('', [])
     )
     structure_timeout = (
-        max(CONVERSATION_STRUCTURE_TIMEOUT_SECONDS, 150)
+        max(CONVERSATION_STRUCTURE_TIMEOUT_SECONDS, 240)
         if len(long_chunks) >= 2
         else CONVERSATION_STRUCTURE_TIMEOUT_SECONDS
     )
@@ -681,11 +681,13 @@ def _get_shaped_conversation_notes(
                         active_mount = Mount(
                             instructions=mount.instructions
                             + '\n\nLONG RECORDING COVERAGE: This recording spans multiple chronological parts '
-                            f'(Part 1..{len(digests)}). Organize the note into 6-10 clear sections covering ALL parts '
-                            'from start to finish — do NOT drop later speakers, roundtables, 1v1 chats, or invitations. '
-                            'Preserve named people, organizations, concrete numbers, frameworks, deals/leads, and explicit '
-                            'follow-ups, keeping exact [segment-id] citations in source_segment_ids/bullet_sources.',
-                            budget=replace(mount.budget, deadline_seconds=max(mount.budget.deadline_seconds, 240)),
+                            f'(Part 1..{len(digests)}). Organize the note into 5-8 concise, high-density sections '
+                            'covering ALL parts from start to finish — keep bullets tight and avoid repeating points '
+                            '(target ~1,500-2,200 Chinese chars total), while NEVER dropping later speakers, '
+                            'roundtables, 1v1 chats, or invitations. Preserve named people, organizations, concrete '
+                            'numbers, frameworks, deals/leads, and explicit follow-ups, keeping exact [segment-id] '
+                            'citations in source_segment_ids/bullet_sources.',
+                            budget=replace(mount.budget, deadline_seconds=max(mount.budget.deadline_seconds, 360)),
                         )
                 except Exception as map_err:
                     logger.warning(

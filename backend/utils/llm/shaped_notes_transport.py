@@ -70,7 +70,9 @@ async def isolated_notes_model(model: BaseChatModel) -> AsyncIterator[BaseChatMo
     """
     if not isinstance(model, (ChatOpenAI, ChatAnthropic)):
         raise TypeError('Shaped notes requires an OpenAI-compatible or Anthropic notes lane')
-    async with httpx.AsyncClient() as transport:
+    timeout = getattr(model, 'request_timeout', None)
+    client_kwargs = {'timeout': httpx.Timeout(timeout)} if isinstance(timeout, (int, float)) and timeout > 0 else {}
+    async with httpx.AsyncClient(**client_kwargs) as transport:
         if isinstance(model, ChatAnthropic):
             yield _isolated_anthropic(model, transport)
             return
