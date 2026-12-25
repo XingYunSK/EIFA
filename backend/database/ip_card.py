@@ -15,6 +15,8 @@ from datetime import datetime, timezone
 from hashlib import sha256
 from typing import Any
 
+from google.cloud import firestore
+
 from database._client import get_firestore_client, run_transactional
 from models.ip_card import IpCardDraft, utc_now_iso
 from utils import encryption
@@ -218,6 +220,7 @@ def publish_snapshot(
     encoded_draft = json.dumps(updated_draft.model_dump(mode='json'), ensure_ascii=False)
     encrypted_draft = encryption.encrypt(encoded_draft, uid)
 
+    @firestore.transactional
     def _txn(transaction: Any) -> None:
         target_snap = target_ref.get(transaction=transaction)
         if target_snap.exists:
@@ -278,6 +281,7 @@ def update_public_circle_token_hash(
     my_hash = owner_uid_hash(uid)
     ref = _public_ref(client, clean_handle)
 
+    @firestore.transactional
     def _txn(transaction: Any) -> bool:
         snap = ref.get(transaction=transaction)
         if not snap.exists:
@@ -330,6 +334,7 @@ def unpublish_snapshot(
     encoded_draft = json.dumps(updated_draft.model_dump(mode='json'), ensure_ascii=False)
     encrypted_draft = encryption.encrypt(encoded_draft, uid)
 
+    @firestore.transactional
     def _txn(transaction: Any) -> None:
         refs_to_delete: list[Any] = []
         for h in handles:

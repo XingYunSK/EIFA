@@ -76,6 +76,27 @@ class _FakeCollection:
 class _FakeTxn:
     def __init__(self, db: _FakeFirestore):
         self._db = db
+        self._in_progress = False
+        self._read_only = False
+        self._max_attempts = 1
+        self._id: bytes | None = None
+
+    def _clean_up(self) -> None:
+        self._in_progress = False
+        self._id = None
+
+    def _reset(self) -> None:
+        self._clean_up()
+
+    def _begin(self, retry_id: Any = None) -> None:
+        self._in_progress = True
+        self._id = b'fake-txn'
+
+    def _commit(self) -> None:
+        self._clean_up()
+
+    def _rollback(self) -> None:
+        self._clean_up()
 
     def get(self, ref: _FakeDocRef) -> _FakeSnap:
         return ref.get()
@@ -346,6 +367,25 @@ def test_qr_encoder_matrix_and_svg():
     assert svg.startswith('<svg')
     assert svg.endswith('</svg>')
     assert '<path d="M' in svg
+
+
+def test_public_base_url_prefers_origin_and_forwarded_headers(monkeypatch):
+    monkeypatch.delenv('IP_CARD_PUBLIC_BASE_URL', raising=False)
+    monkeypatch.delenv('HOLLAMUSE_API_ORIGIN', raising=False)
+    monkeypatch.delenv('BASE_API_URL', raising=False)
+    monkeypatch.setenv('HOLLAMUSE_STORAGE_BASE_URL', 'https://api.hollamuse.com/hollamuse/media')
+
+    class _Req:
+        headers = {'x-forwarded-proto': 'https', 'x-forwarded-host': 'proxy.example.com'}
+        base_url = 'http://127.0.0.1:8080/'
+
+    assert ip_card_router._public_base_url(_Req()) == 'https://api.hollamuse.com'  # type: ignore[arg-type]
+
+    monkeypatch.delenv('HOLLAMUSE_STORAGE_BASE_URL', raising=False)
+    assert ip_card_router._public_base_url(_Req()) == 'https://proxy.example.com'  # type: ignore[arg-type]
+
+    monkeypatch.setenv('HOLLAMUSE_API_ORIGIN', 'https://origin.hollamuse.com/')
+    assert ip_card_router._public_base_url(_Req()) == 'https://origin.hollamuse.com'  # type: ignore[arg-type]
 
 
 def test_ssr_json_circle_token_rotation_conflict_and_unpublish(fake_db, monkeypatch):

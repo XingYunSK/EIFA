@@ -5,6 +5,7 @@ from __future__ import annotations
 import hmac
 import os
 from typing import Any, Callable, Optional, cast
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse
@@ -61,9 +62,19 @@ _ANGLE_LABELS: dict[str, str] = {
 
 
 def _public_base_url(request: Request) -> str:
-    configured = (os.getenv('IP_CARD_PUBLIC_BASE_URL') or os.getenv('BASE_API_URL') or '').strip().rstrip('/')
-    if configured:
-        return configured
+    for env_key in ('IP_CARD_PUBLIC_BASE_URL', 'HOLLAMUSE_API_ORIGIN', 'BASE_API_URL'):
+        configured = (os.getenv(env_key) or '').strip().rstrip('/')
+        if configured:
+            return configured
+    storage_url = (os.getenv('HOLLAMUSE_STORAGE_BASE_URL') or '').strip()
+    if storage_url:
+        parsed = urlsplit(storage_url)
+        if parsed.scheme and parsed.netloc:
+            return f'{parsed.scheme}://{parsed.netloc}'
+    fwd_proto = (request.headers.get('x-forwarded-proto') or '').split(',')[0].strip()
+    fwd_host = (request.headers.get('x-forwarded-host') or request.headers.get('host') or '').split(',')[0].strip()
+    if fwd_proto and fwd_host:
+        return f'{fwd_proto}://{fwd_host}'.rstrip('/')
     return str(request.base_url).rstrip('/')
 
 
