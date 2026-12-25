@@ -1053,7 +1053,13 @@ class ConversationDetailProvider extends ChangeNotifier with MessageNotifierMixi
   ///
   /// [forceOmi] (with a null [appId]) asks for Omi's own notes only: the server runs neither the
   /// preferred template nor a suggestion. Without it a null [appId] keeps the legacy meaning.
-  Future<bool> reprocessConversation({String? appId, bool forceOmi = false, String? scope}) async {
+  Future<bool> reprocessConversation({
+    String? appId,
+    bool forceOmi = false,
+    String? scope,
+    String? targetSpeaker,
+    String? depth,
+  }) async {
     if (conversation.id.startsWith('ondevice-') || loadingReprocessConversation || _savingSpeaker) return false;
     _speakerSummaryRefreshTimer?.cancel();
     _speakerSummaryRefreshTimer = null;
@@ -1064,7 +1070,7 @@ class ConversationDetailProvider extends ChangeNotifier with MessageNotifierMixi
     if (_labelingSessionId == target.id) _endLabelingSession();
     final generation = _speakerEditGeneration;
     final requireSpeakerReceipt = offerSpeakerSummaryRefresh;
-    Logger.debug('_reProcessConversation with appId: $appId, scope: $scope');
+    Logger.debug('_reProcessConversation with appId: $appId, scope: $scope, targetSpeaker: $targetSpeaker, depth: $depth');
     lastFailedReprocessConversationId = null;
     lastFailedReprocessAppId = null;
     lastFailedReprocessScope = null;
@@ -1074,20 +1080,32 @@ class ConversationDetailProvider extends ChangeNotifier with MessageNotifierMixi
     reprocessConversationId = target.id;
     notifyListeners();
     try {
-      final result = scope != null && scope.isNotEmpty
-          ? await _scopedReprocess(
+      final hasOverrides = (targetSpeaker != null && targetSpeaker.trim().isNotEmpty) ||
+          (depth != null && depth.trim().isNotEmpty);
+      final result = hasOverrides
+          ? await reProcessConversationServer(
               target.id,
               appId: appId,
               requireSpeakerReceipt: requireSpeakerReceipt,
               forceOmi: forceOmi && appId == null,
               scope: scope,
+              targetSpeaker: targetSpeaker,
+              depth: depth,
             )
-          : await _reprocess(
-              target.id,
-              appId: appId,
-              requireSpeakerReceipt: requireSpeakerReceipt,
-              forceOmi: forceOmi && appId == null,
-            );
+          : (scope != null && scope.isNotEmpty
+              ? await _scopedReprocess(
+                  target.id,
+                  appId: appId,
+                  requireSpeakerReceipt: requireSpeakerReceipt,
+                  forceOmi: forceOmi && appId == null,
+                  scope: scope,
+                )
+              : await _reprocess(
+                  target.id,
+                  appId: appId,
+                  requireSpeakerReceipt: requireSpeakerReceipt,
+                  forceOmi: forceOmi && appId == null,
+                ));
       if (_isDisposed) return false;
       PlatformManager.instance.analytics.reProcessConversation(target);
       final updatedConversation = result.conversation;

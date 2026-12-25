@@ -113,6 +113,7 @@ ShareCardLayout defaultShareCardLayoutForTemplate(String? templateId) => switch 
       'omi-summary-deal-consensus' => ShareCardLayout.consensus,
       'omi-summary-creator-post' => ShareCardLayout.carousel,
       'omi-summary-dinner-highlights' => ShareCardLayout.carousel,
+      'omi-summary-event-card' => ShareCardLayout.carousel,
       _ => ShareCardLayout.longSummary,
     };
 
@@ -520,7 +521,7 @@ class ShareCardCanvas extends StatelessWidget {
 
   Widget _buildGiftQuoteBody(ShareCardPalette p) {
     final guestDisplay = content.guestName.isNotEmpty ? content.guestName : (zh ? '今日嘉宾' : 'Guest');
-    final shownItems = content.visibleItems.where((i) => !i.isTask).take(3).toList();
+    final shownItems = content.visibleItems.where((i) => !i.isTask).take(4).toList();
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1005,6 +1006,317 @@ class ShareCardCanvas extends StatelessWidget {
   }
 }
 
+/// Speaker candidate surfaced in [showGiftCardOptionsSheet].
+class GiftCardSpeakerOption {
+  const GiftCardSpeakerOption({
+    required this.displayName,
+    required this.queryValue,
+    this.sampleQuote = '',
+    this.segmentCount = 0,
+    this.isUser = false,
+  });
+
+  final String displayName;
+  final String queryValue;
+  final String sampleQuote;
+  final int segmentCount;
+  final bool isUser;
+}
+
+/// User-selected options returned from [showGiftCardOptionsSheet].
+class GiftCardGenerationConfig {
+  const GiftCardGenerationConfig({
+    this.targetSpeaker,
+    this.depth = 'card',
+    this.openExisting = false,
+  });
+
+  final String? targetSpeaker;
+  final String depth;
+  final bool openExisting;
+}
+
+/// Presents member/guest focus and richness picker before generating a gift quote card.
+Future<GiftCardGenerationConfig?> showGiftCardOptionsSheet(
+  BuildContext context, {
+  required List<GiftCardSpeakerOption> speakers,
+  required bool hasExistingCard,
+}) {
+  final zh = Localizations.localeOf(context).languageCode == 'zh';
+  return showOmiSheet<GiftCardGenerationConfig>(
+    context: context,
+    title: zh ? '生成伴手礼金句卡' : 'Gift quote card',
+    padding: EdgeInsets.zero,
+    builder: (sheetCtx) => _GiftCardOptionsSheetBody(
+      speakers: speakers,
+      hasExistingCard: hasExistingCard,
+      zh: zh,
+      onDone: (cfg) => Navigator.pop(sheetCtx, cfg),
+    ),
+  );
+}
+
+class _GiftCardOptionsSheetBody extends StatefulWidget {
+  const _GiftCardOptionsSheetBody({
+    required this.speakers,
+    required this.hasExistingCard,
+    required this.zh,
+    required this.onDone,
+  });
+
+  final List<GiftCardSpeakerOption> speakers;
+  final bool hasExistingCard;
+  final bool zh;
+  final ValueChanged<GiftCardGenerationConfig> onDone;
+
+  @override
+  State<_GiftCardOptionsSheetBody> createState() => _GiftCardOptionsSheetBodyState();
+}
+
+class _GiftCardOptionsSheetBodyState extends State<_GiftCardOptionsSheetBody> {
+  String _selectedTarget = ''; // '' = auto, '__all__' = whole event, else speaker queryValue
+  String _depth = 'card';
+  final _customNameCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _customNameCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final zh = widget.zh;
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.hasExistingCard) ...[
+              Material(
+                color: HmColors.primary.withValues(alpha: HmColors.isDark ? 0.16 : 0.08),
+                borderRadius: BorderRadius.circular(12),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => widget.onDone(const GiftCardGenerationConfig(openExisting: true)),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    child: Row(
+                      children: [
+                        Icon(Icons.auto_awesome_mosaic_outlined, size: 18, color: HmColors.primary),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            zh ? '直接查看已生成的金句卡' : 'Open existing quote card',
+                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: HmColors.primary),
+                          ),
+                        ),
+                        Icon(Icons.chevron_right_rounded, size: 18, color: HmColors.primary),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+            ],
+            Text(
+              zh ? '选择要提炼的成员' : 'Focus speaker',
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: HmColors.textSecondary),
+            ),
+            const SizedBox(height: 8),
+            _speakerTile(
+              selected: _selectedTarget.isEmpty && _customNameCtrl.text.trim().isEmpty,
+              title: zh ? '自动识别主嘉宾' : 'Auto-detect main guest',
+              subtitle: zh ? '排除本人后，优先选发言最集中的嘉宾' : 'Picks primary non-owner speaker',
+              onTap: () => setState(() {
+                _selectedTarget = '';
+                _customNameCtrl.clear();
+              }),
+            ),
+            _speakerTile(
+              selected: _selectedTarget == '__all__' && _customNameCtrl.text.trim().isEmpty,
+              title: zh ? '全场综合（覆盖全部嘉宾）' : 'Whole event (all speakers)',
+              subtitle: zh ? '适合圆桌、沙龙、多人聚会总结' : 'Best for panels & group sessions',
+              onTap: () => setState(() {
+                _selectedTarget = '__all__';
+                _customNameCtrl.clear();
+              }),
+            ),
+            for (final spk in widget.speakers)
+              _speakerTile(
+                selected: _selectedTarget == spk.queryValue && _customNameCtrl.text.trim().isEmpty,
+                title: spk.isUser
+                    ? (zh ? '${spk.displayName}（我）' : '${spk.displayName} (You)')
+                    : (spk.segmentCount > 0 ? '${spk.displayName} · ${spk.segmentCount}${zh ? '句' : ' turns'}' : spk.displayName),
+                subtitle: spk.sampleQuote,
+                onTap: () => setState(() {
+                  _selectedTarget = spk.queryValue;
+                  _customNameCtrl.clear();
+                }),
+              ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _customNameCtrl,
+              onChanged: (_) => setState(() {}),
+              style: TextStyle(fontSize: 14, color: HmColors.text),
+              decoration: InputDecoration(
+                hintText: zh ? '或手动输入嘉宾姓名（如：凯特琳）' : 'Or type guest name (e.g. Caitlin)',
+                hintStyle: const TextStyle(fontSize: 13, color: HmColors.textTertiary),
+                prefixIcon: const Icon(Icons.person_search_outlined, size: 18),
+                filled: true,
+                fillColor: HmColors.chipBg,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                isDense: true,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              zh ? '卡片丰富度' : 'Card depth',
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: HmColors.textSecondary),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: _depthOption(
+                    selected: _depth == 'card',
+                    title: zh ? '精简伴手礼' : 'Single card',
+                    subtitle: zh ? '3–4 条观点 · 单图' : '3–4 insights · 1 image',
+                    onTap: () => setState(() => _depth = 'card'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _depthOption(
+                    selected: _depth == 'detailed',
+                    title: zh ? '深度观点集' : 'Deep carousel',
+                    subtitle: zh ? '5–6 条论据 · 多图' : '5–6 insights · slides',
+                    onTap: () => setState(() => _depth = 'detailed'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: HmColors.primary,
+                foregroundColor: Colors.white,
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              onPressed: () {
+                final custom = _customNameCtrl.text.trim();
+                final target = custom.isNotEmpty
+                    ? custom
+                    : (_selectedTarget.isEmpty ? null : _selectedTarget);
+                widget.onDone(GiftCardGenerationConfig(targetSpeaker: target, depth: _depth));
+              },
+              child: Text(zh ? '生成金句卡' : 'Generate quote card'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _speakerTile({
+    required bool selected,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Material(
+        color: selected ? HmColors.primary.withValues(alpha: HmColors.isDark ? 0.16 : 0.08) : HmColors.chipBg,
+        borderRadius: BorderRadius.circular(12),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            child: Row(
+              children: [
+                Icon(
+                  selected ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded,
+                  size: 18,
+                  color: selected ? HmColors.primary : HmColors.textTertiary,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: HmColors.text),
+                      ),
+                      if (subtitle.isNotEmpty) ...[
+                        const SizedBox(height: 1),
+                        Text(
+                          subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 11.5, color: HmColors.textSecondary),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _depthOption({
+    required bool selected,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: selected ? HmColors.primary.withValues(alpha: HmColors.isDark ? 0.18 : 0.10) : HmColors.chipBg,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected ? HmColors.primary.withValues(alpha: 0.5) : Colors.transparent,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: selected ? HmColors.primary : HmColors.text,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(subtitle, style: TextStyle(fontSize: 11, color: HmColors.textSecondary)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Interactive preview & export studio for social gift cards and polished summary cards.
 class ShareCardStudioPage extends StatefulWidget {
   const ShareCardStudioPage({
@@ -1012,11 +1324,13 @@ class ShareCardStudioPage extends StatefulWidget {
     required this.content,
     this.initialLayout,
     this.initialTheme = ShareCardThemeStyle.paper,
+    this.onRegenerateWithMember,
   });
 
   final ShareCardContent content;
   final ShareCardLayout? initialLayout;
   final ShareCardThemeStyle initialTheme;
+  final VoidCallback? onRegenerateWithMember;
 
   @override
   State<ShareCardStudioPage> createState() => _ShareCardStudioPageState();
@@ -1045,7 +1359,7 @@ class _ShareCardStudioPageState extends State<ShareCardStudioPage> {
 
   int get _carouselCount {
     final slideItems = _content.visibleItems.where((i) => !i.isTask).length;
-    return 1 + slideItems.clamp(0, 5);
+    return 1 + slideItems.clamp(0, 6);
   }
 
   void _ensureCarouselKeys(int count) {
@@ -1280,6 +1594,18 @@ class _ShareCardStudioPageState extends State<ShareCardStudioPage> {
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: HmColors.text),
         ),
         iconTheme: IconThemeData(color: HmColors.text),
+        actions: [
+          if (widget.onRegenerateWithMember != null)
+            TextButton.icon(
+              onPressed: () {
+                Navigator.pop(context);
+                widget.onRegenerateWithMember!();
+              },
+              icon: const Icon(Icons.switch_account_outlined, size: 17),
+              label: Text(zh ? '换成员' : 'Switch'),
+              style: TextButton.styleFrom(foregroundColor: HmColors.primary),
+            ),
+        ],
       ),
       body: Stack(
         children: [

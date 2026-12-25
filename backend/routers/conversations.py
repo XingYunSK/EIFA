@@ -854,6 +854,8 @@ def reprocess_conversation(
     app_id: Optional[str] = None,
     source: Optional[Literal['omi']] = None,
     scope: Optional[Literal['chapter', 'recording']] = None,
+    target_speaker: Optional[str] = None,
+    depth: Optional[Literal['card', 'detailed']] = None,
     uid: str = Depends(auth.with_rate_limit(auth.get_current_user_uid, "conversations:reprocess")),
     response: Response = None,  # type: ignore[assignment]
     background_tasks: BackgroundTasks = None,
@@ -866,8 +868,11 @@ def reprocess_conversation(
     :param source: ``omi`` asks for Omi's own notes only: neither the preferred app nor a suggested
         app runs. Omitted keeps the legacy meaning (Omi notes plus the user's preferred app).
     :param scope: Optional ``recording`` to combine sibling ES100 chapters when running a summary template.
+    :param target_speaker: Optional guest/member focus (or ``__all__``) for social summary templates.
+    :param depth: Optional output richness mode (``card`` or ``detailed``).
     :return: The updated conversation after reprocessing.
     """
+    cleaned_target_speaker = (target_speaker or '').strip()[:120] or None
     first_party_only = source == FIRST_PARTY_SUMMARY_SOURCE
     if first_party_only and app_id:
         raise HTTPException(status_code=400, detail='app_id and source=omi are mutually exclusive')
@@ -921,6 +926,8 @@ def reprocess_conversation(
             user_kept=user_kept,
             derived_effects_transcript_sha256=effects_transcript if isinstance(effects_transcript, str) else None,
             scope=scope,
+            target_speaker=cleaned_target_speaker,
+            depth=depth,
         )
     except Exception:
         attention_db.finish(uid, operation, 'failed')
@@ -965,6 +972,8 @@ def execute_reprocess(
     user_kept: bool = False,
     derived_effects_transcript_sha256: Optional[str] = None,
     scope: Optional[Literal['chapter', 'recording']] = None,
+    target_speaker: Optional[str] = None,
+    depth: Optional[Literal['card', 'detailed']] = None,
 ):
     receipt_applied: list = []
     app_context_conversations = _load_es100_recording_chapters(uid, conversation) if scope == 'recording' else None
@@ -984,6 +993,8 @@ def execute_reprocess(
         first_party_only=first_party_only,
         derived_effects_transcript_sha256=derived_effects_transcript_sha256,
         app_context_conversations=app_context_conversations,
+        target_speaker=target_speaker,
+        depth=depth,
     )
 
     if (

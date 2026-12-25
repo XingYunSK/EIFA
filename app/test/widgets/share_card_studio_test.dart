@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:omi/backend/http/api/conversations.dart';
+import 'package:omi/backend/schema/app.dart';
 import 'package:omi/l10n/app_localizations.dart';
 import 'package:omi/pages/conversation_detail/widgets/conversation_share_sheet.dart';
 import 'package:omi/pages/conversation_detail/widgets/share_card_studio.dart';
@@ -186,5 +188,93 @@ void main() {
     expect(linkPos.dy, greaterThan(giftPos.dy));
     await tester.tap(find.text('伴手礼金句卡'));
     expect(tapped, isNotNull);
+  });
+
+  test('reprocessQuery encodes target_speaker and depth and catalog registers roundtable templates', () {
+    final query = reprocessQuery(
+      appId: kGuestQuoteTemplateId,
+      scope: 'recording',
+      targetSpeaker: '凯特琳',
+      depth: 'detailed',
+    );
+    expect(query, contains('app_id=omi-summary-guest-quote'));
+    expect(query, contains('scope=recording'));
+    expect(query, contains('target_speaker='));
+    expect(query, contains('depth=detailed'));
+
+    final forum = summaryTemplateMetaFor(App(
+      id: 'omi-summary-panel-forum',
+      name: '圆桌论坛与峰会',
+      uid: null,
+      private: false,
+      approved: true,
+      status: 'approved',
+      category: 'meetings-and-roundtables',
+      author: 'Hollamuse',
+      description: 'desc',
+      image: '',
+      capabilities: const {'memories'},
+      deleted: false,
+      enabled: true,
+      isPaid: false,
+      isUserPaid: false,
+      ratingCount: 0,
+    ));
+    expect(forum.group, SummaryTemplateGroup.meeting);
+    expect(forum.popular, isTrue);
+
+    expect(isSocialShareTemplateId('omi-summary-event-card'), isTrue);
+    expect(defaultShareCardLayoutForTemplate('omi-summary-event-card'), ShareCardLayout.carousel);
+  });
+
+  testWidgets('showGiftCardOptionsSheet lets user pick speaker, custom name, and depth', (tester) async {
+    GiftCardGenerationConfig? picked;
+    await tester.pumpWidget(_wrap(Builder(
+      builder: (ctx) => Scaffold(
+        body: ElevatedButton(
+          onPressed: () async {
+            picked = await showGiftCardOptionsSheet(
+              ctx,
+              hasExistingCard: true,
+              speakers: const [
+                GiftCardSpeakerOption(
+                  displayName: '发言人 1',
+                  queryValue: '发言人 1（代表原话：我们做 AI Agent 平台）',
+                  sampleQuote: '我们做 AI Agent 平台',
+                  segmentCount: 42,
+                ),
+                GiftCardSpeakerOption(
+                  displayName: '林晨',
+                  queryValue: '林晨',
+                  sampleQuote: '软件体验才是护城河',
+                  segmentCount: 18,
+                  isUser: true,
+                ),
+              ],
+            );
+          },
+          child: const Text('OPEN'),
+        ),
+      ),
+    )));
+
+    await tester.tap(find.text('OPEN'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('直接查看已生成的金句卡'), findsOneWidget);
+    expect(find.text('全场综合（覆盖全部嘉宾）'), findsOneWidget);
+    expect(find.textContaining('发言人 1 · 42句'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '凯特琳');
+    await tester.tap(find.text('深度观点集'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('生成金句卡'));
+    await tester.tap(find.text('生成金句卡'));
+    await tester.pumpAndSettle();
+
+    expect(picked, isNotNull);
+    expect(picked!.targetSpeaker, '凯特琳');
+    expect(picked!.depth, 'detailed');
+    expect(picked!.openExisting, isFalse);
   });
 }

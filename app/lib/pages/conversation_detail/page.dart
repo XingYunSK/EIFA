@@ -1031,12 +1031,73 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     return (bestName, giverName);
   }
 
+  List<GiftCardSpeakerOption> _collectSpeakerOptions(BuildContext context, ServerConversation conversation) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final people = context.read<PeopleProvider?>()?.people ?? SharedPreferencesUtil().cachedPeople;
+    final peopleById = {for (final p in people) p.id: p.name.trim()};
+    final giverName = SharedPreferencesUtil().givenName.trim();
+    final chapters = widget.es100Chapters.length > 1 ? widget.es100Chapters : [conversation];
+    final grouped = <String, ({String displayName, bool isUser, bool isNamed, int count, int chars, String bestQuote})>{};
+
+    for (final ch in chapters) {
+      for (final seg in ch.transcriptSegments) {
+        final text = seg.text.trim();
+        if (text.isEmpty) continue;
+        final String key;
+        final String displayName;
+        final bool isNamed;
+        if (seg.isUser) {
+          key = '__user__';
+          displayName = giverName.isNotEmpty ? giverName : (zh ? '我' : 'You');
+          isNamed = true;
+        } else if (seg.personId != null && (peopleById[seg.personId!] ?? '').isNotEmpty) {
+          final name = peopleById[seg.personId!]!;
+          key = 'person:${seg.personId}';
+          displayName = name;
+          isNamed = true;
+        } else {
+          final sid = seg.speakerId;
+          key = 'spk:$sid';
+          displayName = zh ? '发言人 ${sid + 1}' : 'Speaker ${sid + 1}';
+          isNamed = false;
+        }
+        final prev = grouped[key];
+        final cleanQuote = text.replaceAll(RegExp(r'\s+'), ' ');
+        final snippet = cleanQuote.length > 28 ? '${cleanQuote.substring(0, 26)}…' : cleanQuote;
+        final isBetterQuote = prev == null || (prev.bestQuote.length < 12 && cleanQuote.length >= 12);
+        grouped[key] = (
+          displayName: displayName,
+          isUser: seg.isUser,
+          isNamed: isNamed,
+          count: (prev?.count ?? 0) + 1,
+          chars: (prev?.chars ?? 0) + text.length,
+          bestQuote: isBetterQuote ? snippet : prev.bestQuote,
+        );
+      }
+    }
+
+    final sorted = grouped.values.toList()..sort((a, b) => b.chars.compareTo(a.chars));
+    return [
+      for (final entry in sorted.take(6))
+        GiftCardSpeakerOption(
+          displayName: entry.displayName,
+          queryValue: entry.isNamed || entry.bestQuote.isEmpty
+              ? entry.displayName
+              : '${entry.displayName}（代表原话：${entry.bestQuote}）',
+          sampleQuote: entry.bestQuote,
+          segmentCount: entry.count,
+          isUser: entry.isUser,
+        ),
+    ];
+  }
+
   void _openShareCardStudio(
     BuildContext context,
     ConversationDetailProvider provider, {
     ShareCardLayout? forcedLayout,
     String? overrideContent,
     String? overrideTemplateId,
+    VoidCallback? onRegenerateWithMember,
   }) {
     final conversation = provider.conversation;
     final selection = provider.getDisplayedSummarySelection();
@@ -1064,6 +1125,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
       ShareCardStudioPage(
         content: cardContent,
         initialLayout: forcedLayout,
+        onRegenerateWithMember: onRegenerateWithMember,
       ),
     );
   }
@@ -1073,25 +1135,43 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     final existing = provider.conversation.appResults
         .where((r) => r.appId == kGuestQuoteTemplateId && r.content.trim().isNotEmpty)
         .firstOrNull;
-    if (existing != null) {
+    final speakers = _collectSpeakerOptions(context, provider.conversation);
+    final config = await showGiftCardOptionsSheet(
+      context,
+      speakers: speakers,
+      hasExistingCard: existing != null,
+    );
+    if (!mounted || config == null) return;
+
+    void reopenPicker() {
+      if (mounted) {
+        unawaited(_handleGuestGiftCardShare(this.context, provider));
+      }
+    }
+
+    if (config.openExisting && existing != null) {
       _openShareCardStudio(
-        context,
+        this.context,
         provider,
         forcedLayout: ShareCardLayout.giftQuote,
         overrideContent: existing.content,
         overrideTemplateId: kGuestQuoteTemplateId,
+        onRegenerateWithMember: reopenPicker,
       );
       return;
     }
-    if (!context.read<ConnectivityProvider>().isConnected) {
-      ConnectivityProvider.showNoInternetDialog(context);
+    if (!this.context.read<ConnectivityProvider>().isConnected) {
+      ConnectivityProvider.showNoInternetDialog(this.context);
       return;
     }
     if (provider.loadingReprocessConversation) return;
 
     var dialogOpen = true;
+    final targetLabel = config.targetSpeaker == '__all__'
+        ? (zh ? '全场嘉宾' : 'all speakers')
+        : (config.targetSpeaker?.split('（').first.trim() ?? (zh ? '嘉宾' : 'guest'));
     showDialog<void>(
-      context: context,
+      context: this.context,
       barrierDismissible: false,
       builder: (_) => PopScope(
         canPop: false,
@@ -1104,7 +1184,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
-                  zh ? '正在提炼嘉宾金句卡...' : 'Crafting guest quote card...',
+                  zh ? '正在为「$targetLabel」提炼金句卡...' : 'Crafting quote card for $targetLabel...',
                   style: TextStyle(fontSize: 14.5, color: HmColors.text),
                 ),
               ),
@@ -1115,7 +1195,12 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     ).then((_) => dialogOpen = false);
 
     final scope = widget.es100Chapters.length > 1 ? 'recording' : null;
-    final ok = await provider.reprocessConversation(appId: kGuestQuoteTemplateId, scope: scope);
+    final ok = await provider.reprocessConversation(
+      appId: kGuestQuoteTemplateId,
+      scope: scope,
+      targetSpeaker: config.targetSpeaker,
+      depth: config.depth,
+    );
     if (!mounted) return;
     if (dialogOpen) {
       Navigator.of(this.context, rootNavigator: true).pop();
@@ -1127,9 +1212,10 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
       _openShareCardStudio(
         this.context,
         provider,
-        forcedLayout: ShareCardLayout.giftQuote,
+        forcedLayout: config.depth == 'detailed' ? ShareCardLayout.carousel : ShareCardLayout.giftQuote,
         overrideContent: generated.content,
         overrideTemplateId: kGuestQuoteTemplateId,
+        onRegenerateWithMember: reopenPicker,
       );
     } else {
       OmiFeedback.error(this.context, zh ? '暂时无法生成金句卡，请稍后再试' : this.context.l10n.somethingWentWrongTryAgain);

@@ -777,6 +777,41 @@ def _get_conversation_obj(
         return main_conv
 
 
+def _apply_app_prompt_overrides(
+    app: App,
+    *,
+    target_speaker: Optional[str] = None,
+    depth: Optional[str] = None,
+) -> App:
+    """Apply per-request speaker focus and output-depth guidance without mutating ``app``."""
+    extras: list[str] = []
+    speaker = (target_speaker or '').strip()
+    if speaker == '__all__':
+        extras.append(
+            '\n\n本轮生成指定范围：**全场综合（覆盖全部主要嘉宾/发言人）**。\n'
+            '请综合提炼整场所有核心嘉宾的观点与亮点，不要只聚焦单一个人；'
+            '`> 嘉宾：` 行可填写“全场嘉宾”或主要讨论方。'
+        )
+    elif speaker:
+        extras.append(
+            f'\n\n本轮生成指定目标人物：**{speaker}**。\n'
+            '请严格定位并聚焦该人物在本场对话（含全部章节）中的发言、案例、观点与金句；'
+            '若输入含“代表原话”提示，请用该原话匹配对应说话人轨迹，严禁把其他人的观点安到 TA 头上；'
+            '在 `> 嘉宾：` 行中仅写干净的称呼/角色（勿照抄括号内的“代表原话”提示或 spk_/Speaker 占位符）。'
+        )
+    if depth == 'detailed':
+        extras.append(
+            '\n\n本轮输出丰富度：**深度观点集（多图滑卡）**。\n'
+            '请显著扩充信息密度：输出 1–2 句最具穿透力的核心金句，'
+            '以及 **5–6 条** 展开充分的 `## 高光观点`（每条 2–3 句，保留具体论据、案例、数据与逻辑，'
+            '总字数约 600–1000 字），便于拆分生成高质量多图滑卡。'
+        )
+    if not extras:
+        return app
+    base_prompt = app.memory_prompt or ''
+    return app.model_copy(update={'memory_prompt': base_prompt + ''.join(extras)})
+
+
 @spelling_context_run
 def trigger_conversation_apps(
     uid: str,
@@ -794,6 +829,8 @@ def trigger_conversation_apps(
     resumable_effect_authorizer: Optional[Callable[[], None]] = None,
     first_party_only: bool = False,
     app_context_conversations: Optional[List[Conversation]] = None,
+    target_speaker: Optional[str] = None,
+    depth: Optional[str] = None,
 ) -> bool:
     """Run the selected summary app for ``conversation``.
 
@@ -934,13 +971,14 @@ def trigger_conversation_apps(
                     roster=app_roster,
                     desktop_meeting_capture=app_desktop_capture,
                 )
+            effective_app = _apply_app_prompt_overrides(app, target_speaker=target_speaker, depth=depth)
             app_result_kwargs: dict[str, Any] = {'prompt_prefix': prompt_prefix}
             if multi_chapter_context:
                 app_result_kwargs['request_timeout'] = 240.0
             result = get_app_result(
                 transcript,
                 conversation.photos,
-                app,
+                effective_app,
                 language_code=language_code,
                 **app_result_kwargs,
             ).strip()
@@ -2656,6 +2694,8 @@ def process_conversation(
     derived_effects_transcript_sha256: str | None = None,
     finalization_fence: tuple[str, int, int] | None = None,
     app_context_conversations: Optional[List[Conversation]] = None,
+    target_speaker: Optional[str] = None,
+    depth: Optional[str] = None,
 ) -> Conversation:
     """Process using trigger policy and stored user-kept authority.
 
@@ -3166,6 +3206,8 @@ def process_conversation(
                     replace_selected_result=user_reprocess,
                     first_party_only=first_party_only and not app_id,
                     app_context_conversations=app_context_conversations,
+                    target_speaker=target_speaker,
+                    depth=depth,
                 )
             except ExplicitAppSelectionFailedError as error:
                 # Fail closed without stranding the bundle: the write-back below still

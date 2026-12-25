@@ -190,6 +190,46 @@ Brief scope of the recording.
 1. Subtopic A
    - Facts, metrics, and conclusions''',
   ),
+  'omi-summary-panel-forum': SummaryTemplateMeta(
+    group: SummaryTemplateGroup.meeting,
+    icon: Icons.podcasts_rounded,
+    color: Color(0xFF0284C7),
+    popular: true,
+    longDescriptionZh: '专为多嘉宾圆桌论坛、行业峰会、闭门沙龙与专题讲座打造。同时保留整场主线脉络，并按每位嘉宾单独拆解核心主张、案例与代表原话。',
+    longDescriptionEn: 'Built for multi-guest roundtables, summits, and lectures. Captures the overall arc plus dedicated sections for each speaker, debates, and Q&A.',
+    previewMarkdownZh: '''> 时间：2026年12月18日 · 时长：1小时34分  
+> 主题：AI 出海、增长与产品化圆桌
+
+## 活动概览与主线议题
+用 3–5 句话概括整场活动的背景、核心命题、共识与主要分歧。
+
+## 嘉宾观点分述
+### 嘉宾 A · AI Agent 平台创始人
+- **核心主张**：满意后付费，把价值和结果绑定。
+- **实践案例**：贴近目标人群获取一线反馈完成冷启动。
+
+### 嘉宾 B · 可穿戴硬件负责人
+- **差异化思路**：硬件是入口，软件沉淀与持续体验才是壁垒。
+
+## 观点碰撞与现场 Q&A
+### [00:42:00–01:05:00] 增长渠道与商业化争论
+- 记录不同嘉宾的互补/反驳观点与现场问答。
+
+## 值得链接的嘉宾与后续动作
+- [ ] 会后发送金句卡给各位嘉宾''',
+    previewMarkdownEn: '''## Event Overview
+Main theme, consensus, and key debates.
+
+## Speaker Breakdown
+### Speaker A
+- **Core thesis**: Key argument, cases, and quotes.
+
+## Debates & Q&A
+- Clash of perspectives and audience questions.
+
+## Follow-Up
+- [ ] Share quote cards with panelists''',
+  ),
   'omi-summary-meeting-notes': SummaryTemplateMeta(
     group: SummaryTemplateGroup.meeting,
     icon: Icons.groups_rounded,
@@ -702,6 +742,37 @@ Questions raised and background.
 ## Pledges
 - [ ] Meet again next month with a fresh demo''',
   ),
+  'omi-summary-event-card': SummaryTemplateMeta(
+    group: SummaryTemplateGroup.social,
+    icon: Icons.view_carousel_outlined,
+    color: Color(0xFFEA580C),
+    popular: false,
+    longDescriptionZh: '将圆桌论坛、沙龙或专题讲座拆成封面 + 每位嘉宾高光页，一键导出 4–6 张多图滑卡发行业群或朋友圈。',
+    longDescriptionEn: 'Turns roundtables and lectures into a cover plus per-speaker highlight slides ready to share in group chats or socials.',
+    previewMarkdownZh: '''> 封面标题：这场 AI 圆桌的 4 个清醒判断  
+> 主题：出海、增长与硬件入口
+
+## 核心金句
+> 硬件本身不是终点，软件体验与持续上下文才是护城河。
+
+## 嘉宾高光页
+- **凯特琳 · 满意后付费**：AI 要为复杂任务交付可用结果，而不是只给快速回复。
+- **硬件负责人 · 软件壁垒**：表带与外观决定佩戴意愿，APP 沉淀决定长期留存。
+
+## 话题标签
+#圆桌论坛 #AI出海 #行业洞察''',
+    previewMarkdownEn: '''> Cover: 4 Takeaways from Tonight’s AI Panel  
+> Topic: Global Growth & Hardware Entry
+
+## Core Quote
+> Software experience and ongoing context are the real moat.
+
+## Guest Highlights
+- **Panelist A · Outcome pricing**: Deliver usable results, not fast drafts.
+
+## Tags
+#Roundtable #AIGrowth #Insights''',
+  ),
 };
 
 const String kGuestQuoteTemplateId = 'omi-summary-guest-quote';
@@ -710,6 +781,7 @@ const Set<String> kSocialShareTemplateIds = {
   'omi-summary-deal-consensus',
   'omi-summary-creator-post',
   'omi-summary-dinner-highlights',
+  'omi-summary-event-card',
 };
 
 bool isSocialShareTemplateId(String? appId) => appId != null && kSocialShareTemplateIds.contains(appId);

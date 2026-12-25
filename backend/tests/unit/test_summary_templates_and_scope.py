@@ -14,7 +14,7 @@ from utils.conversations import transcript_for_llm
 
 def test_builtin_summary_templates_have_16_rich_valid_apps():
     records = builtin_summary_template_records()
-    assert len(records) == 20
+    assert len(records) == 22
     ids = [r['id'] for r in records]
     assert len(ids) == len(set(ids))
 
@@ -32,12 +32,18 @@ def test_builtin_summary_templates_have_16_rich_valid_apps():
         'omi-summary-deal-consensus',
         'omi-summary-creator-post',
         'omi-summary-dinner-highlights',
+        'omi-summary-event-card',
     }
     assert social_ids.issubset(set(ids))
     guest_quote = builtin_summary_template('omi-summary-guest-quote')
     assert guest_quote is not None
     assert guest_quote['is_popular'] is True
     assert guest_quote['category'] == 'social-and-sharing'
+
+    panel = builtin_summary_template('omi-summary-panel-forum')
+    assert panel is not None
+    assert panel['is_popular'] is True
+    assert '嘉宾观点分述' in panel['memory_prompt']
 
     for record in records:
         app = App(**record)
@@ -52,6 +58,36 @@ def test_builtin_summary_templates_have_16_rich_valid_apps():
     assert meeting is not None
     assert '### [开始–结束]' in meeting['memory_prompt']
     assert meeting['is_popular'] is True
+
+
+def test_apply_app_prompt_overrides_and_reprocess_params():
+    import inspect
+    from routers import conversations as conv_router
+    from utils.conversations import process_conversation as pc
+
+    base_record = builtin_summary_template('omi-summary-guest-quote')
+    assert base_record is not None
+    app = App(**base_record)
+    orig_prompt = app.memory_prompt
+
+    # Unchanged when no overrides provided.
+    assert pc._apply_app_prompt_overrides(app) is app
+
+    # Single target speaker + detailed depth does not mutate original App.
+    overridden = pc._apply_app_prompt_overrides(app, target_speaker='凯特琳', depth='detailed')
+    assert overridden is not app
+    assert app.memory_prompt == orig_prompt
+    assert '凯特琳' in overridden.memory_prompt
+    assert '5–6 条' in overridden.memory_prompt
+
+    # Whole-event mode.
+    all_mode = pc._apply_app_prompt_overrides(app, target_speaker='__all__', depth='card')
+    assert '全场综合' in all_mode.memory_prompt
+
+    # Reprocess route exposes target_speaker and depth query parameters.
+    sig = inspect.signature(conv_router.reprocess_conversation)
+    assert 'target_speaker' in sig.parameters
+    assert 'depth' in sig.parameters
 
 
 def test_format_timestamped_transcript_single_and_multi_chapter(monkeypatch):
