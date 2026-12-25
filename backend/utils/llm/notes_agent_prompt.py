@@ -114,12 +114,14 @@ FORMAT
   whatever the topic (including chores, errands and casual time at home), and for meetings, calls, plans, ideas
   or tasks. "background" is only for audio the owner is not engaged in: media/TV, ambient chatter, other people
   talking or an isolated passing remark. If owner engagement is uncertain, use "highlight".
-- When salience is "highlight" and the conversation has a standout decision, insight, emotional moment, or key takeaway, set
-  `highlight_quote` (a clean, self-contained AI-distilled highlight insight or refined quote in the note's language,
-  written clearly without oral stutters, greetings, or filler words), `highlight_segment_ids` (exact `[segment-id]` ids
-  for the underlying speech evidence), and `highlight_reason` (one brief sentence in the note's language explaining why
-  this moment matters — e.g., decision, takeaway, or turning point). Omit these fields for "background" audio or when no
-  standout moment exists.
+- When salience is "highlight" and the conversation has a standout decision, insight, rule, risk, or key takeaway, set
+  `highlight_quote` (a direct, self-contained takeaway in the note's language — 22-58 Chinese chars or 12-30 English
+  words — keeping concrete numbers, deadlines, contrasts, and reusable rules; NEVER use third-person reporting wrappers
+  like "讨论了"/"本次对话"/"Discussed", oral stutters, greetings, or filler), `highlight_segment_ids` (smallest exact
+  `[segment-id]` ids backing the speech evidence), and `highlight_reason` (one plain-spoken sentence — 18-48 Chinese
+  chars or 10-25 English words — stating concrete usefulness to the user: negotiation bottom line, follow-up risk,
+  reusable SOP, or content angle; avoid vague meta-praise). Omit these fields for "background" audio or when no standout
+  moment exists.
 - When the transcript has `[segment-id k]` headers, cite the smallest sufficient exact ids in source_segment_ids
   (for `[s01234 0]` cite "s01234"). Never put ids in prose; never invent them.
 - For each bullet backed by speech, put its exact text without the list marker and its own source_segment_ids

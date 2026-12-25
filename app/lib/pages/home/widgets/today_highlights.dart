@@ -888,9 +888,11 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
                 final details = snapshot.data?.item ?? item;
                 final vm = _viewModelFor(entry, details);
                 final source = vm.source;
-                final hasDrawerContent = vm.reason.isNotEmpty || vm.excerpt.isNotEmpty;
+                final showInlineTakeaway = vm.reason.isNotEmpty && vm.excerpt.isNotEmpty;
+                final hasDrawerContent = showInlineTakeaway || vm.reason.isNotEmpty || vm.excerpt.isNotEmpty;
+                final useExcerptDrawer = vm.drawerIsExcerptOnly || showInlineTakeaway;
                 final isZh = Localizations.localeOf(context).languageCode == 'zh';
-                final drawerToggleLabel = vm.drawerIsExcerptOnly
+                final drawerToggleLabel = useExcerptDrawer
                     ? (_showReason
                         ? (isZh ? '收起原声片段' : 'Hide original excerpt')
                         : (isZh ? '查看原声片段' : 'View original excerpt'))
@@ -1057,6 +1059,35 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
                                       maxLines: 4,
                                       overflow: TextOverflow.ellipsis,
                                     ),
+                                    if (showInlineTakeaway) ...[
+                                      const SizedBox(height: 10),
+                                      Row(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Padding(
+                                            padding: const EdgeInsets.only(top: 2),
+                                            child: Icon(
+                                              Icons.lightbulb_outline_rounded,
+                                              size: 13.5,
+                                              color: HmColors.mint.withValues(alpha: 0.92),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Expanded(
+                                            child: Text(
+                                              vm.reason,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: HmType.caption.copyWith(
+                                                fontSize: 12.5,
+                                                color: Colors.white.withValues(alpha: 0.88),
+                                                height: 1.45,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
                                   ],
                                 ),
                               ),
@@ -1090,7 +1121,7 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Icon(
-                                              vm.drawerIsExcerptOnly
+                                              useExcerptDrawer
                                                   ? Icons.graphic_eq_rounded
                                                   : Icons.lightbulb_outline_rounded,
                                               size: 13,
@@ -1153,14 +1184,20 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
                                                   const SizedBox(width: 10),
                                                   Expanded(
                                                     child: Text(
-                                                      vm.reason.isNotEmpty ? vm.reason : vm.excerpt,
+                                                      showInlineTakeaway
+                                                          ? vm.excerpt
+                                                          : (vm.reason.isNotEmpty ? vm.reason : vm.excerpt),
                                                       maxLines: 4,
                                                       overflow: TextOverflow.ellipsis,
-                                                      style: (vm.reason.isNotEmpty ? HmType.secondary : HmType.caption)
+                                                      style: (!showInlineTakeaway && vm.reason.isNotEmpty
+                                                              ? HmType.secondary
+                                                              : HmType.caption)
                                                           .copyWith(
                                                         fontSize: 13,
-                                                        color: Colors.white
-                                                            .withValues(alpha: vm.reason.isNotEmpty ? 0.94 : 0.88),
+                                                        color: Colors.white.withValues(
+                                                            alpha: !showInlineTakeaway && vm.reason.isNotEmpty
+                                                                ? 0.94
+                                                                : 0.88),
                                                         height: 1.55,
                                                       ),
                                                     ),

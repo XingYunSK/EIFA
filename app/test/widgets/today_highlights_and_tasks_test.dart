@@ -926,6 +926,93 @@ void main() {
       expect(find.textContaining('FCC啊这种，我们目前还在做。OK'), findsOneWidget);
       expect(find.text('收起原声片段'), findsOneWidget);
     });
+
+    testWidgets('shows highlight_reason inline and keeps distinct transcript excerpt expandable', (tester) async {
+      final now = DateTime.now();
+      final yesterdayMidday = DateTime(now.year, now.month, now.day - 1, 15, 0);
+
+      _activeHttpHandler = (method, url) {
+        if (url.path.endsWith('/v1/conversations/highlights')) {
+          return (
+            status: 200,
+            body: jsonEncode({
+              'highlights': [
+                {
+                  'conversation_id': 'c-inline-reason',
+                  'conversation': {
+                    'id': 'c-inline-reason',
+                    'created_at': yesterdayMidday.toUtc().toIso8601String(),
+                    'started_at': yesterdayMidday.toUtc().toIso8601String(),
+                    'finished_at': yesterdayMidday.add(const Duration(minutes: 6)).toUtc().toIso8601String(),
+                    'status': 'completed',
+                    'discarded': false,
+                    'structured': {
+                      'title': '短视频转化复盘',
+                      'overview': '复盘了测试视频转化。',
+                      'category': 'work',
+                      'salience': 'highlight',
+                      'highlight_quote': '前30秒只讲痛点画面，留存从28%升到54%，私信从6条升到31条。',
+                      'highlight_reason': '写带货脚本可直接套用：痛点开场，参数后移到45秒后。',
+                      'highlight_segment_ids': ['v1'],
+                    },
+                    'transcript_segments': [
+                      {
+                        'id': 'v1',
+                        'text': 'A版一上来念参数留存只有28%，B版放痛点画面留存54%，私信31条。',
+                        'speaker': 'SPEAKER_00',
+                        'speaker_id': 0,
+                        'is_user': true,
+                        'start': 5.0,
+                        'end': 16.0,
+                      }
+                    ],
+                    'photos': <Map<String, dynamic>>[],
+                  },
+                  'quote': '前30秒只讲痛点画面，留存从28%升到54%，私信从6条升到31条。',
+                  'reason': '写带货脚本可直接套用：痛点开场，参数后移到45秒后。',
+                  'segment_id': 'v1',
+                  'segment_start': 5.0,
+                  'segment_end': 16.0,
+                  'score': 9.2,
+                }
+              ],
+              'total_candidates': 1,
+              'truncated': false,
+            }),
+          );
+        }
+        return (status: 404, body: '{}');
+      };
+
+      final health = _FakeHealthController();
+      addTearDown(health.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildOmiTheme(brightness: Brightness.dark),
+          locale: const Locale('zh'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: SingleChildScrollView(child: TodayHighlights(health: health))),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('手动生成'));
+      await tester.pumpAndSettle();
+
+      // Both distilled quote and actionable reason are visible immediately.
+      expect(find.text('前30秒只讲痛点画面，留存从28%升到54%，私信从6条升到31条。'), findsOneWidget);
+      expect(find.text('写带货脚本可直接套用：痛点开场，参数后移到45秒后。'), findsOneWidget);
+      // Distinct raw transcript stays collapsed behind "查看原声片段".
+      expect(find.textContaining('A版一上来念参数留存只有28%'), findsNothing);
+      expect(find.text('查看原声片段'), findsOneWidget);
+
+      await tester.tap(find.text('查看原声片段'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('A版一上来念参数留存只有28%'), findsOneWidget);
+      expect(find.text('收起原声片段'), findsOneWidget);
+    });
   });
 
   group('R2.3 & R1.3 ActionItemsPage overflow menu and FAB clearance', () {

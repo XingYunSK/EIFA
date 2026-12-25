@@ -538,3 +538,199 @@ def test_get_daily_highlights_expands_multiple_moments_from_single_rich_conversa
     assert len(result['highlights']) == 2
     assert {item['segment_id'] for item in result['highlights']} == {'s1', 's2'}
     assert result['highlights'][0]['quote'] != result['highlights'][1]['quote']
+
+
+def test_meta_summary_detection_and_markdown_cleanup():
+    from utils.llm.highlight_distillation import is_meta_summary_text, needs_highlight_distillation
+
+    assert is_meta_summary_text('讨论了一种由销售团队寻找商家的运营方式。')
+    assert is_meta_summary_text('本次对话主要围绕认证推进。')
+    assert is_meta_summary_text('Discussed Q4 pricing changes.')
+    assert not is_meta_summary_text('参数开场留存28%；痛点开场留存54%，前30秒只讲痛点。')
+
+    conv = {
+        'id': 'c-meta',
+        'structured': {'title': 'T', 'overview': '讨论了午饭外卖。'},
+        'transcript_segments': [{'id': 's1', 'text': '原声内容在这里。'}],
+    }
+    assert needs_highlight_distillation(conv, '讨论了午饭外卖。', '原声内容在这里。') is True
+
+    sharp_conv = {
+        'id': 'c-sharp',
+        'structured': {
+            'title': 'T',
+            'highlight_quote': '前30秒只讲痛点画面，留存从28%升到54%。',
+            'highlight_reason': '写带货脚本可直接套用，参数延后到45秒后。',
+        },
+        'transcript_segments': [{'id': 's1', 'text': '我们测了两条素材。'}],
+    }
+    assert needs_highlight_distillation(sharp_conv) is False
+
+    cleaned = hl._clean_highlight_fallback_text('- **核心结论**：先讲痛点\n  - 留存提升至 54%')
+    assert '- ' not in cleaned
+    assert '**' not in cleaned
+    assert '核心结论：先讲痛点；留存提升至 54%' == cleaned
+
+
+def test_candidate_richness_rewards_numbers_and_decisions_over_meta_length():
+    meta_long = {
+        'source': 'claim',
+        'reason': '讨论了一种由销售团队寻找商家进行店铺合作运营的常见方式并且进行了初步背景交流。',
+        'quote': '嗯就是大概这样。',
+    }
+    concrete = {
+        'source': 'claim',
+        'reason': '痛点开场留存54%、私信31条，决定前30秒不讲参数。',
+        'quote': '留存拉到54%，私信31条。',
+    }
+    assert hl._candidate_richness(concrete) > hl._candidate_richness(meta_long)
+
+
+def test_distill_highlights_batch_prunes_bad_ids_caches_and_fails_open():
+    import json
+    from types import SimpleNamespace
+    from utils.llm import highlight_distillation as hd
+
+    hd._DISTILL_CACHE.clear()
+    conv = {
+        'id': 'c-distill-1',
+        'structured': {'title': '短视频复盘', 'overview': '讨论了测试视频表现。'},
+        'transcript_segments': [
+            {'id': 'v1', 'text': 'A版留存28%，私信6条。', 'start': 5.0, 'end': 10.0},
+            {'id': 'v2', 'text': 'B版放痛点留存54%，私信31条。', 'start': 11.0, 'end': 18.0},
+        ],
+    }
+    calls = {'n': 0}
+
+    class FakeLLM:
+        def invoke(self, _prompt):
+            calls['n'] += 1
+            return SimpleNamespace(
+                content=json.dumps(
+                    {
+                        'highlights': [
+                            {
+                                'conversation_id': 'c-distill-1',
+                                'highlight_quote': '参数开场留存28%、咨询6条；痛点开场留存54%、咨询31条。',
+                                'highlight_reason': '写脚本先抛痛点画面，参数延后到45秒后。',
+                                'highlight_segment_ids': ['v1', 'hallucinated-id', 'v2'],
+                                'value_type': 'decision',
+                                'usefulness_score': 5,
+                            }
+                        ]
+                    },
+                    ensure_ascii=False,
+                )
+            )
+
+    llm = FakeLLM()
+    first = hd.distill_highlights_batch([conv], llm=llm)
+    assert calls['n'] == 1
+    assert first['c-distill-1'].highlight_segment_ids == ['v1', 'v2']
+    assert first['c-distill-1'].usefulness_score == 5
+
+    # Cache hit skips LLM call.
+    second = hd.distill_highlights_batch([conv], llm=llm)
+    assert calls['n'] == 1
+    assert second['c-distill-1'].highlight_quote == first['c-distill-1'].highlight_quote
+
+    # force_refresh bypasses cache.
+    hd.distill_highlights_batch([conv], llm=llm, force_refresh=True)
+    assert calls['n'] == 2
+
+    # Failing LLM fails open and records fallback telemetry.
+    class FailingLLM:
+        def invoke(self, _prompt):
+            raise TimeoutError('simulated timeout')
+
+    hd._DISTILL_CACHE.clear()
+    with patch.object(hd, 'record_fallback') as rec:
+        failed = hd.distill_highlights_batch([conv], llm=FailingLLM())
+    assert failed == {}
+    assert rec.called
+
+
+def test_get_daily_highlights_enriches_and_reranks_with_distillation():
+    from utils.llm.highlight_distillation import DistilledHighlight
+
+    start = datetime(2026, 12, 10, 0, 0, tzinfo=timezone.utc)
+    end = datetime(2026, 12, 11, 0, 0, tzinfo=timezone.utc)
+    ts = datetime(2026, 12, 10, 9, 0, tzinfo=timezone.utc)
+
+    c1 = {
+        'id': 'c-low-util',
+        'created_at': ts,
+        'started_at': ts,
+        'finished_at': ts + timedelta(minutes=15),
+        'status': 'completed',
+        'discarded': False,
+        'deleted': False,
+        'is_locked': False,
+        'starred': False,
+        'has_photos': False,
+        'structured': {
+            'title': '闲聊',
+            'overview': '讨论了午饭外卖选择。',
+            'salience': 'highlight',
+            'sections': [],
+        },
+        'transcript_segments': [
+            {'id': 'a1', 'text': '中午吃黄焖鸡还是轻食。', 'speaker': 'SPEAKER_00', 'is_user': True, 'start': 1.0, 'end': 4.0},
+        ],
+    }
+    c2 = {
+        'id': 'c-high-util',
+        'created_at': ts,
+        'started_at': ts,
+        'finished_at': ts + timedelta(minutes=5),
+        'status': 'completed',
+        'discarded': False,
+        'deleted': False,
+        'is_locked': False,
+        'starred': False,
+        'has_photos': False,
+        'structured': {
+            'title': '认证风险',
+            'overview': '本次对话讨论了认证进度。',
+            'salience': 'highlight',
+            'sections': [],
+        },
+        'transcript_segments': [
+            {'id': 'b1', 'text': '嗯喂听得见吗', 'speaker': 'SPEAKER_00', 'is_user': True, 'start': 0.0, 'end': 2.0},
+            {'id': 'b2', 'text': '下周二前补交天线规格书，否则再延两周。', 'speaker': 'SPEAKER_01', 'is_user': False, 'start': 12.0, 'end': 18.0},
+        ],
+    }
+
+    fake_distilled = {
+        'c-low-util': DistilledHighlight(
+            conversation_id='c-low-util',
+            highlight_quote='午饭选黄焖鸡或轻食。',
+            highlight_reason='日常闲聊，参考价值较低。',
+            highlight_segment_ids=['a1'],
+            value_type='story',
+            usefulness_score=1,
+        ),
+        'c-high-util': DistilledHighlight(
+            conversation_id='c-high-util',
+            highlight_quote='下周二前补交天线规格书，否则认证再延两周。',
+            highlight_reason='欧美首发大货依赖出证，优先补齐材料。',
+            highlight_segment_ids=['b2'],
+            value_type='risk',
+            usefulness_score=5,
+        ),
+    }
+
+    with patch.object(hl.conversations_db, 'get_conversations_without_photos', return_value=[c1, c2]), patch.object(
+        hl, 'distill_highlights_batch', return_value=fake_distilled
+    ):
+        result = hl.get_daily_highlights(
+            'u1', start_date=start, end_date=end, limit=5, use_llm_distillation=True
+        )
+
+    assert [row['conversation_id'] for row in result['highlights']] == ['c-high-util', 'c-low-util']
+    top = result['highlights'][0]
+    assert top['quote'] == '下周二前补交天线规格书，否则认证再延两周。'
+    assert top['reason'] == '欧美首发大货依赖出证，优先补齐材料。'
+    assert top['segment_id'] == 'b2'
+    assert top['segment_start'] == 12.0
+    assert top['conversation']['structured']['highlight_quote'] == top['quote']

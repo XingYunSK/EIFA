@@ -3,12 +3,18 @@
 from __future__ import annotations
 
 import math
+import re
 import unicodedata
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence
 
 import database.conversations as conversations_db
 from models.transcript_segment import legacy_conversation_segment_id
+from utils.llm.highlight_distillation import (
+    distill_highlights_batch,
+    is_meta_summary_text,
+    needs_highlight_distillation,
+)
 from utils.other.list_budget import ListReadBudget
 
 DEFAULT_HIGHLIGHT_LIMIT = 5
@@ -260,11 +266,44 @@ def is_highlight_eligible(conv: Mapping[str, Any], start_utc: datetime, end_utc:
     return bool(overview or sections)
 
 
+_MD_LIST_PREFIX_RE = re.compile(r'^\s*(?:[-*+]|#+)\s+')
+_MD_BOLD_RE = re.compile(r'\*\*([^*]+)\*\*')
+_VALUE_NUMBER_RE = re.compile(r'\d+(?:\.\d+)?%|\d+\s*(?:万|亿|千|百|倍|天|周|月|年|元|块|条|次|秒|分钟|小时)')
+_VALUE_SIGNAL_RE = re.compile(
+    r'决定|确认|敲定|抽成|分润|利润|底线|原则|关键|核心|必须|禁止|避免|但是|改为|改成|建议|风险|否则|延期|截止|'
+    r'留存|转化|私信|续订|一键|流失|'
+    r'\b(?:decided|agreed|confirmed|deadline|risk|rule|must|avoid|however|instead|recommend|conversion|retention)\b',
+    re.IGNORECASE,
+)
+
+
+def _clean_highlight_fallback_text(text: str) -> str:
+    """Strip markdown list prefixes, bold markers, and excess whitespace for card copy."""
+    if not text:
+        return ''
+    parts: List[str] = []
+    for raw_line in text.splitlines():
+        line = _MD_LIST_PREFIX_RE.sub('', raw_line.strip())
+        line = _MD_BOLD_RE.sub(r'\1', line)
+        line = ' '.join(line.split()).strip()
+        if line:
+            parts.append(line)
+    return '；'.join(parts)
+
+
 def _candidate_richness(cand: Mapping[str, Any]) -> int:
     score = 1000 if cand.get('source') == 'claim' else 0
     reason = str(cand.get('reason') or '').strip()
+    quote = str(cand.get('quote') or '').strip()
+    text = reason or quote
     if reason:
-        score += 100 + min(len(reason), 120)
+        score += 100 + min(len(reason), 90)
+    if _VALUE_NUMBER_RE.search(text):
+        score += 120
+    if _VALUE_SIGNAL_RE.search(text):
+        score += 100
+    if is_meta_summary_text(reason):
+        score -= 180
     return score
 
 
@@ -295,14 +334,18 @@ def _resolve_api_highlight_text(
     ev_source = evidence.get('source') if evidence else None
     raw_excerpt = str(evidence.get('quote') or '').strip() if evidence else ''
 
-    if ev_source == 'claim' and ev_reason:
+    if ev_source == 'claim' and ev_reason and not is_meta_summary_text(ev_reason):
         quote: Optional[str] = ev_reason
-    elif is_primary and overview:
+    elif is_primary and overview and not is_meta_summary_text(overview):
         quote = overview
-    elif ev_reason:
+    elif ev_reason and not is_meta_summary_text(ev_reason):
         quote = ev_reason
     elif raw_excerpt:
         quote = raw_excerpt
+    elif overview:
+        quote = overview
+    elif ev_reason:
+        quote = ev_reason
     elif title:
         quote = title
     else:
@@ -347,8 +390,8 @@ def _collect_highlight_candidates(conv: Mapping[str, Any]) -> List[Dict[str, Any
     for section in structured.get('sections') or []:
         if not isinstance(section, Mapping):
             continue
-        heading = str(section.get('heading') or '').strip()
-        body = str(section.get('body_markdown') or '').strip()
+        heading = _clean_highlight_fallback_text(str(section.get('heading') or '').strip())
+        body = _clean_highlight_fallback_text(str(section.get('body_markdown') or '').strip())
         section_reason = f'{heading}：{body}' if (heading and body) else (heading or body)
         for sid in section.get('source_segment_ids') or []:
             idx = index_by_id.get(str(sid or '').strip())
@@ -539,6 +582,8 @@ def get_daily_highlights(
     tz_offset_minutes: Optional[int] = None,
     budget: Optional[ListReadBudget] = None,
     heal_locked: Optional[Callable[[str, List[Dict[str, Any]]], None]] = None,
+    use_llm_distillation: bool = False,
+    force_refresh: bool = False,
 ) -> Dict[str, Any]:
     """Fetch, rank, and enrich the top-K highlights for [start_date, end_date), with optional recent-day fallback."""
     start_utc = _to_utc_datetime(start_date)
@@ -625,12 +670,19 @@ def get_daily_highlights(
     selected = expanded[:bounded_limit]
 
     items: List[Dict[str, Any]] = []
+    convs_needing_distill: List[Dict[str, Any]] = []
+    seen_distill_ids: set[str] = set()
     for score, conv, evidence, is_primary in selected:
         _attach_cover_photo(uid, conv)
         quote, reason = _resolve_api_highlight_text(conv, evidence, is_primary=is_primary)
+        cid = str(conv.get('id') or '')
+        if use_llm_distillation and is_primary and cid and cid not in seen_distill_ids:
+            if needs_highlight_distillation(conv, quote, reason):
+                convs_needing_distill.append(conv)
+                seen_distill_ids.add(cid)
         items.append(
             {
-                'conversation_id': str(conv.get('id') or ''),
+                'conversation_id': cid,
                 'conversation': conv,
                 'quote': quote,
                 'reason': reason,
@@ -638,8 +690,46 @@ def get_daily_highlights(
                 'segment_start': evidence.get('segment_start') if evidence else None,
                 'segment_end': evidence.get('segment_end') if evidence else None,
                 'score': score,
+                '_is_primary': is_primary,
             }
         )
+
+    if use_llm_distillation and convs_needing_distill:
+        distilled_map = distill_highlights_batch(convs_needing_distill, force_refresh=force_refresh)
+        if distilled_map:
+            for item in items:
+                if not item.get('_is_primary'):
+                    continue
+                distilled = distilled_map.get(item['conversation_id'])
+                if distilled is None:
+                    continue
+                conv = item['conversation']
+                item['quote'] = distilled.highlight_quote
+                item['reason'] = distilled.highlight_reason
+                item['score'] = round(max(0.01, float(item['score']) + (distilled.usefulness_score - 3) * 0.6), 4)
+
+                ordered = _valid_ordered_segments(conv)
+                index_by_id = {seg['id']: idx for idx, seg in enumerate(ordered)}
+                matched_indices = [index_by_id[sid] for sid in distilled.highlight_segment_ids if sid in index_by_id]
+                if matched_indices:
+                    stitched = stitch_adjacent_segments(ordered, matched_indices)
+                    if stitched is not None:
+                        item['segment_id'] = stitched['segment_id']
+                        item['segment_start'] = stitched['start']
+                        item['segment_end'] = stitched['end']
+
+                if isinstance(conv.get('structured'), dict):
+                    conv_structured = dict(conv['structured'])
+                    conv_structured['highlight_quote'] = distilled.highlight_quote
+                    conv_structured['highlight_reason'] = distilled.highlight_reason
+                    if distilled.highlight_segment_ids:
+                        conv_structured['highlight_segment_ids'] = list(distilled.highlight_segment_ids)
+                    conv['structured'] = conv_structured
+
+            items.sort(key=lambda row: float(row.get('score') or 0.0), reverse=True)
+
+    for item in items:
+        item.pop('_is_primary', None)
 
     return {
         'highlights': items,

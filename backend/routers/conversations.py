@@ -1251,6 +1251,7 @@ def get_conversation_highlights(
     limit: int = Query(5, ge=1, le=MAX_HIGHLIGHT_LIMIT),
     fallback_days: int = Query(0, ge=0, le=MAX_FALLBACK_DAYS),
     tz_offset_minutes: Optional[int] = Query(None, ge=-840, le=840),
+    force_refresh: bool = Query(False),
     uid: str = Depends(auth.get_current_user_uid),
 ):
     start_utc = _ensure_aware(start_date).astimezone(timezone.utc)
@@ -1262,6 +1263,7 @@ def get_conversation_highlights(
         )
     effective_fallback = fallback_days if isinstance(fallback_days, int) else 0
     effective_tz_offset = tz_offset_minutes if isinstance(tz_offset_minutes, int) else None
+    effective_force_refresh = force_refresh if isinstance(force_refresh, bool) else False
     budget = list_read_budget_for_request(request, route='conversations')
     result = get_daily_highlights(
         uid,
@@ -1272,6 +1274,8 @@ def get_conversation_highlights(
         tz_offset_minutes=effective_tz_offset,
         budget=budget,
         heal_locked=_heal_locked_conversations_if_eligible,
+        use_llm_distillation=True,
+        force_refresh=effective_force_refresh,
     )
     logger.info(
         'get_conversation_highlights %s count=%s fallback=%s resolved_date=%s',

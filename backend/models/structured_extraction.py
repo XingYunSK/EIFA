@@ -318,15 +318,18 @@ def _salience(value: Any) -> Optional[str]:
 
 
 HIGHLIGHT_QUOTE_DESCRIPTION = (
-    'Clean, self-contained AI-distilled highlight insight or refined quote capturing the single most memorable, '
-    'emotional, or decisive takeaway in the note language (without oral stutters, greetings, or filler words); '
-    'omit for background audio or when no standout moment exists.'
+    'Direct, self-contained user-valuable takeaway (22-58 Chinese chars or 12-30 English words) preserving concrete '
+    'numbers, deadlines, contrasts, or reusable rules. NEVER start with third-person reporting wrappers '
+    '(e.g., "讨论了", "本次对话", "录音提到", "对话提及", "Discussed", "Talked about") or include oral stutters, '
+    'greetings, or filler; omit for background audio or when no useful moment exists.'
 )
 HIGHLIGHT_SEGMENT_IDS_DESCRIPTION = (
     'Smallest sufficient exact transcript segment IDs pointing to the underlying speech evidence backing highlight_quote'
 )
 HIGHLIGHT_REASON_DESCRIPTION = (
-    'One brief sentence in the note language explaining why this moment matters (decision, takeaway, or turning point).'
+    'One crisp, plain-spoken sentence (18-48 Chinese chars or 10-25 English words) explaining concrete usefulness to '
+    'the user: how to act on, reuse, or remember this moment (e.g., negotiation bottom line, deadline risk, SOP, '
+    'or content hook). Forbid vague meta-praise like "Captures the key pivot" or "明确了…方向".'
 )
 
 
