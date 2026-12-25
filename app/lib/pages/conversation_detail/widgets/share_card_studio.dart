@@ -1011,16 +1011,530 @@ class GiftCardSpeakerOption {
   const GiftCardSpeakerOption({
     required this.displayName,
     required this.queryValue,
+    this.role = '',
     this.sampleQuote = '',
     this.segmentCount = 0,
     this.isUser = false,
+    this.isNamed = false,
   });
 
   final String displayName;
   final String queryValue;
+  final String role;
   final String sampleQuote;
   final int segmentCount;
   final bool isUser;
+  final bool isNamed;
+}
+
+class _SpeakerCandidate {
+  _SpeakerCandidate({
+    required this.displayName,
+    this.role = '',
+    this.sampleQuote = '',
+    this.count = 0,
+    this.chars = 0,
+    this.isUser = false,
+    this.isNamed = false,
+    this.tier = 1,
+  });
+
+  String displayName;
+  String role;
+  String sampleQuote;
+  int count;
+  int chars;
+  bool isUser;
+  bool isNamed;
+  int tier; // 0 = voiceprint/owner, 1 = summary, 2 = self-intro
+}
+
+const Set<String> _kInvalidExactNames = {
+  '未知',
+  '未提及',
+  '匿名',
+  '全体',
+  '所有人',
+  '嘉宾',
+  '主持人',
+  '发言人',
+  '主讲人',
+  '参会人',
+  '姓名未能确认',
+  '未确认',
+  'unknown',
+  'anonymous',
+  'all',
+  'guest',
+  'host',
+  'speaker',
+};
+
+const List<String> _kInvalidHeadingSubstrings = [
+  '核心',
+  '总结',
+  '议题',
+  '风险',
+  '行动',
+  '背景',
+  '结论',
+  '趋势',
+  '方法',
+  '渠道',
+  '产品',
+  '市场',
+  '建议',
+  '问题',
+  '案例',
+  '阶段',
+  '亮点',
+  '概览',
+  '分歧',
+  '共识',
+  '展望',
+  '策略',
+  '规划',
+  '决策',
+  '要点',
+  '金句',
+  '关键词',
+  '互动',
+  '目录',
+];
+
+const Set<String> _kSelfIntroStoplist = {
+  '什么',
+  '大家',
+  '这个',
+  '那个',
+  '你们',
+  '我们',
+  '觉得',
+  '说',
+  '做',
+  '从',
+  '想',
+  '来',
+  '因为',
+  '比较',
+  '非常',
+  '真的',
+  '一个',
+  '刚才',
+  '之前',
+  '今天',
+  '昨天',
+  '自己',
+  '专门',
+  '负责',
+  '代表',
+  '主要',
+  '特别',
+  '肯定',
+  '完全',
+  '希望',
+  '建议',
+  '感觉',
+  '认为',
+  '看到',
+  '听到',
+  '发现',
+  '需要',
+  '准备',
+  '打算',
+  '已经',
+  '正在',
+  '可以',
+  '应该',
+  '必须',
+  '不能',
+  '没有',
+  '不是',
+  '有点',
+  '就是',
+  '也是',
+  '都是',
+  '还是',
+};
+
+String _normalizePersonKey(String name) {
+  var cleaned = name.trim();
+  cleaned = cleaned.replaceAll(RegExp(r'（[^）]*）|\([^)]*\)'), '');
+  cleaned = cleaned.replaceAll(RegExp(r'\s+'), '');
+  return cleaned.toLowerCase();
+}
+
+bool _isInvalidPersonName(String name) {
+  final trimmed = name.trim();
+  if (trimmed.isEmpty || trimmed.length > 24) return true;
+  final lower = trimmed.toLowerCase();
+  if (_kInvalidExactNames.contains(trimmed) || _kInvalidExactNames.contains(lower)) return true;
+  if (lower.startsWith('spk_') || RegExp(r'^speaker[\s_]*\d+$').hasMatch(lower)) return true;
+  if (trimmed.startsWith('发言人')) return true;
+  if (trimmed.contains('姓名未能确认') || trimmed.contains('未确认')) return true;
+  for (final word in _kInvalidHeadingSubstrings) {
+    if (trimmed.contains(word)) return true;
+  }
+  return false;
+}
+
+String _stripSimpleMarkdown(String input) {
+  var out = input.trim();
+  out = out.replaceAllMapped(RegExp(r'\*\*(.+?)\*\*'), (m) => m.group(1)!);
+  out = out.replaceAllMapped(RegExp(r'__(.+?)__'), (m) => m.group(1)!);
+  out = out.replaceAll('**', '');
+  return out.trim();
+}
+
+List<String> _splitParticipants(String raw) {
+  final parts = <String>[];
+  final buffer = StringBuffer();
+  var depth = 0;
+  for (var i = 0; i < raw.length; i++) {
+    final ch = raw[i];
+    if (ch == '（' || ch == '(') {
+      depth++;
+      buffer.write(ch);
+    } else if ((ch == '）' || ch == ')') && depth > 0) {
+      depth--;
+      buffer.write(ch);
+    } else if (depth == 0 && (ch == '；' || ch == ';' || ch == '、')) {
+      final item = buffer.toString().trim();
+      if (item.isNotEmpty) parts.add(item);
+      buffer.clear();
+    } else {
+      buffer.write(ch);
+    }
+  }
+  final tail = buffer.toString().trim();
+  if (tail.isNotEmpty) parts.add(tail);
+  return parts;
+}
+
+({String displayName, String baseName, String role})? _parseParticipantToken(String raw) {
+  var text = _stripSimpleMarkdown(raw)
+      .replaceAll(RegExp(r'[（(](?:姓名)?未(?:能)?确认[）)]'), '')
+      .trim();
+  if (text.isEmpty) return null;
+
+  var base = text;
+  var parenContent = '';
+  final parenMatch = RegExp(r'^(.+?)[（(]([^）)]+)[）)]\s*$').firstMatch(text);
+  if (parenMatch != null) {
+    base = parenMatch.group(1)!.trim();
+    parenContent = parenMatch.group(2)!.trim();
+  }
+  if (_isInvalidPersonName(base)) return null;
+
+  var displayName = base;
+  var role = '';
+  if (parenContent.isNotEmpty) {
+    final aliasRoleMatch = RegExp(r'^([A-Za-z][A-Za-z0-9.\-]{0,14})\s*[，,·/／]\s*(.+)$').firstMatch(parenContent);
+    if (aliasRoleMatch != null) {
+      final alias = aliasRoleMatch.group(1)!.trim();
+      role = aliasRoleMatch.group(2)!.trim();
+      displayName = '$base（$alias）';
+    } else if (RegExp(r'^[A-Za-z][A-Za-z0-9.\-]{0,14}$').hasMatch(parenContent)) {
+      displayName = '$base（$parenContent）';
+    } else {
+      role = parenContent;
+    }
+  }
+  return (displayName: displayName, baseName: base, role: role);
+}
+
+final RegExp _metaParticipantRe = RegExp(
+  r'^\s*>?\s*(嘉宾|主持人|主讲人|参会人|对谈人|访谈对象|Guest|Host|Speakers?)\s*[:：]\s*(.+)$',
+  caseSensitive: false,
+);
+final RegExp _metaRoleRe = RegExp(r'^\s*>?\s*(身份|角色|Role)\s*[:：]\s*(.+)$', caseSensitive: false);
+final RegExp _selfIntroCallRe = RegExp(
+  r'我叫\s*([\u4e00-\u9fa5]{2,3}|[A-Z][a-z]{2,14})(?=[，,。！!\s、]|大家|来自|是|在|$)',
+);
+final RegExp _selfIntroGreetingRe = RegExp(
+  r'(?:大家好|哈喽|你好|各位|欢迎)[^。！？!?]{0,16}?我是\s*([\u4e00-\u9fa5]{2,4}|[A-Z][a-z]{2,14})(?=[，,。！!\s、]|来自|是|在|的)',
+);
+final RegExp _selfIntroRoleRe = RegExp(
+  r'我是\s*([\u4e00-\u9fa5]{2,4}|[A-Z][a-z]{2,14})(?=[，,。]?(?:来自|的联合|创始人|的负责人))',
+);
+
+/// Extracts deduplicated speaker candidates using voiceprints, summary markdown,
+/// transcript self-introductions, and sequential anonymous fallbacks.
+List<GiftCardSpeakerOption> extractGiftCardSpeakerOptions({
+  required Iterable<({String text, int speakerId, String? personId, bool isUser})> segments,
+  Iterable<String> summaryMarkdowns = const [],
+  Map<String, String> peopleById = const {},
+  String ownerName = '',
+  required bool zh,
+  int maxOptions = 8,
+}) {
+  final namedByKey = <String, _SpeakerCandidate>{};
+  final anonBySpeakerId = <int, ({int count, int chars, String bestQuote})>{};
+  _SpeakerCandidate? owner;
+
+  void mergeNamed({
+    required String baseName,
+    required String displayName,
+    String role = '',
+    String sampleQuote = '',
+    int count = 0,
+    int chars = 0,
+    int tier = 1,
+  }) {
+    final key = _normalizePersonKey(baseName);
+    if (key.isEmpty) return;
+    final existing = namedByKey[key];
+    if (existing == null) {
+      namedByKey[key] = _SpeakerCandidate(
+        displayName: displayName,
+        role: role,
+        sampleQuote: sampleQuote,
+        count: count,
+        chars: chars,
+        isNamed: true,
+        tier: tier,
+      );
+      return;
+    }
+    if (tier < existing.tier) existing.tier = tier;
+    final hasAliasNew = displayName.contains('（') || displayName.contains('(');
+    final hasAliasOld = existing.displayName.contains('（') || existing.displayName.contains('(');
+    if (hasAliasNew && !hasAliasOld) {
+      existing.displayName = displayName;
+    } else if (hasAliasNew == hasAliasOld && displayName.length > existing.displayName.length) {
+      existing.displayName = displayName;
+    }
+    if (role.isNotEmpty && (existing.role.isEmpty || role.length > existing.role.length)) {
+      existing.role = role;
+    }
+    if (sampleQuote.isNotEmpty && existing.sampleQuote.isEmpty) {
+      existing.sampleQuote = sampleQuote;
+    }
+    existing.count += count;
+    existing.chars += chars;
+  }
+
+  // Tier A: voiceprint-identified speakers and owner.
+  final voiceprintByPersonId = <String, ({String name, int count, int chars, String bestQuote})>{};
+  final anonTextsBySpeakerId = <int, List<String>>{};
+
+  for (final seg in segments) {
+    final text = seg.text.trim();
+    if (text.isEmpty) continue;
+    final cleanQuote = text.replaceAll(RegExp(r'\s+'), ' ');
+    final snippet = cleanQuote.length > 28 ? '${cleanQuote.substring(0, 26)}…' : cleanQuote;
+
+    if (seg.isUser) {
+      final prev = owner;
+      final isBetter = prev == null || (prev.sampleQuote.length < 12 && cleanQuote.length >= 12);
+      owner = _SpeakerCandidate(
+        displayName: ownerName.isNotEmpty ? ownerName : (zh ? '我' : 'You'),
+        sampleQuote: isBetter ? snippet : prev.sampleQuote,
+        count: (prev?.count ?? 0) + 1,
+        chars: (prev?.chars ?? 0) + text.length,
+        isUser: true,
+        isNamed: true,
+        tier: 0,
+      );
+      continue;
+    }
+
+    final pid = seg.personId;
+    final mappedName = (pid != null && pid.isNotEmpty) ? (peopleById[pid] ?? '').trim() : '';
+    if (mappedName.isNotEmpty) {
+      final prev = voiceprintByPersonId[pid!];
+      final isBetter = prev == null || (prev.bestQuote.length < 12 && cleanQuote.length >= 12);
+      voiceprintByPersonId[pid] = (
+        name: mappedName,
+        count: (prev?.count ?? 0) + 1,
+        chars: (prev?.chars ?? 0) + text.length,
+        bestQuote: isBetter ? snippet : prev.bestQuote,
+      );
+    } else {
+      final prev = anonBySpeakerId[seg.speakerId];
+      final isBetter = prev == null || (prev.bestQuote.length < 12 && cleanQuote.length >= 12);
+      anonBySpeakerId[seg.speakerId] = (
+        count: (prev?.count ?? 0) + 1,
+        chars: (prev?.chars ?? 0) + text.length,
+        bestQuote: isBetter ? snippet : prev.bestQuote,
+      );
+      anonTextsBySpeakerId.putIfAbsent(seg.speakerId, () => []).add(text);
+    }
+  }
+
+  for (final vp in voiceprintByPersonId.values) {
+    mergeNamed(
+      baseName: vp.name,
+      displayName: vp.name,
+      sampleQuote: vp.bestQuote,
+      count: vp.count,
+      chars: vp.chars,
+      tier: 0,
+    );
+  }
+
+  // Tier B: named participants extracted from summary markdowns.
+  for (final rawMd in summaryMarkdowns) {
+    if (rawMd.trim().isEmpty) continue;
+    final lines = rawMd.replaceAll('\r\n', '\n').split('\n');
+    var inSpeakerSection = false;
+    for (var i = 0; i < lines.length; i++) {
+      final line = _stripSimpleMarkdown(lines[i]);
+      if (line.isEmpty) continue;
+
+      if (RegExp(r'^#{1,2}\s+').hasMatch(line)) {
+        final headingText = line.replaceFirst(RegExp(r'^#{1,2}\s+'), '').trim();
+        inSpeakerSection = headingText.contains('嘉宾') ||
+            headingText.contains('发言人') ||
+            headingText.contains('主讲') ||
+            headingText.contains('圆桌');
+        continue;
+      }
+
+      final metaMatch = _metaParticipantRe.firstMatch(line);
+      if (metaMatch != null) {
+        final value = metaMatch.group(2)!.trim();
+        final tokens = _splitParticipants(value);
+        String nextLineRole = '';
+        if (tokens.length == 1 && i + 1 < lines.length) {
+          final nextLine = _stripSimpleMarkdown(lines[i + 1]);
+          final roleMatch = _metaRoleRe.firstMatch(nextLine);
+          if (roleMatch != null) {
+            nextLineRole = roleMatch.group(2)!.trim();
+          }
+        }
+        for (final token in tokens) {
+          final parsed = _parseParticipantToken(token);
+          if (parsed == null) continue;
+          mergeNamed(
+            baseName: parsed.baseName,
+            displayName: parsed.displayName,
+            role: parsed.role.isNotEmpty ? parsed.role : nextLineRole,
+            tier: 1,
+          );
+        }
+        continue;
+      }
+
+      if (line.startsWith('### ')) {
+        final h3 = line.substring(4).trim();
+        final sepMatch = RegExp(r'\s*(?:·|—| - )\s*').firstMatch(h3);
+        if (sepMatch != null) {
+          final left = h3.substring(0, sepMatch.start).trim();
+          final right = h3.substring(sepMatch.end).trim();
+          if (left.length <= 16) {
+            final parsed = _parseParticipantToken(left);
+            if (parsed != null) {
+              mergeNamed(
+                baseName: parsed.baseName,
+                displayName: parsed.displayName,
+                role: right.isNotEmpty ? right : parsed.role,
+                tier: 1,
+              );
+            }
+          }
+        } else if (inSpeakerSection && h3.length <= 16) {
+          final parsed = _parseParticipantToken(h3);
+          if (parsed != null) {
+            mergeNamed(
+              baseName: parsed.baseName,
+              displayName: parsed.displayName,
+              role: parsed.role,
+              tier: 1,
+            );
+          }
+        }
+      }
+    }
+  }
+
+  // Tier C: self-introduction extraction from anonymous transcript segments.
+  final claimedSpeakerIds = <int>{};
+  for (final entry in anonTextsBySpeakerId.entries) {
+    final sid = entry.key;
+    String? detectedName;
+    for (final text in entry.value) {
+      final m = _selfIntroCallRe.firstMatch(text) ??
+          _selfIntroGreetingRe.firstMatch(text) ??
+          _selfIntroRoleRe.firstMatch(text);
+      if (m == null) continue;
+      final candidate = m.group(1)!.trim();
+      if (_kSelfIntroStoplist.contains(candidate) || _isInvalidPersonName(candidate)) continue;
+      detectedName = candidate;
+      break;
+    }
+    if (detectedName != null) {
+      claimedSpeakerIds.add(sid);
+      final stats = anonBySpeakerId[sid]!;
+      mergeNamed(
+        baseName: detectedName,
+        displayName: detectedName,
+        sampleQuote: stats.bestQuote,
+        count: stats.count,
+        chars: stats.chars,
+        tier: 2,
+      );
+    }
+  }
+
+  // Order named non-user guests: voiceprint (0) -> summary (1) -> self-intro (2), preserving insertion order within tier.
+  final namedGuests = namedByKey.values.toList()..sort((a, b) => a.tier.compareTo(b.tier));
+
+  final results = <GiftCardSpeakerOption>[
+    for (final g in namedGuests)
+      GiftCardSpeakerOption(
+        displayName: g.displayName,
+        queryValue: g.role.isNotEmpty ? '${g.displayName}（${g.role}）' : g.displayName,
+        role: g.role,
+        sampleQuote: g.sampleQuote,
+        segmentCount: g.count,
+        isUser: false,
+        isNamed: true,
+      ),
+  ];
+
+  // Tier D: sequential anonymous fallback (sorted strictly by count desc, then chars desc).
+  final unclaimed = anonBySpeakerId.entries
+      .where((e) => !claimedSpeakerIds.contains(e.key))
+      .toList()
+    ..sort((a, b) {
+      final byCount = b.value.count.compareTo(a.value.count);
+      if (byCount != 0) return byCount;
+      return b.value.chars.compareTo(a.value.chars);
+    });
+
+  final namedCount = namedGuests.length;
+  final fallbackLimit = namedCount >= 2 ? 0 : (namedCount == 1 ? 2 : 5);
+  for (var i = 0; i < unclaimed.length && i < fallbackLimit; i++) {
+    final stats = unclaimed[i].value;
+    final label = namedCount == 1
+        ? (zh ? '其他嘉宾 ${i + 1}' : 'Other guest ${i + 1}')
+        : (zh ? '嘉宾 ${i + 1}' : 'Guest ${i + 1}');
+    final queryValue = stats.bestQuote.isEmpty
+        ? label
+        : (zh ? '$label（代表原话：${stats.bestQuote}）' : '$label (quote: ${stats.bestQuote})');
+    results.add(GiftCardSpeakerOption(
+      displayName: label,
+      queryValue: queryValue,
+      sampleQuote: stats.bestQuote,
+      segmentCount: stats.count,
+      isUser: false,
+      isNamed: false,
+    ));
+  }
+
+  if (owner != null) {
+    results.add(GiftCardSpeakerOption(
+      displayName: owner.displayName,
+      queryValue: owner.displayName,
+      sampleQuote: owner.sampleQuote,
+      segmentCount: owner.count,
+      isUser: true,
+      isNamed: true,
+    ));
+  }
+
+  return results.take(maxOptions).toList();
 }
 
 /// User-selected options returned from [showGiftCardOptionsSheet].
@@ -1123,40 +1637,60 @@ class _GiftCardOptionsSheetBodyState extends State<_GiftCardOptionsSheetBody> {
               const SizedBox(height: 14),
             ],
             Text(
-              zh ? '选择要提炼的成员' : 'Focus speaker',
+              zh ? '提炼范围' : 'Scope',
               style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: HmColors.textSecondary),
             ),
             const SizedBox(height: 8),
-            _speakerTile(
-              selected: _selectedTarget.isEmpty && _customNameCtrl.text.trim().isEmpty,
-              title: zh ? '自动识别主嘉宾' : 'Auto-detect main guest',
-              subtitle: zh ? '排除本人后，优先选发言最集中的嘉宾' : 'Picks primary non-owner speaker',
-              onTap: () => setState(() {
-                _selectedTarget = '';
-                _customNameCtrl.clear();
-              }),
+            Row(
+              children: [
+                Expanded(
+                  child: _choiceCard(
+                    selected: _selectedTarget.isEmpty && _customNameCtrl.text.trim().isEmpty,
+                    title: zh ? '自动识别主嘉宾' : 'Auto main guest',
+                    subtitle: zh ? '智能选主讲人' : 'Primary speaker',
+                    onTap: () => setState(() {
+                      _selectedTarget = '';
+                      _customNameCtrl.clear();
+                    }),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _choiceCard(
+                    selected: _selectedTarget == '__all__' && _customNameCtrl.text.trim().isEmpty,
+                    title: zh ? '全场综合' : 'Whole event',
+                    subtitle: zh ? '覆盖全部嘉宾' : 'All speakers',
+                    onTap: () => setState(() {
+                      _selectedTarget = '__all__';
+                      _customNameCtrl.clear();
+                    }),
+                  ),
+                ),
+              ],
             ),
-            _speakerTile(
-              selected: _selectedTarget == '__all__' && _customNameCtrl.text.trim().isEmpty,
-              title: zh ? '全场综合（覆盖全部嘉宾）' : 'Whole event (all speakers)',
-              subtitle: zh ? '适合圆桌、沙龙、多人聚会总结' : 'Best for panels & group sessions',
-              onTap: () => setState(() {
-                _selectedTarget = '__all__';
-                _customNameCtrl.clear();
-              }),
-            ),
-            for (final spk in widget.speakers)
-              _speakerTile(
-                selected: _selectedTarget == spk.queryValue && _customNameCtrl.text.trim().isEmpty,
-                title: spk.isUser
-                    ? (zh ? '${spk.displayName}（我）' : '${spk.displayName} (You)')
-                    : (spk.segmentCount > 0 ? '${spk.displayName} · ${spk.segmentCount}${zh ? '句' : ' turns'}' : spk.displayName),
-                subtitle: spk.sampleQuote,
-                onTap: () => setState(() {
-                  _selectedTarget = spk.queryValue;
-                  _customNameCtrl.clear();
-                }),
+            if (widget.speakers.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                zh ? '或指定某位成员' : 'Or focus a member',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: HmColors.textSecondary),
               ),
+              const SizedBox(height: 8),
+              if (widget.speakers.length > 4)
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 224),
+                  child: ListView.builder(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.zero,
+                    itemCount: widget.speakers.length,
+                    itemBuilder: (_, index) => _buildSpeakerTile(widget.speakers[index], zh),
+                  ),
+                )
+              else
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [for (final spk in widget.speakers) _buildSpeakerTile(spk, zh)],
+                ),
+            ],
             const SizedBox(height: 8),
             TextField(
               controller: _customNameCtrl,
@@ -1172,7 +1706,7 @@ class _GiftCardOptionsSheetBodyState extends State<_GiftCardOptionsSheetBody> {
                 isDense: true,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             Text(
               zh ? '卡片丰富度' : 'Card depth',
               style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: HmColors.textSecondary),
@@ -1181,7 +1715,7 @@ class _GiftCardOptionsSheetBodyState extends State<_GiftCardOptionsSheetBody> {
             Row(
               children: [
                 Expanded(
-                  child: _depthOption(
+                  child: _choiceCard(
                     selected: _depth == 'card',
                     title: zh ? '精简伴手礼' : 'Single card',
                     subtitle: zh ? '3–4 条观点 · 单图' : '3–4 insights · 1 image',
@@ -1190,7 +1724,7 @@ class _GiftCardOptionsSheetBodyState extends State<_GiftCardOptionsSheetBody> {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: _depthOption(
+                  child: _choiceCard(
                     selected: _depth == 'detailed',
                     title: zh ? '深度观点集' : 'Deep carousel',
                     subtitle: zh ? '5–6 条论据 · 多图' : '5–6 insights · slides',
@@ -1199,7 +1733,7 @@ class _GiftCardOptionsSheetBodyState extends State<_GiftCardOptionsSheetBody> {
                 ),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
             FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: HmColors.primary,
@@ -1222,6 +1756,24 @@ class _GiftCardOptionsSheetBodyState extends State<_GiftCardOptionsSheetBody> {
     );
   }
 
+  Widget _buildSpeakerTile(GiftCardSpeakerOption spk, bool zh) {
+    final title = spk.isUser
+        ? (zh ? '${spk.displayName}（我）' : '${spk.displayName} (You)')
+        : (!spk.isNamed && spk.segmentCount > 0
+            ? '${spk.displayName} · ${spk.segmentCount}${zh ? '句' : ' turns'}'
+            : spk.displayName);
+    final subtitle = spk.role.isNotEmpty ? spk.role : spk.sampleQuote;
+    return _speakerTile(
+      selected: _selectedTarget == spk.queryValue && _customNameCtrl.text.trim().isEmpty,
+      title: title,
+      subtitle: subtitle,
+      onTap: () => setState(() {
+        _selectedTarget = spk.queryValue;
+        _customNameCtrl.clear();
+      }),
+    );
+  }
+
   Widget _speakerTile({
     required bool selected,
     required String title,
@@ -1229,7 +1781,7 @@ class _GiftCardOptionsSheetBodyState extends State<_GiftCardOptionsSheetBody> {
     required VoidCallback onTap,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: 5),
       child: Material(
         color: selected ? HmColors.primary.withValues(alpha: HmColors.isDark ? 0.16 : 0.08) : HmColors.chipBg,
         borderRadius: BorderRadius.circular(12),
@@ -1237,7 +1789,7 @@ class _GiftCardOptionsSheetBodyState extends State<_GiftCardOptionsSheetBody> {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
               children: [
                 Icon(
@@ -1276,7 +1828,7 @@ class _GiftCardOptionsSheetBodyState extends State<_GiftCardOptionsSheetBody> {
     );
   }
 
-  Widget _depthOption({
+  Widget _choiceCard({
     required bool selected,
     required String title,
     required String subtitle,
@@ -1301,6 +1853,8 @@ class _GiftCardOptionsSheetBodyState extends State<_GiftCardOptionsSheetBody> {
             children: [
               Text(
                 title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
@@ -1308,7 +1862,12 @@ class _GiftCardOptionsSheetBodyState extends State<_GiftCardOptionsSheetBody> {
                 ),
               ),
               const SizedBox(height: 2),
-              Text(subtitle, style: TextStyle(fontSize: 11, color: HmColors.textSecondary)),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 11, color: HmColors.textSecondary),
+              ),
             ],
           ),
         ),

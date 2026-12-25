@@ -227,7 +227,77 @@ void main() {
     expect(defaultShareCardLayoutForTemplate('omi-summary-event-card'), ShareCardLayout.carousel);
   });
 
-  testWidgets('showGiftCardOptionsSheet lets user pick speaker, custom name, and depth', (tester) async {
+  test('extractGiftCardSpeakerOptions extracts panel forum summary guests and deduplicates roles', () {
+    const panelMarkdown = '''> **主持人**：Jill（Hyper 3D 负责人）
+> **嘉宾**：杨晨（Grace，漕河泾开发区）；林薇（Vera 创始人）；刘洋（聚脑磐石）；凯特琳（Caitlin，Cloud Hunt 联合创始人）；Aha Creator 联合创始人（姓名未能确认）
+
+## 活动概览与主线议题
+讨论全球化策略。
+
+## 嘉宾观点分述
+
+### 杨晨（Grace）· 漕河泾开发区出海业务负责人
+- 园区出海服务能力
+
+### 凯特琳 · Cloud Hunt 联合创始人
+- 满意后付费机制''';
+
+    final options = extractGiftCardSpeakerOptions(
+      segments: const [
+        (text: '这段没有名字', speakerId: 14, personId: null, isUser: false),
+        (text: '另一段也没有名字', speakerId: 35, personId: null, isUser: false),
+        (text: '第三段碎片发言', speakerId: 42, personId: null, isUser: false),
+      ],
+      summaryMarkdowns: const [panelMarkdown],
+      zh: true,
+    );
+
+    final names = options.map((o) => o.displayName).toList();
+    expect(names, containsAll(['Jill', '杨晨（Grace）', '林薇', '刘洋', '凯特琳（Caitlin）']));
+    // Deduplicated 杨晨 appears only once, with the richer heading role.
+    final yangEntries = options.where((o) => o.displayName.startsWith('杨晨')).toList();
+    expect(yangEntries.length, 1);
+    expect(yangEntries.first.role, '漕河泾开发区出海业务负责人');
+    // No fragmented raw speaker IDs or generic guest placeholders.
+    expect(names.any((n) => n.contains('43') || n.startsWith('发言人') || n.startsWith('嘉宾 ')), isFalse);
+    expect(options.every((o) => o.isNamed), isTrue);
+  });
+
+  test('extractGiftCardSpeakerOptions parses transcript self-intros and ignores false positives', () {
+    final options = extractGiftCardSpeakerOptions(
+      segments: const [
+        (text: '哈喽大家好，我是凯特琳，是cloud hunt的联合创始人', speakerId: 14, personId: null, isUser: false),
+        (text: '好大家好我叫杨晨大家可以叫我Grace', speakerId: 1, personId: null, isUser: false),
+        (text: '我是觉得这个方向很好，值得继续推进', speakerId: 42, personId: null, isUser: false),
+      ],
+      zh: true,
+    );
+
+    final names = options.map((o) => o.displayName).toList();
+    expect(names, containsAll(['凯特琳', '杨晨']));
+    expect(names.any((n) => n.contains('觉得')), isFalse);
+    expect(names.any((n) => n.startsWith('发言人') || n.startsWith('嘉宾 ')), isFalse);
+  });
+
+  test('extractGiftCardSpeakerOptions assigns sequential anonymous labels sorted by turn count', () {
+    final segments = [
+      for (var i = 0; i < 9; i++) (text: '十四号发言第$i句内容稍长一点用来测试排序', speakerId: 14, personId: null, isUser: false),
+      for (var i = 0; i < 15; i++) (text: '四十二号发言$i', speakerId: 42, personId: null, isUser: false),
+      for (var i = 0; i < 11; i++) (text: '三十五号发言$i', speakerId: 35, personId: null, isUser: false),
+    ];
+
+    final options = extractGiftCardSpeakerOptions(segments: segments, zh: true);
+    expect(options.map((o) => o.displayName).toList(), ['嘉宾 1', '嘉宾 2', '嘉宾 3']);
+    expect(options.map((o) => o.segmentCount).toList(), [15, 11, 9]);
+    expect(options.every((o) => !o.isNamed), isTrue);
+    expect(options.first.queryValue, contains('代表原话'));
+  });
+
+  testWidgets('showGiftCardOptionsSheet uses compact layout and handles 6 speakers without overflow', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
     GiftCardGenerationConfig? picked;
     await tester.pumpWidget(_wrap(Builder(
       builder: (ctx) => Scaffold(
@@ -238,10 +308,34 @@ void main() {
               hasExistingCard: true,
               speakers: const [
                 GiftCardSpeakerOption(
-                  displayName: '发言人 1',
-                  queryValue: '发言人 1（代表原话：我们做 AI Agent 平台）',
-                  sampleQuote: '我们做 AI Agent 平台',
-                  segmentCount: 42,
+                  displayName: '杨晨（Grace）',
+                  queryValue: '杨晨（Grace）（漕河泾开发区）',
+                  role: '漕河泾开发区出海业务负责人',
+                  isNamed: true,
+                ),
+                GiftCardSpeakerOption(
+                  displayName: '凯特琳（Caitlin）',
+                  queryValue: '凯特琳（Caitlin）（Cloud Hunt 联合创始人）',
+                  role: 'Cloud Hunt 联合创始人',
+                  isNamed: true,
+                ),
+                GiftCardSpeakerOption(
+                  displayName: '林薇',
+                  queryValue: '林薇（Vera 创始人）',
+                  role: 'Vera 创始人',
+                  isNamed: true,
+                ),
+                GiftCardSpeakerOption(
+                  displayName: '刘洋',
+                  queryValue: '刘洋（聚脑磐石）',
+                  role: '聚脑磐石',
+                  isNamed: true,
+                ),
+                GiftCardSpeakerOption(
+                  displayName: 'Jill',
+                  queryValue: 'Jill（Hyper 3D 负责人）',
+                  role: 'Hyper 3D 负责人',
+                  isNamed: true,
                 ),
                 GiftCardSpeakerOption(
                   displayName: '林晨',
@@ -249,6 +343,7 @@ void main() {
                   sampleQuote: '软件体验才是护城河',
                   segmentCount: 18,
                   isUser: true,
+                  isNamed: true,
                 ),
               ],
             );
@@ -261,9 +356,18 @@ void main() {
     await tester.tap(find.text('OPEN'));
     await tester.pumpAndSettle();
 
+    expect(tester.takeException(), isNull);
     expect(find.text('直接查看已生成的金句卡'), findsOneWidget);
-    expect(find.text('全场综合（覆盖全部嘉宾）'), findsOneWidget);
-    expect(find.textContaining('发言人 1 · 42句'), findsOneWidget);
+    expect(find.text('自动识别主嘉宾'), findsOneWidget);
+    expect(find.text('全场综合'), findsOneWidget);
+    expect(find.text('覆盖全部嘉宾'), findsOneWidget);
+    // Compact 2-column row: auto and whole-event sit at the same vertical position.
+    expect(
+      tester.getTopLeft(find.text('自动识别主嘉宾')).dy,
+      tester.getTopLeft(find.text('全场综合')).dy,
+    );
+    expect(find.text('杨晨（Grace）'), findsOneWidget);
+    expect(find.text('漕河泾开发区出海业务负责人'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '凯特琳');
     await tester.tap(find.text('深度观点集'));
@@ -272,6 +376,7 @@ void main() {
     await tester.tap(find.text('生成金句卡'));
     await tester.pumpAndSettle();
 
+    expect(tester.takeException(), isNull);
     expect(picked, isNotNull);
     expect(picked!.targetSpeaker, '凯特琳');
     expect(picked!.depth, 'detailed');

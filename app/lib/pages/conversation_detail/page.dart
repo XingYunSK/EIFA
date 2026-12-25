@@ -1036,59 +1036,45 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     final people = context.read<PeopleProvider?>()?.people ?? SharedPreferencesUtil().cachedPeople;
     final peopleById = {for (final p in people) p.id: p.name.trim()};
     final giverName = SharedPreferencesUtil().givenName.trim();
-    final chapters = widget.es100Chapters.length > 1 ? widget.es100Chapters : [conversation];
-    final grouped = <String, ({String displayName, bool isUser, bool isNamed, int count, int chars, String bestQuote})>{};
+    final chapters = widget.es100Chapters.length > 1
+        ? [for (final ch in widget.es100Chapters) ch.id == conversation.id ? conversation : ch]
+        : [conversation];
 
-    for (final ch in chapters) {
-      for (final seg in ch.transcriptSegments) {
-        final text = seg.text.trim();
-        if (text.isEmpty) continue;
-        final String key;
-        final String displayName;
-        final bool isNamed;
-        if (seg.isUser) {
-          key = '__user__';
-          displayName = giverName.isNotEmpty ? giverName : (zh ? '我' : 'You');
-          isNamed = true;
-        } else if (seg.personId != null && (peopleById[seg.personId!] ?? '').isNotEmpty) {
-          final name = peopleById[seg.personId!]!;
-          key = 'person:${seg.personId}';
-          displayName = name;
-          isNamed = true;
-        } else {
-          final sid = seg.speakerId;
-          key = 'spk:$sid';
-          displayName = zh ? '发言人 ${sid + 1}' : 'Speaker ${sid + 1}';
-          isNamed = false;
-        }
-        final prev = grouped[key];
-        final cleanQuote = text.replaceAll(RegExp(r'\s+'), ' ');
-        final snippet = cleanQuote.length > 28 ? '${cleanQuote.substring(0, 26)}…' : cleanQuote;
-        final isBetterQuote = prev == null || (prev.bestQuote.length < 12 && cleanQuote.length >= 12);
-        grouped[key] = (
-          displayName: displayName,
-          isUser: seg.isUser,
-          isNamed: isNamed,
-          count: (prev?.count ?? 0) + 1,
-          chars: (prev?.chars ?? 0) + text.length,
-          bestQuote: isBetterQuote ? snippet : prev.bestQuote,
-        );
+    final summaryMarkdowns = <String>[];
+    final seenContents = <String>{};
+    void addMarkdown(String content) {
+      final trimmed = content.trim();
+      if (trimmed.isNotEmpty && seenContents.add(trimmed)) {
+        summaryMarkdowns.add(trimmed);
       }
     }
 
-    final sorted = grouped.values.toList()..sort((a, b) => b.chars.compareTo(a.chars));
-    return [
-      for (final entry in sorted.take(6))
-        GiftCardSpeakerOption(
-          displayName: entry.displayName,
-          queryValue: entry.isNamed || entry.bestQuote.isEmpty
-              ? entry.displayName
-              : '${entry.displayName}（代表原话：${entry.bestQuote}）',
-          sampleQuote: entry.bestQuote,
-          segmentCount: entry.count,
-          isUser: entry.isUser,
-        ),
+    const priorityTemplates = {'omi-summary-panel-forum', kGuestQuoteTemplateId};
+    for (final ch in chapters) {
+      for (final r in ch.appResults) {
+        if (priorityTemplates.contains(r.appId)) addMarkdown(r.content);
+      }
+    }
+    for (final ch in chapters) {
+      for (final r in ch.appResults) {
+        if (!priorityTemplates.contains(r.appId)) addMarkdown(r.content);
+      }
+    }
+    addMarkdown(conversation.structured.overview);
+
+    final segments = [
+      for (final ch in chapters)
+        for (final seg in ch.transcriptSegments)
+          (text: seg.text, speakerId: seg.speakerId, personId: seg.personId, isUser: seg.isUser),
     ];
+
+    return extractGiftCardSpeakerOptions(
+      segments: segments,
+      summaryMarkdowns: summaryMarkdowns,
+      peopleById: peopleById,
+      ownerName: giverName,
+      zh: zh,
+    );
   }
 
   void _openShareCardStudio(
