@@ -142,73 +142,71 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
   Widget build(BuildContext context) {
     final summary = _summary;
     final zh = Localizations.localeOf(context).languageCode == 'zh';
-    return Scaffold(
-      backgroundColor: HmColors.page,
-      extendBodyBehindAppBar: true,
-      appBar: _isLoading || summary == null
-          ? null
-          : AppBar(
-              backgroundColor: _showAppBarTitle
-                  ? HmColors.page.withValues(alpha: HmColors.isDark ? 0.92 : 0.9)
-                  : Colors.transparent,
-              elevation: 0,
-              scrolledUnderElevation: 0,
-              surfaceTintColor: Colors.transparent,
-              leadingWidth: 58,
-              leading: Center(
-                child: OmiBackButton.circled(
-                  fillColor: _cardFill,
-                  color: HmColors.text,
-                  border: Border.all(color: _cardBorder, width: 1),
-                  boxShadow: HmColors.cardShadowForTheme,
+    return HmBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        extendBodyBehindAppBar: false,
+        appBar: _isLoading || summary == null
+            ? null
+            : AppBar(
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                scrolledUnderElevation: 0,
+                surfaceTintColor: Colors.transparent,
+                leadingWidth: 58,
+                leading: Center(
+                  child: OmiBackButton.circled(
+                    fillColor: _cardFill,
+                    color: HmColors.text,
+                    border: Border.all(color: _cardBorder, width: 1),
+                    boxShadow: HmColors.cardShadowForTheme,
+                  ),
                 ),
+                title: AnimatedOpacity(
+                  opacity: _showAppBarTitle ? 1 : 0,
+                  duration: const Duration(milliseconds: 160),
+                  child: Text(
+                    summary.headline,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: HmType.cardTitle,
+                  ),
+                ),
+                actions: [
+                  Center(
+                    child: HmGlassIconButton(
+                      key: const ValueKey('daily_summary_regenerate_button'),
+                      icon: _isRegenerating
+                          ? const OmiSpinner(size: OmiSpinnerSize.small)
+                          : Icon(Icons.auto_awesome_rounded, size: 17, color: HmColors.text),
+                      label: context.l10n.regenerateRecap,
+                      onPressed: _isRegenerating ? null : _regenerateRecap,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Center(
+                    child: HmGlassIconButton(
+                      icon: _isSharing
+                          ? const OmiSpinner(size: OmiSpinnerSize.small)
+                          : Icon(Icons.ios_share_rounded, size: 17, color: HmColors.text),
+                      label: context.l10n.share,
+                      onPressed: _isSharing ? null : _shareSummary,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Center(
+                    child: HmGlassIconButton(
+                      icon: _isDeleting
+                          ? const OmiSpinner(size: OmiSpinnerSize.small)
+                          : Icon(Icons.more_horiz_rounded, size: 18, color: HmColors.text),
+                      label: zh ? '更多' : context.l10n.moreOptions,
+                      onPressed: _isDeleting ? null : _showActionsSheet,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                ],
               ),
-              title: AnimatedOpacity(
-                opacity: _showAppBarTitle ? 1 : 0,
-                duration: const Duration(milliseconds: 160),
-                child: Text(
-                  summary.headline,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: HmType.cardTitle,
-                ),
-              ),
-              actions: [
-                Center(
-                  child: HmGlassIconButton(
-                    key: const ValueKey('daily_summary_regenerate_button'),
-                    icon: _isRegenerating
-                        ? const OmiSpinner(size: OmiSpinnerSize.small)
-                        : Icon(Icons.auto_awesome_rounded, size: 17, color: HmColors.text),
-                    label: context.l10n.regenerateRecap,
-                    onPressed: _isRegenerating ? null : _regenerateRecap,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Center(
-                  child: HmGlassIconButton(
-                    icon: _isSharing
-                        ? const OmiSpinner(size: OmiSpinnerSize.small)
-                        : Icon(Icons.ios_share_rounded, size: 17, color: HmColors.text),
-                    label: context.l10n.share,
-                    onPressed: _isSharing ? null : _shareSummary,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Center(
-                  child: HmGlassIconButton(
-                    icon: _isDeleting
-                        ? const OmiSpinner(size: OmiSpinnerSize.small)
-                        : Icon(Icons.more_horiz_rounded, size: 18, color: HmColors.text),
-                    label: zh ? '更多' : context.l10n.moreOptions,
-                    onPressed: _isDeleting ? null : _showActionsSheet,
-                  ),
-                ),
-                const SizedBox(width: 10),
-              ],
-            ),
-      body: HmBackground(
-        child: _isLoading
+        body: _isLoading
             ? const OmiLoadingState()
             : summary == null
                 ? _buildNotFound()
@@ -402,7 +400,6 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
   Widget _buildContent() {
     final summary = _summary!;
     final zh = Localizations.localeOf(context).languageCode == 'zh';
-    final topInset = MediaQuery.paddingOf(context).top + kToolbarHeight + 8;
     return AppReviewPrompt(
       contentId: summary.id,
       moment: AppReviewMoment.dailySummaryRead,
@@ -411,7 +408,7 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
         opacity: _fadeAnimation,
         child: ListView(
           controller: _scrollController,
-          padding: EdgeInsets.fromLTRB(20, topInset, 20, 96),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
           children: [
             if (_isRegenerating) ...[
               HmCard(
@@ -464,9 +461,6 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
             if (summary.knowledgeNuggets.isNotEmpty) ...[
               const SizedBox(height: 22),
               _buildKnowledgeNuggetsSection(summary),
-            ] else if (summary.highlights.isNotEmpty) ...[
-              const SizedBox(height: 22),
-              _buildSaveDayToWikiCard(summary),
             ],
             if (summary.locations.isNotEmpty) ...[
               const SizedBox(height: 22),
@@ -517,33 +511,15 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: HmColors.isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFF3F5F9),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(summary.dayEmoji, style: const TextStyle(fontSize: 22)),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  summary.headline,
-                  style: TextStyle(
-                    color: HmColors.text,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    height: 1.25,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            summary.headline,
+            style: TextStyle(
+              color: HmColors.text,
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              height: 1.28,
+              letterSpacing: -0.3,
+            ),
           ),
           if (summary.overview.trim().isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -742,17 +718,6 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              width: 34,
-                              height: 34,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: HmColors.isDark ? Colors.white.withValues(alpha: 0.07) : const Color(0xFFF3F5F9),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(summary.highlights[i].emoji, style: const TextStyle(fontSize: 18)),
-                            ),
-                            const SizedBox(width: 12),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -771,7 +736,7 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
                             ),
                             if (summary.highlights[i].conversationIds.isNotEmpty)
                               Padding(
-                                padding: const EdgeInsets.only(top: 6, left: 4),
+                                padding: const EdgeInsets.only(top: 2, left: 6),
                                 child: Icon(Icons.chevron_right_rounded, color: HmColors.textTertiary, size: 18),
                               ),
                           ],
@@ -1194,48 +1159,19 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
     }
   }
 
-  Widget _buildSaveDayToWikiCard(DailySummary summary) {
-    final zh = Localizations.localeOf(context).languageCode == 'zh';
-    final saving = _savingWikiKey == 'day_all';
-    final convIds = <String>{
-      for (final h in summary.highlights) ...h.conversationIds,
-      for (final d in summary.decisionsMade)
-        if (d.conversationId != null) d.conversationId!,
-    }.toList();
-    return HmCard(
-      corners: HmCard.radiusMd,
-      color: _cardFill,
-      borderColor: _cardBorder,
-      padding: const EdgeInsets.all(16),
-      margin: EdgeInsets.zero,
-      child: Row(
-        children: [
-          Icon(Icons.auto_stories_rounded, color: HmColors.accent, size: 20),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              zh ? '将今天的核心收获沉淀进个人 Wiki' : 'Save today’s key takeaways to your Wiki',
-              style: TextStyle(color: HmColors.text, fontSize: 14.5, fontWeight: FontWeight.w500),
-            ),
-          ),
-          const SizedBox(width: 10),
-          OmiButton(
-            key: const ValueKey('daily_summary_save_wiki_day'),
-            label: saving ? (zh ? '沉淀中' : 'Saving') : (zh ? '存入 Wiki' : 'Save'),
-            isLoading: saving,
-            size: OmiButtonSize.compact,
-            colors: OmiButtonColors(background: HmColors.accent, foreground: Colors.white),
-            onPressed: _savingWikiKey != null
-                ? null
-                : () => _saveInsightToWiki(
-                      key: 'day_all',
-                      topic: summary.headline,
-                      conversationIds: convIds,
-                    ),
-          ),
-        ],
-      ),
-    );
+  ({String topic, String? reason}) _parseRecommendedTopic(String raw) {
+    final trimmed = raw.trim();
+    for (final sep in const ['：', '｜', '|', ': ', ':']) {
+      final idx = trimmed.indexOf(sep);
+      if (idx >= 2 && idx <= 24) {
+        final topic = trimmed.substring(0, idx).trim();
+        final reason = trimmed.substring(idx + sep.length).trim();
+        if (topic.isNotEmpty && reason.isNotEmpty) {
+          return (topic: topic, reason: reason);
+        }
+      }
+    }
+    return (topic: trimmed, reason: null);
   }
 
   Widget _buildKnowledgeNuggetsSection(DailySummary summary) {
@@ -1243,7 +1179,18 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle(zh ? '今日洞察' : context.l10n.learnings),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            _buildSectionTitle(zh ? '今日观察' : 'Recommended Topics'),
+            const Spacer(),
+            Text(
+              zh ? '适合沉淀到 Wiki' : 'Worth compiling',
+              style: HmType.caption.copyWith(fontSize: 12, color: HmColors.textTertiary),
+            ),
+          ],
+        ),
         const SizedBox(height: 10),
         HmCard(
           corners: HmCard.radiusMd,
@@ -1259,6 +1206,7 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
                   if (i > 0) Divider(height: 1, thickness: 0.5, indent: 16, endIndent: 16, color: HmColors.divider),
                   Builder(builder: (context) {
                     final k = summary.knowledgeNuggets[i];
+                    final parsed = _parseRecommendedTopic(k.insight);
                     final itemKey = 'nugget_$i';
                     final saving = _savingWikiKey == itemKey;
                     return Padding(
@@ -1270,10 +1218,34 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
                             child: GestureDetector(
                               behavior: HitTestBehavior.opaque,
                               onTap: k.conversationId == null ? null : () => _openConversation(k.conversationId),
-                              child: Text(
-                                k.insight,
-                                style: TextStyle(color: HmColors.text, fontSize: 14, height: 1.5),
-                              ),
+                              child: parsed.reason != null
+                                  ? Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          parsed.topic,
+                                          style: TextStyle(
+                                            color: HmColors.text,
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w600,
+                                            height: 1.3,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          parsed.reason!,
+                                          style: TextStyle(
+                                            color: HmColors.textSecondary,
+                                            fontSize: 13.5,
+                                            height: 1.42,
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  : Text(
+                                      parsed.topic,
+                                      style: TextStyle(color: HmColors.text, fontSize: 14, height: 1.5),
+                                    ),
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -1286,11 +1258,11 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
                                   ? null
                                   : () => _saveInsightToWiki(
                                         key: itemKey,
-                                        topic: k.insight,
+                                        topic: parsed.topic,
                                         conversationIds: k.conversationId != null ? [k.conversationId!] : null,
                                       ),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
                                 decoration: BoxDecoration(
                                   color: HmColors.accent.withValues(alpha: HmColors.isDark ? 0.22 : 0.11),
                                   borderRadius: BorderRadius.circular(999),
@@ -1298,13 +1270,12 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    if (saving)
-                                      const OmiSpinner(size: OmiSpinnerSize.small)
-                                    else
-                                      Icon(Icons.auto_stories_rounded, size: 12, color: HmColors.accent),
-                                    const SizedBox(width: 4),
+                                    if (saving) ...[
+                                      const OmiSpinner(size: OmiSpinnerSize.small),
+                                      const SizedBox(width: 4),
+                                    ],
                                     Text(
-                                      saving ? (zh ? '沉淀中' : 'Saving') : (zh ? '存入 Wiki' : 'Save'),
+                                      saving ? (zh ? '沉淀中' : 'Saving') : (zh ? '沉淀主题' : 'Compile'),
                                       style: TextStyle(
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.w600,

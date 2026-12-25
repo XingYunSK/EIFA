@@ -438,6 +438,59 @@ void main() {
     expect(savedCids, ['conv-peak']);
     expect(find.text('押金订阅策略'), findsWidgets);
   });
+
+  testWidgets('今日观察 parses topic title and reason and compiles only clean topic name', (tester) async {
+    String? savedTopic;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: DailySummaryDetailPage(
+          summaryId: 'summary-topics',
+          summary: _summary(
+            knowledgeNuggets: [
+              KnowledgeNugget(
+                insight: '电商商品上架与合规审核：今日围绕主推款命名与审核反复讨论',
+                conversationId: 'conv-1',
+              ),
+            ],
+          ),
+          saveToWiki: ({required topic, pageType, conversationIds}) async {
+            savedTopic = topic;
+            return WikiPageDetail(
+              id: 'wp-topic',
+              title: topic,
+              pageType: pageType ?? 'methodology',
+              summary: '已沉淀',
+              sourceCount: 1,
+              version: 1,
+              contentMd: '# $topic',
+              keyFacts: const [],
+              methodologyPoints: const [],
+              changeNote: '沉淀',
+              citations: const [],
+              linkedNodeIds: const [],
+              revisions: const [],
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('今日观察'), findsOneWidget);
+    expect(find.text('电商商品上架与合规审核'), findsOneWidget);
+    expect(find.text('今日围绕主推款命名与审核反复讨论'), findsOneWidget);
+    expect(find.text('沉淀主题'), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const ValueKey('daily_summary_save_wiki_0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('daily_summary_save_wiki_0')));
+    await tester.pumpAndSettle();
+
+    expect(savedTopic, '电商商品上架与合规审核');
+  });
 }
 
 DailySummary _summary({

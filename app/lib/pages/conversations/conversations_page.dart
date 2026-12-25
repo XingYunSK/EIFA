@@ -69,6 +69,57 @@ import 'package:omi/widgets/home_bottom_bar.dart';
 
 part 'conversations_processing_rows.dart';
 
+class DaySummaryHeaderAction extends StatelessWidget {
+  const DaySummaryHeaderAction({
+    super.key,
+    required this.generating,
+    required this.onTap,
+  });
+
+  final bool generating;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: generating ? null : onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+          decoration: BoxDecoration(
+            color: HmColors.isDark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFF1F3F7),
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (generating) ...[
+                SizedBox(
+                  width: 10,
+                  height: 10,
+                  child: CircularProgressIndicator(strokeWidth: 1.5, color: HmColors.textSecondary),
+                ),
+                const SizedBox(width: 4),
+              ],
+              Text(
+                generating ? (zh ? '总结中' : 'Working') : (zh ? '总结' : 'Recap'),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: HmColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class DayFullSummaryRow extends StatelessWidget {
   const DayFullSummaryRow({
     super.key,
@@ -86,55 +137,61 @@ class DayFullSummaryRow extends StatelessWidget {
     final zh = Localizations.localeOf(context).languageCode == 'zh';
     final existing = summary;
     return Material(
-      color: HmColors.isDark ? Colors.white.withValues(alpha: 0.04) : const Color(0xFFF6F8FC),
+      color: HmColors.isDark ? Colors.white.withValues(alpha: 0.03) : const Color(0xFFF8F9FC),
       child: InkWell(
         onTap: generating ? null : onTap,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 13, 14, 13),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: existing != null
-                      ? (HmColors.isDark ? Colors.white.withValues(alpha: 0.08) : Colors.white)
-                      : HmColors.accent.withValues(alpha: HmColors.isDark ? 0.22 : 0.12),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: existing != null
-                    ? Text(existing.dayEmoji, style: const TextStyle(fontSize: 20))
-                    : generating
-                        ? const OmiSpinner(size: OmiSpinnerSize.small)
-                        : Icon(Icons.auto_awesome_rounded, size: 17, color: HmColors.accent),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
+              SizedBox(
+                width: 48,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      zh ? '全天总结' : 'Daily Summary',
-                      style: HmType.caption.copyWith(fontSize: 11.5, height: 1.25, color: HmColors.textSecondary),
+                      zh ? '全天' : 'Recap',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w500,
+                        color: HmColors.textSecondary,
+                        height: 1.2,
+                      ),
+                      maxLines: 1,
+                      softWrap: false,
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      existing != null
-                          ? existing.headline
-                          : generating
-                              ? (zh ? '正在提炼全天总结…' : 'Generating daily summary…')
-                              : (zh ? '点击生成全天总结' : 'Tap to generate daily summary'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14.5,
-                        height: 1.25,
-                        fontWeight: existing != null ? FontWeight.w700 : FontWeight.w600,
-                        color: existing != null ? HmColors.text : HmColors.accent,
+                      zh ? '总结' : 'Daily',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: HmColors.textTertiary,
+                        height: 1.15,
                       ),
+                      maxLines: 1,
+                      softWrap: false,
                     ),
                   ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  existing != null
+                      ? existing.headline
+                      : generating
+                          ? (zh ? '正在提炼…' : 'Generating…')
+                          : (zh ? '生成全天总结' : 'Generate daily summary'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15.5,
+                    height: 1.28,
+                    fontWeight: existing != null ? FontWeight.w600 : FontWeight.w500,
+                    color: existing != null ? HmColors.text : HmColors.textSecondary,
+                  ),
                 ),
               ),
               const SizedBox(width: 6),
@@ -1004,6 +1061,14 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                           ),
                         ),
                       ),
+                      if (!onlyStarred && daySummary == null && hasSummarizedConversation) ...[
+                        DaySummaryHeaderAction(
+                          key: ValueKey('day_summary_header_action_$dateKey'),
+                          generating: isGeneratingSummary,
+                          onTap: () => _openOrCreateDaySummary(context, date, health, dayConversations),
+                        ),
+                        if (dayConversations.isNotEmpty) const SizedBox(width: 6),
+                      ],
                       if (dayConversations.isNotEmpty)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
@@ -1030,7 +1095,7 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                   endIndent: 16,
                   color: HmColors.divider,
                 ),
-                if (!onlyStarred && (daySummary != null || hasSummarizedConversation)) ...[
+                if (!onlyStarred && daySummary != null) ...[
                   DayFullSummaryRow(
                     key: ValueKey('day_summary_row_$dateKey'),
                     summary: daySummary,

@@ -66,14 +66,18 @@ def _daily_summary_depth_copy(value: object) -> tuple[str, str, str]:
             '- Give each useful item enough context to make the insight understandable later.',
         )
     return (
-        '2-3 snappy lines. Crisp, insightful, no fluff.',
-        'One crisp sentence.',
+        '1-2 short, plain-spoken sentences (40-60 Chinese chars or ~25 English words) stating what moved forward '
+        'today and what is blocked — like a crisp assistant texting you at night, zero corporate filler.',
+        'One concise sentence (<=28 Chinese chars or ~15 English words) stating topic + current status/numbers only.',
         '- highlights: Max 4. One sentence each.\n'
-        '- unresolved_questions: Max 3. Concrete follow-up todos or open blockers explicitly raised today '
-        '(phrased as crisp actions, not rhetorical questions).\n'
-        '- decisions_made: Max 3. Concrete decisions, next-step agreements, or explicit commitments made today.\n'
-        '- knowledge_nuggets: Max 3. Actionable operational takeaways, judgment criteria, or reusable rules '
-        'surfaced in today\'s discussions (1 crisp sentence each; worth keeping in a personal Wiki).',
+        '- Keep every highlight <= 28 Chinese chars (~15 English words); do NOT repeat details already in '
+        'decisions_made or unresolved_questions.\n'
+        '- unresolved_questions: Max 3. Short, concrete follow-up actions explicitly raised today '
+        '(<= 25 Chinese chars each; never rhetorical questions).\n'
+        '- decisions_made: Max 3. Short, plain-spoken decisions or commitments made today '
+        '(<= 28 Chinese chars each; no bureaucratic phrasing).\n'
+        '- knowledge_nuggets: 0-2 high-level reusable Wiki TOPIC recommendations (NOT narrow facts or micro-tips), '
+        'formatted as "Topic Name：One short sentence explaining why today\'s discussion makes this theme worth compiling".',
     )
 
 
@@ -152,8 +156,8 @@ def _daily_summary_entry_examples(depth: str) -> tuple[str, str, str]:
         )
     return (
         'Concrete follow-up action or blocker that still needs confirmation',
-        'Short decision, agreement, or commitment',
-        'Reusable operational takeaway or judgment rule',
+        'Short plain-spoken decision or commitment',
+        '电商商品上架与合规审核：今日围绕主推款命名、类目资质与广告审核反复讨论，适合沉淀成上架 SOP',
     )
 
 
@@ -596,11 +600,12 @@ Generate a JSON response. ONLY include sections with genuinely useful content - 
 RULES:
 {depth_rules}
 - headline: Write like a sharp founder's daily log title (e.g. "漕河泾出海会：手环项目对接增长与融资" or "Shipped v2 pricing model and closed supplier quote"). NEVER use vague titles like "忙碌的一天", "日常交流总结", or "充实的一天".
-- Direct executive voice: Write directly and crisply. NEVER use AI meta-commentary or reporting filler such as "今天共进行了…对话", "录音中提到", "讨论中认为", or "材料指出".
+- Direct executive voice: Write directly, crisply, and like a real human assistant — plain spoken language, short sentences. NEVER use AI meta-commentary or corporate filler such as "今天共进行了…对话", "录音中提到", "讨论中认为", "材料指出", "电商侧围绕…推进", "达成试用沟通", or "已接入数据接口的人工智能系统".
+- Zero cross-section duplication: Do NOT retell the same event in overview, highlights, decisions_made, unresolved_questions, and knowledge_nuggets; each section should add distinct signal.
 - Merge by event/theme: Consolidate multiple recordings from the same meeting or event into ONE unified highlight preserving concrete numbers, prices, people, products, and outcomes instead of recapping recordings one by one chronologically.
 - Separate decisions, commitments & blockers cleanly: Put concrete decisions and explicit commitments (noting who committed when clear) in decisions_made.
 - unresolved_questions (actionable follow-up todos / open blockers ONLY): Extract ONLY concrete, actionable follow-ups, pending confirmations, or open blockers explicitly raised in the conversations, phrased as crisp action items (e.g. "向陈总确认需资质商品清单后再上架"). NEVER invent generic rhetorical or interview questions (forbid "核心用户是谁？", "转化效果如何？", "是否已经预订？"). If no explicit unresolved follow-up exists, return [] — never pad.
-- knowledge_nuggets (high-value reusable insights ONLY): Include ONLY genuinely transferable mental models, operational rules, counter-intuitive lessons, or benchmark patterns worth saving into a long-term Wiki. On substantive work, business, or learning days, distill 1-3 crisp, reusable operational takeaways or decision rules worth keeping in a personal Wiki. NEVER include mundane operational minutiae (e.g. "详情页有26张图片可保存"), bare static product specs (put specs in highlights), or reporting/hedging phrases ("现场提到", "讨论中提到", "发言者称", "园区代表估计", "可能提高"). Only return [] if the day was purely casual chat or routine logistics with no transferable insight — never pad.
+- knowledge_nuggets (今日观察 — recommended Wiki TOPICS ONLY): Recommend 0-2 high-level, reusable Wiki theme topics that emerged from today's substantive discussions (e.g. "电商商品上架与合规审核：今日多次讨论主推款命名、类目资质与广告审核，适合沉淀为上架清单", "抖音多账号批量投放打法：围绕达人测试规模与盈亏账反复推演，适合归档进投放方法论", "AI产品信任边界与人机协作：深入探讨高精度场景的过程可见与可控介入，适合沉淀为设计原则"). STRICT format: "简短主题名（4-14字）：一句话说明今天聊了什么、为什么值得沉淀（<=28字）" (use "：" in Chinese, ": " in English). NEVER output a tiny isolated detail, single operational pitfall, static product spec, or preachy textbook sentence (forbid "详情页有26张图片", "绝对无声容易触发审核", "新增评论需要重复采集", "不可复用为稳定模型"). Recommend the parent topic/theme instead. If today was only routine logistics or casual small talk with no recurring theme worth compiling into a Wiki page, return [] — never pad.
 - conversation_number: Must be a single integer (1-{len(non_discarded)}), NEVER a list.
 - SKIP sections entirely if no quality content.
 - {tone_rule}

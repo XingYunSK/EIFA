@@ -12,7 +12,7 @@ Widget _wrap(Widget child) => MaterialApp(
     );
 
 void main() {
-  testWidgets('DayFullSummaryRow renders generated headline and handles tap', (tester) async {
+  testWidgets('DayFullSummaryRow renders emoji-free aligned headline and handles tap', (tester) async {
     var tapped = 0;
     final summary = DailySummary(
       id: 'ds-1',
@@ -29,28 +29,29 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('全天总结'), findsOneWidget);
+    expect(find.text('全天'), findsOneWidget);
+    expect(find.text('总结'), findsOneWidget);
     expect(find.text('漕河泾出海会：手环项目对接增长与融资'), findsOneWidget);
-    expect(find.text('🤔'), findsOneWidget);
+    expect(find.text('🤔'), findsNothing);
     await tester.tap(find.byType(DayFullSummaryRow));
     expect(tapped, 1);
   });
 
-  testWidgets('DayFullSummaryRow shows generate prompt and disables tap while generating', (tester) async {
+  testWidgets('DaySummaryHeaderAction renders quiet trigger and disables tap while generating', (tester) async {
     var tapped = 0;
     await tester.pumpWidget(
-      _wrap(DayFullSummaryRow(summary: null, generating: false, onTap: () => tapped++)),
+      _wrap(DaySummaryHeaderAction(generating: false, onTap: () => tapped++)),
     );
-    expect(find.text('点击生成全天总结'), findsOneWidget);
-    await tester.tap(find.byType(DayFullSummaryRow));
+    expect(find.text('总结'), findsOneWidget);
+    await tester.tap(find.byType(DaySummaryHeaderAction));
     expect(tapped, 1);
 
     await tester.pumpWidget(
-      _wrap(DayFullSummaryRow(summary: null, generating: true, onTap: () => tapped++)),
+      _wrap(DaySummaryHeaderAction(generating: true, onTap: () => tapped++)),
     );
     await tester.pump();
-    expect(find.text('正在提炼全天总结…'), findsOneWidget);
-    await tester.tap(find.byType(DayFullSummaryRow));
+    expect(find.text('总结中'), findsOneWidget);
+    await tester.tap(find.byType(DaySummaryHeaderAction));
     expect(tapped, 1);
   });
 }

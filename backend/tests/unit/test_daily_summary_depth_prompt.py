@@ -132,7 +132,8 @@ def test_executive_brief_rules_and_chinese_auto_detect(ext):
     assert 'Merge by event/theme' in prompt
     assert '忙碌的一天' in prompt
     assert 'unresolved_questions (actionable follow-up todos / open blockers ONLY)' in prompt
-    assert 'knowledge_nuggets (high-value reusable insights ONLY)' in prompt
+    assert 'knowledge_nuggets (今日观察 — recommended Wiki TOPICS ONLY)' in prompt
+    assert 'Zero cross-section duplication' in prompt
     assert 'never pad' in prompt
     assert 'Must be a single integer' in prompt
 
