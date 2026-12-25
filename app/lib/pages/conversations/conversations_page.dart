@@ -501,7 +501,8 @@ bool _isShortUnstructuredRecording(ServerConversation conversation) {
     return false;
   }
   final speech = conversation.transcriptSegments.where((segment) => segment.text.trim().isNotEmpty);
-  return speech.length == 1 && speech.single.text.trim().runes.length <= 8;
+  final totalRunes = speech.fold<int>(0, (sum, segment) => sum + segment.text.trim().runes.length);
+  return totalRunes <= 24;
 }
 
 /// [rows] with the live episode right under today's header. With no today in the list,

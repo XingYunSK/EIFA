@@ -104,3 +104,32 @@ def test_daily_summary_auto_selects_rich_brief_for_heavy_days(ext):  # noqa: F81
     prompt = ext.get_llm.return_value.invoke.call_args.args[0]
     assert '5-7 thematic highlights' in prompt
     assert '70-110 Chinese chars' in prompt
+    assert '26张参考图可逐张保存' in prompt
+    assert '平安夜聚餐地点未敲定' in prompt
+
+
+def test_is_daily_summary_noise_filters_micro_fragments_only():
+    from utils.llm.external_integrations import _is_daily_summary_noise
+
+    def _seg(text):
+        return type('_Seg', (), {'text': text})()
+
+    def _convo(raw_text, overview='', discarded=False, actions=None, events=None):
+        st = type('_St', (), {'overview': overview, 'action_items': actions or [], 'events': events or []})()
+        return type(
+            '_C',
+            (),
+            {'discarded': discarded, 'structured': st, 'transcript_segments': [_seg(raw_text)] if raw_text else []},
+        )()
+
+    # ES100 micro-fragment (2–56 chars, short/empty overview) -> filtered
+    assert _is_daily_summary_noise(_convo('喂喂测试一下', overview='简短测试')) is True
+    assert _is_daily_summary_noise(_convo('好的', overview='')) is True
+    # Discarded -> filtered
+    assert _is_daily_summary_noise(_convo('一大段话' * 50, overview='长摘要' * 40, discarded=True)) is True
+    # Substantive short recording -> kept
+    assert _is_daily_summary_noise(_convo('一段完整的业务讨论内容' * 10, overview='完整摘要' * 5)) is False
+    # Micro-fragment with action item -> kept
+    assert _is_daily_summary_noise(_convo('记得发合同', overview='待办', actions=[object()])) is False
+    # Unit-test mock without transcript_segments -> kept
+    assert _is_daily_summary_noise(_convo('', overview='')) is False

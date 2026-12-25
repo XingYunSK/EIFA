@@ -43,6 +43,19 @@ logger = logging.getLogger(__name__)
 _DAILY_SUMMARY_GEOCODE_ATTEMPT_CAP = 10
 
 
+def _is_daily_summary_noise(conversation: Any) -> bool:
+    """Filter discarded or ES100 micro-fragment noise clips out of the Daily Summary prompt."""
+    if getattr(conversation, 'discarded', False):
+        return True
+    structured = getattr(conversation, 'structured', None)
+    overview_chars = len((getattr(structured, 'overview', '') or '').strip())
+    has_tasks = bool(getattr(structured, 'action_items', None))
+    has_events = bool(getattr(structured, 'events', None))
+    segments = getattr(conversation, 'transcript_segments', None) or []
+    raw_chars = sum(len((getattr(s, 'text', '') or '').strip()) for s in segments)
+    return not has_tasks and not has_events and overview_chars < 80 and 0 < raw_chars < 60
+
+
 def _resolve_effective_daily_summary_tier(
     raw_depth: object, *, total_duration_minutes: float, overview_chars: int
 ) -> str:
@@ -68,6 +81,8 @@ def _daily_summary_depth_copy(value: object) -> tuple[str, str, str]:
             '- highlights: 5-7 thematic highlights. Consolidate by agenda, meeting, or 1v1 theme; preserve concrete '
             'named people, companies, numbers, prices, deals, and frameworks (no shallow 15-char fragments).\n'
             '- Do NOT repeat details already in decisions_made or unresolved_questions.\n'
+            '- Omit mundane asset/UI minutiae (e.g. "26张参考图可逐张保存") and casual logistics/small talk '
+            '(e.g. "平安夜聚餐地点未敲定", ordering food) from both overview and highlights.\n'
             '- unresolved_questions: Max 5. Concrete follow-up actions, event signups, or open blockers explicitly '
             'raised today (<= 40 Chinese chars each; never rhetorical questions).\n'
             '- decisions_made: Max 4. Concrete decisions, next-step agreements, or explicit commitments made today '
@@ -82,6 +97,8 @@ def _daily_summary_depth_copy(value: object) -> tuple[str, str, str]:
             'One concrete sentence (35-60 Chinese chars or ~20-35 English words) preserving key names, numbers, and status.',
             '- highlights: 3-5 thematic highlights. One concrete sentence each preserving key names, numbers, and status.\n'
             '- Do NOT repeat details already in decisions_made or unresolved_questions.\n'
+            '- Omit mundane asset/UI minutiae (e.g. "26张参考图可逐张保存") and casual logistics/small talk '
+            '(e.g. "平安夜聚餐地点未敲定", ordering food) from both overview and highlights.\n'
             '- unresolved_questions: Max 4. Concrete follow-up actions explicitly raised today (<= 30 Chinese chars each).\n'
             '- decisions_made: Max 3. Short, plain-spoken decisions or commitments made today (<= 32 Chinese chars each).\n'
             '- knowledge_nuggets: 0-2 high-level reusable Wiki TOPIC recommendations formatted as '
@@ -485,7 +502,8 @@ def generate_comprehensive_daily_summary(
         people_data = users_db.get_people_by_ids(uid, list(set(all_person_ids)))
         people = [Person(**p) for p in people_data]
 
-    conversation_history = conversations_to_string(conversations, people=people, user_name=user_name)
+    prompt_conversations = [c for c in non_discarded if not _is_daily_summary_noise(c)] or non_discarded
+    conversation_history = conversations_to_string(prompt_conversations, people=people, user_name=user_name)
     attribution_guidance = (
         'The inputs are generated conversation notes, titles, tasks and events, not full transcripts. '
         'Keep who said, experienced, requested or promised each thing separate from who owns the recording. '

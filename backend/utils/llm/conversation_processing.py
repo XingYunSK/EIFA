@@ -661,8 +661,9 @@ def _get_shaped_conversation_notes(
             active_evidence = evidence
             if len(long_chunks) >= 2:
                 try:
+                    map_model = bind_notes_effort(call_model, 'low')
                     digests = await _map_long_transcript_chunks(
-                        call_model, long_chunks, response_language=response_language
+                        map_model, long_chunks, response_language=response_language
                     )
                     if all(digests):
                         joined = '\n\n'.join(
