@@ -68,6 +68,7 @@ from database.sync_jobs import (
     sync_job_uses_ledger_fence,
     try_acquire_sync_job_run_lock,
     try_acquire_job_run_lock,
+    clear_job_run_lock,
     release_job_run_lock,
     release_job_run_lock_strict,
     update_sync_job,
@@ -285,6 +286,9 @@ async def _offer_shadow_upload(**kwargs) -> None:
 router = APIRouter(route_class=MultipartMaxPartSizeRoute, dependencies=[Depends(sync_stage.require_http_stage)])
 router.include_router(coverage_router)
 _LOCAL_WORKER_STARTED_AT = time.time()
+_DEAD_LOCAL_LOCK_GUARD = threading.Lock()
+_DEAD_LOCAL_LOCK_CLEARED: set[str] = set()
+_DEAD_LOCAL_LOCK_CLEARED_MAX = 4096
 
 
 def _local_inline_backfill_enabled() -> bool:
@@ -296,19 +300,37 @@ def _local_inline_backfill_enabled() -> bool:
     )
 
 
+def _is_dead_local_inline_job(job: dict) -> bool:
+    if (
+        not _local_inline_backfill_enabled()
+        or job.get('dispatch_mode') != 'inline'
+        or job.get('created_stage') != 'local'
+        or job.get('status') not in ('queued', 'processing')
+    ):
+        return False
+    started_at = job.get('started_at')
+    created_at = job.get('created_at')
+    if isinstance(started_at, (int, float)) and not isinstance(started_at, bool) and started_at > 0:
+        birth_ts = started_at
+    elif isinstance(created_at, (int, float)) and not isinstance(created_at, bool) and created_at > 0:
+        birth_ts = created_at
+    else:
+        return False
+    return birth_ts < _LOCAL_WORKER_STARTED_AT
+
+
 def _owns_stale_job_recovery(job: dict) -> bool:
     if job.get('dispatch_mode') == 'cloud_tasks':
         return True
-    started_at = job.get('started_at')
-    # The single-worker local harness can prove a previous process is gone.
-    # Still take the run lease before changing the job or its retry claim.
+    if _is_dead_local_inline_job(job):
+        return True
+    # The single-host local stack runs inline work in one process. A healthy
+    # in-flight job holds its renewed Redis run lock, so stale recovery can
+    # safely claim both fresh and backfill local inline jobs whose lease expired.
     return (
         job.get('dispatch_mode') == 'inline'
         and job.get('created_stage') == 'local'
-        and job.get('lane') == SyncLane.BACKFILL.value
         and _local_inline_backfill_enabled()
-        and isinstance(started_at, (int, float))
-        and 0 < started_at < _LOCAL_WORKER_STARTED_AT
     )
 
 
@@ -1583,12 +1605,22 @@ def get_sync_job_status(job_id: str, uid: str = Depends(auth.get_current_user_ui
     # leaves are gone and leaves inline recovery to the retained client audio.
     fence_mode = get_sync_ledger_fence_mode()
     job_uses_fence = sync_job_uses_ledger_fence(job)
+    dead_local_inline = _is_dead_local_inline_job(job)
     if (
         fence_mode is not SyncLedgerFenceMode.STANDBY
         and not (job_uses_fence and fence_mode is not SyncLedgerFenceMode.ACTIVE)
-        and is_sync_job_stale(job)
-        and _owns_stale_job_recovery(job)
+        and (dead_local_inline or (is_sync_job_stale(job) and _owns_stale_job_recovery(job)))
     ):
+        if dead_local_inline:
+            should_clear_lock = False
+            with _DEAD_LOCAL_LOCK_GUARD:
+                if job_id not in _DEAD_LOCAL_LOCK_CLEARED:
+                    if len(_DEAD_LOCAL_LOCK_CLEARED) >= _DEAD_LOCAL_LOCK_CLEARED_MAX:
+                        _DEAD_LOCAL_LOCK_CLEARED.clear()
+                    _DEAD_LOCAL_LOCK_CLEARED.add(job_id)
+                    should_clear_lock = True
+            if should_clear_lock:
+                clear_job_run_lock(job_id)
         acquire_stale_lock = try_acquire_sync_job_run_lock if job_uses_fence else try_acquire_job_run_lock
         stale_lock_token = acquire_stale_lock(job_id)
         if stale_lock_token:
@@ -1597,8 +1629,10 @@ def get_sync_job_status(job_id: str, uid: str = Depends(auth.get_current_user_ui
                 if (
                     locked_job
                     and locked_job.get('uid') == uid
-                    and _owns_stale_job_recovery(locked_job)
-                    and is_sync_job_stale(locked_job)
+                    and (
+                        _is_dead_local_inline_job(locked_job)
+                        or (_owns_stale_job_recovery(locked_job) and is_sync_job_stale(locked_job))
+                    )
                 ):
                     locked_job_uses_fence = sync_job_uses_ledger_fence(locked_job)
                     finalized = None

@@ -1255,6 +1255,14 @@ def release_job_run_lock(job_id: str, token: str) -> None:
         logger.warning('release_job_run_lock failed for %s: %s', job_id, e)
 
 
+def clear_job_run_lock(job_id: str) -> None:
+    """Force-delete a run lock proven to belong to a dead single-host local process."""
+    try:
+        r.delete(_key(f'{RUN_LOCK_KEY_PREFIX}{job_id}'))
+    except Exception as e:
+        logger.warning('clear_job_run_lock failed for %s: %s', job_id, e)
+
+
 def release_job_run_lock_strict(job_id: str, token: str) -> bool:
     """Confirmed compare-and-delete for callers that must prove the release.
 

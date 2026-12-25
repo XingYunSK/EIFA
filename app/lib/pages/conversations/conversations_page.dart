@@ -937,7 +937,6 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
       final dateKey = _dateKey(date);
       final daySummary = _dailySummariesByDate[dateKey];
       final isGeneratingSummary = _generatingSummaryDates.contains(dateKey);
-      final zh = Localizations.localeOf(context).languageCode == 'zh';
 
       final children = <Widget>[];
       for (var i = 0; i < bodyRows.length; i++) {
@@ -1072,29 +1071,11 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                           ),
                         ),
                       ),
-                      if (!onlyStarred && daySummary == null && hasSummarizedConversation) ...[
+                      if (!onlyStarred && daySummary == null && hasSummarizedConversation)
                         DaySummaryHeaderAction(
                           key: ValueKey('day_summary_header_action_$dateKey'),
                           generating: isGeneratingSummary,
                           onTap: () => _openOrCreateDaySummary(context, date, health, dayConversations),
-                        ),
-                        if (dayConversations.isNotEmpty) const SizedBox(width: 6),
-                      ],
-                      if (dayConversations.isNotEmpty)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: HmColors.accent.withValues(alpha: HmColors.isDark ? 0.22 : 0.12),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            zh ? '${dayConversations.length} 条记忆' : '${dayConversations.length} memories',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: HmColors.accent,
-                            ),
-                          ),
                         ),
                     ],
                   ),
