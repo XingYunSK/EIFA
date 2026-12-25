@@ -26,6 +26,7 @@ class ConversationActivityStrip extends StatefulWidget {
     this.pollInterval = const Duration(seconds: 5),
     this.maxPolls = 36,
     this.summaryTabVisible = true,
+    this.customActivityLabel,
   });
 
   final Duration pollInterval;
@@ -33,6 +34,10 @@ class ConversationActivityStrip extends StatefulWidget {
 
   /// Whether the Summary tab — the reprocess's primary progress surface — is on screen.
   final bool summaryTabVisible;
+
+  /// Optional page-level async activity label (e.g. Wiki sync) shown across tabs when no
+  /// reprocess or server-side processing state takes precedence.
+  final String? customActivityLabel;
 
   @override
   State<ConversationActivityStrip> createState() => _ConversationActivityStripState();
@@ -90,6 +95,8 @@ class _ConversationActivityStripState extends State<ConversationActivityStrip> {
       label = l10n.summarySummarizingWith(summarySourceName(provider, provider.reprocessingAppId, l10n));
     } else if (!provider.isReprocessingOpenConversation && conversation?.status == ConversationStatus.processing) {
       label = l10n.processingConversationProgress;
+    } else if (widget.customActivityLabel != null && widget.customActivityLabel!.trim().isNotEmpty) {
+      label = widget.customActivityLabel!.trim();
     } else {
       label = null;
     }

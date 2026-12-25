@@ -132,6 +132,9 @@ class ConversationDetailPage extends StatefulWidget {
   final Es100HealthController? health;
   final List<ServerConversation> es100Chapters;
 
+  @visibleForTesting
+  final Future<WikiPageDetail> Function({required String topic, List<String>? conversationIds})? compileWikiTopic;
+
   const ConversationDetailPage({
     super.key,
     this.isFromOnboarding = false,
@@ -146,6 +149,7 @@ class ConversationDetailPage extends StatefulWidget {
     this.recordingMarkerAt,
     this.health,
     this.es100Chapters = const [],
+    this.compileWikiTopic,
   });
 
   @override
@@ -901,13 +905,35 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
 
   Future<void> _writeWiki(ServerConversation conversation, String topic) async {
     if (_isWritingWiki) return;
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
     setState(() => _isWritingWiki = true);
+    OmiFeedback.progress(context, zh ? '正在同步到 Wiki，请稍候…' : 'Syncing to Wiki…');
     try {
-      final page = await WikiApi.compileTopic(topic: topic, conversationIds: [conversation.id]);
-      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-      await routeToPage(context, WikiPageDetailPage(pageId: page.id, initialPage: page));
+      final page = widget.compileWikiTopic != null
+          ? await widget.compileWikiTopic!(topic: topic, conversationIds: [conversation.id])
+          : await WikiApi.compileTopic(topic: topic, conversationIds: [conversation.id]);
+      if (!mounted) return;
+      if (ModalRoute.of(context)?.isCurrent == true) {
+        OmiFeedback.confirm(context, zh ? '已同步到 Wiki' : 'Synced to Wiki');
+        await routeToPage(context, WikiPageDetailPage(pageId: page.id, initialPage: page));
+      } else {
+        OmiFeedback.confirm(
+          context,
+          zh ? '已同步到 Wiki，可在个人 Wiki 查看' : 'Synced to Wiki. View it in Personal Wiki.',
+        );
+      }
+    } on WikiApiException catch (err) {
+      if (!mounted) return;
+      if (err.statusCode == 404 && err.detail == 'no_wiki_evidence') {
+        OmiFeedback.info(
+          context,
+          zh ? '这条录音暂无足够内容可同步到 Wiki' : 'Not enough content to sync to Wiki.',
+        );
+      } else {
+        OmiFeedback.error(context, zh ? '同步到 Wiki 失败，请重试' : 'Sync to Wiki failed. Try again.');
+      }
     } catch (_) {
-      if (mounted) OmiFeedback.error(context, context.l10n.failedTryAgain);
+      if (mounted) OmiFeedback.error(context, zh ? '同步到 Wiki 失败，请重试' : 'Sync to Wiki failed. Try again.');
     } finally {
       if (mounted) setState(() => _isWritingWiki = false);
     }
@@ -1211,8 +1237,12 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
           conversation.status == ConversationStatus.completed &&
           conversation.structured.title.trim().isNotEmpty)
         ConversationActionItem(
-          title: zh ? '同步到 Wiki' : 'Sync to Wiki',
-          icon: const Icon(Icons.menu_book_outlined, size: 18),
+          key: const Key('conversation_action_sync_wiki'),
+          title: _isWritingWiki ? (zh ? '正在同步到 Wiki…' : 'Syncing to Wiki…') : (zh ? '同步到 Wiki' : 'Sync to Wiki'),
+          trailingText: _isWritingWiki ? (zh ? '进行中' : 'In progress') : null,
+          icon: _isWritingWiki
+              ? const OmiSpinner(size: OmiSpinnerSize.small)
+              : const Icon(Icons.menu_book_outlined, size: 18),
           onTap: _isWritingWiki
               ? null
               : () {
@@ -1856,8 +1886,12 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
                       final deferred = conversation.processingDeferred
                           ? const Padding(padding: EdgeInsets.all(OmiSpacing.xs), child: ProcessingDeferredMarker())
                           : null;
-                      final activity =
-                          ConversationActivityStrip(summaryTabVisible: selectedTab == ConversationTab.summary);
+                      final zh = Localizations.localeOf(context).languageCode == 'zh';
+                      final activity = ConversationActivityStrip(
+                        summaryTabVisible: selectedTab == ConversationTab.summary,
+                        customActivityLabel:
+                            _isWritingWiki ? (zh ? '正在同步到 Wiki，请稍候…' : 'Syncing to Wiki…') : null,
+                      );
                       if (!ios) {
                         return Column(children: [
                           title,

@@ -104,5 +104,22 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byKey(const Key('conversation_activity_strip')), findsNothing);
     });
+
+    testWidgets('shows customActivityLabel and hides when cleared', (tester) async {
+      final detail = _detail(_conversation());
+      addTearDown(detail.dispose);
+
+      await tester.pumpWidget(
+        _app(detail, const ConversationActivityStrip(customActivityLabel: '正在同步到 Wiki，请稍候…')),
+      );
+      expect(find.byKey(const Key('conversation_activity_strip')), findsOneWidget);
+      expect(find.text('正在同步到 Wiki，请稍候…'), findsOneWidget);
+
+      await tester.pumpWidget(
+        _app(detail, const ConversationActivityStrip(customActivityLabel: null)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('conversation_activity_strip')), findsNothing);
+    });
   });
 }
