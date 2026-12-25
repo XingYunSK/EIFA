@@ -43,10 +43,51 @@ logger = logging.getLogger(__name__)
 _DAILY_SUMMARY_GEOCODE_ATTEMPT_CAP = 10
 
 
+def _resolve_effective_daily_summary_tier(
+    raw_depth: object, *, total_duration_minutes: float, overview_chars: int
+) -> str:
+    """Honor explicit user depth; otherwise adapt summary density to day volume."""
+    if isinstance(raw_depth, str) and raw_depth.strip():
+        return normalize_daily_summary_depth(raw_depth)
+    if total_duration_minutes >= 60 or overview_chars >= 2500:
+        return 'rich_brief'
+    if total_duration_minutes >= 30 or overview_chars >= 1400:
+        return 'standard_brief'
+    return 'brief'
+
+
 def _daily_summary_depth_copy(value: object) -> tuple[str, str, str]:
     """Keep one JSON shape while varying only the user's chosen recap detail."""
-    depth = normalize_daily_summary_depth(value)
-    if depth == 'normal':
+    tier = value if value in {'rich_brief', 'standard_brief'} else normalize_daily_summary_depth(value)
+    if tier == 'rich_brief':
+        return (
+            '2-3 crisp, plain-spoken sentences (70-110 Chinese chars or ~40-60 English words) covering the main '
+            'events, key outcomes/leads, and open blockers — zero corporate filler.',
+            'One dense, concrete sentence (45-85 Chinese chars or ~25-45 English words) preserving named people, '
+            'organizations, key numbers, frameworks, and outcomes.',
+            '- highlights: 5-7 thematic highlights. Consolidate by agenda, meeting, or 1v1 theme; preserve concrete '
+            'named people, companies, numbers, prices, deals, and frameworks (no shallow 15-char fragments).\n'
+            '- Do NOT repeat details already in decisions_made or unresolved_questions.\n'
+            '- unresolved_questions: Max 5. Concrete follow-up actions, event signups, or open blockers explicitly '
+            'raised today (<= 40 Chinese chars each; never rhetorical questions).\n'
+            '- decisions_made: Max 4. Concrete decisions, next-step agreements, or explicit commitments made today '
+            '(<= 40 Chinese chars each; no bureaucratic phrasing).\n'
+            '- knowledge_nuggets: 1-3 high-level reusable Wiki TOPIC recommendations (NOT narrow facts or micro-tips), '
+            'formatted as "Topic Name：One short sentence explaining why today\'s discussion makes this theme worth compiling".',
+        )
+    if tier == 'standard_brief':
+        return (
+            '2 crisp, plain-spoken sentences (50-80 Chinese chars or ~30-45 English words) stating what moved '
+            'forward today and what is blocked — zero corporate filler.',
+            'One concrete sentence (35-60 Chinese chars or ~20-35 English words) preserving key names, numbers, and status.',
+            '- highlights: 3-5 thematic highlights. One concrete sentence each preserving key names, numbers, and status.\n'
+            '- Do NOT repeat details already in decisions_made or unresolved_questions.\n'
+            '- unresolved_questions: Max 4. Concrete follow-up actions explicitly raised today (<= 30 Chinese chars each).\n'
+            '- decisions_made: Max 3. Short, plain-spoken decisions or commitments made today (<= 32 Chinese chars each).\n'
+            '- knowledge_nuggets: 0-2 high-level reusable Wiki TOPIC recommendations formatted as '
+            '"Topic Name：One short sentence explaining why today\'s discussion makes this theme worth compiling".',
+        )
+    if tier == 'normal':
         return (
             'A short paragraph that connects the important themes and explains why they matter.',
             'One or two sentences with concrete context and why it matters.',
@@ -55,7 +96,7 @@ def _daily_summary_depth_copy(value: object) -> tuple[str, str, str]:
             '- Questions, decisions, and learnings should be specific and grounded in the conversations.\n'
             '- Connect related conversations when the source supports it.',
         )
-    if depth == 'deep':
+    if tier == 'deep':
         return (
             'A thoughtful reflection connecting the day\'s themes, progress, and open threads.',
             'Two to four sentences (roughly 40-60 words) with concrete context and significance.',
@@ -153,6 +194,12 @@ def _daily_summary_entry_examples(depth: str) -> tuple[str, str, str]:
             'An open question with one or two sentences of context',
             'A real decision with one or two sentences explaining why it matters',
             'A specific learning with one or two sentences of useful context',
+        )
+    if depth in {'rich_brief', 'standard_brief'}:
+        return (
+            'Concrete follow-up action, event signup, or blocker explicitly raised today',
+            'Concrete decision, partnership direction, or commitment made today',
+            'AI硬件海外冷启动与达人增长：整合今日KOC规模化、社区自传播与投流测试思路，适合沉淀为出海SOP',
         )
     return (
         'Concrete follow-up action or blocker that still needs confirmation',
@@ -409,13 +456,23 @@ def generate_comprehensive_daily_summary(
         else f'OUTPUT LANGUAGE: {output_language}. You MUST write every word of this summary in {output_language}, '
         'regardless of the language the conversations are in.'
     )
-    depth = normalize_daily_summary_depth(user_profile.get('daily_summary_depth'))
+    # Calculate stats - exclude discarded conversations
+    non_discarded = [c for c in conversations if not c.discarded]
+    total_conversations = len(non_discarded)
+    total_duration_minutes = _total_duration_minutes(non_discarded)
+    overview_chars = sum(len((getattr(getattr(c, 'structured', None), 'overview', '') or '')) for c in non_discarded)
+
+    depth = _resolve_effective_daily_summary_tier(
+        user_profile.get('daily_summary_depth'),
+        total_duration_minutes=total_duration_minutes,
+        overview_chars=overview_chars,
+    )
     overview_copy, highlight_copy, depth_rules = _daily_summary_depth_copy(depth)
     question_copy, decision_copy, learning_copy = _daily_summary_entry_examples(depth)
     reflection_context = _deep_reflection_context(uid, date_str) if depth == 'deep' else ''
     tone_rule = (
         'Be snappy. No fluff. No corporate speak. Only include sections that are genuinely useful and relevant.'
-        if depth == 'brief'
+        if depth in {'brief', 'standard_brief', 'rich_brief'}
         else 'Be specific and grounded. No fluff or corporate speak. Only include sections that are genuinely useful and relevant.'
     )
 
@@ -437,11 +494,6 @@ def generate_comprehensive_daily_summary(
         if speaker_role_projection(()) is not None
         else ''
     )
-
-    # Calculate stats - exclude discarded conversations
-    non_discarded = [c for c in conversations if not c.discarded]
-    total_conversations = len(non_discarded)
-    total_duration_minutes = _total_duration_minutes(non_discarded)
 
     stats_start_date_utc = start_date_utc
     stats_end_date_utc = end_date_utc

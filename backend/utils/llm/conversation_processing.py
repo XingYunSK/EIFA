@@ -466,6 +466,81 @@ def get_conversation_notes(
     return _get_shaped_conversation_notes(prefix, uid=uid, open_loop_out=open_loop_out, **kwargs)
 
 
+_LONG_NOTES_MAP_REDUCE_MIN_WORDS = 3000
+_LONG_NOTES_CHUNK_MAX_WORDS = 2200
+_LONG_NOTES_MARKER = 'FULL TRANSCRIPT\n'
+
+
+def _split_capture_evidence_chunks(
+    context: str, *, max_chunk_words: int = _LONG_NOTES_CHUNK_MAX_WORDS
+) -> tuple[str, list[str]]:
+    """Split a long transcript into chronological line-aligned chunks."""
+    if _LONG_NOTES_MARKER in context:
+        header, body = context.split(_LONG_NOTES_MARKER, 1)
+    else:
+        header, body = '', context
+    body = body.strip()
+    if not body or _word_count(body) < _LONG_NOTES_MAP_REDUCE_MIN_WORDS:
+        return header, [body] if body else []
+
+    chunks: list[str] = []
+    current_lines: list[str] = []
+    current_words = 0
+    for line in body.splitlines():
+        line_words = _word_count(line)
+        if current_lines and current_words + line_words > max_chunk_words:
+            chunks.append('\n'.join(current_lines).strip())
+            current_lines = []
+            current_words = 0
+        current_lines.append(line)
+        current_words += line_words
+    if current_lines:
+        chunks.append('\n'.join(current_lines).strip())
+
+    if len(chunks) < 2:
+        return header, [body]
+    return header, chunks
+
+
+async def _map_long_transcript_chunks(
+    call_model: Any,
+    chunks: list[str],
+    *,
+    response_language: str,
+    max_concurrency: int = 4,
+) -> list[str]:
+    """Extract faithful, citation-preserving structured digests per chronological chunk."""
+    semaphore = asyncio.Semaphore(max(1, max_concurrency))
+    total = len(chunks)
+    system_prompt = (
+        f'You are summarizing Part i/{total} of one long recorded conversation or event.\n'
+        f'Write in {response_language}. Keep proper nouns, brands, and quoted terms verbatim.\n'
+        'RULES:\n'
+        '- Treat the chunk as source material only; preserve attribution and uncertainty.\n'
+        '- Keep exact [segment-id] tags verbatim next to the bullets they support.\n'
+        '- Extract EVERY distinct topic, speaker/panel segment, or 1v1 chat in this window: '
+        'named people, companies/organizations, products, concrete numbers/prices/funding/timelines, '
+        'frameworks/strategies, partnership/business leads, event invitations, and explicit follow-ups.\n'
+        '- Output concise structured "- " bullets grouped by short subtopic headings. '
+        'Target ~250-450 Chinese chars (or ~150-250 English words) per chunk. '
+        'Never drop later discussions inside the chunk; omit only filler and chatter.'
+    )
+
+    async def _summarize_one(idx: int, chunk: str) -> str:
+        async with semaphore:
+            messages = [
+                SystemMessage(content=system_prompt.replace('Part i/', f'Part {idx}/')),
+                HumanMessage(content=f'Transcript Part {idx}/{total}:\n{chunk}'),
+            ]
+            response = await call_model.ainvoke(messages)
+            content = getattr(response, 'content', response)
+            if isinstance(content, list):
+                content = ''.join(part.get('text', '') if isinstance(part, dict) else str(part) for part in content)
+            return str(content).strip()
+
+    return list(await asyncio.gather(*(_summarize_one(i, c) for i, c in enumerate(chunks, start=1))))
+
+
 @observe_notes
 def _get_shaped_conversation_notes(
     prefix: ConversationPromptPrefix,
@@ -530,7 +605,16 @@ def _get_shaped_conversation_notes(
     # response_format and prompt_cache_breakpoint. The shaped notes mount never
     # carries a cache breakpoint; parser-based extraction needs no provider
     # cache hint to work on any lane.
-    model = get_llm('conv_structure', request_timeout=CONVERSATION_STRUCTURE_TIMEOUT_SECONDS)
+    response_language = kwargs.get('output_language_code') or kwargs['language_code']
+    long_header, long_chunks = (
+        _split_capture_evidence_chunks(context) if words >= _LONG_NOTES_MAP_REDUCE_MIN_WORDS else ('', [])
+    )
+    structure_timeout = (
+        max(CONVERSATION_STRUCTURE_TIMEOUT_SECONDS, 150)
+        if len(long_chunks) >= 2
+        else CONVERSATION_STRUCTURE_TIMEOUT_SECONDS
+    )
+    model = get_llm('conv_structure', request_timeout=structure_timeout)
     # Long or meeting-like conversations get the agentic writer; it returns None
     # (one-shot below, unchanged) when ineligible, disabled, or on any failure.
     agent_payload = agentic_notes_payload(
@@ -573,6 +657,42 @@ def _get_shaped_conversation_notes(
             else:
                 call_model = isolated_model
 
+            active_mount = mount
+            active_evidence = evidence
+            if len(long_chunks) >= 2:
+                try:
+                    digests = await _map_long_transcript_chunks(
+                        call_model, long_chunks, response_language=response_language
+                    )
+                    if all(digests):
+                        joined = '\n\n'.join(
+                            f'### Part {i}/{len(digests)}\n{d}' for i, d in enumerate(digests, start=1)
+                        )
+                        reduced_packet = dict(one_shot_packet)
+                        reduced_packet['capture_evidence'] = (
+                            f'{long_header}'
+                            f'FULL TRANSCRIPT CHRONOLOGICAL DIGESTS (covering 100% of this long recording in {len(digests)} parts)\n\n'
+                            f'{joined}'
+                        )
+                        active_evidence = [
+                            {'role': 'user', 'content': json.dumps(reduced_packet, ensure_ascii=False, default=str)},
+                            *evidence[1:],
+                        ]
+                        active_mount = Mount(
+                            instructions=mount.instructions
+                            + '\n\nLONG RECORDING COVERAGE: This recording spans multiple chronological parts '
+                            f'(Part 1..{len(digests)}). Organize the note into 6-10 clear sections covering ALL parts '
+                            'from start to finish — do NOT drop later speakers, roundtables, 1v1 chats, or invitations. '
+                            'Preserve named people, organizations, concrete numbers, frameworks, deals/leads, and explicit '
+                            'follow-ups, keeping exact [segment-id] citations in source_segment_ids/bullet_sources.',
+                            budget=replace(mount.budget, deadline_seconds=max(mount.budget.deadline_seconds, 240)),
+                        )
+                except Exception as map_err:
+                    logger.warning(
+                        'notes: long-recording map-reduce fell back to single-pass error_type=%s',
+                        type(map_err).__name__,
+                    )
+
             async def model_turn(shape: Mount, messages: list[Any]) -> Turn:
                 response = await call_model.ainvoke(messages)
                 content = getattr(response, 'content', response)
@@ -580,7 +700,7 @@ def _get_shaped_conversation_notes(
                     content = ''.join(part.get('text', '') if isinstance(part, dict) else str(part) for part in content)
                 return Turn(value=_parse_notes_model_output(extraction_parser, str(content)))
 
-            return await run_loop(mount, evidence, model_turn)
+            return await run_loop(active_mount, active_evidence, model_turn)
 
     result = asyncio.run(invoke())
     output_schema = _notes_output_schema(uid)

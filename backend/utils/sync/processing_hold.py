@@ -15,6 +15,7 @@ from typing import Any
 
 from prometheus_client import Counter, REGISTRY
 from config.merge_before_processing import enabled as merge_before_processing_enabled
+from utils.conversations.relevance_rules import transcript_word_count
 from utils.observability.reasons import ReasonFamily, SyncProcessingHoldOutcome, reason_label
 
 QUIET_SECONDS = 600
@@ -95,7 +96,7 @@ def content_snapshot(row: Mapping[str, Any]) -> dict[str, Any]:
         end = max(end, finish)
     return {
         'digest': hashlib.sha256(json.dumps(texts, ensure_ascii=False).encode()).hexdigest(),
-        'words': sum(len(text.split()) for text in texts),
+        'words': sum(transcript_word_count(text) for text in texts),
         'speech_seconds': seconds,
         'revision': row.get('sync_content_revision'),
     }

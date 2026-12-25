@@ -2346,7 +2346,20 @@ def _reprocess_merged_conversations(
 
                 mark(uid, conversation_id, language, sync_hold=hold)
             else:
-                processed = _reprocess_conversation_after_update(uid, conversation_id, language)
+                try:
+                    processed = _reprocess_conversation_after_update(uid, conversation_id, language)
+                except (SyncConversationPersistenceFenced, Exception) as first_err:
+                    if (
+                        isinstance(first_err, SyncConversationPersistenceFenced)
+                        or is_destructive_operation_in_progress(first_err)
+                    ):
+                        raise
+                    logger.warning(
+                        'sync: transient failure reprocessing merged conversation %s (%s); retrying once',
+                        conversation_id,
+                        type(first_err).__name__,
+                    )
+                    processed = _reprocess_conversation_after_update(uid, conversation_id, language)
                 if user_selected:
                     complete_explicit(uid, processed, ProcessingTrigger.BACKLOG_CHOICE)
                     from utils.conversations.demand_processing import promote_conversation_effects
@@ -2364,6 +2377,12 @@ def _reprocess_merged_conversations(
             if coalescing or user_selected or is_destructive_operation_in_progress(e):
                 raise
             logger.error(f'sync: failed to reprocess merged conversation {conversation_id}: {e}')
+            try:
+                conversations_db.update_conversation(uid, conversation_id, {'summary_retryable': True})
+            except Exception as mark_err:
+                logger.warning(
+                    'sync: failed to mark summary_retryable for %s: %s', conversation_id, type(mark_err).__name__
+                )
     # A task-mode worker whose every conversation was superseded by a newer
     # ingest must not publish an empty success: re-raise so the Cloud Tasks
     # lane terminally ACKs the delivery as superseded (never retried). The

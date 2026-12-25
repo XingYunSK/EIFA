@@ -10,11 +10,13 @@ normalized by the harness from the schema's declared aliases before these checks
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Mapping, Sequence
 
 from models.structured import Structured
 from config.refactor_modes import serving_for, shadow_or_serve
+from utils.conversations.relevance_rules import transcript_word_count
 from utils.llm.meeting_notes_presentation import enforce_static_conversation_note_presentation
 from utils.llm.notes_refactor_metrics import shadow, result
 from utils.observability.fallback import record_fallback
@@ -58,8 +60,17 @@ class NotesCheck:
         self.findings.append(Problem(kind, message))
 
 
+def _section_words(text: str) -> int:
+    if not text:
+        return 0
+    cjk_chars = sum(1 for c in text if unicodedata.east_asian_width(c) in ('W', 'F', 'H'))
+    if cjk_chars > len(text) * 0.3:
+        return transcript_word_count(text)
+    return len(_WORD.findall(text))
+
+
 def body_words(sections: Iterable[Mapping[str, Any]]) -> int:
-    return sum(len(_WORD.findall(str(section.get('body_markdown') or ''))) for section in sections)
+    return sum(_section_words(str(section.get('body_markdown') or '')) for section in sections)
 
 
 def nested_bullet_count(body: str) -> int:

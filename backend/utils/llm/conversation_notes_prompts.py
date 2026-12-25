@@ -123,4 +123,9 @@ def conversation_note_density(word_count: int, rich: bool) -> str:
         return f'Use 1-2 sections; target ~{95 if rich else 80} words across the entire note.'
     if word_count < 2500:
         return f'Use 2-4 sections; target ~{240 if rich else 200} words across the entire note.'
-    return f'Use 4-6 sections; target ~{480 if rich else 400} words across the entire note.'
+    if word_count < 5000:
+        return f'Use 4-6 sections; target ~{480 if rich else 400} words across the entire note.'
+    return (
+        f'Use 6-10 sections; target ~{900 if rich else 750} words across the entire note. '
+        'Cover all chronological parts without dropping later discussions.'
+    )
