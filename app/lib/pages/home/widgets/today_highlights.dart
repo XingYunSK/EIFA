@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -687,13 +688,14 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
     final entries = _entries;
     final onRefresh = _busy ? null : () => _refresh(manual: true);
     final refresh = widget.workshop
-        ? OmiIconButton(
+        ? HmGlassIconButton(
+            size: 32,
             label: l10n.refresh,
             icon: OmiActivityRing(
               active: _busy,
               color: HmColors.textSecondary,
-              diameter: 20,
-              child: const Icon(Icons.refresh_rounded, size: 20),
+              diameter: 16,
+              child: const Icon(Icons.refresh_rounded, size: 15),
             ),
             color: HmColors.textSecondary,
             onPressed: onRefresh,
@@ -733,50 +735,93 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
     final entry = entries[selected];
     final item = entry.conversation;
 
+    final dark = HmColors.isDark;
+    final pagerFill = dark ? HmColors.card : HmColors.glassStrong;
+    final pagerBorder = dark ? HmColors.cardBorder : HmColors.glassBorder;
+    final pagerShadow = HmColors.cardShadowForTheme;
+
     final inlineDots = entries.length > 1 && entries.length <= 3
-        ? Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var page = 0; page < entries.length; page++)
-                Semantics(
-                  selected: page == selected,
-                  child: OmiIconButton(
-                    label: l10n.highlightIndexLabel(page + 1),
-                    onPressed: () => _selectIndex(page, page >= selected ? 1 : -1),
-                    icon: Container(
-                      height: OmiSpacing.xs,
-                      width: page == selected ? OmiSpacing.lg : OmiSpacing.xs,
-                      decoration: BoxDecoration(
-                        borderRadius: OmiRadius.pillAll,
-                        color: page == selected ? HmColors.primaryFill : HmColors.textTertiary,
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              color: pagerFill,
+              borderRadius: OmiRadius.pillAll,
+              border: Border.all(color: pagerBorder, width: 1),
+              boxShadow: pagerShadow,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: SizedBox(
+                height: 32,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var page = 0; page < entries.length; page++)
+                      Semantics(
+                        selected: page == selected,
+                        child: OmiIconButton(
+                          label: l10n.highlightIndexLabel(page + 1),
+                          onPressed: () => _selectIndex(page, page >= selected ? 1 : -1),
+                          icon: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            curve: Curves.easeOutCubic,
+                            height: 5,
+                            width: page == selected ? 16 : 5,
+                            decoration: BoxDecoration(
+                              borderRadius: OmiRadius.pillAll,
+                              color: page == selected
+                                  ? HmColors.primaryFill
+                                  : HmColors.textTertiary.withValues(alpha: 0.45),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
+                  ],
                 ),
-            ],
+              ),
+            ),
           )
         : null;
     final inlinePager = entries.length > 3
-        ? Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              OmiIconButton(
-                label: MaterialLocalizations.of(context).previousPageTooltip,
-                icon: const Icon(Icons.chevron_left_rounded, size: 18),
-                color: HmColors.textSecondary,
-                onPressed: selected > 0 ? () => _selectIndex(selected - 1, -1) : null,
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              color: pagerFill,
+              borderRadius: OmiRadius.pillAll,
+              border: Border.all(color: pagerBorder, width: 1),
+              boxShadow: pagerShadow,
+            ),
+            child: SizedBox(
+              height: 32,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _HighlightPagerChevron(
+                      label: MaterialLocalizations.of(context).previousPageTooltip,
+                      icon: Icons.chevron_left_rounded,
+                      onPressed: selected > 0 ? () => _selectIndex(selected - 1, -1) : null,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Text(
+                        '${selected + 1} / ${entries.length}',
+                        style: HmType.caption.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: HmColors.text,
+                          fontFeatures: HmType.recordingDigits,
+                        ),
+                      ),
+                    ),
+                    _HighlightPagerChevron(
+                      label: MaterialLocalizations.of(context).nextPageTooltip,
+                      icon: Icons.chevron_right_rounded,
+                      onPressed: selected + 1 < entries.length ? () => _selectIndex(selected + 1, 1) : null,
+                    ),
+                  ],
+                ),
               ),
-              Text(
-                '${selected + 1} / ${entries.length}',
-                style: HmType.caption.copyWith(fontFeatures: HmType.recordingDigits),
-              ),
-              OmiIconButton(
-                label: MaterialLocalizations.of(context).nextPageTooltip,
-                icon: const Icon(Icons.chevron_right_rounded, size: 18),
-                color: HmColors.textSecondary,
-                onPressed: selected + 1 < entries.length ? () => _selectIndex(selected + 1, 1) : null,
-              ),
-            ],
+            ),
           )
         : null;
     final headerTrailing = (inlineDots == null && inlinePager == null)
@@ -786,6 +831,7 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
             children: [
               if (inlineDots != null) inlineDots,
               if (inlinePager != null) inlinePager,
+              const SizedBox(width: 6),
               refresh,
             ],
           );
@@ -815,9 +861,9 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
               ? null
               : (details) {
                   final velocity = details.primaryVelocity ?? 0;
-                  if (velocity < -250 && selected + 1 < entries.length) {
+                  if (velocity < -200 && selected + 1 < entries.length) {
                     _selectIndex(selected + 1, 1);
-                  } else if (velocity > 250 && selected > 0) {
+                  } else if (velocity > 200 && selected > 0) {
                     _selectIndex(selected - 1, -1);
                   }
                 },
@@ -868,6 +914,8 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
                     children: [
                       _HighlightCover(
                         image: vm.coverImage,
+                        currentIndex: selected,
+                        totalCount: entries.length,
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.start,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -883,57 +931,130 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
                                   children: [
                                     Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.center,
                                       children: [
                                         Flexible(
-                                          child: Text(
-                                            details.structured.title,
-                                            style: HmType.posterMetadata.copyWith(color: HmColors.mint),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                        if (vm.bpm != null || vm.stress != null || vm.mood != null)
-                                          Container(
-                                            constraints: const BoxConstraints(maxWidth: 220),
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: OmiSpacing.sm, vertical: OmiSpacing.xs),
-                                            decoration: BoxDecoration(
-                                              color: Colors.black.withValues(alpha: .56),
-                                              borderRadius: OmiRadius.pillAll,
-                                              border: Border.all(color: HmColors.recordingPeak.withValues(alpha: .48)),
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                if (vm.bpm != null) ...[
-                                                  const Icon(Icons.favorite_rounded,
-                                                      size: 12, color: HmColors.recordingHeartTrace),
-                                                  const SizedBox(width: OmiSpacing.xxs),
-                                                ],
-                                                Flexible(
-                                                  child: Text(
-                                                    [
-                                                      if (vm.bpm != null) '${vm.bpm!.value} BPM',
-                                                      if (vm.stress != null) '${l10n.es100Stress} ${vm.stress!.value}',
-                                                      if (vm.mood != null) es100MoodLabel(context, vm.mood!.value),
-                                                    ].join(' · '),
-                                                    style: HmType.caption.copyWith(
-                                                        color: Colors.white, fontFeatures: HmType.recordingDigits),
-                                                    maxLines: 1,
-                                                    overflow: TextOverflow.ellipsis,
+                                          child: ClipRRect(
+                                            borderRadius: OmiRadius.pillAll,
+                                            child: BackdropFilter(
+                                              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                                              child: Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.black.withValues(alpha: 0.32),
+                                                  borderRadius: OmiRadius.pillAll,
+                                                  border: Border.all(
+                                                    color: Colors.white.withValues(alpha: 0.16),
+                                                    width: 0.75,
                                                   ),
                                                 ),
-                                              ],
+                                                child: Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    Container(
+                                                      width: 6,
+                                                      height: 6,
+                                                      decoration: BoxDecoration(
+                                                        color: HmColors.mint,
+                                                        shape: BoxShape.circle,
+                                                        boxShadow: [
+                                                          BoxShadow(
+                                                            color: HmColors.mint.withValues(alpha: 0.65),
+                                                            blurRadius: 6,
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 6),
+                                                    Flexible(
+                                                      child: Text(
+                                                        details.structured.title,
+                                                        style: HmType.posterMetadata.copyWith(
+                                                          fontSize: 11.5,
+                                                          color: Colors.white.withValues(alpha: 0.94),
+                                                        ),
+                                                        maxLines: 1,
+                                                        overflow: TextOverflow.ellipsis,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 3),
+                                                    const Icon(
+                                                      Icons.chevron_right_rounded,
+                                                      size: 13,
+                                                      color: Colors.white60,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
                                             ),
                                           ),
+                                        ),
+                                        if (vm.bpm != null || vm.stress != null || vm.mood != null) ...[
+                                          const SizedBox(width: 8),
+                                          ClipRRect(
+                                            borderRadius: OmiRadius.pillAll,
+                                            child: BackdropFilter(
+                                              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                                              child: Container(
+                                                constraints: const BoxConstraints(maxWidth: 168),
+                                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                                                decoration: BoxDecoration(
+                                                  color: const Color(0x700B0D14),
+                                                  borderRadius: OmiRadius.pillAll,
+                                                  border: Border.all(
+                                                    color: HmColors.recordingHeartTrace.withValues(alpha: 0.45),
+                                                    width: 0.75,
+                                                  ),
+                                                ),
+                                                child: Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    if (vm.bpm != null) ...[
+                                                      const Icon(
+                                                        Icons.favorite_rounded,
+                                                        size: 12,
+                                                        color: HmColors.recordingHeartTrace,
+                                                      ),
+                                                      const SizedBox(width: OmiSpacing.xxs),
+                                                    ],
+                                                    Flexible(
+                                                      child: Text(
+                                                        [
+                                                          if (vm.bpm != null) '${vm.bpm!.value} BPM',
+                                                          if (vm.stress != null)
+                                                            '${l10n.es100Stress} ${vm.stress!.value}',
+                                                          if (vm.mood != null) es100MoodLabel(context, vm.mood!.value),
+                                                        ].join(' · '),
+                                                        style: HmType.caption.copyWith(
+                                                          fontSize: 11.5,
+                                                          fontWeight: FontWeight.w500,
+                                                          color: Colors.white,
+                                                          fontFeatures: HmType.recordingDigits,
+                                                        ),
+                                                        maxLines: 1,
+                                                        overflow: TextOverflow.ellipsis,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ],
                                     ),
-                                    const SizedBox(height: OmiSpacing.md),
+                                    const SizedBox(height: 14),
                                     Text(
                                       vm.quoteText,
-                                      style: HmType.posterTitle.copyWith(height: 1.35),
-                                      maxLines: 3,
+                                      style: HmType.posterTitle.copyWith(
+                                        fontSize: 17.5,
+                                        height: 1.40,
+                                        letterSpacing: -0.2,
+                                        shadows: const [
+                                          Shadow(color: Color(0x80000000), blurRadius: 10, offset: Offset(0, 1)),
+                                        ],
+                                      ),
+                                      maxLines: 4,
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ],
@@ -946,45 +1067,116 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
                                 expanded: _showReason,
                                 child: InkWell(
                                   onTap: () => setState(() => _showReason = !_showReason),
-                                  borderRadius: OmiRadius.smAll,
+                                  borderRadius: OmiRadius.pillAll,
                                   child: ConstrainedBox(
                                     constraints: const BoxConstraints(
                                       minWidth: kOmiMinTapTarget,
                                       minHeight: kOmiMinTapTarget,
                                     ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: OmiSpacing.xs),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            drawerToggleLabel,
-                                            style: HmType.caption.copyWith(color: Colors.white70),
+                                    child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      widthFactor: 1,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(alpha: _showReason ? 0.16 : 0.10),
+                                          borderRadius: OmiRadius.pillAll,
+                                          border: Border.all(
+                                            color: Colors.white.withValues(alpha: 0.16),
+                                            width: 0.75,
                                           ),
-                                          Icon(
-                                            _showReason ? Icons.expand_less : Icons.expand_more,
-                                            size: 18,
-                                            color: Colors.white70,
-                                          ),
-                                        ],
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              vm.drawerIsExcerptOnly
+                                                  ? Icons.graphic_eq_rounded
+                                                  : Icons.lightbulb_outline_rounded,
+                                              size: 13,
+                                              color: Colors.white.withValues(alpha: 0.80),
+                                            ),
+                                            const SizedBox(width: 5),
+                                            Text(
+                                              drawerToggleLabel,
+                                              style: HmType.caption.copyWith(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w500,
+                                                color: Colors.white.withValues(alpha: 0.88),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 2),
+                                            Icon(
+                                              _showReason ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                                              size: 16,
+                                              color: Colors.white.withValues(alpha: 0.78),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
-                            if (_showReason && hasDrawerContent)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: OmiSpacing.xs),
-                                child: Text(
-                                  vm.reason.isNotEmpty ? vm.reason : vm.excerpt,
-                                  maxLines: 3,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: (vm.reason.isNotEmpty ? HmType.secondary : HmType.caption).copyWith(
-                                    color: vm.reason.isNotEmpty ? Colors.white : Colors.white.withValues(alpha: 0.85),
-                                    height: 1.45,
-                                  ),
-                                ),
-                              ),
+                            AnimatedSize(
+                              duration: const Duration(milliseconds: 220),
+                              curve: Curves.easeOutCubic,
+                              alignment: Alignment.topCenter,
+                              child: _showReason && hasDrawerContent
+                                  ? Padding(
+                                      padding: const EdgeInsets.only(top: 2, bottom: 4),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(14),
+                                        child: BackdropFilter(
+                                          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                                          child: Container(
+                                            padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0x880B0D14),
+                                              borderRadius: BorderRadius.circular(14),
+                                              border: Border.all(
+                                                color: Colors.white.withValues(alpha: 0.14),
+                                                width: 0.75,
+                                              ),
+                                            ),
+                                            child: IntrinsicHeight(
+                                              child: Row(
+                                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                                children: [
+                                                  Container(
+                                                    width: 2.5,
+                                                    decoration: BoxDecoration(
+                                                      color: HmColors.mint.withValues(alpha: 0.85),
+                                                      borderRadius: OmiRadius.pillAll,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 10),
+                                                  Expanded(
+                                                    child: Text(
+                                                      vm.reason.isNotEmpty ? vm.reason : vm.excerpt,
+                                                      maxLines: 4,
+                                                      overflow: TextOverflow.ellipsis,
+                                                      style: (vm.reason.isNotEmpty ? HmType.secondary : HmType.caption)
+                                                          .copyWith(
+                                                        fontSize: 13,
+                                                        color: Colors.white
+                                                            .withValues(alpha: vm.reason.isNotEmpty ? 0.94 : 0.88),
+                                                        height: 1.55,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                            const SizedBox(height: 12),
+                            Container(height: 0.5, color: Colors.white.withValues(alpha: 0.14)),
+                            const SizedBox(height: 10),
                             SizedBox(
                               width: double.infinity,
                               child: Wrap(
@@ -996,35 +1188,50 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
                                   Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      if (source != null && details.hasAudio() && !details.isLocked)
-                                        TextButton(
+                                      if (source != null && details.hasAudio() && !details.isLocked) ...[
+                                        TextButton.icon(
                                           onPressed: () => open(play: true),
                                           style: TextButton.styleFrom(
                                             foregroundColor: Colors.white,
-                                            minimumSize: const Size(kOmiMinTapTarget, kOmiMinTapTarget),
-                                            padding: const EdgeInsets.symmetric(horizontal: OmiSpacing.xs),
+                                            backgroundColor: Colors.white.withValues(alpha: 0.14),
+                                            side: BorderSide(
+                                              color: Colors.white.withValues(alpha: 0.18),
+                                              width: 0.75,
+                                            ),
+                                            shape: const StadiumBorder(),
+                                            minimumSize: const Size(kOmiMinTapTarget, 38),
+                                            tapTargetSize: MaterialTapTargetSize.padded,
+                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                           ),
-                                          child: Text(
-                                            '${l10n.playOriginalAudio}  ${OmiDateFormat.of(context).time(vm.displayTime.toLocal())} ↗',
-                                            style: HmType.caption
-                                                .copyWith(color: Colors.white, fontFeatures: HmType.recordingDigits),
+                                          icon: const Icon(Icons.play_arrow_rounded, size: 15),
+                                          label: Text(
+                                            '${l10n.playOriginalAudio} ${OmiDateFormat.of(context).time(vm.displayTime.toLocal())}',
+                                            style: HmType.caption.copyWith(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.w500,
+                                              fontFeatures: HmType.recordingDigits,
+                                            ),
                                           ),
                                         ),
-                                      OmiIconButton(
+                                        const SizedBox(width: 4),
+                                      ],
+                                      _HighlightGlassActionButton(
                                         key: const Key('highlight_share_button'),
                                         label: l10n.shareHighlight,
-                                        icon: const Icon(Icons.ios_share_rounded, size: 18),
+                                        icon: Icons.ios_share_rounded,
                                         color: Colors.white,
                                         onPressed: () => _shareHighlight(context, details, vm),
                                       ),
-                                      if (!widget.workshop)
-                                        OmiIconButton(
+                                      if (!widget.workshop) ...[
+                                        const SizedBox(width: 2),
+                                        _HighlightGlassActionButton(
                                           key: const Key('highlight_dismiss_button'),
                                           label: l10n.hideHighlight,
-                                          icon: const Icon(Icons.visibility_off_outlined, size: 18),
+                                          icon: Icons.visibility_off_outlined,
                                           color: Colors.white70,
                                           onPressed: () => _dismissHighlight(entry, selected),
                                         ),
+                                      ],
                                     ],
                                   ),
                                   if (source != null &&
@@ -1036,13 +1243,20 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
                                       segmentIds: vm.segmentIds,
                                       excerpt: source.text,
                                       buttonStyle: TextButton.styleFrom(
-                                        foregroundColor: const Color(0xFF0B0C0F),
-                                        backgroundColor: Colors.white,
+                                        foregroundColor: HmColors.primaryInk,
+                                        backgroundColor: Colors.white.withValues(alpha: 0.96),
                                         shape: const StadiumBorder(),
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: OmiSpacing.md, vertical: OmiSpacing.xs),
+                                        minimumSize: const Size(0, 38),
+                                        tapTargetSize: MaterialTapTargetSize.padded,
+                                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                                        textStyle: (Theme.of(context).textTheme.labelLarge ?? const TextStyle())
+                                            .copyWith(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w600,
+                                          letterSpacing: -0.1,
+                                        ),
                                       ),
-                                      buttonIcon: const Icon(Icons.auto_awesome_rounded, size: 16),
+                                      buttonIcon: const Icon(Icons.auto_awesome_rounded, size: 15),
                                     ),
                                 ],
                               ),
@@ -1072,30 +1286,174 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
   }
 }
 
+class _HighlightPagerChevron extends StatelessWidget {
+  const _HighlightPagerChevron({required this.label, required this.icon, required this.onPressed});
+
+  final String label;
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: label,
+      excludeSemantics: true,
+      onTap: onPressed,
+      child: Tooltip(
+        message: label,
+        excludeFromSemantics: true,
+        child: InkWell(
+          onTap: onPressed,
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: 26,
+            height: 26,
+            child: Icon(
+              icon,
+              size: 16,
+              color: enabled ? HmColors.text : HmColors.textTertiary.withValues(alpha: 0.45),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HighlightGlassActionButton extends StatelessWidget {
+  const _HighlightGlassActionButton({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.onPressed,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        onTap: onPressed,
+        child: Tooltip(
+          message: label,
+          excludeFromSemantics: true,
+          child: InkWell(
+            onTap: onPressed,
+            customBorder: const CircleBorder(),
+            child: SizedBox(
+              width: kOmiMinTapTarget,
+              height: kOmiMinTapTarget,
+              child: Center(
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.14),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: 0.75),
+                  ),
+                  child: Icon(icon, size: 17, color: color),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
 class _HighlightCover extends StatelessWidget {
-  const _HighlightCover({required this.image, required this.child});
+  const _HighlightCover({
+    required this.image,
+    required this.child,
+    this.currentIndex = 0,
+    this.totalCount = 1,
+  });
 
   final ImageProvider<Object> image;
   final Widget child;
+  final int currentIndex;
+  final int totalCount;
 
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
-        constraints: const BoxConstraints(minHeight: 210),
+        constraints: const BoxConstraints(minHeight: 236),
         decoration: BoxDecoration(
           color: HmColors.posterBackground,
           image: DecorationImage(image: image, fit: BoxFit.cover),
         ),
-        child: Container(
-          padding: const EdgeInsets.all(OmiSpacing.md),
+        child: DecoratedBox(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Colors.black54, Colors.black45, Colors.black87],
+              stops: [0.0, 0.30, 0.62, 0.86, 1.0],
+              colors: [
+                Color(0xAD090B12),
+                Color(0x94090B12),
+                Color(0xA6090B12),
+                Color(0xD8090B12),
+                Color(0xF007090F),
+              ],
             ),
           ),
-          child: child,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const Alignment(-0.85, -0.95),
+                radius: 1.15,
+                colors: [
+                  HmColors.auraLavender.withValues(alpha: 0.06),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: HmCard.radiusLg,
+                border: Border.all(color: Colors.white.withValues(alpha: 0.16), width: 0.8),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (totalCount > 1)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: Row(
+                          children: [
+                            for (var i = 0; i < totalCount; i++) ...[
+                              if (i > 0) const SizedBox(width: 4),
+                              Expanded(
+                                child: Container(
+                                  height: 2.5,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(999),
+                                    color: Colors.white.withValues(alpha: i == currentIndex ? 0.90 : 0.22),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    child,
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
       );
 }
