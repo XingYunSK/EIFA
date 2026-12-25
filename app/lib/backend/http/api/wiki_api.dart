@@ -226,6 +226,42 @@ class WikiDistillResult {
       );
 }
 
+class WikiConversationSyncResult {
+  const WikiConversationSyncResult({
+    required this.conversationId,
+    required this.compiledCount,
+    required this.pages,
+    required this.errors,
+    this.skippedCount = 0,
+    this.alreadyUpToDate = false,
+    this.primaryPage,
+  });
+
+  final String conversationId;
+  final int compiledCount;
+  final int skippedCount;
+  final bool alreadyUpToDate;
+  final List<WikiPageSummary> pages;
+  final WikiPageDetail? primaryPage;
+  final List<String> errors;
+
+  factory WikiConversationSyncResult.fromJson(Map<String, dynamic> json) {
+    final primaryRaw = json['primary_page'];
+    return WikiConversationSyncResult(
+      conversationId: json['conversation_id'] as String? ?? '',
+      compiledCount: (json['compiled_count'] as num?)?.toInt() ?? 0,
+      skippedCount: (json['skipped_count'] as num?)?.toInt() ?? 0,
+      alreadyUpToDate: json['already_up_to_date'] == true,
+      pages: [
+        for (final page in (json['pages'] as List? ?? const []).whereType<Map>())
+          WikiPageSummary.fromJson(Map<String, dynamic>.from(page))
+      ],
+      primaryPage: primaryRaw is Map ? WikiPageDetail.fromJson(Map<String, dynamic>.from(primaryRaw)) : null,
+      errors: (json['errors'] as List?)?.whereType<String>().toList() ?? const [],
+    );
+  }
+}
+
 class WikiApi {
   static Future<Map<String, dynamic>> _call(
     String path, {
@@ -333,6 +369,23 @@ class WikiApi {
       },
     );
     return WikiDistillResult.fromJson(data);
+  }
+
+  static Future<WikiConversationSyncResult> syncConversation(
+    String conversationId, {
+    int maxPages = 6,
+    bool force = false,
+  }) async {
+    final data = await _call(
+      '/conversations/${Uri.encodeComponent(conversationId)}/sync',
+      method: 'POST',
+      timeout: const Duration(seconds: 300),
+      body: {
+        'max_pages': maxPages,
+        'force': force,
+      },
+    );
+    return WikiConversationSyncResult.fromJson(data);
   }
 
   static Future<void> deletePage(String pageId) async {

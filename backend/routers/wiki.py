@@ -28,7 +28,12 @@ class WikiCompileRequest(BaseModel):
 
 class WikiDistillRequest(BaseModel):
     max_entity_pages: int = Field(default=2, ge=0, le=5)
-    max_methodologies: int = Field(default=3, ge=0, le=5)
+    max_methodologies: int = Field(default=3, ge=0, le=8)
+
+
+class WikiSyncConversationRequest(BaseModel):
+    max_pages: int = Field(default=6, ge=1, le=8)
+    force: bool = Field(default=False)
 
 
 class WikiDeleteResponse(BaseModel):
@@ -119,6 +124,37 @@ async def distill_user_wiki(
         )
     except wiki_compiler.WikiDistillInProgressError as err:
         raise HTTPException(status_code=409, detail='wiki_distill_in_progress') from err
+
+
+@router.post('/v1/wiki/conversations/{conversation_id}/sync', tags=['wiki'])
+async def sync_conversation_wiki(
+    conversation_id: str,
+    body: WikiSyncConversationRequest,
+    uid: str = Depends(with_rate_limit(auth.get_current_user_uid, 'wiki:compile')),
+) -> dict[str, Any]:
+    try:
+        result = await run_blocking(
+            llm_executor,
+            lambda: wiki_compiler.sync_conversation_to_wiki(
+                uid,
+                conversation_id,
+                max_pages=body.max_pages,
+                force=body.force,
+            ),
+        )
+    except wiki_db.WikiPageChangedError as err:
+        raise HTTPException(status_code=409, detail='wiki_page_changed') from err
+    except ValueError as err:
+        code = str(err)
+        if code in ('wiki_page_not_found', 'no_wiki_evidence'):
+            raise HTTPException(status_code=404, detail=code) from err
+        raise HTTPException(status_code=502, detail='invalid_wiki_json') from err
+
+    primary = result.get('primary_page')
+    if isinstance(primary, dict) and primary.get('id'):
+        revisions = await run_blocking(db_executor, lambda: wiki_db.list_revisions(uid, primary['id'], limit=10))
+        result = {**result, 'primary_page': {**primary, 'revisions': revisions}}
+    return result
 
 
 @router.delete('/v1/wiki/pages/{page_id}', tags=['wiki'], response_model=WikiDeleteResponse)

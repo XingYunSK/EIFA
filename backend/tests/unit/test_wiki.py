@@ -318,7 +318,7 @@ def test_suggest_and_distill_wiki(monkeypatch: pytest.MonkeyPatch) -> None:
             'nodes': [
                 {
                     'id': 'n-hw',
-                    'label': '硬件',
+                    'label': 'AI录音手环',
                     'node_type': 'thing',
                     'conversation_sources': [
                         {'conversation_id': 'conv-1', 'segment_ids': ['seg-1']},
@@ -342,19 +342,19 @@ def test_suggest_and_distill_wiki(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(wiki_compiler.redis_db, 'release_wiki_distill_lock', lambda *_a, **_kw: None)
 
     suggestions = wiki_compiler.suggest_wiki_topics(uid, firestore_client=db)
-    assert [s['title'] for s in suggestions] == ['硬件']
+    assert [s['title'] for s in suggestions] == ['AI录音手环']
 
     calls = {'n': 0}
 
     def fake_invoke(_prompt: str):
         calls['n'] += 1
         if calls['n'] == 1:
-            return SimpleNamespace(content=json.dumps({'selected_titles': ['硬件']}, ensure_ascii=False))
+            return SimpleNamespace(content=json.dumps({'selected_titles': ['AI录音手环']}, ensure_ascii=False))
         if calls['n'] == 2:
             return SimpleNamespace(
                 content=json.dumps(
                     {
-                        'title': '硬件',
+                        'title': 'AI录音手环',
                         'page_type': 'entity',
                         'summary': '自研穿戴设备采购与成本概览。',
                         'content_md': '## 核心定位\n数据驱动 [1]',
@@ -800,17 +800,23 @@ def test_methodology_full_recording_chunking_and_overview_context(monkeypatch: p
 
     def fake_invoke(prompt: str):
         captured_prompts.append(prompt)
+        import re
+
+        deposit_match = re.search(r'"ref":\s*(\d+),\s*"text":\s*"[^"]*收360元硬件押金', prompt)
+        cost_match = re.search(r'"ref":\s*(\d+),\s*"text":\s*"[^"]*硬件当前成本约350元', prompt)
+        r_cost = int(cost_match.group(1)) if cost_match else 2
+        r_dep = int(deposit_match.group(1)) if deposit_match else 3
         return SimpleNamespace(
             content=json.dumps(
                 {
                     'title': '硬件订阅与渠道定价方法',
                     'page_type': 'methodology',
                     'summary': '通过降低前端硬件门槛与订阅绑定实现长期回收。',
-                    'content_md': '## 判断标准与操作步骤\n硬件押金360元，一天1元，满365天退押金 [3]。',
-                    'key_facts': ['硬件当前成本350元，目标100元出头 [2]'],
+                    'content_md': f'## 判断标准与操作步骤\n硬件押金360元，一天1元，满365天退押金 [{r_dep}]。',
+                    'key_facts': [f'硬件当前成本350元，目标100元出头 [{r_cost}]'],
                     'methodology_points': ['当单店担心试错风险时 -> 采用押金+1元/天+满年退'],
                     'change_note': '基于完整录音生成',
-                    'cited_refs': [2, 3],
+                    'cited_refs': [r_cost, r_dep],
                 },
                 ensure_ascii=False,
             )

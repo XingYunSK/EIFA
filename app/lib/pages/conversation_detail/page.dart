@@ -135,7 +135,7 @@ class ConversationDetailPage extends StatefulWidget {
   final List<ServerConversation> es100Chapters;
 
   @visibleForTesting
-  final Future<WikiPageDetail> Function({required String topic, List<String>? conversationIds})? compileWikiTopic;
+  final Future<WikiConversationSyncResult> Function(String conversationId)? syncConversationToWiki;
 
   const ConversationDetailPage({
     super.key,
@@ -151,7 +151,7 @@ class ConversationDetailPage extends StatefulWidget {
     this.recordingMarkerAt,
     this.health,
     this.es100Chapters = const [],
-    this.compileWikiTopic,
+    this.syncConversationToWiki,
   });
 
   @override
@@ -896,23 +896,133 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
     }
   }
 
-  Future<void> _writeWiki(ServerConversation conversation, String topic) async {
+  Future<void> _showSyncedWikiPagesSheet(List<WikiPageSummary> pages) async {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    String typeLabel(String pageType) => switch (pageType) {
+          'methodology' => zh ? '方法论' : 'Playbook',
+          'project' => zh ? '项目' : 'Project',
+          'person' => zh ? '人物' : 'People',
+          _ => zh ? '主题' : 'Topic',
+        };
+    final chosen = await showOmiSheet<WikiPageSummary>(
+      context: context,
+      title: zh ? '已同步 ${pages.length} 篇 Wiki 词条' : 'Synced ${pages.length} Wiki pages',
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.65),
+          child: ListView.separated(
+            shrinkWrap: true,
+            padding: const EdgeInsets.only(bottom: OmiSpacing.md),
+            itemCount: pages.length,
+            separatorBuilder: (_, __) => Divider(height: 1, thickness: 0.5, color: HmColors.divider),
+            itemBuilder: (_, index) {
+              final page = pages[index];
+              return InkWell(
+                key: ValueKey('synced_wiki_page_${page.id}'),
+                onTap: () => Navigator.pop(sheetContext, page),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: HmColors.chipBg,
+                              borderRadius: OmiRadius.pillAll,
+                            ),
+                            child: Text(
+                              typeLabel(page.pageType),
+                              style: HmType.caption.copyWith(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: HmColors.accent,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              page.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: HmType.body.copyWith(fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right_rounded, size: 18, color: HmColors.textTertiary),
+                        ],
+                      ),
+                      if (page.summary.trim().isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          page.summary.trim(),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: HmType.caption.copyWith(color: HmColors.textSecondary),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    if (mounted && chosen != null) {
+      await routeToPage(context, WikiPageDetailPage(pageId: chosen.id));
+    }
+  }
+
+  Future<void> _writeWiki(ServerConversation conversation) async {
     if (_isWritingWiki) return;
     final zh = Localizations.localeOf(context).languageCode == 'zh';
     setState(() => _isWritingWiki = true);
     OmiFeedback.progress(context, zh ? '正在同步到 Wiki，请稍候…' : 'Syncing to Wiki…');
     try {
-      final page = widget.compileWikiTopic != null
-          ? await widget.compileWikiTopic!(topic: topic, conversationIds: [conversation.id])
-          : await WikiApi.compileTopic(topic: topic, conversationIds: [conversation.id]);
+      final result = widget.syncConversationToWiki != null
+          ? await widget.syncConversationToWiki!(conversation.id)
+          : await WikiApi.syncConversation(conversation.id);
       if (!mounted) return;
+      if (result.pages.isEmpty && result.errors.isNotEmpty) {
+        OmiFeedback.error(context, zh ? '同步到 Wiki 失败，请重试' : 'Sync to Wiki failed. Try again.');
+        return;
+      }
+      if (result.pages.isEmpty) {
+        OmiFeedback.info(
+          context,
+          zh ? '这条录音暂无足够内容可同步到 Wiki' : 'Not enough content to sync to Wiki.',
+        );
+        return;
+      }
+      final confirmText = result.alreadyUpToDate
+          ? (zh
+              ? '本条录音内容已是最新，已关联 ${result.pages.length} 篇 Wiki 词条'
+              : 'Already up to date (${result.pages.length} Wiki pages)')
+          : result.compiledCount > 1
+              ? (zh ? '已从本条录音沉淀 ${result.compiledCount} 篇 Wiki 词条' : 'Synced ${result.compiledCount} Wiki pages')
+              : (zh ? '已同步到 Wiki' : 'Synced to Wiki');
       if (ModalRoute.of(context)?.isCurrent == true) {
-        OmiFeedback.confirm(context, zh ? '已同步到 Wiki' : 'Synced to Wiki');
-        await routeToPage(context, WikiPageDetailPage(pageId: page.id, initialPage: page));
+        if (result.alreadyUpToDate) {
+          OmiFeedback.info(context, confirmText);
+        } else {
+          OmiFeedback.confirm(context, confirmText);
+        }
+        if (result.pages.length == 1) {
+          final single = result.pages.first;
+          final initial = result.primaryPage?.id == single.id ? result.primaryPage : null;
+          await routeToPage(context, WikiPageDetailPage(pageId: single.id, initialPage: initial));
+        } else {
+          await _showSyncedWikiPagesSheet(result.pages);
+        }
       } else {
         OmiFeedback.confirm(
           context,
-          zh ? '已同步到 Wiki，可在个人 Wiki 查看' : 'Synced to Wiki. View it in Personal Wiki.',
+          zh ? '$confirmText，可在个人 Wiki 查看' : '$confirmText. View in Personal Wiki.',
         );
       }
     } on WikiApiException catch (err) {
@@ -1446,12 +1556,7 @@ class ConversationDetailPageState extends State<ConversationDetailPage>
           icon: _isWritingWiki
               ? const OmiSpinner(size: OmiSpinnerSize.small)
               : const Icon(Icons.menu_book_outlined, size: 18),
-          onTap: _isWritingWiki
-              ? null
-              : () {
-                  final wikiTopic = String.fromCharCodes(conversation.structured.title.trim().runes.take(160));
-                  unawaited(_writeWiki(conversation, wikiTopic));
-                },
+          onTap: _isWritingWiki ? null : () => unawaited(_writeWiki(conversation)),
         ),
       if (!conversation.discarded &&
           KnowledgeGraphApi.usesRecordingGraph &&

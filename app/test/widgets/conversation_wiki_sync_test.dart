@@ -20,18 +20,43 @@ import 'package:omi/utils/platform/platform_manager.dart';
 
 const _compiledPage = WikiPageDetail(
   id: 'wiki_ces_test',
-  title: 'AI 出海、增长与 CES 圆桌交流',
-  pageType: 'entity',
+  title: 'AI 产品信任边界与人机协作设计方法',
+  pageType: 'methodology',
   summary: '按产品阶段与市场条件配置验证与分发。',
   sourceCount: 1,
   version: 1,
-  contentMd: '## 核心定位\nAI 出海增长核心要点。',
+  contentMd: '## 判断标准与操作步骤\nAI 出海增长核心要点。',
   keyFacts: [],
   methodologyPoints: [],
   changeNote: '初始建页',
   citations: [],
   linkedNodeIds: [],
   revisions: [],
+);
+
+const _secondPage = WikiPageSummary(
+  id: 'wiki_aha_creator',
+  title: '啊哈 CREATOR',
+  pageType: 'entity',
+  summary: 'AI 双边达人交易网络。',
+  sourceCount: 1,
+  version: 1,
+);
+
+const _singleSyncResult = WikiConversationSyncResult(
+  conversationId: 'conv-wiki-1',
+  compiledCount: 1,
+  pages: [_compiledPage],
+  primaryPage: _compiledPage,
+  errors: [],
+);
+
+const _multiSyncResult = WikiConversationSyncResult(
+  conversationId: 'conv-wiki-1',
+  compiledCount: 2,
+  pages: [_compiledPage, _secondPage],
+  primaryPage: _compiledPage,
+  errors: [],
 );
 
 ServerConversation _conversation() => ServerConversation(
@@ -54,7 +79,7 @@ void main() {
 
   Future<void> pumpDetail(
     WidgetTester tester, {
-    required Future<WikiPageDetail> Function({required String topic, List<String>? conversationIds}) compileWikiTopic,
+    required Future<WikiConversationSyncResult> Function(String conversationId) syncConversationToWiki,
   }) async {
     final conversations = ConversationProvider(isSignedIn: () => false);
     final apps = AppProvider();
@@ -84,7 +109,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: ConversationDetailPage(
             conversation: item,
-            compileWikiTopic: compileWikiTopic,
+            syncConversationToWiki: syncConversationToWiki,
           ),
         ),
       ),
@@ -114,12 +139,12 @@ void main() {
     await advance();
   }
 
-  testWidgets('shows progress feedback while syncing, shows in-progress state in sheet, and navigates on completion',
+  testWidgets('shows progress feedback while syncing, shows in-progress state in sheet, and navigates on single page',
       (tester) async {
-    final gate = Completer<WikiPageDetail>();
+    final gate = Completer<WikiConversationSyncResult>();
     await pumpDetail(
       tester,
-      compileWikiTopic: ({required String topic, List<String>? conversationIds}) => gate.future,
+      syncConversationToWiki: (_) => gate.future,
     );
 
     await openSyncSheet(tester);
@@ -132,7 +157,6 @@ void main() {
     expect(find.text('正在同步到 Wiki，请稍候…'), findsWidgets);
 
     // Re-opening overflow menu shows in-progress status text and disabled row.
-    // Avoid pumpAndSettle while the progress spinner & activity bar animate continuously.
     await openSyncSheet(tester, settle: false);
     expect(find.text('正在同步到 Wiki…'), findsOneWidget);
     expect(find.text('进行中'), findsOneWidget);
@@ -142,7 +166,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pump(const Duration(milliseconds: 350));
 
-    gate.complete(_compiledPage);
+    gate.complete(_singleSyncResult);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
@@ -151,11 +175,35 @@ void main() {
     expect(find.byType(WikiPageDetailPage), findsOneWidget);
   }, variant: iosVariant);
 
-  testWidgets('still shows confirmation toast if completion lands while sheet is open', (tester) async {
-    final gate = Completer<WikiPageDetail>();
+  testWidgets('opens synced pages sheet for multi-topic sync and navigates on tap', (tester) async {
     await pumpDetail(
       tester,
-      compileWikiTopic: ({required String topic, List<String>? conversationIds}) => gate.future,
+      syncConversationToWiki: (_) async => _multiSyncResult,
+    );
+
+    await openSyncSheet(tester);
+    await tester.tap(find.byKey(const Key('conversation_action_sync_wiki')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('已从本条录音沉淀 2 篇 Wiki 词条'), findsOneWidget);
+    expect(find.text('已同步 2 篇 Wiki 词条'), findsOneWidget);
+    expect(find.text('啊哈 CREATOR'), findsOneWidget);
+    expect(find.text('方法论'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('synced_wiki_page_wiki_ces_test')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(WikiPageDetailPage), findsOneWidget);
+  }, variant: iosVariant);
+
+  testWidgets('still shows confirmation toast if completion lands while sheet is open', (tester) async {
+    final gate = Completer<WikiConversationSyncResult>();
+    await pumpDetail(
+      tester,
+      syncConversationToWiki: (_) => gate.future,
     );
 
     await openSyncSheet(tester);
@@ -167,11 +215,11 @@ void main() {
     await openSyncSheet(tester, settle: false);
     expect(find.text('进行中'), findsOneWidget);
 
-    gate.complete(_compiledPage);
+    gate.complete(_multiSyncResult);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('已同步到 Wiki，可在个人 Wiki 查看'), findsOneWidget);
+    expect(find.text('已从本条录音沉淀 2 篇 Wiki 词条，可在个人 Wiki 查看'), findsOneWidget);
     expect(find.byType(WikiPageDetailPage), findsNothing);
     expect(find.byKey(const Key('conversation_activity_strip')), findsNothing);
   }, variant: iosVariant);
@@ -179,7 +227,7 @@ void main() {
   testWidgets('shows specific info toast on no_wiki_evidence and re-enables sync action', (tester) async {
     await pumpDetail(
       tester,
-      compileWikiTopic: ({required String topic, List<String>? conversationIds}) async {
+      syncConversationToWiki: (_) async {
         throw const WikiApiException(statusCode: 404, detail: 'no_wiki_evidence');
       },
     );
