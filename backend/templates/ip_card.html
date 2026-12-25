@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  {% if not_found %}
+  <title>名片未发布 · Personal IP Card</title>
+  <meta name="robots" content="noindex">
+  {% else %}
+  <title>{{ card.identity.display_name or card.handle }} — 个人名片</title>
+  <meta name="description" content="{{ card.identity.tagline or (card.identity.display_name ~ ' 的个人名片') }}">
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="{{ card.identity.display_name or card.handle }} · 个人名片">
+  <meta property="og:description" content="{{ card.identity.tagline or card.identity.now_focus or '个人特长、经历、观点与活动足迹' }}">
+  <meta property="og:url" content="{{ page_url }}">
+  {% if card.identity.avatar_url %}
+  <meta property="og:image" content="{{ card.identity.avatar_url }}">
+  {% endif %}
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{{ card.identity.display_name or card.handle }} · 个人名片">
+  <meta name="twitter:description" content="{{ card.identity.tagline or card.identity.now_focus or '' }}">
+  {% endif %}
+  <style>
+    :root {
+      --paper: #F8F7F4;
+      --surface: #FFFFFF;
+      --ink: #141413;
+      --ink-2: #5C5953;
+      --ink-3: #8A857C;
+      --hairline: #E8E5DF;
+      --pill: #F1EFEA;
+      --accent: #141413;
+      --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      line-height: 1.55;
+    }
+    a { color: inherit; text-decoration: none; }
+    .shell {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 20px 18px 64px;
+    }
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 20px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+    }
+    .masthead-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .handle {
+      color: var(--ink);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .scope-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--pill);
+      color: var(--ink-2);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+    .scope-pill.circle {
+      background: #141413;
+      color: #F8F7F4;
+    }
+    .copy-btn {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .copy-btn:active { background: var(--pill); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      padding: 22px;
+    }
+    .hero {
+      padding: 28px 24px;
+      margin-bottom: 24px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--hairline);
+      flex-shrink: 0;
+    }
+    .monogram {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .name {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(26px, 5vw, 34px);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+    .meta-row {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--ink-3);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tagline {
+      margin: 0 0 20px;
+      font-family: var(--serif);
+      font-size: clamp(18px, 3.2vw, 22px);
+      line-height: 1.48;
+      color: var(--ink);
+    }
+    .focus-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+    }
+    @media (min-width: 620px) {
+      .focus-grid.two { grid-template-columns: 1fr 1fr; }
+    }
+    .focus-label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .focus-text {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .link-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--pill);
+      border: 1px solid transparent;
+      font-size: 12.5px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .link-chip:hover { border-color: var(--hairline); background: var(--surface); }
+    .link-chip .plat {
+      color: var(--ink-3);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    section {
+      margin-top: 26px;
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+    .sec-num {
+      font-family: var(--serif);
+      font-size: 13px;
+      color: var(--ink-3);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+    .sec-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+    .sec-en {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-left: auto;
+    }
+    .bento-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 620px) {
+      .bento-2 { grid-template-columns: 1fr 1fr; }
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .spec-title {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .spec-proof {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+    .exp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .exp-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+    .status-dot::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #B8B2A7;
+    }
+    .status-dot.ongoing::before {
+      background: #2E7D5B;
+    }
+    .exp-meta {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      margin-bottom: 8px;
+    }
+    .exp-summary {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+    .quote-card {
+      padding: 22px 24px;
+    }
+    .angle-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--pill);
+      color: var(--ink-2);
+      font-size: 11px;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+    .quote-text {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 19px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+    .quote-note {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .act-card {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    @media (min-width: 620px) {
+      .act-card {
+        grid-template-columns: 104px 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+    }
+    .act-date {
+      font-size: 12px;
+      color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
+      padding-top: 2px;
+    }
+    .act-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .act-name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .verified-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #EBF5EF;
+      color: #216346;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+    .act-meta {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+    .act-takeaway {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+    .topic-group {
+      margin-bottom: 12px;
+    }
+    .topic-group:last-child { margin-bottom: 0; }
+    .topic-label {
+      font-size: 11px;
+      color: var(--ink-3);
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--pill);
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .pill.muted {
+      background: transparent;
+      border: 1px solid var(--hairline);
+      color: var(--ink-3);
+    }
+    .footer-card {
+      margin-top: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 20px 24px;
+    }
+    .qr-wrap {
+      width: 96px;
+      height: 96px;
+      border-radius: 12px;
+      border: 1px solid var(--hairline);
+      background: #FFFFFF;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .qr-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .colophon-title {
+      font-family: var(--serif);
+      font-size: 16px;
+      margin: 0 0 4px;
+      color: var(--ink);
+    }
+    .colophon-sub {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin: 0;
+    }
+    .empty-state {
+      max-width: 480px;
+      margin: 80px auto;
+      text-align: center;
+      padding: 40px 28px;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: var(--paper);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    {% if not_found %}
+    <div class="card empty-state">
+      <div class="sec-num" style="margin-bottom: 10px;">404</div>
+      <h1 class="name" style="margin-bottom: 12px;">这张名片暂未公开</h1>
+      <p class="focus-text">链接可能已下线、更改了短地址，或尚未发布。</p>
+    </div>
+    {% else %}
+    <header class="masthead">
+      <div class="masthead-left">
+        <span class="handle">@{{ card.handle }}</span>
+        {% if card.view_scope == 'circle' %}
+        <span class="scope-pill circle">CIRCLE ACCESS</span>
+        {% else %}
+        <span class="scope-pill">PUBLIC EDITION</span>
+        {% endif %}
+      </div>
+      <button class="copy-btn" type="button" onclick="copyText({{ page_url | tojson }}, '已复制名片链接')">复制链接</button>
+    </header>
+
+    <article class="card hero">
+      <div class="hero-top">
+        {% if card.identity.avatar_url %}
+        <img class="avatar" src="{{ card.identity.avatar_url }}" alt="{{ card.identity.display_name or card.handle }}">
+        {% else %}
+        <div class="monogram">{{ (card.identity.display_name or card.handle)[:1] | upper }}</div>
+        {% endif %}
+        <div style="min-width: 0;">
+          <h1 class="name">{{ card.identity.display_name or card.handle }}</h1>
+          <div class="meta-row">
+            {% if card.identity.city %}<span>{{ card.identity.city }}</span>{% endif %}
+            {% if card.published_version %}<span>Issue #{{ card.published_version }}</span>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      {% if card.identity.tagline %}
+      <p class="tagline">{{ card.identity.tagline }}</p>
+      {% endif %}
+
+      {% if card.identity.now_focus or card.identity.looking_for %}
+      <div class="focus-grid {% if card.identity.now_focus and card.identity.looking_for %}two{% endif %}">
+        {% if card.identity.now_focus %}
+        <div>
+          <div class="focus-label">NOW · 最近在忙</div>
+          <p class="focus-text">{{ card.identity.now_focus }}</p>
+        </div>
+        {% endif %}
+        {% if card.identity.looking_for %}
+        <div>
+          <div class="focus-label">LOOKING FOR · 正在寻找</div>
+          <p class="focus-text">{{ card.identity.looking_for }}</p>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if card.identity.social_links %}
+      <div class="links">
+        {% for link in card.identity.social_links %}
+        {% set href = link.value if (link.value.startswith('https://') or link.value.startswith('http://')) else ('mailto:' ~ link.value if link.platform == 'email' else '') %}
+        {% if href %}
+        <a class="link-chip" href="{{ href }}" {% if href.startswith('http') %}target="_blank" rel="noopener noreferrer"{% endif %}>
+          <span class="plat">{{ platform_labels.get(link.platform, link.platform) }}</span>
+          <span>{{ link.label or link.value }}</span>
+        </a>
+        {% else %}
+        <button class="link-chip" type="button" onclick="copyText({{ (link.value or link.label) | tojson }}, '已复制 {{ platform_labels.get(link.platform, '联系方式') }}')">
+          <span class="plat">{{ platform_labels.get(link.platform, link.platform) }}</span>
+          <span>{{ link.label or link.value }}</span>
+        </button>
+        {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+    </article>
+
+    {% if card.specialties %}
+    <section>
+      <div class="section-head">
+        <span class="sec-num">01</span>
+        <h2 class="sec-title">特长与能力</h2>
+        <span class="sec-en">Specialties</span>
+      </div>
+      <div class="bento-2">
+        {% for item in card.specialties %}
+        <div class="card">
+          <h3 class="spec-title">{{ item.title }}</h3>
+          {% if item.proof %}<p class="spec-proof">{{ item.proof }}</p>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if card.experiences %}
+    <section>
+      <div class="section-head">
+        <span class="sec-num">02</span>
+        <h2 class="sec-title">经历与项目</h2>
+        <span class="sec-en">Experiences</span>
+      </div>
+      <div class="stack">
+        {% for item in card.experiences %}
+        <div class="card">
+          <div class="exp-top">
+            <h3 class="exp-title">
+              {% if item.link and (item.link.startswith('https://') or item.link.startswith('http://')) %}
+              <a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">{{ item.title }} ↗</a>
+              {% else %}
+              {{ item.title }}
+              {% endif %}
+            </h3>
+            <span class="status-dot {{ 'ongoing' if item.status == 'ongoing' else 'past' }}">
+              {{ '进行中' if item.status == 'ongoing' else '过往' }}
+            </span>
+          </div>
+          {% if item.role or item.period %}
+          <div class="exp-meta">{{ [item.role, item.period] | select | join(' · ') }}</div>
+          {% endif %}
+          {% if item.summary %}<p class="exp-summary">{{ item.summary }}</p>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if card.opinions %}
+    <section>
+      <div class="section-head">
+        <span class="sec-num">03</span>
+        <h2 class="sec-title">观点与金句</h2>
+        <span class="sec-en">Opinions</span>
+      </div>
+      <div class="stack">
+        {% for item in card.opinions %}
+        <div class="card quote-card">
+          <span class="angle-pill">{{ angle_labels.get(item.angle, '观点') }}</span>
+          <blockquote class="quote-text">“{{ item.quote }}”</blockquote>
+          {% if item.note %}<p class="quote-note">{{ item.note }}</p>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if card.activities %}
+    <section>
+      <div class="section-head">
+        <span class="sec-num">04</span>
+        <h2 class="sec-title">活动足迹</h2>
+        <span class="sec-en">Activities</span>
+      </div>
+      <div class="stack">
+        {% for item in card.activities %}
+        <div class="card act-card">
+          <div class="act-date">{{ item.date or '近期' }}</div>
+          <div>
+            <div class="act-title-row">
+              <h3 class="act-name">{{ item.name }}</h3>
+              {% if item.verified %}<span class="verified-badge">社区已认证</span>{% endif %}
+            </div>
+            {% if item.city or item.organizer or item.role %}
+            <div class="act-meta">{{ [item.city, item.organizer, item.role] | select | join(' · ') }}</div>
+            {% endif %}
+            {% if item.takeaway %}<p class="act-takeaway">{{ item.takeaway }}</p>{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if card.topics %}
+    <section>
+      <div class="section-head">
+        <span class="sec-num">05</span>
+        <h2 class="sec-title">可聊话题与边界</h2>
+        <span class="sec-en">Topics</span>
+      </div>
+      <div class="card">
+        {% if card.topics.open_to_talk %}
+        <div class="topic-group">
+          <div class="topic-label">欢迎找我聊</div>
+          <div class="pills">
+            {% for t in card.topics.open_to_talk %}<span class="pill">{{ t }}</span>{% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% if card.topics.can_help %}
+        <div class="topic-group">
+          <div class="topic-label">我可以帮到你</div>
+          <div class="pills">
+            {% for t in card.topics.can_help %}<span class="pill">{{ t }}</span>{% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% if card.topics.not_interested %}
+        <div class="topic-group">
+          <div class="topic-label">暂不接待</div>
+          <div class="pills">
+            {% for t in card.topics.not_interested %}<span class="pill muted">{{ t }}</span>{% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+    {% endif %}
+
+    <footer class="card footer-card">
+      <div>
+        <p class="colophon-title">{{ card.identity.display_name or card.handle }}</p>
+        <p class="colophon-sub">Living Identity · 由真实经历与观点持续生长</p>
+      </div>
+      <div class="qr-wrap">{{ qr_svg | safe }}</div>
+    </footer>
+    {% endif %}
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+    function showToast(msg) {
+      var el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__ipToastTimer);
+      window.__ipToastTimer = setTimeout(function () { el.classList.remove('show'); }, 1800);
+    }
+    function copyText(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { showToast(okMsg || '已复制'); }).catch(function () { fallbackCopy(text, okMsg); });
+      } else {
+        fallbackCopy(text, okMsg);
+      }
+    }
+    function fallbackCopy(text, okMsg) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); showToast(okMsg || '已复制'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  </script>
+</body>
+</html>

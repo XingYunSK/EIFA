@@ -417,6 +417,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get systemDefault => 'सिस्टम डिफ़ॉल्ट';
 
   @override
+  String get myIpCard => 'मेरा IP कार्ड';
+
+  @override
   String get planAndUsage => 'योजना और उपयोग';
 
   @override

@@ -413,6 +413,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get systemDefault => '系统默认';
 
   @override
+  String get myIpCard => '我的名片';
+
+  @override
   String get planAndUsage => '套餐与用量';
 
   @override

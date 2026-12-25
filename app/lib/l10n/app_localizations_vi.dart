@@ -420,6 +420,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get systemDefault => 'Mặc định hệ thống';
 
   @override
+  String get myIpCard => 'Thẻ IP của tôi';
+
+  @override
   String get planAndUsage => 'Gói & Mức sử dụng';
 
   @override

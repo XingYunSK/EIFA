@@ -418,6 +418,9 @@ class AppLocalizationsBe extends AppLocalizations {
   String get systemDefault => 'Па змаўчанні сістэмы';
 
   @override
+  String get myIpCard => 'Мая IP-картка';
+
+  @override
   String get planAndUsage => 'План і выкарыстанне';
 
   @override

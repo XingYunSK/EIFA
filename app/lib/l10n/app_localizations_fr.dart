@@ -422,6 +422,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get systemDefault => 'Par défaut du système';
 
   @override
+  String get myIpCard => 'Ma carte IP';
+
+  @override
   String get planAndUsage => 'Forfait et utilisation';
 
   @override

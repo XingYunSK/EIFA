@@ -417,6 +417,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get systemDefault => 'ค่าเริ่มต้นของระบบ';
 
   @override
+  String get myIpCard => 'การ์ด IP ของฉัน';
+
+  @override
   String get planAndUsage => 'แผนและการใช้งาน';
 
   @override

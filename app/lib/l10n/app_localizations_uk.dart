@@ -420,6 +420,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get systemDefault => 'За замовчуванням системи';
 
   @override
+  String get myIpCard => 'Моя IP-картка';
+
+  @override
   String get planAndUsage => 'План та використання';
 
   @override

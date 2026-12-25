@@ -421,6 +421,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get systemDefault => 'Implicit sistem';
 
   @override
+  String get myIpCard => 'Cardul meu IP';
+
+  @override
   String get planAndUsage => 'Plan și utilizare';
 
   @override

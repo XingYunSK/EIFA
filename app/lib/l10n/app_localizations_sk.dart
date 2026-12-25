@@ -420,6 +420,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get systemDefault => 'Predvolené nastavenie systému';
 
   @override
+  String get myIpCard => 'Moja IP karta';
+
+  @override
   String get planAndUsage => 'Plán a využitie';
 
   @override

@@ -419,6 +419,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get systemDefault => 'پیش‌فرض سیستم';
 
   @override
+  String get myIpCard => 'کارت IP من';
+
+  @override
   String get planAndUsage => 'طرح و استفاده';
 
   @override

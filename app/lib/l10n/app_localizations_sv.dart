@@ -419,6 +419,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get systemDefault => 'Systemstandard';
 
   @override
+  String get myIpCard => 'Mitt IP-kort';
+
+  @override
   String get planAndUsage => 'Plan och användning';
 
   @override

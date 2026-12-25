@@ -419,6 +419,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get systemDefault => 'Výchozí systém';
 
   @override
+  String get myIpCard => 'Moje IP karta';
+
+  @override
   String get planAndUsage => 'Plán a využití';
 
   @override

@@ -418,6 +418,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get systemDefault => 'Padrão do sistema';
 
   @override
+  String get myIpCard => 'Meu cartão IP';
+
+  @override
   String get planAndUsage => 'Plano e Uso';
 
   @override

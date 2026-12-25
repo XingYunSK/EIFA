@@ -542,6 +542,7 @@
     "@systemDefault": {
         "description": "System language option"
     },
+    "myIpCard": "నా IP కార్డ్",
     "planAndUsage": "ప్లాన్ & ఉపయోగం",
     "@planAndUsage": {
         "description": "Plan and usage menu item"

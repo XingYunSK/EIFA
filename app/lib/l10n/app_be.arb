@@ -542,6 +542,7 @@
     "@systemDefault": {
         "description": "System language option"
     },
+    "myIpCard": "Мая IP-картка",
     "planAndUsage": "План і выкарыстанне",
     "@planAndUsage": {
         "description": "Plan and usage menu item"

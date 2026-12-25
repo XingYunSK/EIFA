@@ -551,6 +551,10 @@
     "@systemDefault": {
         "description": "System language option"
     },
+    "myIpCard": "My IP Card",
+    "@myIpCard": {
+        "description": "Entry row for the personal living IP card page in Settings and Profile"
+    },
     "planAndUsage": "Plan & Usage",
     "@planAndUsage": {
         "description": "Plan and usage menu item"

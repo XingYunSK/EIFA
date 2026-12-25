@@ -420,6 +420,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get systemDefault => 'Systeemstandaard';
 
   @override
+  String get myIpCard => 'Mijn IP-kaart';
+
+  @override
   String get planAndUsage => 'Abonnement en gebruik';
 
   @override

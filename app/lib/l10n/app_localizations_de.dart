@@ -424,6 +424,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get systemDefault => 'Systemstandard';
 
   @override
+  String get myIpCard => 'Meine IP-Karte';
+
+  @override
   String get planAndUsage => 'Abonnement & Nutzung';
 
   @override

@@ -542,6 +542,7 @@
     "@systemDefault": {
         "description": "System language option"
     },
+    "myIpCard": "کارت IP من",
     "planAndUsage": "طرح و استفاده",
     "@planAndUsage": {
         "description": "Plan and usage menu item"

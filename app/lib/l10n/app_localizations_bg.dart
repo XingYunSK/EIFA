@@ -421,6 +421,9 @@ class AppLocalizationsBg extends AppLocalizations {
   String get systemDefault => 'По подразбиране на системата';
 
   @override
+  String get myIpCard => 'Моята IP карта';
+
+  @override
   String get planAndUsage => 'План и използване';
 
   @override

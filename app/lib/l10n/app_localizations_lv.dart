@@ -420,6 +420,9 @@ class AppLocalizationsLv extends AppLocalizations {
   String get systemDefault => 'Sistēmas noklusējuma';
 
   @override
+  String get myIpCard => 'Mana IP karte';
+
+  @override
   String get planAndUsage => 'Plāns un lietojums';
 
   @override

@@ -166,6 +166,12 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
               title: name.isEmpty ? l10n.account : name,
               subtitle: email.isEmpty ? null : email,
             ),
+            _row(
+              SettingsDestination.ipCard,
+              key: 'settings_row_ip_card',
+              icon: FontAwesomeIcons.idCard,
+              title: l10n.myIpCard,
+            ),
           ],
         ),
         const SizedBox(height: OmiSpacing.xl),
@@ -411,6 +417,13 @@ class _SettingsDrawerState extends State<SettingsDrawer> {
       children: [
         HmGroup(children: [
           _profileHeader(context, prefs.givenName, prefs.email),
+          _hmRow(
+            SettingsDestination.ipCard,
+            key: 'settings_row_ip_card',
+            icon: Icons.badge_outlined,
+            color: HmColors.primary,
+            title: l10n.myIpCard,
+          ),
           _quotaRow(context, usage),
           if (_showUpgradeRow(usage))
             _hmRow(

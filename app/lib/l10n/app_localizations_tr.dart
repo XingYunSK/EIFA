@@ -420,6 +420,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get systemDefault => 'Sistem Varsayılanı';
 
   @override
+  String get myIpCard => 'IP Kartım';
+
+  @override
   String get planAndUsage => 'Plan ve Kullanım';
 
   @override

@@ -419,6 +419,9 @@ class AppLocalizationsLt extends AppLocalizations {
   String get systemDefault => 'Sistemos numatytasis';
 
   @override
+  String get myIpCard => 'Mano IP kortelė';
+
+  @override
   String get planAndUsage => 'Planas ir naudojimas';
 
   @override

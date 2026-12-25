@@ -132,6 +132,7 @@
     "notSet": "설정되지 않음",
     "userIdCopied": "사용자 ID가 클립보드에 복사되었습니다",
     "systemDefault": "시스템 기본값",
+    "myIpCard": "내 IP 카드",
     "planAndUsage": "플랜 및 사용량",
     "offlineSync": "오프라인 동기화",
     "autoSync": "자동 동기화",

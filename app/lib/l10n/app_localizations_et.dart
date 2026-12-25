@@ -419,6 +419,9 @@ class AppLocalizationsEt extends AppLocalizations {
   String get systemDefault => 'Süsteemi vaikimisi';
 
   @override
+  String get myIpCard => 'Minu IP-kaart';
+
+  @override
   String get planAndUsage => 'Plaan ja kasutus';
 
   @override

@@ -419,6 +419,9 @@ class AppLocalizationsKn extends AppLocalizations {
   String get systemDefault => 'ಸಿಸ್ಟಮ್ ಮೂಲನಿರ್ಧಾರ';
 
   @override
+  String get myIpCard => 'ನನ್ನ IP ಕಾರ್ಡ್';
+
+  @override
   String get planAndUsage => 'ಯೋಜನೆ ಮತ್ತು ಬಳಕೆ';
 
   @override

@@ -15,6 +15,7 @@ import 'package:omi/pages/announcements/changelog_sheet.dart';
 import 'package:omi/pages/conversations/auto_sync_page.dart';
 import 'package:omi/pages/conversations/sync_page.dart';
 import 'package:omi/pages/goals/goals_page.dart';
+import 'package:omi/pages/ip_card/ip_card_page.dart';
 import 'package:omi/pages/memories/page.dart';
 import 'package:omi/pages/onboarding/speech_profile_widget.dart';
 import 'package:omi/pages/payments/payments_page.dart';
@@ -57,6 +58,8 @@ Future<void> openSettingsDestination(BuildContext context, SettingsDestination d
   switch (destination) {
     case SettingsDestination.profile:
       await routeToPage(context, const ProfilePage());
+    case SettingsDestination.ipCard:
+      await routeToPage(context, const IpCardPage());
     case SettingsDestination.deviceGroup:
       PlatformManager.instance.analytics.settingsPageOpened(pageName: 'device');
       await routeToPage(context, const DeviceGroupPage());

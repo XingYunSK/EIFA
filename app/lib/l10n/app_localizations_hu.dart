@@ -422,6 +422,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get systemDefault => 'Rendszer alapértelmezett';
 
   @override
+  String get myIpCard => 'IP-kártyám';
+
+  @override
   String get planAndUsage => 'Előfizetés és használat';
 
   @override

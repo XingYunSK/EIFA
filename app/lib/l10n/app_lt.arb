@@ -1492,6 +1492,7 @@
     "photos": "Nuotraukos",
     "pilotFeatures": "Bandomosios funkcijos",
     "pilotFeaturesDescription": "Šios funkcijos yra testai ir nėra garantuojama parama.",
+    "myIpCard": "Mano IP kortelė",
     "planAndUsage": "Planas ir naudojimas",
     "planEndedOn": "Jūsų planas baigėsi {date}.\nPersiregistruokite dabar - jums bus nedelsiant apmokestinta už naują atsiskaitymo laikotarpį.",
     "planRemainsActiveUntil": "Jūsų planas liks aktyvus iki {date}. Po to prarasite prieigą prie neribotų funkcijų.",

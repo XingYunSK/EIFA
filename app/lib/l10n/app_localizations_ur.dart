@@ -418,6 +418,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get systemDefault => 'نظام کا ڈیفالٹ';
 
   @override
+  String get myIpCard => 'میرا آئی پی کارڈ';
+
+  @override
   String get planAndUsage => 'منصوبہ اور استعمال';
 
   @override

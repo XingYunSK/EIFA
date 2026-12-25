@@ -231,6 +231,8 @@ RATE_POLICIES: dict[str, tuple[int, int]] = {
     "knowledge_graph:canonical": (120, 3600),
     "wiki:compile": (20, 3600),
     "wiki:distill": (6, 3600),
+    "ip_card:generate": (12, 3600),
+    "ip_card:publish": (30, 3600),
     "wrapped:generate": (2, 86400),
     # Integration (key = app_id:uid)
     "integration:conversations": (10, 3600),

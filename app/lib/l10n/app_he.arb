@@ -542,6 +542,7 @@
     "@systemDefault": {
         "description": "System language option"
     },
+    "myIpCard": "כרטיס ה-IP שלי",
     "planAndUsage": "תוכנית ושימוש",
     "@planAndUsage": {
         "description": "Plan and usage menu item"

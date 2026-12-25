@@ -421,6 +421,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get systemDefault => 'கணினி முறை';
 
   @override
+  String get myIpCard => 'எனது IP அட்டை';
+
+  @override
   String get planAndUsage => 'திட்டம் & பயன்பாடு';
 
   @override

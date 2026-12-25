@@ -418,6 +418,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get systemDefault => 'সিস্টেম ডিফল্ট';
 
   @override
+  String get myIpCard => 'আমার IP কার্ড';
+
+  @override
   String get planAndUsage => 'পরিকল্পনা এবং ব্যবহার';
 
   @override

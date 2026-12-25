@@ -419,6 +419,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get systemDefault => 'Zadana vrijednost sustava';
 
   @override
+  String get myIpCard => 'Moja IP kartica';
+
+  @override
   String get planAndUsage => 'Plan i korištenje';
 
   @override

@@ -423,6 +423,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get systemDefault => 'Προεπιλογή Συστήματος';
 
   @override
+  String get myIpCard => 'Η κάρτα IP μου';
+
+  @override
   String get planAndUsage => 'Πρόγραμμα & Χρήση';
 
   @override

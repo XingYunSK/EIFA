@@ -420,6 +420,9 @@ class AppLocalizationsTl extends AppLocalizations {
   String get systemDefault => 'System Default';
 
   @override
+  String get myIpCard => 'Aking IP Card';
+
+  @override
   String get planAndUsage => 'Plan & Paggamit';
 
   @override

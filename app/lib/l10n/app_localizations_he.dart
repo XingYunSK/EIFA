@@ -416,6 +416,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get systemDefault => 'ברירת מחדל של מערכת';
 
   @override
+  String get myIpCard => 'כרטיס ה-IP שלי';
+
+  @override
   String get planAndUsage => 'תוכנית ושימוש';
 
   @override

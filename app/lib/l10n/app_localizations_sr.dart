@@ -418,6 +418,9 @@ class AppLocalizationsSr extends AppLocalizations {
   String get systemDefault => 'Подразумевана системска подешавања';
 
   @override
+  String get myIpCard => 'Моја IP картица';
+
+  @override
   String get planAndUsage => 'План и употреба';
 
   @override

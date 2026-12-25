@@ -420,6 +420,9 @@ class AppLocalizationsMk extends AppLocalizations {
   String get systemDefault => 'Системска стандардна вредност';
 
   @override
+  String get myIpCard => 'Мојата IP картичка';
+
+  @override
   String get planAndUsage => 'План и користење';
 
   @override

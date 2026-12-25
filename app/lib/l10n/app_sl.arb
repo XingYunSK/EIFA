@@ -542,6 +542,7 @@
     "@systemDefault": {
         "description": "System language option"
     },
+    "myIpCard": "Moja IP kartica",
     "planAndUsage": "Načrt in uporaba",
     "@planAndUsage": {
         "description": "Plan and usage menu item"

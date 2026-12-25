@@ -415,6 +415,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get systemDefault => 'افتراضي النظام';
 
   @override
+  String get myIpCard => 'بطاقة هويتي';
+
+  @override
   String get planAndUsage => 'الخطة والاستخدام';
 
   @override

@@ -413,6 +413,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get systemDefault => '시스템 기본값';
 
   @override
+  String get myIpCard => '내 IP 카드';
+
+  @override
   String get planAndUsage => '플랜 및 사용량';
 
   @override

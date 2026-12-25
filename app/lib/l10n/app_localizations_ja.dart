@@ -413,6 +413,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get systemDefault => 'システムの既定';
 
   @override
+  String get myIpCard => 'マイIPカード';
+
+  @override
   String get planAndUsage => 'プランと使用状況';
 
   @override

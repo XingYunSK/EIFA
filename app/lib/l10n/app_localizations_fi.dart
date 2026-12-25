@@ -417,6 +417,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get systemDefault => 'Järjestelmän oletus';
 
   @override
+  String get myIpCard => 'IP-korttini';
+
+  @override
   String get planAndUsage => 'Paketti ja käyttö';
 
   @override

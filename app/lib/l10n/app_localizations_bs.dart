@@ -419,6 +419,9 @@ class AppLocalizationsBs extends AppLocalizations {
   String get systemDefault => 'Podrazumevano od strane sistema';
 
   @override
+  String get myIpCard => 'Moja IP kartica';
+
+  @override
   String get planAndUsage => 'Plan & Upotreba';
 
   @override

@@ -9,6 +9,8 @@ import 'package:omi/branding/app_brand.dart';
 enum SettingsDestination {
   /// The Account page (`ProfilePage`, titled Account).
   profile,
+  /// Personal living IP card editor, preview, and poster share sheet.
+  ipCard,
   // The group pages the Settings sheet opens (settings_groups.dart).
   deviceGroup,
   recordingGroup,
@@ -126,6 +128,13 @@ final List<SettingsSearchEntry> settingsSearchEntries = [
   // Account (the sheet's first row, then the Account page)
   // The Account row was called Profile until 2026-09; people still search for it by that name.
   SettingsSearchEntry('account', (l) => l.account, SettingsDestination.profile, _drawer, aliases: (l) => [l.profile]),
+  SettingsSearchEntry(
+    'myIpCard',
+    (l) => l.myIpCard,
+    SettingsDestination.ipCard,
+    _drawer,
+    aliases: (l) => ['IP card', '名片', '个人名片'],
+  ),
   SettingsSearchEntry('name', (l) => l.name, SettingsDestination.profile, _account),
   SettingsSearchEntry('email', (l) => l.email, SettingsDestination.profile, _account),
   SettingsSearchEntry('userId', (l) => l.userId, SettingsDestination.profile, _account),

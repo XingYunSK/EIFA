@@ -420,6 +420,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get systemDefault => 'Per defecte del sistema';
 
   @override
+  String get myIpCard => 'La meva targeta IP';
+
+  @override
   String get planAndUsage => 'Pla i ús';
 
   @override

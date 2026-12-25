@@ -981,6 +981,12 @@ abstract class AppLocalizations {
   /// **'System Default'**
   String get systemDefault;
 
+  /// Entry row for the personal living IP card page in Settings and Profile
+  ///
+  /// In en, this message translates to:
+  /// **'My IP Card'**
+  String get myIpCard;
+
   /// Plan and usage menu item
   ///
   /// In en, this message translates to:

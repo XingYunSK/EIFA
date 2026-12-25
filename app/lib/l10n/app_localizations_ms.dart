@@ -419,6 +419,9 @@ class AppLocalizationsMs extends AppLocalizations {
   String get systemDefault => 'Lalai Sistem';
 
   @override
+  String get myIpCard => 'Kad IP Saya';
+
+  @override
   String get planAndUsage => 'Pelan & Penggunaan';
 
   @override

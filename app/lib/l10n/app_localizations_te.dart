@@ -420,6 +420,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get systemDefault => 'సిస్టమ్ డిఫాల్ట్';
 
   @override
+  String get myIpCard => 'నా IP కార్డ్';
+
+  @override
   String get planAndUsage => 'ప్లాన్ & ఉపయోగం';
 
   @override

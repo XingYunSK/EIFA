@@ -420,6 +420,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get systemDefault => 'По умолчанию системы';
 
   @override
+  String get myIpCard => 'Моя IP-карточка';
+
+  @override
   String get planAndUsage => 'Тариф и использование';
 
   @override
