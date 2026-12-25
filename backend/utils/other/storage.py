@@ -560,18 +560,24 @@ def delete_all_conversation_recordings(uid: str) -> int:
 # ********************************************
 # ************* SYNCING FILES **************
 # ********************************************
+def _temporal_blob_name(file_path: str) -> str:
+    """Normalize an absolute local temp path (e.g. '/tmp/uid_x.wav') to a valid relative COS/GCS object name."""
+    return str(file_path).replace('\\', '/').lstrip('/')
+
+
 def get_syncing_file_temporal_url(file_path: str):
     bucket = _get_storage_client().bucket(
         audio_archive.regional_bucket(_owner_uid_from_sync_path(file_path) or '', syncing_local_bucket)
     )
-    blob = bucket.blob(file_path)
+    blob_name = _temporal_blob_name(file_path)
+    blob = bucket.blob(blob_name)
     owner_uid = _owner_uid_from_sync_path(file_path)
     if owner_uid:
         with owner_storage_write_gate(owner_uid, bucket):
             blob.upload_from_filename(file_path)
     else:
         blob.upload_from_filename(file_path)
-    return _blob_public_url(blob, getattr(bucket, 'name', syncing_local_bucket), file_path)
+    return _blob_public_url(blob, getattr(bucket, 'name', syncing_local_bucket), blob_name)
 
 
 @sync_phase('gcs')
@@ -579,7 +585,8 @@ def get_syncing_file_temporal_signed_url(file_path: str):
     bucket = _get_storage_client().bucket(
         audio_archive.regional_bucket(_owner_uid_from_sync_path(file_path) or '', syncing_local_bucket)
     )
-    blob = bucket.blob(file_path)
+    blob_name = _temporal_blob_name(file_path)
+    blob = bucket.blob(blob_name)
     owner_uid = _owner_uid_from_sync_path(file_path)
     if owner_uid:
         with owner_storage_write_gate(owner_uid, bucket):
@@ -592,11 +599,12 @@ def get_syncing_file_temporal_signed_url(file_path: str):
 @sync_phase('gcs')
 def delete_syncing_temporal_file(file_path: str):
     owner_uid = _owner_uid_from_sync_path(file_path)
+    blob_name = _temporal_blob_name(file_path)
     for name in dict.fromkeys(filter(None, (syncing_local_bucket, os.getenv('BUCKET_AUDIO_DERIVED')))):
         bucket = _get_storage_client().bucket(name)
         try:
             with owner_storage_write_gate(owner_uid, bucket) if owner_uid else nullcontext():
-                bucket.blob(file_path).delete()
+                bucket.blob(blob_name).delete()
         except BlobNotFound:
             pass
 
@@ -625,7 +633,8 @@ def upload_syncing_temporal_file(file_path: str):
     bucket = _get_storage_client().bucket(
         audio_archive.regional_bucket(_owner_uid_from_sync_path(file_path) or '', syncing_local_bucket)
     )
-    blob = bucket.blob(file_path)
+    blob_name = _temporal_blob_name(file_path)
+    blob = bucket.blob(blob_name)
     owner_uid = _owner_uid_from_sync_path(file_path)
     if owner_uid:
         with owner_storage_write_gate(owner_uid, bucket):
@@ -644,10 +653,11 @@ def download_syncing_temporal_file(file_path: str, *, max_bytes: int | None = No
     directory = os.path.dirname(file_path)
     if directory:
         os.makedirs(directory, exist_ok=True)
+    blob_name = _temporal_blob_name(file_path)
     prepared = staged_prefetch.take(file_path)
     for name in dict.fromkeys(filter(None, (os.getenv('BUCKET_AUDIO_DERIVED'), syncing_local_bucket))):
         try:
-            blob = _get_storage_client().bucket(name).blob(file_path)
+            blob = _get_storage_client().bucket(name).blob(blob_name)
             if prepared is not None and prepared.bucket == name:
                 # Lifecycle deletion, replacement, or a higher-priority derived
                 # object must win over cached bytes. Never resurrect expired audio.

@@ -133,3 +133,31 @@ def test_is_daily_summary_noise_filters_micro_fragments_only():
     assert _is_daily_summary_noise(_convo('记得发合同', overview='待办', actions=[object()])) is False
     # Unit-test mock without transcript_segments -> kept
     assert _is_daily_summary_noise(_convo('', overview='')) is False
+
+
+def test_temporal_blob_name_strips_leading_slash_for_abs_temp_paths():
+    from utils.other import storage as st
+
+    assert st._temporal_blob_name('/tmp/hm_user_clip.wav') == 'tmp/hm_user_clip.wav'
+    assert st._temporal_blob_name('syncing/u1/clip.wav') == 'syncing/u1/clip.wav'
+
+    fake_blob = MagicMock()
+    fake_bucket = MagicMock()
+    fake_bucket.blob.return_value = fake_blob
+    fake_client = MagicMock()
+    fake_client.bucket.return_value = fake_bucket
+
+    with (
+        patch.object(st, '_get_storage_client', return_value=fake_client),
+        patch.object(st, 'syncing_local_bucket', 'hollamuse-sync'),
+        patch.object(st, '_get_signed_url', return_value='https://api.example/signed'),
+    ):
+        url = st.get_syncing_file_temporal_signed_url('/tmp/hm_user_clip.wav')
+        assert url == 'https://api.example/signed'
+        fake_bucket.blob.assert_called_with('tmp/hm_user_clip.wav')
+        fake_blob.upload_from_filename.assert_called_once_with('/tmp/hm_user_clip.wav')
+
+        fake_bucket.blob.reset_mock()
+        st.delete_syncing_temporal_file('/tmp/hm_user_clip.wav')
+        fake_bucket.blob.assert_called_with('tmp/hm_user_clip.wav')
+        fake_blob.delete.assert_called_once()
