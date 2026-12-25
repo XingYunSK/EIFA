@@ -1,4 +1,4 @@
-"""Pydantic v2 models for the V1 Personal IP Card (Living Identity Card)."""
+"""Pydantic v2 models for the Personal IP Card (V1.5 Editorial Monograph)."""
 
 from __future__ import annotations
 
@@ -54,11 +54,24 @@ class SocialLinkItem(BaseModel):
     visibility: Visibility = 'public'
 
 
+class KeyMetricItem(BaseModel):
+    id: str = Field(default_factory=lambda: _new_item_id('met'))
+    value: str = Field(default='', max_length=32)
+    label: str = Field(default='', max_length=40)
+    context: str = Field(default='', max_length=100)
+    visibility: Visibility = 'public'
+    locked_by_user: bool = False
+
+
 class IdentityBlock(BaseModel):
     display_name: str = Field(default='', max_length=80)
     avatar_url: str = Field(default='', max_length=500)
+    domain_kicker: str = Field(default='', max_length=80)
+    role_headline: str = Field(default='', max_length=140)
     tagline: str = Field(default='', max_length=160)
     tagline_candidates: list[str] = Field(default_factory=list, max_length=6)
+    bio_paragraphs: list[str] = Field(default_factory=list, max_length=4)
+    key_metrics: list[KeyMetricItem] = Field(default_factory=list, max_length=4)
     city: str = Field(default='', max_length=80)
     now_focus: str = Field(default='', max_length=240)
     looking_for: str = Field(default='', max_length=240)
@@ -80,6 +93,7 @@ class ExperienceItem(BaseModel):
     title: str = Field(default='', max_length=100)
     role: str = Field(default='', max_length=80)
     period: str = Field(default='', max_length=60)
+    highlight_result: str = Field(default='', max_length=180)
     summary: str = Field(default='', max_length=360)
     status: ExperienceStatus = 'ongoing'
     link: str = Field(default='', max_length=500)
@@ -91,8 +105,11 @@ class ExperienceItem(BaseModel):
 
 class OpinionItem(BaseModel):
     id: str = Field(default_factory=lambda: _new_item_id('opn'))
+    topic_tag: str = Field(default='', max_length=32)
+    headline: str = Field(default='', max_length=120)
     quote: str = Field(default='', max_length=280)
     note: str = Field(default='', max_length=240)
+    example: str = Field(default='', max_length=420)
     angle: OpinionAngle = 'insight'
     visibility: Visibility = 'public'
     locked_by_user: bool = False
@@ -114,6 +131,26 @@ class ActivityItem(BaseModel):
     locked_by_user: bool = False
     source_refs: list[dict[str, str]] = Field(default_factory=list, max_length=10)
     risk_flags: list[str] = Field(default_factory=list, max_length=10)
+
+
+class ValueOrderItem(BaseModel):
+    name: str = Field(default='', max_length=24)
+    keywords: str = Field(default='', max_length=80)
+
+
+class LifeTraitItem(BaseModel):
+    id: str = Field(default_factory=lambda: _new_item_id('trt'))
+    title: str = Field(default='', max_length=60)
+    detail: str = Field(default='', max_length=240)
+
+
+class BeyondWorkBlock(BaseModel):
+    persona_tags: list[str] = Field(default_factory=list, max_length=6)
+    motto: str = Field(default='', max_length=120)
+    value_order: list[ValueOrderItem] = Field(default_factory=list, max_length=6)
+    traits: list[LifeTraitItem] = Field(default_factory=list, max_length=6)
+    visibility: Visibility = 'public'
+    locked_by_user: bool = False
 
 
 class TopicsBlock(BaseModel):
@@ -143,6 +180,7 @@ class IpCardDraft(BaseModel):
     experiences: list[ExperienceItem] = Field(default_factory=list, max_length=12)
     opinions: list[OpinionItem] = Field(default_factory=list, max_length=16)
     activities: list[ActivityItem] = Field(default_factory=list, max_length=20)
+    beyond_work: BeyondWorkBlock = Field(default_factory=BeyondWorkBlock)
     topics: TopicsBlock = Field(default_factory=TopicsBlock)
     inbox_suggestions: list[InboxSuggestion] = Field(default_factory=list, max_length=20)
     published_version: int = 0
@@ -175,7 +213,11 @@ class IpCardDraft(BaseModel):
 class PublicIdentityView(BaseModel):
     display_name: str = ''
     avatar_url: str = ''
+    domain_kicker: str = ''
+    role_headline: str = ''
     tagline: str = ''
+    bio_paragraphs: list[str] = Field(default_factory=list)
+    key_metrics: list[dict[str, str]] = Field(default_factory=list)
     city: str = ''
     now_focus: str = ''
     looking_for: str = ''
@@ -193,6 +235,7 @@ class PublicCardView(BaseModel):
     experiences: list[dict[str, Any]] = Field(default_factory=list)
     opinions: list[dict[str, Any]] = Field(default_factory=list)
     activities: list[dict[str, Any]] = Field(default_factory=list)
+    beyond_work: Optional[dict[str, Any]] = None
     topics: Optional[dict[str, list[str]]] = None
     published_version: int = 0
     updated_at: str = ''
@@ -208,7 +251,8 @@ class PrivacyViolation(BaseModel):
 
 
 class IpCardGenerateRequest(BaseModel):
-    mode: Literal['initial', 'refresh'] = 'initial'
+    mode: Literal['initial', 'refresh', 'regenerate'] = 'initial'
+    display_name_hint: Optional[str] = Field(default=None, max_length=80)
 
 
 class IpCardPatchRequest(BaseModel):
@@ -220,6 +264,7 @@ class IpCardPatchRequest(BaseModel):
     experiences: Optional[list[ExperienceItem]] = Field(default=None, max_length=12)
     opinions: Optional[list[OpinionItem]] = Field(default=None, max_length=16)
     activities: Optional[list[ActivityItem]] = Field(default=None, max_length=20)
+    beyond_work: Optional[BeyondWorkBlock] = None
     topics: Optional[TopicsBlock] = None
 
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,34 +7,50 @@
   <title>名片未发布 · Personal IP Card</title>
   <meta name="robots" content="noindex">
   {% else %}
-  <title>{{ card.identity.display_name or card.handle }} — 个人名片</title>
-  <meta name="description" content="{{ card.identity.tagline or (card.identity.display_name ~ ' 的个人名片') }}">
+  <title>{{ card.identity.display_name or card.handle }}{% if card.identity.role_headline %}｜{{ card.identity.role_headline }}{% else %} — 个人名片{% endif %}</title>
+  <meta name="description" content="{{ card.identity.tagline or (card.identity.bio_paragraphs[0] if card.identity.bio_paragraphs else (card.identity.display_name ~ ' 的个人名片')) }}">
   <meta property="og:type" content="profile">
   <meta property="og:title" content="{{ card.identity.display_name or card.handle }} · 个人名片">
-  <meta property="og:description" content="{{ card.identity.tagline or card.identity.now_focus or '个人特长、经历、观点与活动足迹' }}">
+  <meta property="og:description" content="{{ card.identity.tagline or card.identity.role_headline or '关于我、核心观点、代表经历与履历之外' }}">
   <meta property="og:url" content="{{ page_url }}">
   {% if card.identity.avatar_url %}
   <meta property="og:image" content="{{ card.identity.avatar_url }}">
   {% endif %}
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="{{ card.identity.display_name or card.handle }} · 个人名片">
-  <meta name="twitter:description" content="{{ card.identity.tagline or card.identity.now_focus or '' }}">
+  <meta name="twitter:description" content="{{ card.identity.tagline or card.identity.role_headline or '' }}">
+  {% if json_ld %}
+  <script type="application/ld+json">{{ json_ld | safe }}</script>
+  {% endif %}
   {% endif %}
   <style>
-    :root {
+    :root, html[data-theme="light"] {
       --paper: #F8F7F4;
       --surface: #FFFFFF;
       --ink: #141413;
-      --ink-2: #5C5953;
-      --ink-3: #8A857C;
-      --hairline: #E8E5DF;
-      --pill: #F1EFEA;
-      --accent: #141413;
+      --ink-2: #4A4741;
+      --ink-3: #827D74;
+      --line: #E4E0D8;
+      --pill: #F0EDE6;
+      --gold: #9A7B3F;
+      --gold-soft: rgba(154, 123, 63, 0.12);
       --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
       --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
     }
+    html[data-theme="dark"] {
+      --paper: #0B0E13;
+      --surface: #121720;
+      --ink: #F5F3EC;
+      --ink-2: #C8C4BA;
+      --ink-3: #888E99;
+      --line: rgba(245, 243, 236, 0.12);
+      --pill: rgba(245, 243, 236, 0.08);
+      --gold: #D3B87C;
+      --gold-soft: rgba(211, 184, 124, 0.14);
+    }
     * { box-sizing: border-box; }
-    html, body {
+    html { scroll-behavior: smooth; }
+    body {
       margin: 0;
       padding: 0;
       background: var(--paper);
@@ -42,101 +58,110 @@
       font-family: var(--sans);
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
-      line-height: 1.55;
+      line-height: 1.65;
+      transition: background 0.25s ease, color 0.25s ease;
     }
     a { color: inherit; text-decoration: none; }
-    .shell {
-      max-width: 760px;
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--paper) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 920px;
       margin: 0 auto;
-      padding: 20px 18px 64px;
-    }
-    .masthead {
+      padding: 12px 20px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--hairline);
-      margin-bottom: 20px;
-      font-size: 12px;
-      letter-spacing: 0.06em;
-      color: var(--ink-3);
-      text-transform: uppercase;
+      gap: 14px;
     }
-    .masthead-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-    .handle {
-      color: var(--ink);
+    .brand {
+      font-family: var(--serif);
       font-weight: 600;
-      letter-spacing: 0.02em;
-      text-transform: none;
+      font-size: 15px;
+      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      white-space: nowrap;
+    }
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 16px;
+      font-size: 12.5px;
+      color: var(--ink-3);
+      margin-left: 8px;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    @media (min-width: 720px) {
+      .nav-links { display: flex; }
+    }
+    .topbar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .scope-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
       padding: 3px 9px;
       border-radius: 999px;
       background: var(--pill);
       color: var(--ink-2);
       font-size: 10px;
-      font-weight: 600;
+      font-weight: 700;
       letter-spacing: 0.08em;
       white-space: nowrap;
     }
     .scope-pill.circle {
-      background: #141413;
-      color: #F8F7F4;
+      background: var(--gold);
+      color: #0B0E13;
     }
-    .copy-btn {
+    .icon-btn, .copy-btn {
       appearance: none;
-      border: 1px solid var(--hairline);
+      border: 1px solid var(--line);
       background: var(--surface);
       color: var(--ink);
       border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 12px;
-      font-weight: 500;
       cursor: pointer;
+      font-size: 12px;
+      padding: 4px 11px;
       white-space: nowrap;
-      transition: background 0.15s ease;
     }
-    .copy-btn:active { background: var(--pill); }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 18px;
-      padding: 22px;
+    .shell {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 44px 20px 80px;
+    }
+    .kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
     }
     .hero {
-      padding: 28px 24px;
-      margin-bottom: 24px;
+      padding-bottom: 42px;
+      border-bottom: 1px solid var(--line);
     }
-    .hero-top {
+    .hero-head {
       display: flex;
       align-items: center;
       gap: 18px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
-    .avatar {
+    .avatar, .monogram {
       width: 68px;
       height: 68px;
       border-radius: 50%;
-      object-fit: cover;
-      border: 1px solid var(--hairline);
       flex-shrink: 0;
+      border: 1px solid var(--line);
     }
+    .avatar { object-fit: cover; }
     .monogram {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
       background: var(--ink);
       color: var(--paper);
       display: flex;
@@ -145,317 +170,386 @@
       font-family: var(--serif);
       font-size: 28px;
       font-weight: 600;
-      flex-shrink: 0;
     }
-    .name {
+    .hero-name {
       margin: 0;
       font-family: var(--serif);
-      font-size: clamp(26px, 5vw, 34px);
+      font-size: clamp(32px, 6vw, 48px);
       font-weight: 600;
-      letter-spacing: -0.01em;
-      line-height: 1.2;
+      line-height: 1.14;
+      letter-spacing: -0.02em;
     }
-    .meta-row {
-      margin-top: 6px;
-      font-size: 13px;
-      color: var(--ink-3);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
+    .hero-role {
+      margin: 8px 0 0;
+      font-size: 15px;
+      color: var(--ink-2);
     }
-    .tagline {
-      margin: 0 0 20px;
+    .hero-tagline {
+      margin: 22px 0 28px;
       font-family: var(--serif);
-      font-size: clamp(18px, 3.2vw, 22px);
-      line-height: 1.48;
+      font-size: clamp(20px, 3.6vw, 27px);
+      line-height: 1.42;
+      color: var(--ink);
+      max-width: 720px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      margin-top: 28px;
+    }
+    .metric-cell {
+      padding: 20px 18px 20px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    @media (min-width: 640px) {
+      .metric-cell {
+        border-bottom: 0;
+        border-right: 1px solid var(--line);
+        padding: 22px 22px;
+      }
+      .metric-cell:first-child { padding-left: 0; }
+      .metric-cell:last-child { border-right: 0; }
+    }
+    .metric-val {
+      font-family: var(--serif);
+      font-size: 36px;
+      font-weight: 600;
+      color: var(--gold);
+      line-height: 1.08;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 6px;
+    }
+    .metric-label {
+      font-size: 13px;
+      font-weight: 600;
       color: var(--ink);
     }
-    .focus-grid {
+    .metric-ctx {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+    .focus-row {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 10px;
-      padding-top: 16px;
-      border-top: 1px solid var(--hairline);
+      gap: 18px;
+      margin-top: 24px;
     }
-    @media (min-width: 620px) {
-      .focus-grid.two { grid-template-columns: 1fr 1fr; }
+    @media (min-width: 640px) {
+      .focus-row.two { grid-template-columns: 1fr 1fr; gap: 32px; }
     }
     .focus-label {
-      font-size: 10px;
-      letter-spacing: 0.12em;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--ink-3);
-      font-weight: 600;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
     .focus-text {
       margin: 0;
-      font-size: 14px;
+      font-size: 14.5px;
       color: var(--ink-2);
     }
-    .links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 18px;
+    section.chapter {
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      position: relative;
+      scroll-margin-top: 68px;
     }
-    .link-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--pill);
-      border: 1px solid transparent;
-      font-size: 12.5px;
-      color: var(--ink);
-      cursor: pointer;
+    section.chapter::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: 0;
+      width: 72px;
+      height: 2px;
+      background: var(--gold);
     }
-    .link-chip:hover { border-color: var(--hairline); background: var(--surface); }
-    .link-chip .plat {
-      color: var(--ink-3);
-      font-size: 11px;
-      font-weight: 600;
-    }
-    section {
-      margin-top: 26px;
-    }
-    .section-head {
+    .chapter-head {
       display: flex;
       align-items: baseline;
-      gap: 10px;
-      margin-bottom: 12px;
-      padding: 0 2px;
+      gap: 12px;
+      margin-bottom: 24px;
     }
-    .sec-num {
+    .chapter-num {
       font-family: var(--serif);
       font-size: 13px;
-      color: var(--ink-3);
-      font-weight: 600;
-      letter-spacing: 0.08em;
-    }
-    .sec-title {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: var(--ink);
-    }
-    .sec-en {
-      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
       letter-spacing: 0.1em;
+    }
+    .chapter-en {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--ink-3);
-      margin-left: auto;
     }
-    .bento-2 {
+    .chapter-title {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 600;
+    }
+    .bio-prose p {
+      margin: 0 0 16px;
+      font-size: 16px;
+      line-height: 1.85;
+      color: var(--ink-2);
+      max-width: 740px;
+    }
+    .perspective-item {
+      padding: 24px 0;
+      border-bottom: 1px solid var(--line);
       display: grid;
       grid-template-columns: 1fr;
       gap: 12px;
     }
-    @media (min-width: 620px) {
-      .bento-2 { grid-template-columns: 1fr 1fr; }
+    .perspective-item:last-child { border-bottom: 0; }
+    @media (min-width: 680px) {
+      .perspective-item {
+        grid-template-columns: 150px 1fr;
+        gap: 28px;
+      }
     }
-    .stack {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .p-index {
+      font-family: var(--serif);
+      font-size: 26px;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: 6px;
     }
-    .spec-title {
-      margin: 0 0 6px;
-      font-size: 16px;
+    .p-tag {
+      font-size: 11.5px;
       font-weight: 600;
+      color: var(--ink-3);
+      letter-spacing: 0.04em;
+    }
+    .p-headline {
+      margin: 0 0 10px;
+      font-family: var(--serif);
+      font-size: 22px;
+      line-height: 1.35;
       color: var(--ink);
     }
-    .spec-proof {
+    .p-quote {
+      margin: 0 0 10px;
+      padding-left: 14px;
+      border-left: 2px solid var(--gold);
+      font-size: 15px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .p-example {
       margin: 0;
-      font-size: 13.5px;
+      font-size: 14.5px;
+      color: var(--ink-2);
+      line-height: 1.75;
+    }
+    .hairline-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      border-top: 1px solid var(--line);
+    }
+    @media (min-width: 660px) {
+      .hairline-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .grid-cell {
+      padding: 20px 20px 20px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    @media (min-width: 660px) {
+      .grid-cell:nth-child(odd) {
+        padding-right: 26px;
+        border-right: 1px solid var(--line);
+      }
+      .grid-cell:nth-child(even) { padding-left: 26px; }
+    }
+    .cell-title {
+      margin: 0 0 6px;
+      font-size: 16.5px;
+      font-weight: 600;
+    }
+    .cell-body {
+      margin: 0;
+      font-size: 14px;
       color: var(--ink-2);
     }
-    .exp-top {
+    .exp-row {
+      padding: 22px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .exp-row:last-child { border-bottom: 0; }
+    .exp-meta-top {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 6px;
     }
     .exp-title {
       margin: 0;
-      font-size: 16px;
-      font-weight: 600;
-    }
-    .status-dot {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      color: var(--ink-3);
-      white-space: nowrap;
-    }
-    .status-dot::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #B8B2A7;
-    }
-    .status-dot.ongoing::before {
-      background: #2E7D5B;
-    }
-    .exp-meta {
-      font-size: 12.5px;
-      color: var(--ink-3);
-      margin-bottom: 8px;
-    }
-    .exp-summary {
-      margin: 0;
-      font-size: 14px;
-      color: var(--ink-2);
-    }
-    .quote-card {
-      padding: 22px 24px;
-    }
-    .angle-pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--pill);
-      color: var(--ink-2);
-      font-size: 11px;
-      font-weight: 500;
-      margin-bottom: 10px;
-    }
-    .quote-text {
-      margin: 0;
-      font-family: var(--serif);
       font-size: 19px;
-      line-height: 1.55;
-      color: var(--ink);
+      font-weight: 650;
     }
-    .quote-note {
-      margin: 10px 0 0;
-      font-size: 13px;
-      color: var(--ink-2);
+    .exp-period {
+      font-size: 12px;
+      color: var(--ink-3);
     }
-    .act-card {
+    .exp-result {
+      margin: 6px 0 8px;
+      font-family: var(--serif);
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--gold);
+    }
+    .act-row {
       display: grid;
       grid-template-columns: 1fr;
       gap: 6px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
     }
-    @media (min-width: 620px) {
-      .act-card {
-        grid-template-columns: 104px 1fr;
-        gap: 16px;
-        align-items: start;
-      }
+    @media (min-width: 640px) {
+      .act-row { grid-template-columns: 112px 1fr; gap: 20px; }
     }
     .act-date {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--ink-3);
       font-variant-numeric: tabular-nums;
-      padding-top: 2px;
-    }
-    .act-title-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-    .act-name {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 600;
     }
     .verified-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 7px;
+      display: inline-block;
+      margin-left: 8px;
+      padding: 1px 7px;
       border-radius: 999px;
-      background: #EBF5EF;
-      color: #216346;
+      background: var(--gold-soft);
+      color: var(--gold);
       font-size: 10.5px;
       font-weight: 600;
     }
-    .act-meta {
+    .persona-tags {
       font-size: 12.5px;
-      color: var(--ink-3);
-      margin-top: 2px;
-    }
-    .act-takeaway {
-      margin: 6px 0 0;
-      font-size: 13.5px;
-      color: var(--ink-2);
-    }
-    .topic-group {
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      font-weight: 600;
       margin-bottom: 12px;
     }
-    .topic-group:last-child { margin-bottom: 0; }
-    .topic-label {
-      font-size: 11px;
+    .motto {
+      margin: 0 0 28px;
+      font-family: var(--serif);
+      font-size: clamp(24px, 4.5vw, 34px);
+      line-height: 1.3;
+    }
+    .value-order {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+    .vo-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px dashed var(--line);
+    }
+    .vo-row:last-child { border-bottom: 0; }
+    .vo-name {
+      font-weight: 650;
+      font-size: 15px;
+      min-width: 82px;
+    }
+    .vo-kw {
+      font-size: 13.5px;
       color: var(--ink-3);
-      letter-spacing: 0.08em;
-      font-weight: 600;
-      margin-bottom: 8px;
+    }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    @media (min-width: 700px) {
+      .contact-grid { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
     }
     .pills {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      margin-bottom: 14px;
     }
     .pill {
       padding: 5px 12px;
       border-radius: 999px;
       background: var(--pill);
       font-size: 13px;
-      color: var(--ink);
     }
     .pill.muted {
       background: transparent;
-      border: 1px solid var(--hairline);
+      border: 1px solid var(--line);
       color: var(--ink-3);
     }
-    .footer-card {
-      margin-top: 32px;
+    .biz-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .biz-row {
       display: flex;
-      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .biz-row:last-of-type { border-bottom: 0; }
+    .biz-label { color: var(--ink-3); flex-shrink: 0; }
+    .biz-val { color: var(--ink); font-weight: 500; text-align: right; word-break: break-all; }
+    .qr-footer {
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
-      padding: 20px 24px;
+      gap: 16px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
     }
     .qr-wrap {
-      width: 96px;
-      height: 96px;
-      border-radius: 12px;
-      border: 1px solid var(--hairline);
+      width: 84px;
+      height: 84px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
       background: #FFFFFF;
-      padding: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      padding: 5px;
       flex-shrink: 0;
     }
-    .qr-wrap svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-    .colophon-title {
-      font-family: var(--serif);
-      font-size: 16px;
-      margin: 0 0 4px;
-      color: var(--ink);
-    }
-    .colophon-sub {
+    .qr-wrap svg { width: 100%; height: 100%; display: block; }
+    .site-footer {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
       font-size: 12px;
       color: var(--ink-3);
-      margin: 0;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
     }
     .empty-state {
       max-width: 480px;
-      margin: 80px auto;
+      margin: 100px auto;
       text-align: center;
       padding: 40px 28px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
     }
     .toast {
       position: fixed;
@@ -471,58 +565,80 @@
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
+  {% if not_found %}
   <div class="shell">
-    {% if not_found %}
-    <div class="card empty-state">
-      <div class="sec-num" style="margin-bottom: 10px;">404</div>
-      <h1 class="name" style="margin-bottom: 12px;">这张名片暂未公开</h1>
+    <div class="empty-state">
+      <div class="kicker">404</div>
+      <h1 class="hero-name" style="font-size: 28px; margin-bottom: 12px;">这张名片暂未公开</h1>
       <p class="focus-text">链接可能已下线、更改了短地址，或尚未发布。</p>
     </div>
-    {% else %}
-    <header class="masthead">
-      <div class="masthead-left">
-        <span class="handle">@{{ card.handle }}</span>
-        {% if card.view_scope == 'circle' %}
-        <span class="scope-pill circle">CIRCLE ACCESS</span>
-        {% else %}
-        <span class="scope-pill">PUBLIC EDITION</span>
-        {% endif %}
+  </div>
+  {% else %}
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">{{ card.identity.display_name or card.handle }}</a>
+      <nav class="nav-links" aria-label="章节导航">
+        {% if card.identity.bio_paragraphs %}<a href="#about">关于</a>{% endif %}
+        {% if card.opinions %}<a href="#perspectives">观点</a>{% endif %}
+        {% if card.specialties or card.experiences %}<a href="#work">经历</a>{% endif %}
+        {% if card.activities %}<a href="#activities">足迹</a>{% endif %}
+        {% if card.beyond_work %}<a href="#beyond">生活</a>{% endif %}
+        <a href="#contact">联系</a>
+      </nav>
+      <div class="topbar-right">
+        <span class="scope-pill {{ 'circle' if card.view_scope == 'circle' else '' }}">
+          {{ 'CIRCLE' if card.view_scope == 'circle' else 'PUBLIC' }}
+        </span>
+        <button class="icon-btn" type="button" onclick="toggleTheme()" aria-label="切换浅色与暗黑主题">◐</button>
+        <button class="copy-btn" type="button" onclick="copyText({{ page_url | tojson }}, '已复制名片链接')">复制链接</button>
       </div>
-      <button class="copy-btn" type="button" onclick="copyText({{ page_url | tojson }}, '已复制名片链接')">复制链接</button>
-    </header>
+    </div>
+  </header>
 
-    <article class="card hero">
-      <div class="hero-top">
+  <main id="top" class="shell">
+    <section class="hero">
+      {% if card.identity.domain_kicker %}
+      <div class="kicker">{{ card.identity.domain_kicker }}</div>
+      {% endif %}
+      <div class="hero-head">
         {% if card.identity.avatar_url %}
         <img class="avatar" src="{{ card.identity.avatar_url }}" alt="{{ card.identity.display_name or card.handle }}">
         {% else %}
         <div class="monogram">{{ (card.identity.display_name or card.handle)[:1] | upper }}</div>
         {% endif %}
-        <div style="min-width: 0;">
-          <h1 class="name">{{ card.identity.display_name or card.handle }}</h1>
-          <div class="meta-row">
-            {% if card.identity.city %}<span>{{ card.identity.city }}</span>{% endif %}
-            {% if card.published_version %}<span>Issue #{{ card.published_version }}</span>{% endif %}
-          </div>
+        <div style="min-width:0;">
+          <h1 class="hero-name">{{ card.identity.display_name or card.handle }}</h1>
+          {% if card.identity.role_headline or card.identity.city %}
+          <p class="hero-role">{{ [card.identity.role_headline, card.identity.city] | select | join(' · ') }}</p>
+          {% endif %}
         </div>
       </div>
 
       {% if card.identity.tagline %}
-      <p class="tagline">{{ card.identity.tagline }}</p>
+      <p class="hero-tagline">{{ card.identity.tagline }}</p>
+      {% endif %}
+
+      {% if card.identity.key_metrics %}
+      <div class="metrics-grid">
+        {% for m in card.identity.key_metrics %}
+        <div class="metric-cell">
+          <div class="metric-val">{{ m.value }}</div>
+          <div class="metric-label">{{ m.label }}</div>
+          {% if m.context %}<div class="metric-ctx">{{ m.context }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
       {% endif %}
 
       {% if card.identity.now_focus or card.identity.looking_for %}
-      <div class="focus-grid {% if card.identity.now_focus and card.identity.looking_for %}two{% endif %}">
+      <div class="focus-row {% if card.identity.now_focus and card.identity.looking_for %}two{% endif %}">
         {% if card.identity.now_focus %}
         <div>
-          <div class="focus-label">NOW · 最近在忙</div>
+          <div class="focus-label">NOW · 最近聚焦</div>
           <p class="focus-text">{{ card.identity.now_focus }}</p>
         </div>
         {% endif %}
@@ -534,170 +650,224 @@
         {% endif %}
       </div>
       {% endif %}
-
-      {% if card.identity.social_links %}
-      <div class="links">
-        {% for link in card.identity.social_links %}
-        {% set href = link.value if (link.value.startswith('https://') or link.value.startswith('http://')) else ('mailto:' ~ link.value if link.platform == 'email' else '') %}
-        {% if href %}
-        <a class="link-chip" href="{{ href }}" {% if href.startswith('http') %}target="_blank" rel="noopener noreferrer"{% endif %}>
-          <span class="plat">{{ platform_labels.get(link.platform, link.platform) }}</span>
-          <span>{{ link.label or link.value }}</span>
-        </a>
-        {% else %}
-        <button class="link-chip" type="button" onclick="copyText({{ (link.value or link.label) | tojson }}, '已复制 {{ platform_labels.get(link.platform, '联系方式') }}')">
-          <span class="plat">{{ platform_labels.get(link.platform, link.platform) }}</span>
-          <span>{{ link.label or link.value }}</span>
-        </button>
-        {% endif %}
-        {% endfor %}
-      </div>
-      {% endif %}
-    </article>
-
-    {% if card.specialties %}
-    <section>
-      <div class="section-head">
-        <span class="sec-num">01</span>
-        <h2 class="sec-title">特长与能力</h2>
-        <span class="sec-en">Specialties</span>
-      </div>
-      <div class="bento-2">
-        {% for item in card.specialties %}
-        <div class="card">
-          <h3 class="spec-title">{{ item.title }}</h3>
-          {% if item.proof %}<p class="spec-proof">{{ item.proof }}</p>{% endif %}
-        </div>
-        {% endfor %}
-      </div>
     </section>
-    {% endif %}
 
-    {% if card.experiences %}
-    <section>
-      <div class="section-head">
-        <span class="sec-num">02</span>
-        <h2 class="sec-title">经历与项目</h2>
-        <span class="sec-en">Experiences</span>
+    {% if card.identity.bio_paragraphs %}
+    <section id="about" class="chapter">
+      <div class="chapter-head">
+        <span class="chapter-num">01</span>
+        <h2 class="chapter-title">关于我</h2>
+        <span class="chapter-en" style="margin-left:auto;">ABOUT</span>
       </div>
-      <div class="stack">
-        {% for item in card.experiences %}
-        <div class="card">
-          <div class="exp-top">
-            <h3 class="exp-title">
-              {% if item.link and (item.link.startswith('https://') or item.link.startswith('http://')) %}
-              <a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">{{ item.title }} ↗</a>
-              {% else %}
-              {{ item.title }}
-              {% endif %}
-            </h3>
-            <span class="status-dot {{ 'ongoing' if item.status == 'ongoing' else 'past' }}">
-              {{ '进行中' if item.status == 'ongoing' else '过往' }}
-            </span>
-          </div>
-          {% if item.role or item.period %}
-          <div class="exp-meta">{{ [item.role, item.period] | select | join(' · ') }}</div>
-          {% endif %}
-          {% if item.summary %}<p class="exp-summary">{{ item.summary }}</p>{% endif %}
-        </div>
+      <div class="bio-prose">
+        {% for p in card.identity.bio_paragraphs %}
+        <p>{{ p }}</p>
         {% endfor %}
       </div>
     </section>
     {% endif %}
 
     {% if card.opinions %}
-    <section>
-      <div class="section-head">
-        <span class="sec-num">03</span>
-        <h2 class="sec-title">观点与金句</h2>
-        <span class="sec-en">Opinions</span>
+    <section id="perspectives" class="chapter">
+      <div class="chapter-head">
+        <span class="chapter-num">02</span>
+        <h2 class="chapter-title">核心观点</h2>
+        <span class="chapter-en" style="margin-left:auto;">PERSPECTIVES</span>
       </div>
-      <div class="stack">
-        {% for item in card.opinions %}
-        <div class="card quote-card">
-          <span class="angle-pill">{{ angle_labels.get(item.angle, '观点') }}</span>
-          <blockquote class="quote-text">“{{ item.quote }}”</blockquote>
-          {% if item.note %}<p class="quote-note">{{ item.note }}</p>{% endif %}
+      {% for item in card.opinions %}
+      <article class="perspective-item">
+        <div>
+          <div class="p-index">{{ '%02d' % loop.index }}</div>
+          <div class="p-tag">{{ item.topic_tag or angle_labels.get(item.angle, '洞察') }}</div>
+        </div>
+        <div>
+          {% if item.headline %}<h3 class="p-headline">{{ item.headline }}</h3>{% endif %}
+          {% if item.quote %}<blockquote class="p-quote">{{ item.quote }}</blockquote>{% endif %}
+          {% if item.example or item.note %}<p class="p-example">{{ item.example or item.note }}</p>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if card.specialties or card.experiences %}
+    <section id="work" class="chapter">
+      <div class="chapter-head">
+        <span class="chapter-num">03</span>
+        <h2 class="chapter-title">能力与代表经历</h2>
+        <span class="chapter-en" style="margin-left:auto;">CAPABILITIES &amp; WORK</span>
+      </div>
+      {% if card.specialties %}
+      <div class="hairline-grid" style="margin-bottom: 24px;">
+        {% for item in card.specialties %}
+        <div class="grid-cell">
+          <h3 class="cell-title">{{ item.title }}</h3>
+          {% if item.proof %}<p class="cell-body">{{ item.proof }}</p>{% endif %}
         </div>
         {% endfor %}
       </div>
+      {% endif %}
+      {% if card.experiences %}
+      {% for item in card.experiences %}
+      <div class="exp-row">
+        <div class="exp-meta-top">
+          <h3 class="exp-title">
+            {% if item.link and (item.link.startswith('https://') or item.link.startswith('http://')) %}
+            <a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">{{ item.title }} ↗</a>
+            {% else %}
+            {{ item.title }}
+            {% endif %}
+          </h3>
+          <span class="exp-period">{{ [item.role, item.period, ('进行中' if item.status == 'ongoing' else '过往')] | select | join(' · ') }}</span>
+        </div>
+        {% if item.highlight_result %}<div class="exp-result">{{ item.highlight_result }}</div>{% endif %}
+        {% if item.summary %}<p class="cell-body">{{ item.summary }}</p>{% endif %}
+      </div>
+      {% endfor %}
+      {% endif %}
     </section>
     {% endif %}
 
     {% if card.activities %}
-    <section>
-      <div class="section-head">
-        <span class="sec-num">04</span>
-        <h2 class="sec-title">活动足迹</h2>
-        <span class="sec-en">Activities</span>
+    <section id="activities" class="chapter">
+      <div class="chapter-head">
+        <span class="chapter-num">04</span>
+        <h2 class="chapter-title">公开分享与活动足迹</h2>
+        <span class="chapter-en" style="margin-left:auto;">ACTIVITIES</span>
       </div>
-      <div class="stack">
-        {% for item in card.activities %}
-        <div class="card act-card">
-          <div class="act-date">{{ item.date or '近期' }}</div>
-          <div>
-            <div class="act-title-row">
-              <h3 class="act-name">{{ item.name }}</h3>
-              {% if item.verified %}<span class="verified-badge">社区已认证</span>{% endif %}
-            </div>
-            {% if item.city or item.organizer or item.role %}
-            <div class="act-meta">{{ [item.city, item.organizer, item.role] | select | join(' · ') }}</div>
-            {% endif %}
-            {% if item.takeaway %}<p class="act-takeaway">{{ item.takeaway }}</p>{% endif %}
+      {% for item in card.activities %}
+      <div class="act-row">
+        <div class="act-date">{{ item.date or '近期' }}</div>
+        <div>
+          <div style="font-weight: 600; font-size: 15.5px;">
+            {{ item.name }}{% if item.verified %}<span class="verified-badge">社区已认证</span>{% endif %}
           </div>
+          {% if item.city or item.organizer or item.role %}
+          <div class="exp-period" style="margin-top:2px;">{{ [item.city, item.organizer, item.role] | select | join(' · ') }}</div>
+          {% endif %}
+          {% if item.takeaway %}<p class="cell-body" style="margin-top:6px;">{{ item.takeaway }}</p>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if card.beyond_work %}
+    <section id="beyond" class="chapter">
+      <div class="chapter-head">
+        <span class="chapter-num">05</span>
+        <h2 class="chapter-title">写在履历之外</h2>
+        <span class="chapter-en" style="margin-left:auto;">BEYOND WORK</span>
+      </div>
+      {% if card.beyond_work.persona_tags %}
+      <div class="persona-tags">{{ card.beyond_work.persona_tags | join(' · ') }}</div>
+      {% endif %}
+      {% if card.beyond_work.motto %}
+      <p class="motto">{{ card.beyond_work.motto }}</p>
+      {% endif %}
+      {% if card.beyond_work.traits %}
+      <div class="hairline-grid">
+        {% for tr in card.beyond_work.traits %}
+        <div class="grid-cell">
+          <div class="kicker" style="margin-bottom:6px;">{{ '%02d' % loop.index }}</div>
+          <h3 class="cell-title">{{ tr.title }}</h3>
+          {% if tr.detail %}<p class="cell-body">{{ tr.detail }}</p>{% endif %}
         </div>
         {% endfor %}
       </div>
+      {% endif %}
+      {% if card.beyond_work.value_order %}
+      <div class="value-order">
+        <div class="focus-label">VALUE ORDER · 价值观排序</div>
+        {% for v in card.beyond_work.value_order %}
+        <div class="vo-row">
+          <span class="vo-name">{{ v.name }}</span>
+          <span class="vo-kw">{{ v.keywords }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
     </section>
     {% endif %}
 
-    {% if card.topics %}
-    <section>
-      <div class="section-head">
-        <span class="sec-num">05</span>
-        <h2 class="sec-title">可聊话题与边界</h2>
-        <span class="sec-en">Topics</span>
+    <section id="contact" class="chapter">
+      <div class="chapter-head">
+        <span class="chapter-num">06</span>
+        <h2 class="chapter-title">交流与合作</h2>
+        <span class="chapter-en" style="margin-left:auto;">CONTACT</span>
       </div>
-      <div class="card">
-        {% if card.topics.open_to_talk %}
-        <div class="topic-group">
-          <div class="topic-label">欢迎找我聊</div>
-          <div class="pills">
-            {% for t in card.topics.open_to_talk %}<span class="pill">{{ t }}</span>{% endfor %}
-          </div>
+      <div class="contact-grid">
+        <div>
+          {% if card.topics %}
+          {% if card.topics.open_to_talk %}
+          <div class="focus-label">欢迎找我聊</div>
+          <div class="pills">{% for t in card.topics.open_to_talk %}<span class="pill">{{ t }}</span>{% endfor %}</div>
+          {% endif %}
+          {% if card.topics.can_help %}
+          <div class="focus-label">我可以帮到你</div>
+          <div class="pills">{% for t in card.topics.can_help %}<span class="pill">{{ t }}</span>{% endfor %}</div>
+          {% endif %}
+          {% if card.topics.not_interested %}
+          <div class="focus-label">暂不接待</div>
+          <div class="pills">{% for t in card.topics.not_interested %}<span class="pill muted">{{ t }}</span>{% endfor %}</div>
+          {% endif %}
+          {% else %}
+          <p class="focus-text">欢迎围绕我的关注领域、合作议题或线下活动直接交流。</p>
+          {% endif %}
         </div>
-        {% endif %}
-        {% if card.topics.can_help %}
-        <div class="topic-group">
-          <div class="topic-label">我可以帮到你</div>
-          <div class="pills">
-            {% for t in card.topics.can_help %}<span class="pill">{{ t }}</span>{% endfor %}
+        <aside class="biz-card">
+          <div class="kicker" style="margin-bottom:8px;">BUSINESS CARD</div>
+          <div style="font-family:var(--serif); font-size:20px; font-weight:600;">{{ card.identity.display_name or card.handle }}</div>
+          {% if card.identity.role_headline %}
+          <div class="exp-period" style="margin-bottom:12px;">{{ card.identity.role_headline }}</div>
+          {% endif %}
+          <div class="biz-row"><span class="biz-label">Handle</span><span class="biz-val">@{{ card.handle }}</span></div>
+          {% if card.identity.city %}
+          <div class="biz-row"><span class="biz-label">地点</span><span class="biz-val">{{ card.identity.city }}</span></div>
+          {% endif %}
+          {% for link in card.identity.social_links %}
+          <div class="biz-row">
+            <span class="biz-label">{{ platform_labels.get(link.platform, link.platform) }}</span>
+            {% if link.value.startswith('https://') or link.value.startswith('http://') %}
+            <a class="biz-val" href="{{ link.value }}" target="_blank" rel="noopener noreferrer">{{ link.label or link.value }} ↗</a>
+            {% else %}
+            <button type="button" class="biz-val" style="background:none;border:0;padding:0;cursor:pointer;" onclick="copyText({{ (link.value or link.label) | tojson }}, '已复制')">{{ link.label or link.value }}</button>
+            {% endif %}
           </div>
-        </div>
-        {% endif %}
-        {% if card.topics.not_interested %}
-        <div class="topic-group">
-          <div class="topic-label">暂不接待</div>
-          <div class="pills">
-            {% for t in card.topics.not_interested %}<span class="pill muted">{{ t }}</span>{% endfor %}
+          {% endfor %}
+          {% if card.view_scope == 'public' %}
+          <div class="biz-row"><span class="biz-label">微信</span><span class="biz-val" style="color:var(--ink-3);">线下扫码解锁</span></div>
+          {% endif %}
+          <div class="qr-footer">
+            <div style="font-size:12px; color:var(--ink-3);">扫码保存或打开名片<br>Issue #{{ card.published_version }}</div>
+            <div class="qr-wrap">{{ qr_svg | safe }}</div>
           </div>
-        </div>
-        {% endif %}
+        </aside>
       </div>
     </section>
-    {% endif %}
 
-    <footer class="card footer-card">
-      <div>
-        <p class="colophon-title">{{ card.identity.display_name or card.handle }}</p>
-        <p class="colophon-sub">Living Identity · 由真实经历与观点持续生长</p>
-      </div>
-      <div class="qr-wrap">{{ qr_svg | safe }}</div>
+    <footer class="site-footer">
+      <span>© {{ card.identity.display_name or card.handle }} · Living Identity</span>
+      <span>Powered by Hollamuse</span>
     </footer>
-    {% endif %}
-  </div>
+  </main>
+  {% endif %}
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ip_card_theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+    function toggleTheme() {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('ip_card_theme', next); } catch (e) {}
+    }
     function showToast(msg) {
       var el = document.getElementById('toast');
       if (!el) return;

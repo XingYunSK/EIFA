@@ -13,8 +13,11 @@ _INTL_PHONE_RE = re.compile(r'\+\d{1,3}[\s-]?\d{6,14}')
 _CN_ID_RE = re.compile(r'(?<!\d)[1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx](?!\d)')
 _BANK_CARD_RE = re.compile(r'(?<!\d)\d{16,19}(?!\d)')
 _EMAIL_RE = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
+# Soft-warn only on explicit currency/price/salary figures so ordinary metrics
+# ("5 年+", "200 人", "12,260 km", "30%+") do not generate false-positive noise.
 _EXACT_AMOUNT_RE = re.compile(
-    r'(?:[¥￥$]\s*\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s*(?:万|亿|美元|美金|人民币|元|块|USD|CNY|RMB))',
+    r'(?:[¥￥$]\s*\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s*(?:万元|亿元|万美元|美金|人民币|USD|CNY|RMB)'
+    r'|(?:报价|薪资|年薪|月薪|底价|售价|成本)\s*(?:约|为|是)?\s*\d[\d,]*(?:\.\d+)?\s*(?:万|亿|千|元|块)?)',
     re.IGNORECASE,
 )
 
@@ -97,7 +100,7 @@ def _check_text(
                 item_id=item_id,
                 severity='warn',
                 code='exact_amount',
-                message=f'包含具体金额「{amount_match.group(0)}」，请确认可对外展示',
+                message=f'包含具体金额/报价「{amount_match.group(0)}」，请确认可对外展示',
                 matched=amount_match.group(0),
             )
         )
@@ -138,10 +141,11 @@ def scan_card_privacy(draft: IpCardDraft) -> tuple[list[PrivacyViolation], dict[
                 if f not in bucket:
                     bucket.append(f)
 
-    # Identity block (always published when card is live).
     ident = draft.identity
     for field_name, value in (
         ('identity.display_name', ident.display_name),
+        ('identity.domain_kicker', ident.domain_kicker),
+        ('identity.role_headline', ident.role_headline),
         ('identity.tagline', ident.tagline),
         ('identity.city', ident.city),
         ('identity.now_focus', ident.now_focus),
@@ -149,6 +153,23 @@ def scan_card_privacy(draft: IpCardDraft) -> tuple[list[PrivacyViolation], dict[
     ):
         v, f = _check_text(value, field=field_name, item_id='identity', never_mention=blacklist)
         _merge(v, 'identity', f)
+
+    for idx, para in enumerate(ident.bio_paragraphs):
+        v, f = _check_text(
+            para,
+            field=f'identity.bio_paragraphs[{idx}]',
+            item_id='identity',
+            never_mention=blacklist,
+            check_meta_tone=True,
+        )
+        _merge(v, 'identity', f)
+
+    for metric in ident.key_metrics:
+        if metric.visibility == 'private':
+            continue
+        for sub, value in (('value', metric.value), ('label', metric.label), ('context', metric.context)):
+            v, f = _check_text(value, field=f'identity.key_metrics.{sub}', item_id=metric.id, never_mention=blacklist)
+            _merge(v, metric.id, f)
 
     for link in ident.social_links:
         if link.visibility == 'private':
@@ -183,6 +204,7 @@ def scan_card_privacy(draft: IpCardDraft) -> tuple[list[PrivacyViolation], dict[
             ('title', item.title, False),
             ('role', item.role, False),
             ('period', item.period, False),
+            ('highlight_result', item.highlight_result, False),
             ('summary', item.summary, True),
         ):
             v, f = _check_text(
@@ -193,13 +215,17 @@ def scan_card_privacy(draft: IpCardDraft) -> tuple[list[PrivacyViolation], dict[
     for item in draft.opinions:
         if item.visibility == 'private':
             continue
-        v1, f1 = _check_text(
-            item.quote, field='opinions.quote', item_id=item.id, never_mention=blacklist, check_meta_tone=True
-        )
-        v2, f2 = _check_text(
-            item.note, field='opinions.note', item_id=item.id, never_mention=blacklist, check_meta_tone=True
-        )
-        _merge([*v1, *v2], item.id, [*f1, *f2])
+        for sub, val, tone in (
+            ('topic_tag', item.topic_tag, False),
+            ('headline', item.headline, False),
+            ('quote', item.quote, True),
+            ('note', item.note, True),
+            ('example', item.example, True),
+        ):
+            v, f = _check_text(
+                val, field=f'opinions.{sub}', item_id=item.id, never_mention=blacklist, check_meta_tone=tone
+            )
+            _merge(v, item.id, f)
 
     for item in draft.activities:
         if item.visibility == 'private':
@@ -214,6 +240,26 @@ def scan_card_privacy(draft: IpCardDraft) -> tuple[list[PrivacyViolation], dict[
                 val, field=f'activities.{sub}', item_id=item.id, never_mention=blacklist, check_meta_tone=tone
             )
             _merge(v, item.id, f)
+
+    if draft.beyond_work.visibility != 'private':
+        bw = draft.beyond_work
+        for tag in bw.persona_tags:
+            v, f = _check_text(tag, field='beyond_work.persona_tags', item_id='beyond_work', never_mention=blacklist)
+            _merge(v, 'beyond_work', f)
+        v, f = _check_text(bw.motto, field='beyond_work.motto', item_id='beyond_work', never_mention=blacklist)
+        _merge(v, 'beyond_work', f)
+        for vo in bw.value_order:
+            v1, f1 = _check_text(vo.name, field='beyond_work.value_order.name', item_id='beyond_work', never_mention=blacklist)
+            v2, f2 = _check_text(
+                vo.keywords, field='beyond_work.value_order.keywords', item_id='beyond_work', never_mention=blacklist
+            )
+            _merge([*v1, *v2], 'beyond_work', [*f1, *f2])
+        for tr in bw.traits:
+            v1, f1 = _check_text(tr.title, field='beyond_work.traits.title', item_id='beyond_work', never_mention=blacklist)
+            v2, f2 = _check_text(
+                tr.detail, field='beyond_work.traits.detail', item_id='beyond_work', never_mention=blacklist
+            )
+            _merge([*v1, *v2], 'beyond_work', [*f1, *f2])
 
     if draft.topics.visibility != 'private':
         for bucket_name, values in (
@@ -252,6 +298,15 @@ def _project_view(draft: IpCardDraft, *, scope: str) -> dict[str, Any]:
         for link in ident.social_links
         if link.visibility in allowed and (link.label.strip() or link.value.strip())
     ]
+    key_metrics = [
+        {
+            'value': m.value,
+            'label': m.label,
+            'context': m.context,
+        }
+        for m in ident.key_metrics
+        if m.visibility in allowed and m.value.strip() and m.label.strip()
+    ]
 
     specialties = [
         {'title': item.title, 'proof': item.proof}
@@ -263,6 +318,7 @@ def _project_view(draft: IpCardDraft, *, scope: str) -> dict[str, Any]:
             'title': item.title,
             'role': item.role,
             'period': item.period,
+            'highlight_result': item.highlight_result,
             'summary': item.summary,
             'status': item.status,
             'link': item.link,
@@ -272,12 +328,15 @@ def _project_view(draft: IpCardDraft, *, scope: str) -> dict[str, Any]:
     ]
     opinions = [
         {
+            'topic_tag': item.topic_tag,
+            'headline': item.headline,
             'quote': item.quote,
             'note': item.note,
+            'example': item.example,
             'angle': item.angle,
         }
         for item in draft.opinions
-        if item.visibility in allowed and item.quote.strip()
+        if item.visibility in allowed and (item.headline.strip() or item.quote.strip())
     ]
     activities = [
         {
@@ -292,6 +351,26 @@ def _project_view(draft: IpCardDraft, *, scope: str) -> dict[str, Any]:
         for item in draft.activities
         if item.visibility in allowed and item.name.strip()
     ]
+
+    beyond_payload: dict[str, Any] | None = None
+    if draft.beyond_work.visibility in allowed:
+        bw = draft.beyond_work
+        candidate = {
+            'persona_tags': [t for t in bw.persona_tags if t.strip()],
+            'motto': bw.motto.strip(),
+            'value_order': [
+                {'name': v.name.strip(), 'keywords': v.keywords.strip()}
+                for v in bw.value_order
+                if v.name.strip()
+            ],
+            'traits': [
+                {'title': tr.title.strip(), 'detail': tr.detail.strip()}
+                for tr in bw.traits
+                if tr.title.strip()
+            ],
+        }
+        if candidate['persona_tags'] or candidate['motto'] or candidate['value_order'] or candidate['traits']:
+            beyond_payload = candidate
 
     topics_payload: dict[str, list[str]] | None = None
     if draft.topics.visibility in allowed:
@@ -310,7 +389,11 @@ def _project_view(draft: IpCardDraft, *, scope: str) -> dict[str, Any]:
         identity=PublicIdentityView(
             display_name=ident.display_name,
             avatar_url=ident.avatar_url,
+            domain_kicker=ident.domain_kicker,
+            role_headline=ident.role_headline,
             tagline=ident.tagline,
+            bio_paragraphs=[p.strip() for p in ident.bio_paragraphs if p.strip()],
+            key_metrics=key_metrics,
             city=ident.city,
             now_focus=ident.now_focus,
             looking_for=ident.looking_for,
@@ -320,6 +403,7 @@ def _project_view(draft: IpCardDraft, *, scope: str) -> dict[str, Any]:
         experiences=experiences,
         opinions=opinions,
         activities=activities,
+        beyond_work=beyond_payload,
         topics=topics_payload,
         published_version=int(draft.published_version or 0),
         updated_at=draft.updated_at,

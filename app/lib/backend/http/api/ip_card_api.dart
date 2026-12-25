@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:omi/backend/http/shared.dart';
+import 'package:omi/backend/preferences.dart';
 import 'package:omi/env/env.dart';
 import 'package:omi/services/auth_service.dart';
 
@@ -97,12 +98,68 @@ class IpCardSocialLink {
       );
 }
 
+class IpCardKeyMetric {
+  const IpCardKeyMetric({
+    required this.id,
+    required this.value,
+    required this.label,
+    this.context = '',
+    this.visibility = 'public',
+    this.lockedByUser = false,
+  });
+
+  final String id;
+  final String value;
+  final String label;
+  final String context;
+  final String visibility;
+  final bool lockedByUser;
+
+  IpCardKeyMetric copyWith({
+    String? value,
+    String? label,
+    String? context,
+    String? visibility,
+    bool? lockedByUser,
+  }) =>
+      IpCardKeyMetric(
+        id: id,
+        value: value ?? this.value,
+        label: label ?? this.label,
+        context: context ?? this.context,
+        visibility: visibility ?? this.visibility,
+        lockedByUser: lockedByUser ?? this.lockedByUser,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'value': value,
+        'label': label,
+        'context': context,
+        'visibility': visibility,
+        'locked_by_user': lockedByUser,
+      };
+
+  factory IpCardKeyMetric.fromJson(Map<String, dynamic> json) => IpCardKeyMetric(
+        id: json['id'] as String? ?? '',
+        value: json['value'] as String? ?? '',
+        label: json['label'] as String? ?? '',
+        context: json['context'] as String? ?? '',
+        visibility: json['visibility'] as String? ?? 'public',
+        lockedByUser: json['locked_by_user'] == true,
+      );
+}
+
 class IpCardIdentity {
   const IpCardIdentity({
     this.displayName = '',
     this.avatarUrl = '',
+    this.domainKicker = '',
+    this.roleHeadline = '',
     this.tagline = '',
     this.taglineCandidates = const [],
+    this.bioParagraphs = const [],
+    this.keyMetrics = const [],
     this.city = '',
     this.nowFocus = '',
     this.lookingFor = '',
@@ -111,8 +168,12 @@ class IpCardIdentity {
 
   final String displayName;
   final String avatarUrl;
+  final String domainKicker;
+  final String roleHeadline;
   final String tagline;
   final List<String> taglineCandidates;
+  final List<String> bioParagraphs;
+  final List<IpCardKeyMetric> keyMetrics;
   final String city;
   final String nowFocus;
   final String lookingFor;
@@ -121,8 +182,12 @@ class IpCardIdentity {
   IpCardIdentity copyWith({
     String? displayName,
     String? avatarUrl,
+    String? domainKicker,
+    String? roleHeadline,
     String? tagline,
     List<String>? taglineCandidates,
+    List<String>? bioParagraphs,
+    List<IpCardKeyMetric>? keyMetrics,
     String? city,
     String? nowFocus,
     String? lookingFor,
@@ -131,8 +196,12 @@ class IpCardIdentity {
       IpCardIdentity(
         displayName: displayName ?? this.displayName,
         avatarUrl: avatarUrl ?? this.avatarUrl,
+        domainKicker: domainKicker ?? this.domainKicker,
+        roleHeadline: roleHeadline ?? this.roleHeadline,
         tagline: tagline ?? this.tagline,
         taglineCandidates: taglineCandidates ?? this.taglineCandidates,
+        bioParagraphs: bioParagraphs ?? this.bioParagraphs,
+        keyMetrics: keyMetrics ?? this.keyMetrics,
         city: city ?? this.city,
         nowFocus: nowFocus ?? this.nowFocus,
         lookingFor: lookingFor ?? this.lookingFor,
@@ -142,8 +211,12 @@ class IpCardIdentity {
   Map<String, dynamic> toJson() => {
         'display_name': displayName,
         'avatar_url': avatarUrl,
+        'domain_kicker': domainKicker,
+        'role_headline': roleHeadline,
         'tagline': tagline,
         'tagline_candidates': taglineCandidates,
+        'bio_paragraphs': bioParagraphs,
+        'key_metrics': keyMetrics.map((e) => e.toJson()).toList(),
         'city': city,
         'now_focus': nowFocus,
         'looking_for': lookingFor,
@@ -153,8 +226,15 @@ class IpCardIdentity {
   factory IpCardIdentity.fromJson(Map<String, dynamic> json) => IpCardIdentity(
         displayName: json['display_name'] as String? ?? '',
         avatarUrl: json['avatar_url'] as String? ?? '',
+        domainKicker: json['domain_kicker'] as String? ?? '',
+        roleHeadline: json['role_headline'] as String? ?? '',
         tagline: json['tagline'] as String? ?? '',
         taglineCandidates: (json['tagline_candidates'] as List?)?.whereType<String>().toList() ?? const [],
+        bioParagraphs: (json['bio_paragraphs'] as List?)?.whereType<String>().toList() ?? const [],
+        keyMetrics: [
+          for (final item in (json['key_metrics'] as List? ?? const []).whereType<Map>())
+            IpCardKeyMetric.fromJson(Map<String, dynamic>.from(item)),
+        ],
         city: json['city'] as String? ?? '',
         nowFocus: json['now_focus'] as String? ?? '',
         lookingFor: json['looking_for'] as String? ?? '',
@@ -216,6 +296,7 @@ class IpCardExperience {
     required this.title,
     this.role = '',
     this.period = '',
+    this.highlightResult = '',
     this.summary = '',
     this.status = 'ongoing',
     this.link = '',
@@ -228,6 +309,7 @@ class IpCardExperience {
   final String title;
   final String role;
   final String period;
+  final String highlightResult;
   final String summary;
   final String status;
   final String link;
@@ -239,6 +321,7 @@ class IpCardExperience {
     String? title,
     String? role,
     String? period,
+    String? highlightResult,
     String? summary,
     String? status,
     String? link,
@@ -250,6 +333,7 @@ class IpCardExperience {
         title: title ?? this.title,
         role: role ?? this.role,
         period: period ?? this.period,
+        highlightResult: highlightResult ?? this.highlightResult,
         summary: summary ?? this.summary,
         status: status ?? this.status,
         link: link ?? this.link,
@@ -263,6 +347,7 @@ class IpCardExperience {
         'title': title,
         'role': role,
         'period': period,
+        'highlight_result': highlightResult,
         'summary': summary,
         'status': status,
         'link': link,
@@ -276,6 +361,7 @@ class IpCardExperience {
         title: json['title'] as String? ?? '',
         role: json['role'] as String? ?? '',
         period: json['period'] as String? ?? '',
+        highlightResult: json['highlight_result'] as String? ?? '',
         summary: json['summary'] as String? ?? '',
         status: json['status'] as String? ?? 'ongoing',
         link: json['link'] as String? ?? '',
@@ -288,8 +374,11 @@ class IpCardExperience {
 class IpCardOpinion {
   const IpCardOpinion({
     required this.id,
+    this.topicTag = '',
+    this.headline = '',
     required this.quote,
     this.note = '',
+    this.example = '',
     this.angle = 'insight',
     this.visibility = 'public',
     this.lockedByUser = false,
@@ -297,18 +386,33 @@ class IpCardOpinion {
   });
 
   final String id;
+  final String topicTag;
+  final String headline;
   final String quote;
   final String note;
+  final String example;
   final String angle;
   final String visibility;
   final bool lockedByUser;
   final List<String> riskFlags;
 
-  IpCardOpinion copyWith({String? quote, String? note, String? angle, String? visibility, bool? lockedByUser}) =>
+  IpCardOpinion copyWith({
+    String? topicTag,
+    String? headline,
+    String? quote,
+    String? note,
+    String? example,
+    String? angle,
+    String? visibility,
+    bool? lockedByUser,
+  }) =>
       IpCardOpinion(
         id: id,
+        topicTag: topicTag ?? this.topicTag,
+        headline: headline ?? this.headline,
         quote: quote ?? this.quote,
         note: note ?? this.note,
+        example: example ?? this.example,
         angle: angle ?? this.angle,
         visibility: visibility ?? this.visibility,
         lockedByUser: lockedByUser ?? this.lockedByUser,
@@ -317,8 +421,11 @@ class IpCardOpinion {
 
   Map<String, dynamic> toJson() => {
         'id': id,
+        'topic_tag': topicTag,
+        'headline': headline,
         'quote': quote,
         'note': note,
+        'example': example,
         'angle': angle,
         'visibility': visibility,
         'locked_by_user': lockedByUser,
@@ -327,8 +434,11 @@ class IpCardOpinion {
 
   factory IpCardOpinion.fromJson(Map<String, dynamic> json) => IpCardOpinion(
         id: json['id'] as String? ?? '',
+        topicTag: json['topic_tag'] as String? ?? '',
+        headline: json['headline'] as String? ?? '',
         quote: json['quote'] as String? ?? '',
         note: json['note'] as String? ?? '',
+        example: json['example'] as String? ?? '',
         angle: json['angle'] as String? ?? 'insight',
         visibility: json['visibility'] as String? ?? 'public',
         lockedByUser: json['locked_by_user'] == true,
@@ -416,6 +526,97 @@ class IpCardActivity {
       );
 }
 
+class IpCardValueOrder {
+  const IpCardValueOrder({required this.name, this.keywords = ''});
+
+  final String name;
+  final String keywords;
+
+  Map<String, dynamic> toJson() => {'name': name, 'keywords': keywords};
+
+  factory IpCardValueOrder.fromJson(Map<String, dynamic> json) => IpCardValueOrder(
+        name: json['name'] as String? ?? '',
+        keywords: json['keywords'] as String? ?? '',
+      );
+}
+
+class IpCardLifeTrait {
+  const IpCardLifeTrait({required this.id, required this.title, this.detail = ''});
+
+  final String id;
+  final String title;
+  final String detail;
+
+  Map<String, dynamic> toJson() => {'id': id, 'title': title, 'detail': detail};
+
+  factory IpCardLifeTrait.fromJson(Map<String, dynamic> json) => IpCardLifeTrait(
+        id: json['id'] as String? ?? '',
+        title: json['title'] as String? ?? '',
+        detail: json['detail'] as String? ?? '',
+      );
+}
+
+class IpCardBeyondWork {
+  const IpCardBeyondWork({
+    this.personaTags = const [],
+    this.motto = '',
+    this.valueOrder = const [],
+    this.traits = const [],
+    this.visibility = 'public',
+    this.lockedByUser = false,
+  });
+
+  final List<String> personaTags;
+  final String motto;
+  final List<IpCardValueOrder> valueOrder;
+  final List<IpCardLifeTrait> traits;
+  final String visibility;
+  final bool lockedByUser;
+
+  bool get isEmpty => personaTags.isEmpty && motto.trim().isEmpty && valueOrder.isEmpty && traits.isEmpty;
+
+  IpCardBeyondWork copyWith({
+    List<String>? personaTags,
+    String? motto,
+    List<IpCardValueOrder>? valueOrder,
+    List<IpCardLifeTrait>? traits,
+    String? visibility,
+    bool? lockedByUser,
+  }) =>
+      IpCardBeyondWork(
+        personaTags: personaTags ?? this.personaTags,
+        motto: motto ?? this.motto,
+        valueOrder: valueOrder ?? this.valueOrder,
+        traits: traits ?? this.traits,
+        visibility: visibility ?? this.visibility,
+        lockedByUser: lockedByUser ?? this.lockedByUser,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'persona_tags': personaTags,
+        'motto': motto,
+        'value_order': valueOrder.map((e) => e.toJson()).toList(),
+        'traits': traits.map((e) => e.toJson()).toList(),
+        'visibility': visibility,
+        'locked_by_user': lockedByUser,
+      };
+
+  factory IpCardBeyondWork.fromJson(Map<String, dynamic> json) => IpCardBeyondWork(
+        personaTags: (json['persona_tags'] as List?)?.whereType<String>().toList() ?? const [],
+        motto: json['motto'] as String? ?? '',
+        valueOrder: [
+          for (final item in (json['value_order'] as List? ?? const []).whereType<Map>())
+            IpCardValueOrder.fromJson(Map<String, dynamic>.from(item)),
+        ],
+        traits: [
+          for (final item in (json['traits'] as List? ?? const []).whereType<Map>())
+            IpCardLifeTrait.fromJson(Map<String, dynamic>.from(item)),
+        ],
+        visibility: json['visibility'] as String? ?? 'public',
+        lockedByUser: json['locked_by_user'] == true,
+      );
+}
+
 class IpCardTopics {
   const IpCardTopics({
     this.openToTalk = const [],
@@ -478,7 +679,7 @@ class IpCardInboxSuggestion {
   final Map<String, dynamic> item;
   final String reason;
 
-  String get previewText => (item['quote'] ?? item['title'] ?? item['name'] ?? '').toString();
+  String get previewText => (item['headline'] ?? item['quote'] ?? item['title'] ?? item['name'] ?? '').toString();
 
   factory IpCardInboxSuggestion.fromJson(Map<String, dynamic> json) => IpCardInboxSuggestion(
         id: json['id'] as String? ?? '',
@@ -499,6 +700,7 @@ class IpCardDraft {
     this.experiences = const [],
     this.opinions = const [],
     this.activities = const [],
+    this.beyondWork = const IpCardBeyondWork(),
     this.topics = const IpCardTopics(),
     this.inboxSuggestions = const [],
     this.publishedVersion = 0,
@@ -514,6 +716,7 @@ class IpCardDraft {
   final List<IpCardExperience> experiences;
   final List<IpCardOpinion> opinions;
   final List<IpCardActivity> activities;
+  final IpCardBeyondWork beyondWork;
   final IpCardTopics topics;
   final List<IpCardInboxSuggestion> inboxSuggestions;
   final int publishedVersion;
@@ -523,6 +726,7 @@ class IpCardDraft {
 
   bool get hasContent =>
       identity.tagline.trim().isNotEmpty ||
+      identity.bioParagraphs.isNotEmpty ||
       specialties.isNotEmpty ||
       experiences.isNotEmpty ||
       opinions.isNotEmpty ||
@@ -552,6 +756,9 @@ class IpCardDraft {
           for (final item in (json['activities'] as List? ?? const []).whereType<Map>())
             IpCardActivity.fromJson(Map<String, dynamic>.from(item)),
         ],
+        beyondWork: json['beyond_work'] is Map
+            ? IpCardBeyondWork.fromJson(Map<String, dynamic>.from(json['beyond_work'] as Map))
+            : const IpCardBeyondWork(),
         topics: json['topics'] is Map
             ? IpCardTopics.fromJson(Map<String, dynamic>.from(json['topics'] as Map))
             : const IpCardTopics(),
@@ -606,6 +813,14 @@ class IpCardEnvelope {
 }
 
 class IpCardApi {
+  static String get _nameHint {
+    try {
+      return SharedPreferencesUtil().givenName.trim();
+    } catch (_) {
+      return '';
+    }
+  }
+
   static Future<Map<String, dynamic>> _call(
     String path, {
     String method = 'GET',
@@ -656,16 +871,26 @@ class IpCardApi {
     throw IpCardApiException(response.statusCode, errCode);
   }
 
-  static Future<IpCardEnvelope> fetchCard() async => IpCardEnvelope.fromJson(await _call(''));
+  static Future<IpCardEnvelope> fetchCard() async {
+    final hint = _nameHint;
+    final query = hint.isNotEmpty ? '?display_name_hint=${Uri.encodeQueryComponent(hint)}' : '';
+    return IpCardEnvelope.fromJson(await _call(query));
+  }
 
-  static Future<IpCardEnvelope> generate({String mode = 'initial'}) async => IpCardEnvelope.fromJson(
-        await _call(
-          '/generate',
-          method: 'POST',
-          body: {'mode': mode},
-          timeout: const Duration(seconds: 90),
-        ),
-      );
+  static Future<IpCardEnvelope> generate({String mode = 'initial'}) async {
+    final hint = _nameHint;
+    return IpCardEnvelope.fromJson(
+      await _call(
+        '/generate',
+        method: 'POST',
+        body: {
+          'mode': mode,
+          if (hint.isNotEmpty) 'display_name_hint': hint,
+        },
+        timeout: const Duration(seconds: 90),
+      ),
+    );
+  }
 
   static Future<IpCardEnvelope> patchCard(Map<String, dynamic> patch) async =>
       IpCardEnvelope.fromJson(await _call('', method: 'PATCH', body: patch));

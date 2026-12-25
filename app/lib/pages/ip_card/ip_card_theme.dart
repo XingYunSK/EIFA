@@ -8,6 +8,8 @@ abstract final class IpCardTheme {
   static const Color inkPrimary = Color(0xFF141413);
   static const Color inkSecondary = Color(0xFF5C5953);
   static const Color inkMuted = Color(0xFF8A857C);
+  static const Color gold = Color(0xFF9A7B3F);
+  static const Color goldSoft = Color(0xFFF3EEE2);
   static const Color pillBg = Color(0xFFF1EFEA);
   static const Color warnBg = Color(0xFFFFF6E5);
   static const Color warnInk = Color(0xFF9A5B13);

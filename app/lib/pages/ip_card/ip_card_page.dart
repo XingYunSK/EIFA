@@ -74,7 +74,11 @@ class _IpCardPageState extends State<IpCardPage> {
         _envelope = env;
         _manualStarted = true;
       });
-      _toast(mode == 'refresh' ? '已为你提名最新素材，请在收件箱查看' : '已生成名片草稿，请审核后发布');
+      _toast(switch (mode) {
+        'refresh' => '已为你提名最新素材，请在收件箱查看',
+        'regenerate' => '已按 V1.5 杂志标准重新生成草稿',
+        _ => '已生成名片草稿，请审核后发布',
+      });
     } on IpCardApiException catch (e) {
       if (e.code == 'no_ip_card_evidence') {
         _toast('还没有足够的记忆或 Wiki 素材，可以先手动填写', isError: true);
@@ -339,9 +343,11 @@ class _IpCardPageState extends State<IpCardPage> {
         Expanded(
           child: _previewMode
               ? SingleChildScrollView(
+                  padding: const EdgeInsets.only(top: 8, bottom: 24),
                   child: Column(
                     children: [
                       _buildPreviewScopeToggle(),
+                      const SizedBox(height: 8),
                       IpCardPreviewView(
                         draft: env.draft,
                         qrMatrix: _previewScope == 'circle' ? env.circleQrMatrix : env.publicQrMatrix,
@@ -519,6 +525,8 @@ class _IpCardPageState extends State<IpCardPage> {
         const SizedBox(height: 18),
         _buildActivitiesSection(draft),
         const SizedBox(height: 18),
+        _buildBeyondWorkSection(draft),
+        const SizedBox(height: 18),
         _buildTopicsSection(draft),
         const SizedBox(height: 18),
         _buildBlacklistSection(draft),
@@ -553,11 +561,17 @@ class _IpCardPageState extends State<IpCardPage> {
               ),
               const Spacer(),
               TextButton.icon(
-                onPressed: _busy ? null : () => _generate(mode: draft.hasContent ? 'refresh' : 'initial'),
+                onPressed: _busy ? null : _confirmRegenerate,
                 icon: const Icon(Icons.auto_awesome_rounded, size: 15),
-                label: Text(draft.hasContent ? '挖掘新提名' : 'AI 生成', style: const TextStyle(fontSize: 12.5)),
+                label: Text(draft.hasContent ? '重新深度生成' : 'AI 生成', style: const TextStyle(fontSize: 12.5)),
                 style: TextButton.styleFrom(foregroundColor: IpCardTheme.inkPrimary),
               ),
+              if (draft.hasContent)
+                TextButton(
+                  onPressed: _busy ? null : () => _generate(mode: 'refresh'),
+                  style: TextButton.styleFrom(foregroundColor: IpCardTheme.inkSecondary, visualDensity: VisualDensity.compact),
+                  child: const Text('挖新提名', style: TextStyle(fontSize: 12)),
+                ),
             ],
           ),
           const SizedBox(height: 8),
@@ -667,10 +681,39 @@ class _IpCardPageState extends State<IpCardPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (ident.domainKicker.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(ident.domainKicker.toUpperCase(), style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: IpCardTheme.gold, letterSpacing: 1.2)),
+            ),
           Text(ident.displayName.isEmpty ? '点击编辑填写昵称' : ident.displayName, style: IpCardTheme.displaySerif(size: 22)),
+          if (ident.roleHeadline.isNotEmpty) ...[
+            const SizedBox(height: 3),
+            Text(ident.roleHeadline, style: IpCardTheme.body(size: 13, color: IpCardTheme.inkSecondary)),
+          ],
           if (ident.tagline.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(ident.tagline, style: IpCardTheme.quoteSerif(size: 15.5)),
+          ],
+          if (ident.bioParagraphs.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text('关于我（${ident.bioParagraphs.length} 段）：${ident.bioParagraphs.first}',
+                style: IpCardTheme.body(size: 12.5, color: IpCardTheme.inkSecondary), maxLines: 2, overflow: TextOverflow.ellipsis),
+          ],
+          if (ident.keyMetrics.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                for (final m in ident.keyMetrics)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(color: IpCardTheme.goldSoft, borderRadius: BorderRadius.circular(10)),
+                    child: Text('${m.value} · ${m.label}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: IpCardTheme.gold)),
+                  ),
+              ],
+            ),
           ],
           if (ident.taglineCandidates.isNotEmpty) ...[
             const SizedBox(height: 10),
@@ -784,7 +827,7 @@ class _IpCardPageState extends State<IpCardPage> {
                   for (final item in draft.experiences)
                     _itemRow(
                       title: item.title,
-                      subtitle: [item.role, item.period, item.summary].where((e) => e.isNotEmpty).join(' · '),
+                      subtitle: [item.highlightResult, item.role, item.period, item.summary].where((e) => e.isNotEmpty).join(' · '),
                       visibility: item.visibility,
                       riskFlags: item.riskFlags,
                       onToggleVisibility: () {
@@ -813,8 +856,12 @@ class _IpCardPageState extends State<IpCardPage> {
                 children: [
                   for (final item in draft.opinions)
                     _itemRow(
-                      title: '“${item.quote}”',
-                      subtitle: '${IpCardTheme.angleLabel(item.angle)}${item.note.isNotEmpty ? ' · ${item.note}' : ''}',
+                      title: item.headline.isNotEmpty ? item.headline : '“${item.quote}”',
+                      subtitle: [
+                        if (item.topicTag.isNotEmpty) item.topicTag else IpCardTheme.angleLabel(item.angle),
+                        if (item.headline.isNotEmpty) item.quote,
+                        if (item.example.isNotEmpty) item.example else item.note,
+                      ].where((e) => e.isNotEmpty).join(' · '),
                       visibility: item.visibility,
                       riskFlags: item.riskFlags,
                       onToggleVisibility: () {
@@ -863,8 +910,46 @@ class _IpCardPageState extends State<IpCardPage> {
               ),
       );
 
+  Widget _buildBeyondWorkSection(IpCardDraft draft) {
+    final bw = draft.beyondWork;
+    return _sectionCard(
+      num: '05',
+      title: '写在履历之外 & 价值观',
+      onAdd: () => _editBeyondWork(bw),
+      addLabel: '编辑',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _visibilityPill(bw.visibility, () {
+            _patch({'beyond_work': bw.copyWith(visibility: IpCardTheme.nextVisibility(bw.visibility)).toJson()});
+          }),
+          const SizedBox(height: 8),
+          if (bw.personaTags.isNotEmpty)
+            Text(bw.personaTags.join(' · '), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: IpCardTheme.gold)),
+          if (bw.motto.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(bw.motto, style: IpCardTheme.quoteSerif(size: 16)),
+          ],
+          if (bw.valueOrder.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              '价值观：${bw.valueOrder.map((v) => v.name).join(' > ')}',
+              style: IpCardTheme.body(size: 12.5),
+            ),
+          ],
+          if (bw.traits.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            for (final tr in bw.traits)
+              Text('• ${tr.title}${tr.detail.isNotEmpty ? '：${tr.detail}' : ''}', style: IpCardTheme.body(size: 12.5)),
+          ],
+          if (bw.isEmpty) Text('暂未填写生活底色与价值观，点「重新深度生成」或手动编辑。', style: IpCardTheme.body(size: 12.5, color: IpCardTheme.inkMuted)),
+        ],
+      ),
+    );
+  }
+
   Widget _buildTopicsSection(IpCardDraft draft) => _sectionCard(
-        num: '05',
+        num: '06',
         title: '可聊话题与边界',
         onAdd: () => _editTopics(draft.topics),
         addLabel: '编辑',
@@ -1079,6 +1164,36 @@ class _IpCardPageState extends State<IpCardPage> {
   // Edit dialogs
   // ---------------------------------------------------------------------------
 
+  Future<void> _confirmRegenerate() async {
+    final draft = _envelope?.draft;
+    if (draft == null || !draft.hasContent) {
+      await _generate(mode: 'initial');
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: IpCardTheme.cardBg,
+        title: const Text('按 V1.5 杂志标准重新生成？', style: TextStyle(color: IpCardTheme.inkPrimary, fontSize: 17)),
+        content: const Text(
+          '会基于你的记忆、Wiki、每日总结和对话，用两阶段总编润色重新生成「关于我 / 3 个数字 / 核心观点 / 代表经历 / 履历之外与价值观」。你手动编辑锁定的条目会保留。',
+          style: TextStyle(color: IpCardTheme.inkSecondary, fontSize: 13.5),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('取消')),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(backgroundColor: IpCardTheme.inkPrimary, foregroundColor: Colors.white),
+            child: const Text('立即生成'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await _generate(mode: 'regenerate');
+    }
+  }
+
   Future<void> _editHandle(String current) async {
     final ctrl = TextEditingController(text: current);
     final res = await _openFormDialog('修改短地址', [_field('handle（3–32 位字母数字_-）', ctrl)]);
@@ -1089,23 +1204,38 @@ class _IpCardPageState extends State<IpCardPage> {
 
   Future<void> _editIdentity(IpCardIdentity current) async {
     final name = TextEditingController(text: current.displayName);
+    final kicker = TextEditingController(text: current.domainKicker);
+    final roleHeadline = TextEditingController(text: current.roleHeadline);
     final tagline = TextEditingController(text: current.tagline);
+    final bio = TextEditingController(text: current.bioParagraphs.join('\n\n'));
     final city = TextEditingController(text: current.city);
     final nowFocus = TextEditingController(text: current.nowFocus);
     final looking = TextEditingController(text: current.lookingFor);
-    final ok = await _openFormDialog('编辑基础人设', [
+    final ok = await _openFormDialog('编辑基础人设与关于我', [
       _field('昵称', name),
-      _field('一句话定位', tagline, maxLines: 2),
+      _field('领域眉标（如 AI HARDWARE · MEMORY）', kicker),
+      _field('一句话身份背书', roleHeadline),
+      _field('主定位（Tagline）', tagline, maxLines: 2),
+      _field('关于我（空行分段）', bio, maxLines: 5),
       _field('常驻城市', city),
-      _field('最近在忙（NOW）', nowFocus, maxLines: 2),
+      _field('最近聚焦（NOW）', nowFocus, maxLines: 2),
       _field('正在寻找（LOOKING FOR）', looking, maxLines: 2),
     ]);
     if (ok) {
+      final paras = bio.text
+          .split(RegExp(r'\n\s*\n|\n'))
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .take(3)
+          .toList();
       await _patch({
         'identity': current
             .copyWith(
               displayName: name.text.trim(),
+              domainKicker: kicker.text.trim(),
+              roleHeadline: roleHeadline.text.trim(),
               tagline: tagline.text.trim(),
+              bioParagraphs: paras,
               city: city.text.trim(),
               nowFocus: nowFocus.text.trim(),
               lookingFor: looking.text.trim(),
@@ -1204,13 +1334,15 @@ class _IpCardPageState extends State<IpCardPage> {
     final title = TextEditingController(text: existing?.title ?? '');
     final role = TextEditingController(text: existing?.role ?? '');
     final period = TextEditingController(text: existing?.period ?? '');
+    final highlightResult = TextEditingController(text: existing?.highlightResult ?? '');
     final summary = TextEditingController(text: existing?.summary ?? '');
     final link = TextEditingController(text: existing?.link ?? '');
     final ok = await _openFormDialog(existing == null ? '新增经历' : '编辑经历', [
       _field('项目或经历名称', title),
       _field('角色', role),
       _field('时间段（如 2025 – 至今）', period),
-      _field('脱敏简介', summary, maxLines: 3),
+      _field('核心结果高亮（一句话）', highlightResult, maxLines: 2),
+      _field('做了什么与关键判断', summary, maxLines: 3),
       _field('外链（可选）', link),
     ]);
     if (!ok || title.text.trim().isEmpty) return;
@@ -1219,6 +1351,7 @@ class _IpCardPageState extends State<IpCardPage> {
             title: title.text.trim(),
             role: role.text.trim(),
             period: period.text.trim(),
+            highlightResult: highlightResult.text.trim(),
             summary: summary.text.trim(),
             link: link.text.trim(),
             lockedByUser: true,
@@ -1228,6 +1361,7 @@ class _IpCardPageState extends State<IpCardPage> {
             title: title.text.trim(),
             role: role.text.trim(),
             period: period.text.trim(),
+            highlightResult: highlightResult.text.trim(),
             summary: summary.text.trim(),
             link: link.text.trim(),
             lockedByUser: true,
@@ -1239,15 +1373,17 @@ class _IpCardPageState extends State<IpCardPage> {
   }
 
   Future<void> _editOpinion(IpCardDraft draft, IpCardOpinion? existing) async {
+    final topicTag = TextEditingController(text: existing?.topicTag ?? '');
+    final headline = TextEditingController(text: existing?.headline ?? '');
     final quote = TextEditingController(text: existing?.quote ?? '');
-    final note = TextEditingController(text: existing?.note ?? '');
+    final example = TextEditingController(text: existing?.example ?? '');
     var angle = existing?.angle ?? 'insight';
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
           backgroundColor: IpCardTheme.cardBg,
-          title: Text(existing == null ? '新增观点金句' : '编辑观点金句', style: const TextStyle(color: IpCardTheme.inkPrimary)),
+          title: Text(existing == null ? '新增核心观点' : '编辑核心观点', style: const TextStyle(color: IpCardTheme.inkPrimary)),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1266,8 +1402,10 @@ class _IpCardPageState extends State<IpCardPage> {
                   onChanged: (v) => setLocal(() => angle = v ?? 'insight'),
                 ),
                 const SizedBox(height: 10),
-                _field('观点金句', quote, maxLines: 3),
-                _field('一句展开（可选）', note, maxLines: 2),
+                _field('主题标签（2–6字）', topicTag),
+                _field('破题标题', headline, maxLines: 2),
+                _field('核心判断金句', quote, maxLines: 2),
+                _field('真实案例/场景展开', example, maxLines: 4),
               ],
             ),
           ),
@@ -1282,13 +1420,22 @@ class _IpCardPageState extends State<IpCardPage> {
         ),
       ),
     );
-    if (ok != true || quote.text.trim().isEmpty) return;
+    if (ok != true || (headline.text.trim().isEmpty && quote.text.trim().isEmpty)) return;
     final item = existing != null
-        ? existing.copyWith(quote: quote.text.trim(), note: note.text.trim(), angle: angle, lockedByUser: true)
+        ? existing.copyWith(
+            topicTag: topicTag.text.trim(),
+            headline: headline.text.trim(),
+            quote: quote.text.trim(),
+            example: example.text.trim(),
+            angle: angle,
+            lockedByUser: true,
+          )
         : IpCardOpinion(
             id: 'opn_${DateTime.now().microsecondsSinceEpoch}',
-            quote: quote.text.trim(),
-            note: note.text.trim(),
+            topicTag: topicTag.text.trim(),
+            headline: headline.text.trim(),
+            quote: quote.text.trim().isNotEmpty ? quote.text.trim() : headline.text.trim(),
+            example: example.text.trim(),
             angle: angle,
             lockedByUser: true,
           );
@@ -1296,6 +1443,33 @@ class _IpCardPageState extends State<IpCardPage> {
         ? draft.opinions.map((i) => i.id == existing.id ? item : i).toList()
         : [...draft.opinions, item];
     await _patch({'opinions': list.map((e) => e.toJson()).toList()});
+  }
+
+  Future<void> _editBeyondWork(IpCardBeyondWork current) async {
+    final tags = TextEditingController(text: current.personaTags.join('，'));
+    final motto = TextEditingController(text: current.motto);
+    final values = TextEditingController(
+      text: current.valueOrder.map((v) => v.keywords.isNotEmpty ? '${v.name}: ${v.keywords}' : v.name).join('\n'),
+    );
+    final ok = await _openFormDialog('编辑履历之外与价值观', [
+      _field('人设标签（逗号分隔）', tags),
+      _field('生活宣言（Motto）', motto, maxLines: 2),
+      _field('价值观排序（每行一条：名称: 关键词）', values, maxLines: 5),
+    ]);
+    if (!ok) return;
+    final parsedTags = tags.text.split(RegExp(r'[,，、]')).map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    final parsedValues = <IpCardValueOrder>[];
+    for (final line in values.text.split('\n')) {
+      final trimmed = line.trim();
+      if (trimmed.isEmpty) continue;
+      final parts = trimmed.split(RegExp(r'[:：]'));
+      parsedValues.add(IpCardValueOrder(name: parts.first.trim(), keywords: parts.length > 1 ? parts.sublist(1).join(':').trim() : ''));
+    }
+    await _patch({
+      'beyond_work': current
+          .copyWith(personaTags: parsedTags, motto: motto.text.trim(), valueOrder: parsedValues, lockedByUser: true)
+          .toJson(),
+    });
   }
 
   Future<void> _editActivity(IpCardDraft draft, IpCardActivity? existing) async {

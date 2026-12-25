@@ -14,13 +14,17 @@ from fastapi.testclient import TestClient
 from database import ip_card as ip_card_db
 from models.ip_card import (
     ActivityItem,
+    BeyondWorkBlock,
     ExperienceItem,
     IdentityBlock,
     IpCardDraft,
+    KeyMetricItem,
+    LifeTraitItem,
     OpinionItem,
     SocialLinkItem,
     SpecialtyItem,
     TopicsBlock,
+    ValueOrderItem,
 )
 from routers import ip_card as ip_card_router
 from utils.ip_card import compiler as ip_card_compiler
@@ -125,7 +129,11 @@ def _sample_draft(handle: str = 'alice_ai') -> IpCardDraft:
         never_mention=['SecretCorp'],
         identity=IdentityBlock(
             display_name='Alice',
+            domain_kicker='AI HARDWARE · MEMORY',
+            role_headline='AI 硬件产品负责人',
             tagline='把日常对话沉淀成可复利的产品判断',
+            bio_paragraphs=['我长期做穿戴式 AI 产品，专注把无感采集变成个人资产。'],
+            key_metrics=[KeyMetricItem(id='m1', value='5 年+', label='AI 产品实战', context='从 0 到 1 交付')],
             city='深圳',
             now_focus='打磨 AI 硬件体验',
             looking_for='线下硬件共创伙伴',
@@ -150,6 +158,12 @@ def _sample_draft(handle: str = 'alice_ai') -> IpCardDraft:
         activities=[
             ActivityItem(id='ac1', name='AGI Playground 深圳站', date='2026-11-20', city='深圳', organizer='Builder Club', role='分享者', takeaway='和 20 位创客聊透了无感录音', verified=True, visibility='public'),
         ],
+        beyond_work=BeyondWorkBlock(
+            persona_tags=['创造者', '徒步'],
+            motto='既要做成事，也要保留自由。',
+            value_order=[ValueOrderItem(name='自由', keywords='时间 · 选择权')],
+            traits=[LifeTraitItem(id='t1', title='周末上山', detail='用徒步清空脑子')],
+        ),
         topics=TopicsBlock(open_to_talk=['AI 硬件', '个人 IP'], can_help=['产品冷启动'], not_interested=['纯外包'], visibility='public'),
     )
 
@@ -228,11 +242,14 @@ def test_privacy_gate_blocks_blacklist_and_pii():
     draft = _sample_draft()
     draft = draft.model_copy(
         update={
+            'identity': draft.identity.model_copy(
+                update={'key_metrics': [KeyMetricItem(id='m1', value='5 年+', label='实战'), KeyMetricItem(id='m2', value='200 人', label='团队')]}
+            ),
             'specialties': [
                 SpecialtyItem(id='sp1', title='曾在 SecretCorp 做架构', proof='联系我 13812345678', visibility='public'),
-                SpecialtyItem(id='sp2', title='商业复盘', proof='项目报价 50万', visibility='public'),
+                SpecialtyItem(id='sp2', title='商业复盘', proof='项目报价 50万元', visibility='public'),
                 SpecialtyItem(id='sp3', title='私有备忘', proof='SecretCorp 13812345678', visibility='private'),
-            ]
+            ],
         }
     )
     violations, risk_map = scan_card_privacy(draft)
@@ -240,6 +257,8 @@ def test_privacy_gate_blocks_blacklist_and_pii():
     assert ('sp1', 'block', 'never_mention_hit') in codes
     assert ('sp1', 'block', 'pii_detected') in codes
     assert ('sp2', 'warn', 'exact_amount') in codes
+    # Ordinary metrics must NOT trigger exact_amount false positives.
+    assert all(v.item_id not in {'m1', 'm2'} for v in violations)
     # Private items must never block publishing.
     assert all(v.item_id != 'sp3' for v in violations)
     assert 'never_mention_hit' in risk_map['sp1']
@@ -262,8 +281,9 @@ def test_compiler_filters_third_party_person_and_preserves_locked(fake_db, monke
     monkeypatch.setattr(
         ip_card_compiler.memories_db,
         'get_memories',
-        lambda uid, limit=80: [
+        lambda uid, limit=150: [
             {'id': 'm1', 'content': '我长期深耕 AI 硬件交互', 'category': 'skills', 'tier': 'long_term', 'attribution': 'user_spoken'},
+            {'id': 'm_st', 'content': '周末喜欢去海边长跑和摄影', 'category': 'hobbies', 'tier': 'short_term', 'attribution': 'user_spoken'},
             {'id': 'm2', 'content': '张三说他拿了融资一亿', 'category': 'work', 'tier': 'long_term', 'attribution': 'third_party'},
             {'id': 'm3', 'content': '我做过 TopSecretProj 内部芯片', 'category': 'work', 'tier': 'long_term', 'attribution': 'user_spoken'},
         ],
@@ -296,7 +316,8 @@ def test_compiler_filters_third_party_person_and_preserves_locked(fake_db, monke
             }
         ],
     )
-    monkeypatch.setattr(ip_card_compiler.goals_db, 'get_user_goals', lambda uid, limit=10: [{'id': 'g1', 'title': '上线个人 IP 名片'}])
+    monkeypatch.setattr(ip_card_compiler.goals_db, 'get_user_goals', lambda uid, limit=8: [{'id': 'g1', 'title': '上线个人 IP 名片'}])
+    monkeypatch.setattr(ip_card_compiler.daily_summaries_db, 'get_daily_summaries', lambda uid, limit=20: [{'date': '2026-12-20', 'headline': '想透了无感记录的边界', 'overview': '少即是多'}])
 
     captured_prompts: list[str] = []
 
@@ -306,11 +327,21 @@ def test_compiler_filters_third_party_person_and_preserves_locked(fake_db, monke
             return SimpleNamespace(
                 content=json.dumps(
                     {
-                        'identity': {'tagline_candidates': ['定位A', '定位B', '定位C'], 'city': '深圳', 'now_focus': '做产品', 'looking_for': '共创'},
+                        'identity': {
+                            'domain_kicker': 'AI HARDWARE',
+                            'role_headline': 'AI 硬件产品人',
+                            'tagline_candidates': ['专业克制版：用验证替代想象', '创作者版：把对话变资产', '社交版：欢迎聊硬件'],
+                            'bio_paragraphs': ['我长期做 AI 硬件。'],
+                            'key_metrics': [{'value': '5 年+', 'label': '实战', 'context': ''}],
+                            'city': '深圳',
+                            'now_focus': '做产品',
+                            'looking_for': '共创',
+                        },
                         'specialties': [{'title': 'AI 生成特长', 'proof': '实战证明'}],
-                        'experiences': [{'title': 'VocMuse', 'role': 'Builder', 'period': '2026', 'summary': '持续构建', 'status': 'ongoing'}],
-                        'opinions': [{'quote': '好硬件应该让人忘记它的存在', 'note': '反共识', 'angle': 'counter_intuitive'}],
+                        'experiences': [{'title': 'VocMuse', 'role': 'Builder', 'period': '2026', 'highlight_result': '上线首版', 'summary': '持续构建', 'status': 'ongoing'}],
+                        'opinions': [{'topic_tag': '交互', 'headline': '好硬件应该隐身', 'quote': '好硬件应该让人忘记它的存在', 'example': '戴上手环自然聊完', 'angle': 'counter_intuitive'}],
                         'activities': [{'name': '深圳创客沙龙', 'date': '2026-12-20', 'city': '深圳', 'organizer': '', 'role': '分享者', 'takeaway': '很棒'}],
+                        'beyond_work': {'persona_tags': ['长跑', '摄影'], 'motto': '保持自由', 'value_order': [{'name': '自由', 'keywords': '时间'}], 'traits': [{'title': '海边长跑', 'detail': '每周一次'}]},
                         'topics': {'open_to_talk': ['AI 硬件'], 'can_help': ['原型'], 'not_interested': []},
                     },
                     ensure_ascii=False,
@@ -326,6 +357,11 @@ def test_compiler_filters_third_party_person_and_preserves_locked(fake_db, monke
     assert 'TopSecretProj' not in prompt
     assert '敏感朋友李四' not in prompt
     assert '极简设计法' in prompt
+    assert '周末喜欢去海边长跑和摄影' in prompt
+    assert '想透了无感记录的边界' in prompt
+    assert updated.identity.tagline == '用验证替代想象'
+    assert not any('专业克制版' in c for c in updated.identity.tagline_candidates)
+    assert updated.beyond_work.motto == '保持自由'
     assert any(s.id == 'locked_1' and s.title == '我的锁定特长' for s in updated.specialties)
     assert any(s.title == 'AI 生成特长' for s in updated.specialties)
 
@@ -419,8 +455,13 @@ def test_ssr_json_circle_token_rotation_conflict_and_unpublish(fake_db, monkeypa
     assert html_resp.headers['cache-control'] == 'public, max-age=60'
     html = html_resp.text
     assert 'property="og:title"' in html
+    assert 'application/ld+json' in html
+    assert 'toggleTheme()' in html
+    assert '写在履历之外' in html
+    assert 'VALUE ORDER' in html
+    assert '5 年+' in html
     assert '<svg' in html
-    assert 'PUBLIC EDITION' in html
+    assert 'PUBLIC' in html
     assert 'AGI Playground 深圳站' in html
     assert 'alice_wx_99' not in html
     assert '商业化定价' not in html
@@ -429,7 +470,7 @@ def test_ssr_json_circle_token_rotation_conflict_and_unpublish(fake_db, monkeypa
     circle_resp = client.get(f'/u/alice_ssr?pass={circle_token}')
     assert circle_resp.status_code == 200
     assert circle_resp.headers['cache-control'] == 'private, no-store'
-    assert 'CIRCLE ACCESS' in circle_resp.text
+    assert 'CIRCLE' in circle_resp.text
     assert 'alice_wx_99' in circle_resp.text
     assert '商业化定价' in circle_resp.text
     assert '仅自己看' not in circle_resp.text
@@ -437,7 +478,7 @@ def test_ssr_json_circle_token_rotation_conflict_and_unpublish(fake_db, monkeypa
     # Invalid ?pass= falls back safely to public view only.
     bad_pass = client.get('/u/alice_ssr?pass=wrong_token')
     assert bad_pass.status_code == 200
-    assert 'PUBLIC EDITION' in bad_pass.text
+    assert 'PUBLIC' in bad_pass.text
     assert 'alice_wx_99' not in bad_pass.text
 
     # Rotate circle token invalidates old token immediately.
@@ -445,8 +486,8 @@ def test_ssr_json_circle_token_rotation_conflict_and_unpublish(fake_db, monkeypa
     assert rot.status_code == 200
     new_token = rot.json()['draft']['circle_token']
     assert new_token != circle_token
-    assert 'PUBLIC EDITION' in client.get(f'/u/alice_ssr?pass={circle_token}').text
-    assert 'CIRCLE ACCESS' in client.get(f'/u/alice_ssr?pass={new_token}').text
+    assert 'PUBLIC' in client.get(f'/u/alice_ssr?pass={circle_token}').text
+    assert 'CIRCLE' in client.get(f'/u/alice_ssr?pass={new_token}').text
 
     # Another user cannot claim Alice's handle (409).
     current_uid[0] = 'uid_eve'

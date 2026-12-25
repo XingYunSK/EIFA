@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hmac
+import json
 import os
 from typing import Any, Callable, Optional, cast
 from urllib.parse import urlsplit
@@ -109,11 +110,39 @@ def _decorate_draft(draft: IpCardDraft, base_url: str, *, exists: bool = True) -
     }
 
 
-def _load_or_shell(uid: str) -> tuple[IpCardDraft, bool]:
+def _build_person_json_ld(view: dict[str, Any], page_url: str) -> str:
+    ident = view.get('identity') if isinstance(view.get('identity'), dict) else {}
+    knows = [
+        str(s.get('title')).strip()
+        for s in (view.get('specialties') or [])
+        if isinstance(s, dict) and str(s.get('title') or '').strip()
+    ]
+    data: dict[str, Any] = {
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        'name': ident.get('display_name') or view.get('handle') or '',
+        'url': page_url,
+        'description': ident.get('tagline') or (ident.get('bio_paragraphs') or [''])[0] or '',
+    }
+    if ident.get('role_headline'):
+        data['jobTitle'] = ident['role_headline']
+    if ident.get('avatar_url'):
+        data['image'] = ident['avatar_url']
+    if knows:
+        data['knowsAbout'] = knows
+    return json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
+
+
+def _load_or_shell(uid: str, *, display_name_hint: str = '') -> tuple[IpCardDraft, bool]:
     existing = ip_card_db.get_draft(uid)
+    clean_hint = (display_name_hint or '').strip()[:80]
     if existing is not None:
+        if clean_hint and not existing.identity.display_name.strip():
+            existing = existing.model_copy(
+                update={'identity': existing.identity.model_copy(update={'display_name': clean_hint})}
+            )
         return existing, True
-    name_hint = _display_name_hint(uid)
+    name_hint = clean_hint or _display_name_hint(uid)
     shell = IpCardDraft(
         handle=ip_card_db.suggest_default_handle(uid, name_hint),
         identity=IdentityBlock(display_name=name_hint),
@@ -140,12 +169,13 @@ def _mark_edited_items_locked(existing: list[Any], incoming: list[Any]) -> list[
 @router.get('/v1/ip-card', tags=['ip-card'])
 async def get_ip_card(
     request: Request,
+    display_name_hint: Optional[str] = Query(default=None, max_length=80),
     uid: str = Depends(auth.get_current_user_uid),
 ) -> dict[str, Any]:
     base_url = _public_base_url(request)
 
     def _load() -> dict[str, Any]:
-        draft, exists = _load_or_shell(uid)
+        draft, exists = _load_or_shell(uid, display_name_hint=display_name_hint or '')
         return _decorate_draft(draft, base_url, exists=exists)
 
     return await run_blocking(db_executor, _load)
@@ -160,7 +190,7 @@ async def generate_ip_card(
     base_url = _public_base_url(request)
 
     def _run() -> dict[str, Any]:
-        hint = _display_name_hint(uid)
+        hint = (body.display_name_hint or '').strip()[:80] or _display_name_hint(uid)
         draft = ip_card_compiler.generate_or_refresh_ip_card(
             uid,
             mode=body.mode,
@@ -203,6 +233,8 @@ async def patch_ip_card(
             updates['opinions'] = _mark_edited_items_locked(draft.opinions, body.opinions)
         if body.activities is not None:
             updates['activities'] = _mark_edited_items_locked(draft.activities, body.activities)
+        if body.beyond_work is not None:
+            updates['beyond_work'] = body.beyond_work.model_copy(update={'locked_by_user': True})
         if body.topics is not None:
             updates['topics'] = body.topics.model_copy(update={'locked_by_user': True})
 
@@ -407,6 +439,7 @@ async def render_public_ip_card_html(
             'card': view,
             'page_url': page_url,
             'qr_svg': qr_svg,
+            'json_ld': _build_person_json_ld(view, page_url),
             'platform_labels': _PLATFORM_LABELS,
             'angle_labels': _ANGLE_LABELS,
         },
