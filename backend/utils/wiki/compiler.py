@@ -11,10 +11,11 @@ import logging
 import re
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import datetime
 from hashlib import sha256
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator, TypeVar
 from uuid import uuid4
 
 from database import conversation_graph as jobs, conversations, redis_db, wiki as wiki_db
@@ -36,6 +37,31 @@ MAX_DISTILL_CONVERSATIONS = 32
 MAX_DISTILL_SCAN_DOCS = 80
 MAX_DISTILL_OVERVIEW_CHARS = 48_000
 MAX_COMPILE_ATTEMPTS = 2
+MAX_PARALLEL_COMPILES = 3
+ENTITY_CONTEXT_WINDOW = 1
+_T = TypeVar('_T')
+_R = TypeVar('_R')
+
+
+def _compile_batch(items: list[_T], fn: Callable[[_T], _R]) -> list[tuple[_T, _R | None, Exception | None]]:
+    """Run compilation calls with bounded parallelism while preserving input order."""
+    if not items:
+        return []
+    if len(items) == 1:
+        item = items[0]
+        try:
+            return [(item, fn(item), None)]
+        except Exception as err:
+            return [(item, None, err)]
+    results: list[tuple[_T, _R | None, Exception | None]] = []
+    with ThreadPoolExecutor(max_workers=min(MAX_PARALLEL_COMPILES, len(items))) as executor:
+        futures = [(item, executor.submit(fn, item)) for item in items]
+        for item, future in futures:
+            try:
+                results.append((item, future.result(), None))
+            except Exception as err:
+                results.append((item, None, err))
+    return results
 _INLINE_REFS = re.compile(r'(?<![!\\])\[\s*([0-9]+(?:\s*[,，、]\s*[0-9]+)*)\s*\](?!\()')
 _LEGACY_HEADING_RE = re.compile(r'(?m)^##\s*(?:核心原则|适用边界与案例)\s*$')
 _META_DISCLAIMER_RE = re.compile(
@@ -740,15 +766,23 @@ def _gather_evidence(
         use_full_chunks = is_methodology or not wanted_sids
         chosen_indices: list[int] = []
         if not use_full_chunks:
+            matched_indices: list[int] = []
             for idx, seg in enumerate(segs):
                 sid = seg.get('id') or legacy_conversation_segment_id(cid, idx)
                 if sid in wanted_sids:
-                    chosen_indices.append(idx)
+                    matched_indices.append(idx)
             # A removed citation cannot be replaced by unrelated lines at the start of the recording.
-            if not chosen_indices and cid in prior_recordings and wanted_sids:
+            if not matched_indices and cid in prior_recordings and wanted_sids:
                 continue
-            if not chosen_indices:
+            if not matched_indices:
                 use_full_chunks = True
+            else:
+                expanded: set[int] = set()
+                for idx in matched_indices:
+                    start_i = max(0, idx - ENTITY_CONTEXT_WINDOW)
+                    end_i = min(len(segs), idx + ENTITY_CONTEXT_WINDOW + 1)
+                    expanded.update(range(start_i, end_i))
+                chosen_indices = sorted(expanded)
 
         loaded_convos.append(
             {
@@ -1078,8 +1112,9 @@ def _compile_with_llm(
         '- NEVER write AI disclaimers such as "证据边界", "现有材料有限", "未给出可泛化结论", or "仍需进一步调研验证".\n'
         '- Spoken ASR transcripts often contain homophone/near-homophone typos, misheard acronyms, or transliterated '
         'English product/brand names. Disambiguate them naturally from surrounding context and output the canonical '
-        'term directly (no parenthetical "原录音误作..." notes). If a garbled ASR fragment is unintelligible or '
-        'contradicts context, silently omit it rather than writing garbled facts into the Wiki.\n'
+        'term directly (no parenthetical "原录音误作..." notes) — e.g. normalize obvious spoken-English ASR acronym '
+        'slips confirmed by context ("QOC" -> "KOC", "QR" -> "KOL"/"PR", "OBC"/"FBC" -> "OPC"/"FTE", "CCS"/"CFS" -> "CES"). '
+        'If a garbled ASR fragment is unintelligible or contradicts context, silently omit it rather than writing garbled facts into the Wiki.\n'
         '- Anomalous ASR feature check: if an unusual or counter-intuitive technical/product capability appears only '
         'once and feels semantically out-of-place for the recording domain (e.g. an ASR homophone like "呼吸增强" inside '
         'a recording-bracelet/growth discussion), cross-check surrounding segments; if unconfirmed, silently omit it '
@@ -1753,66 +1788,112 @@ def distill_wiki(
 
         # Compile concrete entity pages first so methodologies get the newest timestamps.
         if max_entity_pages > 0:
-            # Qualified hubs require score >= 6 (e.g. >= 2 recordings, or 1 recording + >= 1 edge);
-            # fall back to min_score=3 only when the user has no entity pages at all yet.
-            suggestions = suggest_wiki_topics(uid, limit=60, min_score=6, firestore_client=firestore_client)
-            if not suggestions:
-                suggestions = suggest_wiki_topics(uid, limit=20, min_score=3, firestore_client=firestore_client)
+            entity_client = firestore_client or conversations.get_firestore_client()
+            existing_non_methodologies = [
+                p
+                for p in wiki_db.list_pages(uid, limit=200, firestore_client=entity_client)
+                if p.get('page_type') != 'methodology'
+            ]
+            stale_entities = [p for p in existing_non_methodologies if _needs_quality_refresh(p)]
+            entity_targets: list[dict[str, Any]] = []
+            refreshed_entity_ids: set[str] = set()
+            for stale in stale_entities[:max_entity_pages]:
+                cids = sorted(
+                    {c.get('conversation_id') for c in (stale.get('citations') or []) if c.get('conversation_id')}
+                )
+                entity_targets.append(
+                    {
+                        'title': stale['title'],
+                        'page_id': stale['id'],
+                        'page_type': stale['page_type'],
+                        'node_id': stale['linked_node_ids'][0] if stale.get('linked_node_ids') else None,
+                        'conversation_ids': cids or None,
+                        'force': True,
+                    }
+                )
+                refreshed_entity_ids.add(stale['id'])
 
-            actionable = [item for item in suggestions if not item['has_page'] or item['needs_update']]
-            unchanged_existing = len(suggestions) - len(actionable)
-            skipped_count += unchanged_existing
+            remaining = max_entity_pages - len(entity_targets)
+            if remaining > 0:
+                # Qualified hubs require score >= 6 (e.g. >= 2 recordings, or 1 recording + >= 1 edge);
+                # fall back to min_score=3 only when the user has no entity pages at all yet.
+                suggestions = suggest_wiki_topics(uid, limit=60, min_score=6, firestore_client=entity_client)
+                if not suggestions:
+                    suggestions = suggest_wiki_topics(uid, limit=20, min_score=3, firestore_client=entity_client)
 
-            updates = [item for item in actionable if item['has_page'] and item['needs_update']]
-            new_candidates = [item for item in actionable if not item['has_page']]
-            updates.sort(key=lambda s: (-s['score'], s['title']))
-            new_candidates.sort(key=lambda s: (-s['score'], s['title']))
+                actionable = [
+                    item
+                    for item in suggestions
+                    if (not item['has_page'] or item['needs_update']) and item['page_id'] not in refreshed_entity_ids
+                ]
+                unchanged_existing = sum(1 for item in suggestions if item['has_page'] and not item['needs_update'])
+                skipped_count += unchanged_existing
 
-            selected: list[dict[str, Any]] = updates[:max_entity_pages]
-            remaining = max_entity_pages - len(selected)
-            if remaining > 0 and new_candidates:
-                edge_context: dict[str, list[str]] = {}
-                graph = cg.get_mobile_graph(uid)
-                node_by_id = {n['id']: n for n in (graph.get('nodes') or []) if n.get('id')}
-                candidate_ids = {item['node_id'] for item in new_candidates[:15] if item.get('node_id')}
-                for edge in graph.get('edges') or []:
-                    sid, tid = edge.get('source_id'), edge.get('target_id')
-                    rel = (edge.get('label') or '').strip()
-                    if not rel:
-                        continue
-                    src_label = (node_by_id.get(sid) or {}).get('label', '')
-                    tgt_label = (node_by_id.get(tid) or {}).get('label', '')
-                    if sid in candidate_ids and tgt_label:
-                        edge_context.setdefault(sid, []).append(f'{rel} {tgt_label}')
-                    if tid in candidate_ids and src_label:
-                        edge_context.setdefault(tid, []).append(f'{src_label} {rel}')
-                selected.extend(
-                    _select_worthy_entity_topics(
-                        uid,
-                        new_candidates,
-                        max_items=remaining,
-                        edge_context=edge_context,
+                updates = [item for item in actionable if item['has_page'] and item['needs_update']]
+                new_candidates = [item for item in actionable if not item['has_page']]
+                updates.sort(key=lambda s: (-s['score'], s['title']))
+                new_candidates.sort(key=lambda s: (-s['score'], s['title']))
+
+                chosen_items: list[dict[str, Any]] = updates[:remaining]
+                remaining_new = remaining - len(chosen_items)
+                if remaining_new > 0 and new_candidates:
+                    edge_context: dict[str, list[str]] = {}
+                    graph = cg.get_mobile_graph(uid)
+                    node_by_id = {n['id']: n for n in (graph.get('nodes') or []) if n.get('id')}
+                    candidate_ids = {item['node_id'] for item in new_candidates[:15] if item.get('node_id')}
+                    for edge in graph.get('edges') or []:
+                        sid, tid = edge.get('source_id'), edge.get('target_id')
+                        rel = (edge.get('label') or '').strip()
+                        if not rel:
+                            continue
+                        src_label = (node_by_id.get(sid) or {}).get('label', '')
+                        tgt_label = (node_by_id.get(tid) or {}).get('label', '')
+                        if sid in candidate_ids and tgt_label:
+                            edge_context.setdefault(sid, []).append(f'{rel} {tgt_label}')
+                        if tid in candidate_ids and src_label:
+                            edge_context.setdefault(tid, []).append(f'{src_label} {rel}')
+                    chosen_items.extend(
+                        _select_worthy_entity_topics(
+                            uid,
+                            new_candidates,
+                            max_items=remaining_new,
+                            edge_context=edge_context,
+                        )
                     )
+                for item in chosen_items:
+                    entity_targets.append(
+                        {
+                            'title': item['title'],
+                            'page_id': None,
+                            'page_type': item['page_type'],
+                            'node_id': item['node_id'],
+                            'conversation_ids': None,
+                            'force': False,
+                        }
+                    )
+
+            def _compile_entity_target(target: dict[str, Any]) -> dict[str, Any]:
+                return compile_topic_page(
+                    uid,
+                    target['title'],
+                    page_id=target['page_id'],
+                    page_type=target['page_type'],
+                    node_id=target['node_id'],
+                    conversation_ids=target['conversation_ids'],
+                    force=target['force'],
+                    require_compute=False,
+                    firestore_client=entity_client,
                 )
 
-            for item in selected:
-                try:
-                    page = compile_topic_page(
-                        uid,
-                        item['title'],
-                        page_type=item['page_type'],
-                        node_id=item['node_id'],
-                        force=False,
-                        require_compute=False,
-                        firestore_client=firestore_client,
-                    )
+            for _, page, err in _compile_batch(entity_targets, _compile_entity_target):
+                if err is not None:
+                    logger.warning('wiki_distill_topic_failed error_type=%s', type(err).__name__)
+                    errors.append(type(err).__name__)
+                elif page is not None:
                     if page.get('skipped_unchanged'):
                         skipped_count += 1
                     else:
                         compiled_pages.append(page)
-                except Exception as err:
-                    logger.warning('wiki_distill_topic_failed error_type=%s', type(err).__name__)
-                    errors.append(type(err).__name__)
 
         if max_methodologies > 0:
             client = firestore_client or conversations.get_firestore_client()
@@ -1841,57 +1922,62 @@ def distill_wiki(
             methodology_errors = 0
             refreshed_page_ids: set[str] = set()
             refreshed_count = 0
-            for stale in stale_pages[:max_methodologies]:
+            def _compile_stale_methodology(stale: dict[str, Any]) -> dict[str, Any]:
                 cids = sorted(
                     {c.get('conversation_id') for c in (stale.get('citations') or []) if c.get('conversation_id')}
                 )
-                try:
-                    page = compile_topic_page(
-                        uid,
-                        stale['title'],
-                        page_id=stale['id'],
-                        page_type='methodology',
-                        conversation_ids=cids or None,
-                        force=True,
-                        require_compute=False,
-                        firestore_client=client,
-                    )
+                return compile_topic_page(
+                    uid,
+                    stale['title'],
+                    page_id=stale['id'],
+                    page_type='methodology',
+                    conversation_ids=cids or None,
+                    force=True,
+                    require_compute=False,
+                    firestore_client=client,
+                )
+
+            for stale, page, err in _compile_batch(stale_pages[:max_methodologies], _compile_stale_methodology):
+                if err is not None:
+                    methodology_errors += 1
+                    logger.warning('wiki_distill_stale_refresh_failed error_type=%s', type(err).__name__)
+                    errors.append(type(err).__name__)
+                elif page is not None:
                     refreshed_page_ids.add(stale['id'])
                     refreshed_count += 1
                     if page.get('skipped_unchanged'):
                         skipped_count += 1
                     else:
                         compiled_pages.append(page)
-                except Exception as err:
-                    methodology_errors += 1
-                    logger.warning('wiki_distill_stale_refresh_failed error_type=%s', type(err).__name__)
-                    errors.append(type(err).__name__)
 
             remaining_slots = max(0, max_methodologies - refreshed_count)
             remaining_stale = len(stale_pages) - refreshed_count
             if remaining_slots > 0:
                 proposals, scan_digest = _discover_methodologies(uid, firestore_client=client)
                 pending_proposals = [p for p in proposals if p.get('page_id') not in refreshed_page_ids]
-                for proposal in pending_proposals[:remaining_slots]:
-                    try:
-                        page = compile_topic_page(
-                            uid,
-                            proposal['title'],
-                            page_id=proposal.get('page_id'),
-                            page_type='methodology',
-                            conversation_ids=proposal['conversation_ids'],
-                            force=bool(proposal.get('force', False)),
-                            require_compute=False,
-                            firestore_client=client,
-                        )
+
+                def _compile_proposal(proposal: dict[str, Any]) -> dict[str, Any]:
+                    return compile_topic_page(
+                        uid,
+                        proposal['title'],
+                        page_id=proposal.get('page_id'),
+                        page_type='methodology',
+                        conversation_ids=proposal['conversation_ids'],
+                        force=bool(proposal.get('force', False)),
+                        require_compute=False,
+                        firestore_client=client,
+                    )
+
+                for _, page, err in _compile_batch(pending_proposals[:remaining_slots], _compile_proposal):
+                    if err is not None:
+                        methodology_errors += 1
+                        logger.warning('wiki_distill_methodology_failed error_type=%s', type(err).__name__)
+                        errors.append(type(err).__name__)
+                    elif page is not None:
                         if page.get('skipped_unchanged'):
                             skipped_count += 1
                         else:
                             compiled_pages.append(page)
-                    except Exception as err:
-                        methodology_errors += 1
-                        logger.warning('wiki_distill_methodology_failed error_type=%s', type(err).__name__)
-                        errors.append(type(err).__name__)
                 if (
                     scan_digest
                     and methodology_errors == 0
@@ -2058,25 +2144,28 @@ def sync_conversation_to_wiki(
     compiled_pages: list[dict[str, Any]] = []
     skipped_pages: list[dict[str, Any]] = []
     errors: list[str] = []
-    for item in planned_topics:
-        try:
-            page = compile_topic_page(
-                uid,
-                item['title'],
-                page_id=item.get('page_id'),
-                page_type=item['page_type'],
-                conversation_ids=[conversation_id],
-                force=force,
-                require_compute=False,
-                firestore_client=client,
-            )
+
+    def _compile_planned_topic(item: dict[str, Any]) -> dict[str, Any]:
+        return compile_topic_page(
+            uid,
+            item['title'],
+            page_id=item.get('page_id'),
+            page_type=item['page_type'],
+            conversation_ids=[conversation_id],
+            force=force,
+            require_compute=False,
+            firestore_client=client,
+        )
+
+    for _, page, err in _compile_batch(planned_topics, _compile_planned_topic):
+        if err is not None:
+            logger.warning('wiki_sync_conversation_topic_failed error_type=%s', type(err).__name__)
+            errors.append(type(err).__name__)
+        elif page is not None:
             if page.get('skipped_unchanged'):
                 skipped_pages.append(page)
             else:
                 compiled_pages.append(page)
-        except Exception as err:
-            logger.warning('wiki_sync_conversation_topic_failed error_type=%s', type(err).__name__)
-            errors.append(type(err).__name__)
 
     all_pages = [*compiled_pages, *skipped_pages]
     primary_page = None

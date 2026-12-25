@@ -546,3 +546,198 @@ def test_sync_conversation_to_wiki_decomposes_multi_topic_and_rejects_empty(
     assert result['pages'][0]['version'] == 2
     assert result['primary_page']['id'] == existing_id
     assert len(result['primary_page']['revisions']) == 1
+
+
+def test_entity_evidence_expands_adjacent_context_window(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    db = _FakeFirestore()
+    uid = 'uid-ctx-window'
+    segs = [
+        {'id': f'seg-{i}', 'speaker_id': 0, 'text': f'背景对话{i}。', 'start': float(i * 10), 'end': float(i * 10 + 9)}
+        for i in range(18)
+    ]
+    segs[14] = {'id': 'seg-14', 'speaker_id': 1, 'text': '哎你这个卖多少钱？目前内测499元。', 'start': 140.0, 'end': 148.0}
+    segs[15] = {'id': 'seg-15', 'speaker_id': 0, 'text': '这款AI录音手环已经在量产测试阶段。', 'start': 150.0, 'end': 158.0}
+    segs[16] = {'id': 'seg-16', 'speaker_id': 1, 'text': '续航大概20多个小时。', 'start': 160.0, 'end': 168.0}
+    db.rows[('users', uid, 'conversations', 'conv-band')] = {
+        'id': 'conv-band',
+        'status': 'completed',
+        'created_at': '2026-12-18T12:46:00+00:00',
+        'structured': {'title': '合作交流', 'overview': '录音手环'},
+        'transcript_segments': segs,
+    }
+    _patch_common(monkeypatch)
+    monkeypatch.setattr(
+        wiki_compiler.cg,
+        'get_mobile_graph',
+        lambda _uid: {
+            'nodes': [
+                {
+                    'id': 'n-band',
+                    'label': 'AI录音手环',
+                    'node_type': 'thing',
+                    'conversation_sources': [{'conversation_id': 'conv-band', 'segment_ids': ['seg-15']}],
+                }
+            ],
+            'edges': [],
+        },
+    )
+    blocks, _, _, _ = wiki_compiler._gather_evidence(
+        uid,
+        'AI录音手环',
+        node_id='n-band',
+        page_type='entity',
+        firestore_client=db,
+    )
+    sids = [b['segment_id'] for b in blocks]
+    assert sids == ['seg-14', 'seg-15', 'seg-16']
+    assert any('499' in b['text'] for b in blocks)
+
+    # Removed-citation guard stays intact when no graph node matches and prior segment was removed.
+    monkeypatch.setattr(wiki_compiler.cg, 'get_mobile_graph', lambda _uid: {'nodes': [], 'edges': []})
+    empty_blocks, _, _, _ = wiki_compiler._gather_evidence(
+        uid,
+        'AI录音手环',
+        previous_sources=[{'conversation_id': 'conv-band', 'segment_ids': ['seg-removed']}],
+        page_type='entity',
+        firestore_client=db,
+    )
+    assert empty_blocks == []
+
+
+def test_distill_auto_refreshes_stale_legacy_entity_page(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    db = _FakeFirestore()
+    uid = 'uid-stale-entity'
+    db.rows[('users', uid, 'conversations', 'conv-band')] = {
+        'id': 'conv-band',
+        'status': 'completed',
+        'created_at': '2026-12-18T12:46:00+00:00',
+        'structured': {'title': '手环交流', 'overview': 'AI录音手环'},
+        'transcript_segments': [
+            {'id': 's1', 'speaker_id': 0, 'text': 'AI录音手环目前内测499元，续航20多个小时。'},
+        ],
+    }
+    _patch_common(monkeypatch)
+    page_id = wiki_db.wiki_page_id('录音手环')
+    wiki_db.save_page(
+        uid,
+        page_id,
+        {
+            'title': '录音手环',
+            'page_type': 'entity',
+            'summary': '产品被描述为可佩戴录音设备。',
+            'content_md': '## 核心定位\n产品被描述为含呼吸增强功能 [1]。',
+            'key_facts': [],
+            'methodology_points': [],
+            'change_note': '旧版',
+            'compiler_version': 0,
+            'citations': [{'conversation_id': 'conv-band', 'segment_ids': ['s1']}],
+            'citation_refs': [{'ref': 1, 'conversation_id': 'conv-band', 'segment_id': 's1'}],
+        },
+        page_type='entity',
+        linked_node_ids=[],
+        source_count=1,
+        firestore_client=db,
+    )
+    calls = {'n': 0}
+
+    def fake_invoke(_prompt: str):
+        calls['n'] += 1
+        return SimpleNamespace(
+            content=json.dumps(
+                {
+                    'title': '录音手环',
+                    'page_type': 'entity',
+                    'summary': '面向个人 IP 创作者的佩戴式自动录音硬件。',
+                    'content_md': '## 核心定位\n内测价 499 元，续航 20 多个小时 [1]。',
+                    'key_facts': ['内测价：499元 [1]', '续航：20多个小时 [1]'],
+                    'methodology_points': [],
+                    'change_note': '自动清理旧版元话语',
+                    'cited_refs': [1],
+                },
+                ensure_ascii=False,
+            )
+        )
+
+    monkeypatch.setattr(wiki_compiler, 'get_llm', lambda _f: SimpleNamespace(invoke=fake_invoke))
+    first = wiki_compiler.distill_wiki(uid, max_entity_pages=2, max_methodologies=0, firestore_client=db)
+    assert first['compiled_count'] == 1
+    assert first['pages'][0]['id'] == page_id
+    assert first['pages'][0]['version'] == 2
+    assert first['pages'][0]['compiler_version'] == wiki_compiler.COMPILER_PROMPT_VERSION
+    assert '被描述为' not in first['pages'][0]['content_md']
+    assert calls['n'] == 1
+
+    # Second run is completely idempotent.
+    second = wiki_compiler.distill_wiki(uid, max_entity_pages=2, max_methodologies=0, firestore_client=db)
+    assert second['compiled_count'] == 0
+    assert second['already_up_to_date'] is True
+    assert calls['n'] == 1
+
+
+def test_sync_conversation_runs_compiles_in_parallel_and_preserves_order(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import threading
+
+    db = _FakeFirestore()
+    uid = 'uid-parallel'
+    _seed_dec18_long_recording(db, uid, cid='e6bb6909')
+    _patch_common(monkeypatch)
+
+    barrier = threading.Barrier(2, timeout=5.0)
+    captured_compile_prompts: list[str] = []
+    lock = threading.Lock()
+
+    def fake_invoke(prompt: str):
+        if 'Decompose this recording into' in prompt:
+            return SimpleNamespace(
+                content=json.dumps(
+                    {
+                        'topics': [
+                            {'title': '主题甲', 'page_type': 'methodology'},
+                            {'title': '主题乙', 'page_type': 'methodology'},
+                            {'title': '主题丙', 'page_type': 'entity'},
+                        ]
+                    },
+                    ensure_ascii=False,
+                )
+            )
+        with lock:
+            captured_compile_prompts.append(prompt)
+        # Prove at least two compile workers execute concurrently.
+        try:
+            barrier.wait()
+        except threading.BrokenBarrierError:
+            pass
+        refs = [int(m) for m in re.findall(r'"ref":\s*(\d+)', prompt)]
+        r1, r2, r3 = refs[0], refs[len(refs) // 2], refs[-1]
+        title_match = re.search(r'for topic "([^"]+)"', prompt)
+        page_title = title_match.group(1) if title_match else '主题'
+        is_entity = 'page_type="entity"' in prompt
+        return SimpleNamespace(
+            content=json.dumps(
+                {
+                    'title': page_title,
+                    'page_type': 'entity' if is_entity else 'methodology',
+                    'summary': f'{page_title} 摘要。',
+                    'content_md': f'## 核心定位\n内容 [{r1}][{r2}][{r3}]。' if is_entity else f'## 判断标准与操作步骤\n流程 [{r1}][{r2}][{r3}]。',
+                    'key_facts': [],
+                    'methodology_points': [] if is_entity else ['当X -> Y'],
+                    'change_note': '并发编译',
+                    'cited_refs': [r1, r2, r3],
+                },
+                ensure_ascii=False,
+            )
+        )
+
+    monkeypatch.setattr(wiki_compiler, 'get_llm', lambda _f: SimpleNamespace(invoke=fake_invoke))
+    result = wiki_compiler.sync_conversation_to_wiki(uid, 'e6bb6909', max_pages=3, firestore_client=db)
+    assert result['compiled_count'] == 3
+    assert [p['title'] for p in result['pages']] == ['主题甲', '主题乙', '主题丙']
+    assert captured_compile_prompts
+    assert '"QOC" -> "KOC"' in captured_compile_prompts[0]
+
