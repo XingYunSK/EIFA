@@ -154,6 +154,8 @@ class DailyHighlightEntry {
   final double? segmentStart;
   final double? segmentEnd;
   final double score;
+  final String? socialAngle;
+  final String? suggestedFormat;
 
   const DailyHighlightEntry({
     required this.conversation,
@@ -163,6 +165,8 @@ class DailyHighlightEntry {
     this.segmentStart,
     this.segmentEnd,
     this.score = 0.0,
+    this.socialAngle,
+    this.suggestedFormat,
   });
 
   factory DailyHighlightEntry.fromJson(Map<String, dynamic> json) {
@@ -185,6 +189,12 @@ class DailyHighlightEntry {
       segmentStart: (json['segment_start'] as num?)?.toDouble(),
       segmentEnd: (json['segment_end'] as num?)?.toDouble(),
       score: (json['score'] as num?)?.toDouble() ?? 0.0,
+      socialAngle: json['social_angle'] is String && (json['social_angle'] as String).trim().isNotEmpty
+          ? (json['social_angle'] as String).trim()
+          : null,
+      suggestedFormat: json['suggested_format'] is String && (json['suggested_format'] as String).trim().isNotEmpty
+          ? (json['suggested_format'] as String).trim()
+          : null,
     );
   }
 
@@ -197,6 +207,8 @@ class DailyHighlightEntry {
         if (segmentStart != null) 'segment_start': segmentStart,
         if (segmentEnd != null) 'segment_end': segmentEnd,
         'score': score,
+        if (socialAngle != null) 'social_angle': socialAngle,
+        if (suggestedFormat != null) 'suggested_format': suggestedFormat,
       };
 }
 
@@ -264,6 +276,7 @@ Future<DailyHighlightsResponse> getDailyHighlightsResult({
   int limit = 5,
   int fallbackDays = 14,
   int? tzOffsetMinutes,
+  bool forceRefresh = false,
 }) async {
   final base = Env.apiBaseUrl ?? '';
   final root = base.endsWith('/') ? base : '$base/';
@@ -273,7 +286,8 @@ Future<DailyHighlightsResponse> getDailyHighlightsResult({
       '&end_date=${Uri.encodeQueryComponent(endDate.toUtc().toIso8601String())}'
       '&limit=${limit.clamp(1, 10)}'
       '&fallback_days=${fallbackDays.clamp(0, 14)}'
-      '&tz_offset_minutes=$offsetMin';
+      '&tz_offset_minutes=$offsetMin'
+      '${forceRefresh ? '&force_refresh=true' : ''}';
   final response = await makeApiCall(url: url, headers: {}, method: 'GET', body: '');
   if (response == null) {
     return const DailyHighlightsResponse(

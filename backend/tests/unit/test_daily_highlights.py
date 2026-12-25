@@ -611,10 +611,12 @@ def test_distill_highlights_batch_prunes_bad_ids_caches_and_fails_open():
                         'highlights': [
                             {
                                 'conversation_id': 'c-distill-1',
-                                'highlight_quote': '参数开场留存28%、咨询6条；痛点开场留存54%、咨询31条。',
-                                'highlight_reason': '写脚本先抛痛点画面，参数延后到45秒后。',
+                                'social_worthy': True,
+                                'highlight_quote': '前三秒不讲参数：留存从28%拉到54%，私信从6条到31条',
+                                'highlight_reason': '开头甩出数据反差，拆解痛点画面为何胜过念参数，适合投放人评论。',
                                 'highlight_segment_ids': ['v1', 'hallucinated-id', 'v2'],
-                                'value_type': 'decision',
+                                'social_angle': 'case_study',
+                                'suggested_format': 'spoken',
                                 'usefulness_score': 5,
                             }
                         ]
@@ -627,6 +629,9 @@ def test_distill_highlights_batch_prunes_bad_ids_caches_and_fails_open():
     first = hd.distill_highlights_batch([conv], llm=llm)
     assert calls['n'] == 1
     assert first['c-distill-1'].highlight_segment_ids == ['v1', 'v2']
+    assert first['c-distill-1'].social_angle == 'case_study'
+    assert first['c-distill-1'].suggested_format == 'spoken'
+    assert first['c-distill-1'].social_worthy is True
     assert first['c-distill-1'].usefulness_score == 5
 
     # Cache hit skips LLM call.
@@ -650,7 +655,7 @@ def test_distill_highlights_batch_prunes_bad_ids_caches_and_fails_open():
     assert rec.called
 
 
-def test_get_daily_highlights_enriches_and_reranks_with_distillation():
+def test_get_daily_highlights_enriches_reranks_and_filters_unpublishable_admin():
     from utils.llm.highlight_distillation import DistilledHighlight
 
     start = datetime(2026, 12, 10, 0, 0, tzinfo=timezone.utc)
@@ -658,7 +663,7 @@ def test_get_daily_highlights_enriches_and_reranks_with_distillation():
     ts = datetime(2026, 12, 10, 9, 0, tzinfo=timezone.utc)
 
     c1 = {
-        'id': 'c-low-util',
+        'id': 'c-admin',
         'created_at': ts,
         'started_at': ts,
         'finished_at': ts + timedelta(minutes=15),
@@ -669,17 +674,17 @@ def test_get_daily_highlights_enriches_and_reranks_with_distillation():
         'starred': False,
         'has_photos': False,
         'structured': {
-            'title': '闲聊',
-            'overview': '讨论了午饭外卖选择。',
+            'title': '报销与报修',
+            'overview': '讨论了三张打车发票报销和投影仪报修。',
             'salience': 'highlight',
             'sections': [],
         },
         'transcript_segments': [
-            {'id': 'a1', 'text': '中午吃黄焖鸡还是轻食。', 'speaker': 'SPEAKER_00', 'is_user': True, 'start': 1.0, 'end': 4.0},
+            {'id': 'a1', 'text': '打车发票记得贴报销单交财务。', 'speaker': 'SPEAKER_00', 'is_user': True, 'start': 1.0, 'end': 4.0},
         ],
     }
     c2 = {
-        'id': 'c-high-util',
+        'id': 'c-social-hook',
         'created_at': ts,
         'started_at': ts,
         'finished_at': ts + timedelta(minutes=5),
@@ -690,33 +695,37 @@ def test_get_daily_highlights_enriches_and_reranks_with_distillation():
         'starred': False,
         'has_photos': False,
         'structured': {
-            'title': '认证风险',
+            'title': '认证避坑',
             'overview': '本次对话讨论了认证进度。',
             'salience': 'highlight',
             'sections': [],
         },
         'transcript_segments': [
             {'id': 'b1', 'text': '嗯喂听得见吗', 'speaker': 'SPEAKER_00', 'is_user': True, 'start': 0.0, 'end': 2.0},
-            {'id': 'b2', 'text': '下周二前补交天线规格书，否则再延两周。', 'speaker': 'SPEAKER_01', 'is_user': False, 'start': 12.0, 'end': 18.0},
+            {'id': 'b2', 'text': '有ISO9001也不代表能发往欧美，无线认证最快四周。', 'speaker': 'SPEAKER_01', 'is_user': False, 'start': 12.0, 'end': 18.0},
         ],
     }
 
     fake_distilled = {
-        'c-low-util': DistilledHighlight(
-            conversation_id='c-low-util',
-            highlight_quote='午饭选黄焖鸡或轻食。',
-            highlight_reason='日常闲聊，参考价值较低。',
-            highlight_segment_ids=['a1'],
-            value_type='story',
+        'c-admin': DistilledHighlight(
+            conversation_id='c-admin',
+            highlight_quote='',
+            highlight_reason='',
+            highlight_segment_ids=[],
+            social_angle='pain_point',
+            suggested_format='quote',
+            social_worthy=False,
             usefulness_score=1,
         ),
-        'c-high-util': DistilledHighlight(
-            conversation_id='c-high-util',
-            highlight_quote='下周二前补交天线规格书，否则认证再延两周。',
-            highlight_reason='欧美首发大货依赖出证，优先补齐材料。',
+        'c-social-hook': DistilledHighlight(
+            conversation_id='c-social-hook',
+            highlight_quote='有ISO9001，不等于产品能发往美国和欧洲',
+            highlight_reason='用认证认知反差钩人，拆解FCC/CE出海合规坑，适合硬件创业者避雷。',
             highlight_segment_ids=['b2'],
-            value_type='risk',
-            usefulness_score=5,
+            social_angle='pain_point',
+            suggested_format='xiaohongshu',
+            social_worthy=True,
+            usefulness_score=4,
         ),
     }
 
@@ -727,10 +736,30 @@ def test_get_daily_highlights_enriches_and_reranks_with_distillation():
             'u1', start_date=start, end_date=end, limit=5, use_llm_distillation=True
         )
 
-    assert [row['conversation_id'] for row in result['highlights']] == ['c-high-util', 'c-low-util']
+    assert [row['conversation_id'] for row in result['highlights']] == ['c-social-hook']
     top = result['highlights'][0]
-    assert top['quote'] == '下周二前补交天线规格书，否则认证再延两周。'
-    assert top['reason'] == '欧美首发大货依赖出证，优先补齐材料。'
+    assert top['quote'] == '有ISO9001，不等于产品能发往美国和欧洲'
+    assert top['reason'] == '用认证认知反差钩人，拆解FCC/CE出海合规坑，适合硬件创业者避雷。'
+    assert top['social_angle'] == 'pain_point'
+    assert top['suggested_format'] == 'xiaohongshu'
     assert top['segment_id'] == 'b2'
     assert top['segment_start'] == 12.0
     assert top['conversation']['structured']['highlight_quote'] == top['quote']
+
+
+def test_highlights_route_forwards_force_refresh(conv_router):
+    start = datetime(2026, 12, 10, 0, 0, tzinfo=timezone.utc)
+    end = datetime(2026, 12, 11, 0, 0, tzinfo=timezone.utc)
+    payload = {'highlights': [], 'total_candidates': 0, 'truncated': False, 'resolved_date': None, 'is_fallback': False}
+    with patch.object(conv_router, 'get_daily_highlights', return_value=payload) as getter:
+        conv_router.get_conversation_highlights(
+            start_date=start,
+            end_date=end,
+            limit=5,
+            fallback_days=14,
+            tz_offset_minutes=480,
+            force_refresh=True,
+            uid='u1',
+        )
+    assert getter.call_args.kwargs['use_llm_distillation'] is True
+    assert getter.call_args.kwargs['force_refresh'] is True

@@ -704,9 +704,20 @@ def get_daily_highlights(
                 if distilled is None:
                     continue
                 conv = item['conversation']
+                is_worthy = bool(distilled.social_worthy and distilled.usefulness_score >= 3)
+                item['_social_worthy'] = is_worthy
+                item['social_angle'] = distilled.social_angle
+                item['suggested_format'] = distilled.suggested_format
+                penalty = 0.0 if is_worthy else -3.0
+                item['score'] = round(
+                    max(0.01, float(item['score']) + (distilled.usefulness_score - 3) * 1.2 + penalty),
+                    4,
+                )
+                if not is_worthy:
+                    continue
+
                 item['quote'] = distilled.highlight_quote
                 item['reason'] = distilled.highlight_reason
-                item['score'] = round(max(0.01, float(item['score']) + (distilled.usefulness_score - 3) * 0.6), 4)
 
                 ordered = _valid_ordered_segments(conv)
                 index_by_id = {seg['id']: idx for idx, seg in enumerate(ordered)}
@@ -726,10 +737,13 @@ def get_daily_highlights(
                         conv_structured['highlight_segment_ids'] = list(distilled.highlight_segment_ids)
                     conv['structured'] = conv_structured
 
+            items = [item for item in items if item.get('_social_worthy') is not False]
             items.sort(key=lambda row: float(row.get('score') or 0.0), reverse=True)
+            total_candidates = max(len(items), total_candidates - (len(selected) - len(items)))
 
     for item in items:
         item.pop('_is_primary', None)
+        item.pop('_social_worthy', None)
 
     return {
         'highlights': items,

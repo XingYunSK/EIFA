@@ -318,18 +318,17 @@ def _salience(value: Any) -> Optional[str]:
 
 
 HIGHLIGHT_QUOTE_DESCRIPTION = (
-    'Direct, self-contained user-valuable takeaway (22-58 Chinese chars or 12-30 English words) preserving concrete '
-    'numbers, deadlines, contrasts, or reusable rules. NEVER start with third-person reporting wrappers '
-    '(e.g., "讨论了", "本次对话", "录音提到", "对话提及", "Discussed", "Talked about") or include oral stutters, '
-    'greetings, or filler; omit for background audio or when no useful moment exists.'
+    'Punchy, shareable social-media hook / quote-card line (18-48 Chinese chars or 10-24 English words) capturing a '
+    'counter-intuitive insight, vivid real quote, data contrast, or relatable pain point from the conversation. '
+    'NEVER include third-person wrappers ("讨论了", "本次对话", "Discussed"), private admin chores/deadlines, or filler; '
+    'omit for background audio or unpublishable logistics.'
 )
 HIGHLIGHT_SEGMENT_IDS_DESCRIPTION = (
     'Smallest sufficient exact transcript segment IDs pointing to the underlying speech evidence backing highlight_quote'
 )
 HIGHLIGHT_REASON_DESCRIPTION = (
-    'One crisp, plain-spoken sentence (18-48 Chinese chars or 10-25 English words) explaining concrete usefulness to '
-    'the user: how to act on, reuse, or remember this moment (e.g., negotiation bottom line, deadline risk, SOP, '
-    'or content hook). Forbid vague meta-praise like "Captures the key pivot" or "明确了…方向".'
+    'One crisp creator angle (18-46 Chinese chars or 10-24 English words) explaining how to turn this moment into a '
+    'social post: hook, framing, and who will resonate or comment. Avoid vague praise or internal task reminders.'
 )
 
 

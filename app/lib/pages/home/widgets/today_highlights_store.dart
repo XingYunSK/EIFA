@@ -346,6 +346,8 @@ String highlightEntryKey(DailyHighlightEntry entry) {
       segmentStart: e.segmentStart,
       segmentEnd: e.segmentEnd,
       score: row.score,
+      socialAngle: e.socialAngle,
+      suggestedFormat: e.suggestedFormat,
     );
   }).toList();
 

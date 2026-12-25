@@ -40,6 +40,7 @@ class _HighlightCardViewModel {
   final String reason;
   final String excerpt;
   final bool drawerIsExcerptOnly;
+  final String? suggestedFormat;
   final DateTime displayTime;
   final Es100HealthSample? bpm;
   final Es100HealthSample? stress;
@@ -54,11 +55,23 @@ class _HighlightCardViewModel {
     required this.reason,
     required this.excerpt,
     required this.drawerIsExcerptOnly,
+    this.suggestedFormat,
     required this.displayTime,
     required this.bpm,
     required this.stress,
     required this.mood,
   });
+}
+
+String? _suggestedFormatLabel(BuildContext context, String? format) {
+  final isZh = Localizations.localeOf(context).languageCode == 'zh';
+  return switch (format?.trim().toLowerCase()) {
+    'xiaohongshu' => isZh ? '小红书图文' : 'Xiaohongshu',
+    'spoken' => isZh ? '60s 口播' : '60s Spoken',
+    'quote' => isZh ? '金句卡片' : 'Quote Card',
+    'journal' => isZh ? '情绪手记' : 'Journal',
+    _ => null,
+  };
 }
 
 String _normalizeHighlightText(String? raw) {
@@ -229,6 +242,7 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
         endDate: end,
         limit: kMaxYesterdayHighlights + _dismissedIds.length,
         fallbackDays: kHighlightFallbackDays,
+        forceRefresh: manual,
       );
       if (!mounted || request != _request) return;
 
@@ -453,6 +467,7 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
       details.structured.highlightReason,
       entry.quote,
       entry.reason,
+      entry.suggestedFormat,
       _healthRevision,
     );
     final entryKey = highlightEntryKey(entry);
@@ -578,6 +593,7 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
       reason: reason,
       excerpt: excerpt,
       drawerIsExcerptOnly: drawerIsExcerptOnly,
+      suggestedFormat: entry.suggestedFormat,
       displayTime: displayTime,
       bpm: bpm,
       stress: stress,
@@ -1064,15 +1080,40 @@ class _TodayHighlightsState extends State<TodayHighlights> with WidgetsBindingOb
                                       Row(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Padding(
-                                            padding: const EdgeInsets.only(top: 2),
-                                            child: Icon(
-                                              Icons.lightbulb_outline_rounded,
-                                              size: 13.5,
-                                              color: HmColors.mint.withValues(alpha: 0.92),
+                                          if (_suggestedFormatLabel(context, vm.suggestedFormat)
+                                              case final formatLabel?) ...[
+                                            Container(
+                                              margin: const EdgeInsets.only(right: 6, top: 1),
+                                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                              decoration: BoxDecoration(
+                                                color: HmColors.mint.withValues(alpha: 0.18),
+                                                borderRadius: OmiRadius.pillAll,
+                                                border: Border.all(
+                                                  color: HmColors.mint.withValues(alpha: 0.36),
+                                                  width: 0.6,
+                                                ),
+                                              ),
+                                              child: Text(
+                                                isZh ? '适合 · $formatLabel' : formatLabel,
+                                                style: HmType.caption.copyWith(
+                                                  fontSize: 10.5,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: HmColors.mint,
+                                                  height: 1.25,
+                                                ),
+                                              ),
                                             ),
-                                          ),
-                                          const SizedBox(width: 6),
+                                          ] else ...[
+                                            Padding(
+                                              padding: const EdgeInsets.only(top: 2),
+                                              child: Icon(
+                                                Icons.auto_awesome_outlined,
+                                                size: 13.5,
+                                                color: HmColors.mint.withValues(alpha: 0.92),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 6),
+                                          ],
                                           Expanded(
                                             child: Text(
                                               vm.reason,

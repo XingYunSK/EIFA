@@ -493,6 +493,8 @@ class ConversationHighlightItem(BaseModel):
     segment_start: Optional[float] = None
     segment_end: Optional[float] = None
     score: float = 0.0
+    social_angle: Optional[str] = None
+    suggested_format: Optional[str] = None
 
 
 class ConversationHighlightsResponse(BaseModel):

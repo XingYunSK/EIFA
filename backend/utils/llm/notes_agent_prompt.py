@@ -114,14 +114,14 @@ FORMAT
   whatever the topic (including chores, errands and casual time at home), and for meetings, calls, plans, ideas
   or tasks. "background" is only for audio the owner is not engaged in: media/TV, ambient chatter, other people
   talking or an isolated passing remark. If owner engagement is uncertain, use "highlight".
-- When salience is "highlight" and the conversation has a standout decision, insight, rule, risk, or key takeaway, set
-  `highlight_quote` (a direct, self-contained takeaway in the note's language — 22-58 Chinese chars or 12-30 English
-  words — keeping concrete numbers, deadlines, contrasts, and reusable rules; NEVER use third-person reporting wrappers
-  like "讨论了"/"本次对话"/"Discussed", oral stutters, greetings, or filler), `highlight_segment_ids` (smallest exact
-  `[segment-id]` ids backing the speech evidence), and `highlight_reason` (one plain-spoken sentence — 18-48 Chinese
-  chars or 10-25 English words — stating concrete usefulness to the user: negotiation bottom line, follow-up risk,
-  reusable SOP, or content angle; avoid vague meta-praise). Omit these fields for "background" audio or when no standout
-  moment exists.
+- When salience is "highlight" and the conversation has a shareable, social-media-worthy moment (vivid quote,
+  counter-intuitive insight, real data contrast, relatable pain point, or authentic story), set `highlight_quote`
+  (a punchy cover-headline / quote-card line — 18-48 Chinese chars or 10-24 English words — with concrete numbers or
+  contrasts; NEVER use third-person wrappers like "讨论了"/"本次对话"/"Discussed", private admin chores/deadlines, or
+  filler), `highlight_segment_ids` (smallest exact `[segment-id]` ids backing the speech evidence), and
+  `highlight_reason` (one crisp creator angle — 18-46 Chinese chars or 10-24 English words — stating how to hook and
+  frame it for social media readers; avoid vague praise or internal reminders). Omit these fields for "background"
+  audio or purely internal logistics.
 - When the transcript has `[segment-id k]` headers, cite the smallest sufficient exact ids in source_segment_ids
   (for `[s01234 0]` cite "s01234"). Never put ids in prose; never invent them.
 - For each bullet backed by speech, put its exact text without the list marker and its own source_segment_ids

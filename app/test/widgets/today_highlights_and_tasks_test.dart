@@ -927,20 +927,23 @@ void main() {
       expect(find.text('收起原声片段'), findsOneWidget);
     });
 
-    testWidgets('shows highlight_reason inline and keeps distinct transcript excerpt expandable', (tester) async {
+    testWidgets('shows social format pill, creator angle inline, force_refresh on manual refresh, and excerpt drawer',
+        (tester) async {
       final now = DateTime.now();
       final yesterdayMidday = DateTime(now.year, now.month, now.day - 1, 15, 0);
+      final requestedQueries = <Map<String, String>>[];
 
       _activeHttpHandler = (method, url) {
         if (url.path.endsWith('/v1/conversations/highlights')) {
+          requestedQueries.add(url.queryParameters);
           return (
             status: 200,
             body: jsonEncode({
               'highlights': [
                 {
-                  'conversation_id': 'c-inline-reason',
+                  'conversation_id': 'c-social-card',
                   'conversation': {
-                    'id': 'c-inline-reason',
+                    'id': 'c-social-card',
                     'created_at': yesterdayMidday.toUtc().toIso8601String(),
                     'started_at': yesterdayMidday.toUtc().toIso8601String(),
                     'finished_at': yesterdayMidday.add(const Duration(minutes: 6)).toUtc().toIso8601String(),
@@ -951,8 +954,8 @@ void main() {
                       'overview': '复盘了测试视频转化。',
                       'category': 'work',
                       'salience': 'highlight',
-                      'highlight_quote': '前30秒只讲痛点画面，留存从28%升到54%，私信从6条升到31条。',
-                      'highlight_reason': '写带货脚本可直接套用：痛点开场，参数后移到45秒后。',
+                      'highlight_quote': '前三秒不讲参数：留存从28%拉到54%，私信从6条到31条',
+                      'highlight_reason': '开头直接甩出数据反差，拆解痛点画面如何胜过参数，适合投放人评论。',
                       'highlight_segment_ids': ['v1'],
                     },
                     'transcript_segments': [
@@ -968,8 +971,10 @@ void main() {
                     ],
                     'photos': <Map<String, dynamic>>[],
                   },
-                  'quote': '前30秒只讲痛点画面，留存从28%升到54%，私信从6条升到31条。',
-                  'reason': '写带货脚本可直接套用：痛点开场，参数后移到45秒后。',
+                  'quote': '前三秒不讲参数：留存从28%拉到54%，私信从6条到31条',
+                  'reason': '开头直接甩出数据反差，拆解痛点画面如何胜过参数，适合投放人评论。',
+                  'social_angle': 'case_study',
+                  'suggested_format': 'spoken',
                   'segment_id': 'v1',
                   'segment_start': 5.0,
                   'segment_end': 16.0,
@@ -1001,9 +1006,12 @@ void main() {
       await tester.tap(find.text('手动生成'));
       await tester.pumpAndSettle();
 
-      // Both distilled quote and actionable reason are visible immediately.
-      expect(find.text('前30秒只讲痛点画面，留存从28%升到54%，私信从6条升到31条。'), findsOneWidget);
-      expect(find.text('写带货脚本可直接套用：痛点开场，参数后移到45秒后。'), findsOneWidget);
+      expect(requestedQueries, isNotEmpty);
+      expect(requestedQueries.last['force_refresh'], 'true');
+      // Social hook, suggested format pill, and creator angle are all visible immediately.
+      expect(find.text('前三秒不讲参数：留存从28%拉到54%，私信从6条到31条'), findsOneWidget);
+      expect(find.text('适合 · 60s 口播'), findsOneWidget);
+      expect(find.text('开头直接甩出数据反差，拆解痛点画面如何胜过参数，适合投放人评论。'), findsOneWidget);
       // Distinct raw transcript stays collapsed behind "查看原声片段".
       expect(find.textContaining('A版一上来念参数留存只有28%'), findsNothing);
       expect(find.text('查看原声片段'), findsOneWidget);
