@@ -139,7 +139,7 @@ class DayFullSummaryRow extends StatelessWidget {
     return Material(
       color: HmColors.isDark ? Colors.white.withValues(alpha: 0.03) : const Color(0xFFF8F9FC),
       child: InkWell(
-        onTap: generating ? null : onTap,
+        onTap: (existing == null && generating) ? null : onTap,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 13, 14, 13),
           child: Row(
@@ -194,6 +194,14 @@ class DayFullSummaryRow extends StatelessWidget {
                   ),
                 ),
               ),
+              if (existing != null && generating) ...[
+                const SizedBox(width: 6),
+                SizedBox(
+                  width: 12,
+                  height: 12,
+                  child: CircularProgressIndicator(strokeWidth: 1.5, color: HmColors.textSecondary),
+                ),
+              ],
               const SizedBox(width: 6),
               Icon(Icons.chevron_right_rounded, size: 18, color: HmColors.textTertiary),
             ],
@@ -583,6 +591,8 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
   final Map<String, DailySummary> _dailySummariesByDate = {};
   final Set<String> _generatingSummaryDates = {};
   StreamSubscription<String>? _recapDeletedSub;
+  StreamSubscription<DailySummary>? _recapUpdatedSub;
+  StreamSubscription<String>? _recapRegenSub;
 
   String _dateKey(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
@@ -1099,7 +1109,7 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
                   DayFullSummaryRow(
                     key: ValueKey('day_summary_row_$dateKey'),
                     summary: daySummary,
-                    generating: isGeneratingSummary,
+                    generating: isGeneratingSummary || isRecapRegenerating(daySummary.id),
                     onTap: () => _openOrCreateDaySummary(context, date, health, dayConversations),
                   ),
                   Divider(
@@ -1172,6 +1182,13 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
           }
         });
       }
+    });
+    _recapUpdatedSub = recapUpdates.listen((updated) {
+      if (!mounted) return;
+      setState(() => _dailySummariesByDate[updated.date] = updated);
+    });
+    _recapRegenSub = recapRegeneratingChanges.listen((_) {
+      if (mounted) setState(() {});
     });
     _scheduleDayRollover();
     _pendingWork.addListener(_onPendingWorkChanged);
@@ -1282,6 +1299,8 @@ class _ConversationsPageState extends State<ConversationsPage> with AutomaticKee
   @override
   void dispose() {
     _recapDeletedSub?.cancel();
+    _recapUpdatedSub?.cancel();
+    _recapRegenSub?.cancel();
     _pendingWork.removeListener(_onPendingWorkChanged);
     _dayTimer?.cancel();
     for (final timer in _deferred) {

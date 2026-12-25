@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:provider/provider.dart';
 
 import 'package:omi/backend/http/api/memories.dart';
+import 'package:omi/backend/http/api/users.dart' show RegenerateDailySummaryResult;
 import 'package:omi/backend/http/api/wiki_api.dart';
 import 'package:omi/backend/http/api_result.dart';
 import 'package:omi/backend/schema/action_item.dart';
@@ -22,6 +25,7 @@ import 'package:omi/pages/es100/health_page.dart';
 import 'package:omi/pages/settings/daily_summary_detail_page.dart';
 import 'package:omi/providers/memories_provider.dart';
 import 'package:omi/services/es100/health.dart';
+import 'package:omi/services/recap_events.dart' show startRecapRegeneration;
 import 'package:omi/widgets/components/memory_review_card.dart';
 
 class _FakeDailyHealth extends Es100HealthController {
@@ -490,6 +494,53 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(savedTopic, '电商商品上架与合规审核');
+  });
+
+  testWidgets('re-entering detail page resumes in-flight regeneration banner and updates live', (tester) async {
+    final completer = Completer<RegenerateDailySummaryResult>();
+    final initial = DailySummary(
+      id: 'summary-regen-persist',
+      date: '2026-12-24',
+      createdAt: DateTime(2026, 12, 24, 22),
+      headline: '旧标题',
+      overview: '旧概览',
+      stats: DayStats(totalConversations: 3, totalDurationMinutes: 45),
+    );
+    final updated = DailySummary(
+      id: 'summary-regen-persist',
+      date: '2026-12-24',
+      createdAt: DateTime(2026, 12, 24, 22),
+      headline: '新标题已更新',
+      overview: '新概览',
+      stats: DayStats(totalConversations: 3, totalDurationMinutes: 45),
+    );
+
+    final regenFuture = startRecapRegeneration(
+      'summary-regen-persist',
+      runner: (_) => completer.future,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: DailySummaryDetailPage(summaryId: 'summary-regen-persist', summary: initial),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byKey(const ValueKey('daily_summary_regenerating_banner')), findsOneWidget);
+    expect(find.text('正在重新生成全天总结…'), findsOneWidget);
+    expect(find.text('旧标题'), findsWidgets);
+
+    completer.complete(RegenerateDailySummaryResult(summary: updated));
+    await regenFuture;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.byKey(const ValueKey('daily_summary_regenerating_banner')), findsNothing);
+    expect(find.text('新标题已更新'), findsWidgets);
   });
 }
 

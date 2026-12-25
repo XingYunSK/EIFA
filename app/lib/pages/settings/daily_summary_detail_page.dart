@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:omi/services/app_review_service.dart';
 import 'package:omi/widgets/app_review_prompt.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
@@ -8,7 +10,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:omi/backend/http/api/conversations.dart' as conversations_api;
 import 'package:omi/backend/http/api/users.dart'
-    show deleteDailySummary, getDailySummary, regenerateDailySummary, setDailySummaryVisibility;
+    show deleteDailySummary, getDailySummary, setDailySummaryVisibility;
 import 'package:omi/backend/http/api/conversations.dart' show ConversationApi;
 import 'package:omi/backend/http/api/wiki_api.dart' show WikiApi, WikiPageDetail;
 import 'package:omi/backend/schema/conversation.dart';
@@ -69,6 +71,8 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
   bool _isRegenerating = false;
   bool _showAppBarTitle = false;
   String? _savingWikiKey;
+  StreamSubscription<DailySummary>? _recapUpdatedSub;
+  StreamSubscription<String>? _recapRegenSub;
 
   /// The day's background conversations: Home leaves them out, so the recap lists them.
   List<ServerConversation> _background = const [];
@@ -88,6 +92,22 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
   @override
   void initState() {
     super.initState();
+    _isRegenerating = isRecapRegenerating(widget.summaryId);
+    _recapRegenSub = recapRegeneratingChanges.listen((id) {
+      if (id == widget.summaryId && mounted) {
+        setState(() => _isRegenerating = isRecapRegenerating(widget.summaryId));
+      }
+    });
+    _recapUpdatedSub = recapUpdates.listen((updated) {
+      if (!mounted) return;
+      final matches = updated.id == widget.summaryId || (_summary != null && updated.date == _summary!.date);
+      if (!matches) return;
+      setState(() {
+        _summary = updated;
+        _isRegenerating = isRecapRegenerating(widget.summaryId);
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) => _onScroll());
+    });
     _scrollController.addListener(_onScroll);
     _animationController = AnimationController(duration: const Duration(milliseconds: 500), vsync: this);
     _fadeAnimation = CurvedAnimation(parent: _animationController, curve: Curves.easeOut);
@@ -96,6 +116,8 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
 
   @override
   void dispose() {
+    _recapUpdatedSub?.cancel();
+    _recapRegenSub?.cancel();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _animationController.dispose();
@@ -347,7 +369,7 @@ class _DailySummaryDetailPageState extends State<DailySummaryDetailPage> with Si
     if (_isRegenerating || _summary == null) return;
     setState(() => _isRegenerating = true);
 
-    final result = await regenerateDailySummary(widget.summaryId);
+    final result = await startRecapRegeneration(widget.summaryId);
     if (!mounted) return;
 
     if (result.success && result.summary != null) {
