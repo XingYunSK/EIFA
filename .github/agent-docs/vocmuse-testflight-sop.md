@@ -1,6 +1,6 @@
-# 声沐（VocMuse）国区 TestFlight 上架 SOP
+# 生沐（VocMuse）国区 TestFlight 上架 SOP
 
-本文记录声沐 iOS 国区版本从代码准备到 TestFlight 上传的实际流程，也包含从零创建 Apple 发布资料和提交正式审核的步骤。目标是让第一次接触 iOS 发布的人知道每一步在哪里做、看到什么结果，以及什么时候需要账号持有人介入。
+本文记录生沐 iOS 国区版本从代码准备到 TestFlight 上传的实际流程，也包含从零创建 Apple 发布资料和提交正式审核的步骤。目标是让第一次接触 iOS 发布的人知道每一步在哪里做、看到什么结果，以及什么时候需要账号持有人介入。
 
 ## 全流程总览
 
@@ -120,7 +120,7 @@ Apple 要求先创建 App 记录，再上传构建。创建后应用通常处于
 第一次操作时，按下面顺序执行。每一步都先确认上一行的结果，再继续。
 
 1. 确认 Apple Developer 账号已经加入付费开发者计划。
-2. 确认 App Store Connect 中已经创建“声沐”，并且 Bundle ID 是 `com.vocmuse.ios`。
+2. 确认 App Store Connect 中已经创建“生沐”，并且 Bundle ID 是 `com.vocmuse.ios`。
 3. 在 Xcode 打开 `app/ios/Runner.xcworkspace`，不要打开 `.xcodeproj`。
 4. 选择发布 Scheme `prod`，确认运行目标不是普通真机运行目标。
 5. 运行项目规定的构建配置验证。
@@ -147,7 +147,7 @@ Apple 要求先创建 App 记录，再上传构建。创建后应用通常处于
 
 ## 4. 发布信息
 
-- 应用名称：声沐
+- 应用名称：生沐
 - 英文名称：VocMuse
 - Bundle ID：`com.vocmuse.ios`
 - Widget Bundle ID：`com.vocmuse.ios.widget`

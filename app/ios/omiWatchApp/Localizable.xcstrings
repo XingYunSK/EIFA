@@ -160,7 +160,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请先在 iPhone 上打开声沐，再开始录音。"
+            "value" : "请先在 iPhone 上打开生沐，再开始录音。"
           }
         }
       }
@@ -214,7 +214,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "部分已保存的音频需要恢复，请保留声沐。"
+            "value" : "部分已保存的音频需要恢复，请保留生沐。"
           }
         }
       }
@@ -236,7 +236,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "录音已停止。请保留声沐并检查剩余存储空间。"
+            "value" : "录音已停止。请保留生沐并检查剩余存储空间。"
           }
         }
       }

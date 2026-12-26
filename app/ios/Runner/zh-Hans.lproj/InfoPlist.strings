@@ -1,18 +1,18 @@
-"CFBundleDisplayName" = "声沐";
-/* 声沐 system permission explanations (Simplified Chinese). */
-"NSBluetoothAlwaysUsageDescription" = "声沐使用蓝牙连接录音设备，将设备录音传到手机，并读取设备电量等状态。";
-"NSBluetoothPeripheralUsageDescription" = "声沐使用蓝牙连接录音设备，将设备录音传到手机，并读取设备电量等状态。";
-"NSMicrophoneUsageDescription" = "声沐使用麦克风录制对话、采集声音样本和接收聊天语音。经你同意，录音可用于转写和生成摘要。";
-"NSSpeechRecognitionUsageDescription" = "声沐使用语音识别在设备上将语音转为文字。";
-"NSCalendarsUsageDescription" = "声沐需要访问日历，以便查看和编辑你选择的日程。";
-"NSCalendarsFullAccessUsageDescription" = "声沐需要访问日历，以便查看和编辑你选择的日程。";
-"NSContactsUsageDescription" = "声沐需要访问通讯录，以便选择日程参与者和通过短信分享对话总结。";
-"NSLocationWhenInUseUsageDescription" = "声沐使用位置信息标记对话发生的地点。";
-"NSLocationAlwaysAndWhenInUseUsageDescription" = "声沐使用位置信息标记对话发生的地点。";
-"NSLocationUsageDescription" = "声沐使用位置信息标记对话发生的地点。";
-"NSRemindersUsageDescription" = "声沐需要访问提醒事项，以便导出对话中整理出的待办。";
-"NSRemindersFullAccessUsageDescription" = "声沐需要访问提醒事项，以便导出对话中整理出的待办。";
-"NSHealthShareUsageDescription" = "声沐读取 Apple 健康中的步数、步行和跑步距离、活动能量、心率、睡眠与体能训练数据，以便在聊天中回答相关问题。声沐不向 Apple 健康写入数据。";
-"NSHealthUpdateUsageDescription" = "声沐不向 Apple 健康写入任何数据。由于应用关联了 HealthKit，iOS 要求提供此说明。";
-"NSPhotoLibraryUsageDescription" = "声沐需要访问你选择的照片，以便上传图片和反馈问题。";
-"NSCameraUsageDescription" = "声沐需要使用相机拍摄图片，以便反馈问题。";
+"CFBundleDisplayName" = "生沐";
+/* 生沐 system permission explanations (Simplified Chinese). */
+"NSBluetoothAlwaysUsageDescription" = "生沐使用蓝牙连接录音设备，将设备录音传到手机，并读取设备电量等状态。";
+"NSBluetoothPeripheralUsageDescription" = "生沐使用蓝牙连接录音设备，将设备录音传到手机，并读取设备电量等状态。";
+"NSMicrophoneUsageDescription" = "生沐使用麦克风录制对话、采集声音样本和接收聊天语音。经你同意，录音可用于转写和生成摘要。";
+"NSSpeechRecognitionUsageDescription" = "生沐使用语音识别在设备上将语音转为文字。";
+"NSCalendarsUsageDescription" = "生沐需要访问日历，以便查看和编辑你选择的日程。";
+"NSCalendarsFullAccessUsageDescription" = "生沐需要访问日历，以便查看和编辑你选择的日程。";
+"NSContactsUsageDescription" = "生沐需要访问通讯录，以便选择日程参与者和通过短信分享对话总结。";
+"NSLocationWhenInUseUsageDescription" = "生沐使用位置信息标记对话发生的地点。";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "生沐使用位置信息标记对话发生的地点。";
+"NSLocationUsageDescription" = "生沐使用位置信息标记对话发生的地点。";
+"NSRemindersUsageDescription" = "生沐需要访问提醒事项，以便导出对话中整理出的待办。";
+"NSRemindersFullAccessUsageDescription" = "生沐需要访问提醒事项，以便导出对话中整理出的待办。";
+"NSHealthShareUsageDescription" = "生沐读取 Apple 健康中的步数、步行和跑步距离、活动能量、心率、睡眠与体能训练数据，以便在聊天中回答相关问题。生沐不向 Apple 健康写入数据。";
+"NSHealthUpdateUsageDescription" = "生沐不向 Apple 健康写入任何数据。由于应用关联了 HealthKit，iOS 要求提供此说明。";
+"NSPhotoLibraryUsageDescription" = "生沐需要访问你选择的照片，以便上传图片和反馈问题。";
+"NSCameraUsageDescription" = "生沐需要使用相机拍摄图片，以便反馈问题。";

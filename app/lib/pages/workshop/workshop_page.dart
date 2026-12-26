@@ -714,7 +714,7 @@ class _WorkshopPageState extends State<WorkshopPage> {
                   child: HmRow(
                     icon: Icons.calendar_today_outlined,
                     title: label('内容排期', 'Content schedule'),
-                    subtitle: label('连接声沐后查看', 'Connect VocMuse to see your schedule'),
+                    subtitle: label('连接${context.l10n.appTitle}后查看', 'Connect VocMuse to see your schedule'),
                   ),
                 ),
                 const SizedBox(height: OmiSpacing.md),
@@ -737,7 +737,7 @@ class _WorkshopPageState extends State<WorkshopPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(label('连接声沐', 'Connect VocMuse'), style: HmType.cardTitle),
+                                Text(label('连接${context.l10n.appTitle}', 'Connect VocMuse'), style: HmType.cardTitle),
                                 const SizedBox(height: 2),
                                 Text(WorkshopApi.origin.host, style: HmType.caption),
                               ],

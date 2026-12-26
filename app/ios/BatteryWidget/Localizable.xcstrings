@@ -2114,7 +2114,7 @@
         "zh" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "控制声沐录音"
+            "value" : "控制生沐录音"
           }
         }
       }
@@ -4814,7 +4814,7 @@
         "zh" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "声沐吊坠"
+            "value" : "生沐吊坠"
           }
         }
       }
@@ -5114,7 +5114,7 @@
         "zh" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开声沐以继续"
+            "value" : "打开生沐以继续"
           }
         }
       }
@@ -5414,7 +5414,7 @@
         "zh" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开声沐以控制此录音"
+            "value" : "打开生沐以控制此录音"
           }
         }
       }
@@ -5714,7 +5714,7 @@
         "zh" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开声沐以重新连接"
+            "value" : "打开生沐以重新连接"
           }
         }
       }

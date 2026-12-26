@@ -6,9 +6,9 @@ void main() {
   final l10n = AppLocalizationsZh();
 
   test('Chinese onboarding copy uses natural product language', () {
-    expect(l10n.omiYourAiCompanion, 'Omi – 您的 AI 助手');
-    expect(l10n.captureEveryMoment, 'Omi 会记录您的对话，\n并为您生成摘要和待办事项。');
-    expect(l10n.speakTranscribeSummarize, '开口说，自动转写，智能总结。');
+    expect(l10n.omiYourAiCompanion, '生沐 · 随身录音与灵感整理');
+    expect(l10n.captureEveryMoment, '记录语音，查看转录文字，整理总结与待办。');
+    expect(l10n.speakTranscribeSummarize, '记下对话，留住灵感');
   });
 
   test('Chinese labels distinguish transcript and summary actions', () {

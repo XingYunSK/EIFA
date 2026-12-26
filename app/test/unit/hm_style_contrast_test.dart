@@ -66,12 +66,12 @@ void main() {
     test('uses the local brand for the app, login and chat across supported locales', () async {
       for (final locale in AppLocalizations.supportedLocales) {
         final strings = await AppLocalizations.delegate.load(locale);
-        final name = locale.languageCode == 'zh' ? '声沐' : 'VocMuse';
+        final name = locale.languageCode == 'zh' ? '生沐' : 'VocMuse';
         expect(strings.appTitle, name, reason: locale.toString());
         expect(strings.signInToBrand(strings.appTitle), contains(name), reason: locale.toString());
         if (locale.languageCode == 'zh') {
-          expect(strings.askOmi, '问问声沐');
-          expect(strings.aboutOmi, '关于声沐（VocMuse）');
+          expect(strings.askOmi, '问问生沐');
+          expect(strings.aboutOmi, '关于生沐（VocMuse）');
         }
       }
       expect(AppBrand.displayName('Hollamuse ES100'), 'VocMuse ES100');
